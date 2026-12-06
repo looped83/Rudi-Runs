@@ -502,8 +502,8 @@ main {
 .screen:not([data-st='start']) .tag {
   display: none;
 }
-/* lines of text over the game lie on their own dark glass, so they read over any scene (light
-   text on --glass2 keeps 8:1 even over white). The start screen's hint sits below the button */
+/* lines of text over the game: in the pause and after the round on their own dark glass, so
+   they read over any scene (light text on --glass2 keeps 8:1 even over white) */
 .ov #ovP,
 .ov #ovR {
   padding: 4px 12px;
@@ -511,10 +511,22 @@ main {
   border-radius: 8px;
   text-shadow: none;
 }
+/* the start screen's hint below the button: no box, a dark pixel outline around each letter
+   instead, with a soft dark halo, so the scene right behind never touches the letters */
 .screen[data-st='start'] #ovP {
   order: 10;
+  padding: 0;
   font-size: 14px;
-  color: var(--mut2);
+  font-weight: 600;
+  color: var(--ink);
+  background: none;
+  text-shadow:
+    -1px -1px 0 var(--panel),
+    1px -1px 0 var(--panel),
+    -1px 1px 0 var(--panel),
+    1px 1px 0 var(--panel),
+    0 0 6px var(--panel),
+    0 0 12px var(--panel);
 }
 .stats {
   display: flex;
@@ -1870,12 +1882,12 @@ button.lnk {
 button.lnk:active {
   transform: none;
 }
-/* the start button and, in the pause, "Runde beenden" below it: small and secondary, in the
-   arcade look of #upd, on its own dark surface so it reads over any scene. Held, it fills */
+/* the start button and, in the pause, "Runde beenden" below it: the same button, only smaller
+   and without the pulse. Held, it fills darker from the left until the round ends */
 .ov .acts {
   display: grid;
   justify-items: center;
-  gap: 12px;
+  gap: 14px;
 }
 .ov #ovE {
   pointer-events: auto;
@@ -1883,15 +1895,13 @@ button.lnk:active {
   isolation: isolate;
   overflow: hidden;
   min-height: 44px;
-  padding: 0 14px;
+  padding: 0 16px;
   font:
     400 10px/1 'Press Start 2P',
     monospace;
-  color: var(--win);
-  background: var(--panel);
-  border: 2px solid var(--win);
-  border-radius: 4px;
-  box-shadow: 0 4px 0 #a5520f;
+  color: #2a1606;
+  border-radius: 10px;
+  box-shadow: 0 3px 0 #a5520f;
   -webkit-touch-callout: none;
 }
 .ov #ovE:active {
@@ -1902,7 +1912,7 @@ button.lnk:active {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: #5a3f12;
+  background: #e8a84a;
   transform: scaleX(0);
   transform-origin: left;
 }
