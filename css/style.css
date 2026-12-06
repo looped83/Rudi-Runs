@@ -502,10 +502,19 @@ main {
 .screen:not([data-st='start']) .tag {
   display: none;
 }
+/* lines of text over the game lie on their own dark glass, so they read over any scene (light
+   text on --glass2 keeps 8:1 even over white). The start screen's hint sits below the button */
+.ov #ovP,
+.ov #ovR {
+  padding: 4px 12px;
+  background: var(--glass2);
+  border-radius: 8px;
+  text-shadow: none;
+}
 .screen[data-st='start'] #ovP {
   order: 10;
   font-size: 14px;
-  color: var(--mut);
+  color: var(--mut2);
 }
 .stats {
   display: flex;
@@ -1861,27 +1870,43 @@ button.lnk {
 button.lnk:active {
   transform: none;
 }
-/* "Runde beenden": only in the pause; held, it fills from the left until the round ends */
-#ovE {
-  pointer-events: auto;
-  justify-self: center;
-  position: relative;
-  overflow: hidden;
-  touch-action: none;
-  -webkit-touch-callout: none;
-  -webkit-user-select: none;
-  user-select: none;
+/* the start button and, in the pause, "Runde beenden" below it: small and secondary, in the
+   arcade look of #upd, on its own dark surface so it reads over any scene. Held, it fills */
+.ov .acts {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
 }
-#ovE::before {
+.ov #ovE {
+  pointer-events: auto;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 44px;
+  padding: 0 14px;
+  font:
+    400 10px/1 'Press Start 2P',
+    monospace;
+  color: var(--win);
+  background: var(--panel);
+  border: 2px solid var(--win);
+  border-radius: 4px;
+  box-shadow: 0 4px 0 #a5520f;
+  -webkit-touch-callout: none;
+}
+.ov #ovE:active {
+  box-shadow: 0 1px 0 #a5520f;
+}
+.ov #ovE::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--mut2);
-  opacity: 0.3;
+  z-index: -1;
+  background: #5a3f12;
   transform: scaleX(0);
   transform-origin: left;
 }
-#ovE.hold::before {
+.ov #ovE.hold::before {
   transform: scaleX(1);
   transition: transform 0.9s linear;
 }

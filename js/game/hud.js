@@ -460,8 +460,11 @@ function misCard(id, i, live, cls, s = i) {
       ? 'Geschafft!'
       : none
         ? '–'
-        : (!live && v ? 'Best ' : '') +
-          (k === 'score' ? fmt(v) + '/' + fmt(n) : v + lv + '/' + (n + lv));
+        : !live && v
+          ? 'Bisher ' + (k === 'score' ? fmt(v) : v + lv + '/' + (n + lv))
+          : k === 'score'
+            ? fmt(v) + '/' + fmt(n)
+            : v + lv + '/' + (n + lv);
   return (
     '<li class="' +
     cls +

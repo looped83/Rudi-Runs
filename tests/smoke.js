@@ -184,7 +184,7 @@ async function run(label, options) {
   await page.click('#ovE');
   await page.waitForTimeout(150);
   check(
-    (await state()) === 'pause' && /halten/.test(await page.textContent('#ovE')),
+    (await state()) === 'pause' && /gedrückt/.test(await page.textContent('#ovP')),
     'a short tap on "Runde beenden" only says to hold it',
   );
   // touch: sound and music live in the burger menu's bar, left of the close button
