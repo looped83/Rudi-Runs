@@ -257,7 +257,7 @@ function finish(quit) {
   draw();
   audioIdle();
   const rec = score > best;
-  // a Top-10 run without a name waits locally: never sent as an anonymous entry
+  // a Top-5 run without a name waits locally: never sent as an anonymous entry
   pend = !nick && lbFits(score) && runOK !== false;
   lbSubmit(score, R.zone | 0, R.treats | 0);
   if (rec) {

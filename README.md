@@ -10,7 +10,7 @@ A pixel-art endless runner through Berlin. Rudi the dog runs through ten zones, 
 
 - Ten Berlin zones with their own skyline, street life, music and effects
 - Power-ups, missions with a badge for each one done, and outfits bought with collected treats
-- Shared Top 10 leaderboard
+- Shared Top 5 leaderboard
 - Progress backup with a personal save code, restorable on any device
 - Keyboard and touch, phones in portrait and landscape
 - Calm mode without shaking and flashing (follows the system's reduce-motion setting)

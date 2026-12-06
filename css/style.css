@@ -542,7 +542,7 @@ main {
   flex: 1 1 12em;
 }
 /* game over: points and treats of the round stand in big type above, so only the way to the
-   next outfit stays (record and account are in the menu and the Top 10) */
+   next outfit stays (record and account are in the menu and the Top 5) */
 .screen[data-st='over'] .stats > :not(.nx) {
   display: none;
 }
@@ -1655,7 +1655,7 @@ button.fc:disabled {
   margin: 0;
   color: var(--win);
 }
-/* the player's own record above the Top 10 */
+/* the player's own record above the Top 5 */
 .me {
   display: flex;
   flex-wrap: wrap;
@@ -1887,7 +1887,7 @@ button.fc:disabled {
   text-transform: uppercase;
   text-shadow: var(--sh);
 }
-/* its place in the Top 10, once the server has answered: a third number in gold that lands like
+/* its place in the Top 5, once the server has answered: a third number in gold that lands like
    a stamp, sends out a ring of pixel sparks and keeps glowing */
 .res #ovRk {
   position: relative;
@@ -1964,7 +1964,7 @@ button.fc:disabled {
     0 3px 0 #7a3a10,
     0 0 18px rgba(255, 210, 122, 0.7);
 }
-/* below the result: how far it is from the Top 10 */
+/* below the result: how far it is from the Top 5 */
 .ov #ovR {
   font-size: 14px;
   color: var(--win);

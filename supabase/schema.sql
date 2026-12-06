@@ -2,14 +2,14 @@
 -- Mirrors the live database. Run once in the Supabase SQL editor of a fresh project.
 --
 -- Competition model
---   * One entry per player: their best run, if it makes the Top 10. A better run replaces it,
+--   * One entry per player: their best run, if it makes the Top 5. A better run replaces it,
 --     so nobody can fill the list alone.
 --   * The entry follows the player's current name (rudi_nick() renames it at once).
 --
 -- Security model
 --   * Everyone (anon) may READ the leaderboard columns – but not the pseudonymous player id.
 --   * Nobody may write the table directly. Writes go through rudi_run(), which validates input,
---     stores only new bests that reach the Top 10 and throttles to one per player every 3 seconds.
+--     stores only new bests that reach the Top 5 and throttles to one per player every 3 seconds.
 --   * rudi_run() also refuses scores no real run can reach (see "plausible" below). That stops
 --     casual cheating, not a determined one: zone and treats come from the browser as well.
 --   * p_run is a random id per run from the browser: a resend after a lost answer is not stored twice.
@@ -68,7 +68,7 @@ begin
 end;
 $$;
 
--- store a run if it is the player's best and reaches the Top 10; returns {"id": entry id or null, "rank": 1–10 or 0}
+-- store a run if it is the player's best and reaches the Top 5; returns {"id": entry id or null, "rank": 1–5 or 0}
 create or replace function public.rudi_run(
   p_player uuid, p_nick text, p_score integer, p_zone integer, p_treats integer, p_run uuid
 ) returns json
@@ -101,7 +101,7 @@ begin
     if found then
       select count(*) + 1 into v_rank from public.rudi_runs r, public.rudi_runs m
         where m.id = v_id and (r.score > m.score or (r.score = m.score and r.created_at < m.created_at));
-      return json_build_object('id', v_id, 'rank', case when v_rank <= 10 then v_rank else 0 end);
+      return json_build_object('id', v_id, 'rank', case when v_rank <= 5 then v_rank else 0 end);
     end if;
   end if;
   -- only rounds registered by rudi_start() count. Their time since the start (at most an hour, as a
@@ -126,7 +126,7 @@ begin
   -- place among the others; equal scores: the older entry keeps the better place
   select count(*) + 1 into v_rank from public.rudi_runs
     where score >= p_score and player <> p_player;
-  if v_rank > 10 then return json_build_object('id', null, 'rank', 0); end if;
+  if v_rank > 5 then return json_build_object('id', null, 'rank', 0); end if;
   -- one entry per player: a better run replaces it, a lower one leaves it as it is
   insert into public.rudi_runs (run, player, nick, score, zone, treats)
     values (p_run, p_player, v_nick, p_score, v_zone, v_treats)
