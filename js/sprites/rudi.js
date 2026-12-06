@@ -591,6 +591,26 @@ function outfit(cx, cy, ha, k, run) {
     q(-2.75, -3.5, 5.5, 0.5, '#ffd27a');
     q(-0.75 + w * 0.25, -10, 1.5, 1.5, '#ff5f9f');
     q(-0.75 + w * 0.25, -10, 0.5, 0.5, '#ffb0d0');
+  } else if (fit === 'medaille') {
+    // gold medal on a ribbon in red and white from the collar, a dark rim so it reads on the fur;
+    // it swings a little on the run
+    const tx = k[4],
+      ty = k[5],
+      m = tx + (run ? w * 0.5 : 0),
+      ol = '#4a2a08';
+    a(tx - 1, ty - 0.5, 2.5, 2, ol);
+    a(tx - 0.5, ty - 0.5, 0.5, 2, '#d8343a');
+    a(tx, ty - 0.5, 0.5, 2, '#f2f2f2');
+    a(tx + 0.5, ty - 0.5, 0.5, 2, '#d8343a');
+    a(m - 1, ty + 1.5, 2.5, 4, ol);
+    a(m - 1.5, ty + 2, 3.5, 3, ol);
+    a(m - 0.5, ty + 2, 1.5, 3, '#ffd27a');
+    a(m - 1, ty + 2.5, 2.5, 2, '#ffd27a');
+    a(m + 1, ty + 2.5, 0.5, 2, '#d9a640');
+    a(m - 0.5, ty + 4.5, 1.5, 0.5, '#d9a640');
+    a(m - 1, ty + 2.5, 0.5, 0.5, '#fff0b0');
+    a(m - 0.5, ty + 2, 0.5, 0.5, '#fff0b0');
+    if (((t * 3) | 0) % 5 === 0) a(m + 1.5, ty + 1.5, 0.5, 0.5, '#fff');
   } else if (fit === 'schein') {
     // halo floating just above the head, with a soft glow
     const by = -6.5 + Math.round(Math.sin(t * 2.5)) * 0.5;

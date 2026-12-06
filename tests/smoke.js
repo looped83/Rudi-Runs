@@ -134,17 +134,39 @@ async function run(label, options) {
   check(
     await page.evaluate(() => {
       const d = bestD,
-        a = act.slice();
+        a = act.slice(),
+        g = mGot;
       bestD = ZLEN * 3;
+      // never done: a goal the record beat stays until done once, new ones are missions not done
+      act = ['z2', 't15', 'sc5'];
+      mGot = MK.filter((k) => k !== 'z2' && k !== 't15' && k !== 'sc5' && k !== 'b5');
+      mDone = { t15: true };
+      rollMissions();
+      const keep = act[0] === 'z2' && act[1] === 'b5';
+      // all done: a goal beaten gives way to one still to reach
+      mGot = MK.slice();
+      mDone = {};
       act = ['z2', 't15', 'sc5'];
       rollMissions();
       const ok = !act.includes('z2') && act.includes('t15') && !act.some(misBeaten);
       bestD = d;
       act = a;
+      mGot = g;
       store.set('rudiMis', act);
-      return ok;
+      return keep && ok;
     }),
-    'a mission already beaten by a record is swapped for one still to reach',
+    'missions never done come first, even beaten ones; once all are done, beaten goals are swapped',
+  );
+  check(
+    await page.evaluate(() => {
+      const g = mGot,
+        f = FITS.find((x) => x[0] === 'medaille');
+      mGot = MK.slice();
+      const all = fitOk(f);
+      mGot = g;
+      return all && !fitOk(f);
+    }),
+    'the medal outfit unlocks with every mission done',
   );
 
   // start a round and let Rudi run into the first obstacle
@@ -269,6 +291,23 @@ async function run(label, options) {
       !!sv.p_data.mb &&
       typeof sv.p_data.mb === 'object',
     'mission cards after the round, best values backed up',
+  );
+  check(
+    Array.isArray(sv.p_data.mg) &&
+      (await page.evaluate(
+        () => mGot.every((k) => MS[k]) && store.get('rudiMisG', 0).length === mGot.length,
+      )) &&
+      (await page.textContent('#ovMn')) ===
+        (await page.evaluate(() => mGot.length + '/' + MK.length)),
+    'missions done are kept, backed up and counted on the cards',
+  );
+  await page.evaluate(() => fitsShown());
+  check(
+    (await page.locator('#msL button canvas').count()) === (await page.evaluate(() => MK.length)) &&
+      (await page.locator('#msL button.ok').count()) === (await page.evaluate(() => mGot.length)) &&
+      (await page.locator('#msL button.on').count()) ===
+        (await page.evaluate(() => act.filter((k) => !mGot.includes(k)).length)),
+    'every mission as a badge in the menu, done ones marked, active ones framed',
   );
   check(
     (await page.textContent('#svC')) === 'RUDI-' + sv.p_code.slice(0, 4) + '-' + sv.p_code.slice(4),

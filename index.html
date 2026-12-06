@@ -199,7 +199,9 @@
               </div>
               <button type="button" class="lnk" id="nfS">Überspringen</button>
             </form>
-            <div class="mh" id="ovMh"><span>Missionen</span></div>
+            <div class="mh" id="ovMh">
+              <span>Missionen</span><small id="ovMn"></small><span class="sr"> geschafft</span>
+            </div>
             <ul id="ovM"></ul>
             <button type="button" class="chip" id="upd" hidden>Neue Version laden</button>
             <div class="acts">
@@ -261,6 +263,21 @@
             </div>
           </div>
           <div class="fits" id="fits"></div>
+        </section>
+        <section class="sec" aria-labelledby="msH">
+          <div class="sh">
+            <h2 id="msH">Missionen</h2>
+            <b class="cnt" id="msN"></b>
+          </div>
+          <div class="prog">
+            <canvas id="msC" width="64" height="60" aria-hidden="true"></canvas>
+            <div>
+              <span id="msT"></span>
+              <div class="bar"><i id="msB"></i></div>
+            </div>
+          </div>
+          <ul class="bdg" id="msL"></ul>
+          <p class="bdi" id="msI" aria-live="polite"></p>
         </section>
         <section class="sec" aria-labelledby="puT">
           <div class="sh"><h2 id="puT">Power-ups</h2></div>
