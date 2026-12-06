@@ -3,6 +3,15 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.16.0] – 2026-12-06
+
+### Changed
+
+- Top 10: one entry per player, their best run. A new record replaces it, so nobody can fill the list alone. Existing entries were reduced to each player's best
+- Your entry follows your name: a new name in the menu under "Spielstand" renames it at once ("In der Top 10 stehst du jetzt als „…“.")
+- Game over names whom to overtake next: "Noch 231 Punkte, um René zu überholen" (points to go to overtake René) instead of the gap to place 10. A run that moves you up says whom it overtook: "Du hast René überholt!"
+- Only a new record is sent to the leaderboard, and the name prompt appears only for one
+
 ## [1.15.0] – 2026-12-06
 
 ### Added

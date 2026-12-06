@@ -275,7 +275,10 @@ async function run(label, options) {
     (calls.rudi_start || []).some((c) => c.p_run === posts[0].p_run),
     'the run was registered with the database when it started',
   );
-  check(!(await page.isVisible('#ovR')), 'no Top-10 gap on game over while places are free');
+  check(
+    /^Noch [\d.]+ Punkte, um Spreehund zu überholen$/.test(await page.textContent('#ovR')),
+    'game over names whom to overtake next',
+  );
   check(
     (await page.inputValue('#svNI')) === 'Zoë' && (await page.textContent('#ovRk b')) === '#3',
     'name in the menu under "Spielstand", the Top-10 place as a third number',
