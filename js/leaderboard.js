@@ -1,5 +1,6 @@
 /*
- * Rudi Runs – leaderboard: Supabase REST calls (read top 10, submit runs via rudi_run RPC),
+ * Rudi Runs – leaderboard: Supabase REST calls (read top 10, submit records via rudi_run RPC,
+ * rename via rudi_nick),
  * offline queue for unsent records and the name prompt in the game-over overlay.
  * The publishable key is meant to be public; the database only allows reads + the RPCs.
  */
@@ -85,7 +86,7 @@ function lbRender(rows) {
 // e.g. from before the name), or how far it is to place 10
 function lbMe() {
   const rows = lbRows || [],
-    pl = rows.filter((r) => (Number(r.score) | 0) > best).length + 1,
+    pl = lbOthers().filter((r) => (Number(r.score) | 0) > best).length + 1,
     mine = rows.some((r) => (Number(r.score) | 0) === best && nick && cleanNick(r.nick) === nick);
   $('lbMeB').textContent = fmt(best);
   $('lbMeR').textContent = !best
@@ -127,9 +128,27 @@ function lbStart() {
     () => id === runId && (runOK = false),
   );
 }
-// would this score make the Top 10? (unknown list: let the database decide)
+// one entry per player: only a new record can change it. Would it make the Top 10?
+// (unknown list: let the database decide; `best` is still the record before the round)
 const lbFits = (sc) =>
-  sc > 0 && (!lbRows || lbRows.length < 10 || sc > (Number(lbRows[9].score) | 0));
+  sc > best && (!lbRows || lbRows.length < 10 || sc > (Number(lbRows[9].score) | 0));
+// the others on the list: every entry but the player's own (found by the name it follows)
+const lbOthers = () => (lbRows || []).filter((r) => !nick || cleanNick(r.nick) !== nick);
+// a list of names: "A", "A und B", "A, B und C"
+const lbNames = (a) => (a.length > 1 ? a.slice(0, -1).join(', ') + ' und ' : '') + a[a.length - 1];
+// below the game-over title: whom to overtake next, from the player's best (this run or before)
+function lbGap(sc) {
+  const base = Math.max(sc, best),
+    up = lbOthers().filter((r) => (Number(r.score) | 0) >= base),
+    t = up[up.length - 1];
+  return t
+    ? 'Noch ' +
+        fmt((Number(t.score) | 0) - base + 1) +
+        ' Punkte, um ' +
+        cleanNick(t.nick) +
+        ' zu überholen'
+    : '';
+}
 // the database names the reason of a refusal (e.g. "implausible"), see supabase/schema.sql
 const lbCall = (p) =>
   sbFetch('rpc/rudi_run', {
@@ -160,18 +179,18 @@ function lbDrop(run) {
   const q = lbPend().filter((p) => p.run !== run);
   store.set('rudiLbPend', q.length ? q : null);
 }
-// every run that makes the Top 10 becomes its own entry; sent only with a name. Below the
-// game-over title: how far the run is from the Top 10, or why it does not count
+// a new record that makes the Top 10 replaces the player's entry; sent only with a name. Below
+// the game-over title: whom to overtake next, or why the run does not count. lbWas: the others
+// ahead of the old record, to name whom the run overtook once the database confirms it
+let lbWas = [];
 function lbSubmit(sc, zone, treats) {
   ovRk.hidden = true;
   lbLast = lbQueue(sc, zone, treats);
-  const r10 = lbRows && lbRows.length >= 10 ? Number(lbRows[9].score) | 0 : 0;
+  lbWas = lbOthers().filter((r) => (Number(r.score) | 0) >= best);
   ovR.textContent =
-    sc > 0 && lbFits(sc) && runOK === false
+    lbFits(sc) && runOK === false
       ? 'Ohne Verbindung gestartet – zählt nicht für die Top 10'
-      : r10 && sc <= r10
-        ? 'Noch ' + fmt(r10 - sc + 1) + ' Punkte bis in die Top 10'
-        : '';
+      : lbGap(sc);
   lbRetry();
 }
 async function lbRetry() {
@@ -189,12 +208,15 @@ async function lbRetry() {
       lbM.textContent = '';
       if (res && res.rank > 0) {
         // the round that just ended: its place lands as a third number beside points and treats,
-        // with a fanfare, a happy Rudi and, unless it is a record, a title to match (the overlay
-        // covers the banners); runs sent later (offline, during a round) get a banner
+        // with a fanfare, a happy Rudi and whom it overtook (the overlay covers the banners);
+        // runs sent later (offline, during a round) get a banner
         if (st === 'over' && p.run === lbLast) {
+          const by = lbWas
+            .filter((r) => (Number(r.score) | 0) < p.sc)
+            .map((r) => cleanNick(r.nick));
           ovRk.firstChild.textContent = '#' + res.rank;
           ovRk.hidden = false;
-          if (!$('ovG').classList.contains('rec')) ovT.textContent = 'Ab in die Top 10!';
+          if (by.length) ovR.textContent = 'Du hast ' + lbNames(by) + ' überholt!';
           heroMood('joy');
           sfx('top');
           buzz([30, 60, 30, 60, 80]);
@@ -244,8 +266,8 @@ function nfDone() {
   lbRetry();
 }
 nf.addEventListener('pointerdown', (e) => e.stopPropagation());
-// a new name applies to later runs; entries keep the name they were set under. Asked for
-// after the first Top-10 run, changed in the menu under "Spielstand"
+// the player's entry follows the name. Asked for after the first Top-10 run, changed in the
+// menu under "Spielstand"
 function setNick(v) {
   nick = svNI.value = v;
   store.set('rudiNick', v);
@@ -267,8 +289,10 @@ $('svN').addEventListener('submit', (e) => {
   if (v === nick) return (svNM.textContent = 'So heißt du schon.');
   setNick(v);
   lbMe();
+  // renames the entry at once; offline, the next run sent takes the name along
+  sbFetch('rpc/rudi_nick', { p_player: PID, p_nick: v }).then(lbLoad, () => {});
   lbRetry();
-  svNM.textContent = 'Gespeichert. Neue Einträge in der Top 10 stehen unter „' + v + '“.';
+  svNM.textContent = 'Gespeichert. In der Top 10 stehst du jetzt als „' + v + '“.';
 });
 lbS.textContent = 'lädt …';
 lbMe();

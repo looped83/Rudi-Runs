@@ -2,14 +2,14 @@
 -- Mirrors the live database. Run once in the Supabase SQL editor of a fresh project.
 --
 -- Competition model
---   * Every run that makes the Top 10 at the moment it ends is stored as its own entry and stays.
---     A player may hold several places; a better run never replaces an older one.
---   * An entry keeps the name it was set under (renaming only affects later runs).
+--   * One entry per player: their best run, if it makes the Top 10. A better run replaces it,
+--     so nobody can fill the list alone.
+--   * The entry follows the player's current name (rudi_nick() renames it at once).
 --
 -- Security model
 --   * Everyone (anon) may READ the leaderboard columns – but not the pseudonymous player id.
 --   * Nobody may write the table directly. Writes go through rudi_run(), which validates input,
---     stores only runs that reach the Top 10 and throttles to one entry per player every 3 seconds.
+--     stores only new bests that reach the Top 10 and throttles to one per player every 3 seconds.
 --   * rudi_run() also refuses scores no real run can reach (see "plausible" below). That stops
 --     casual cheating, not a determined one: zone and treats come from the browser as well.
 --   * p_run is a random id per run from the browser: a resend after a lost answer is not stored twice.
@@ -30,7 +30,7 @@ create table if not exists public.rudi_runs (
 );
 
 create index if not exists rudi_runs_rank_idx on public.rudi_runs (score desc, created_at asc);
-create index if not exists rudi_runs_player_idx on public.rudi_runs (player, created_at desc);
+create unique index if not exists rudi_runs_player_key on public.rudi_runs (player);
 
 alter table public.rudi_runs enable row level security;
 
@@ -68,7 +68,7 @@ begin
 end;
 $$;
 
--- store a run if it reaches the Top 10; returns {"id": entry id or null, "rank": 1–10 or 0}
+-- store a run if it is the player's best and reaches the Top 10; returns {"id": entry id or null, "rank": 1–10 or 0}
 create or replace function public.rudi_run(
   p_player uuid, p_nick text, p_score integer, p_zone integer, p_treats integer, p_run uuid
 ) returns json
@@ -121,13 +121,38 @@ begin
              where player = p_player and created_at > now() - interval '3 seconds') then
     raise exception 'too_fast';
   end if;
-  -- equal scores: the older entry keeps the better place
-  select count(*) + 1 into v_rank from public.rudi_runs where score >= p_score;
+  -- the entry follows the player's current name, even when this run is not a new best
+  update public.rudi_runs set nick = v_nick where player = p_player and nick <> v_nick;
+  -- place among the others; equal scores: the older entry keeps the better place
+  select count(*) + 1 into v_rank from public.rudi_runs
+    where score >= p_score and player <> p_player;
   if v_rank > 10 then return json_build_object('id', null, 'rank', 0); end if;
+  -- one entry per player: a better run replaces it, a lower one leaves it as it is
   insert into public.rudi_runs (run, player, nick, score, zone, treats)
     values (p_run, p_player, v_nick, p_score, v_zone, v_treats)
+    on conflict (player) do update
+      set run = excluded.run, nick = excluded.nick, score = excluded.score,
+          zone = excluded.zone, treats = excluded.treats, created_at = now()
+      where excluded.score > public.rudi_runs.score
     returning id into v_id;
+  if v_id is null then return json_build_object('id', null, 'rank', 0); end if;
   return json_build_object('id', v_id, 'rank', v_rank);
+end;
+$$;
+
+-- rename: the player's entry takes the new name at once (false: no entry)
+create or replace function public.rudi_nick(p_player uuid, p_nick text)
+returns boolean
+language plpgsql
+security definer
+set search_path to ''
+as $$
+declare
+  v_nick text := btrim(left(regexp_replace(coalesce(p_nick,''), '[^[:alnum:] ÄÖÜäöüß._-]', '', 'g'), 14));
+begin
+  if p_player is null or v_nick = '' or v_nick = 'Rudi-Fan' then raise exception 'invalid'; end if;
+  update public.rudi_runs set nick = v_nick where player = p_player;
+  return found;
 end;
 $$;
 
@@ -166,9 +191,11 @@ grant execute on function public.rudi_start(uuid, uuid) to anon, authenticated;
 revoke all on function public.rudi_run(uuid, text, integer, integer, integer, uuid) from public;
 revoke all on function public.rudi_submit(uuid, text, integer, integer, integer) from public;
 revoke all on function public.rudi_best(uuid) from public;
+revoke all on function public.rudi_nick(uuid, text) from public;
 grant execute on function public.rudi_run(uuid, text, integer, integer, integer, uuid) to anon, authenticated;
 grant execute on function public.rudi_submit(uuid, text, integer, integer, integer) to anon, authenticated;
 grant execute on function public.rudi_best(uuid) to anon, authenticated;
+grant execute on function public.rudi_nick(uuid, text) to anon, authenticated;
 
 -- ---------- cloud save: progress backed up under a private code (js/save.js) ----------
 -- The browser makes a random 8-character code and saves its progress under it. Entering that code
