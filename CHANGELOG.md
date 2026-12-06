@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.13.2] – 2026-12-06
+
+### Changed
+
+- Rudi's thought bubble is easier to see: a cloud with a dark rim instead of a small pale oval, higher above his head, with two small puffs that rise first and a short pop when the cloud appears. The wish sits inside the cloud; heart and magnet no longer wear the glass bubble of the power-ups, the bone is golden and the ball bounces only a little, so nothing pokes out
+
 ## [1.13.1] – 2026-12-06
 
 ### Changed

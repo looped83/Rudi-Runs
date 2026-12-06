@@ -663,20 +663,58 @@ function rudi(px, g0, st, o) {
         '#f4f6ff',
       );
   }
-  if (thought && x === main) {
-    const a = Math.min(1, thought.t * 4, (2.2 - thought.t) * 4),
-      cx = px + RA.hx + 4,
-      cy = g0 + RA.hy - 10;
-    x.globalAlpha = a;
-    rect(hp(cx - 1), hp(cy + 5), 1, 1, '#f6f4ee');
-    rect(hp(cx - 2.5), hp(cy + 7), 0.5, 0.5, '#f6f4ee');
-    x.fillStyle = '#f6f4ee';
+  if (thought && x === main) drawThought(px + sh_ + RA.hx, g0 + RA.hy);
+}
+// thought cloud: two puffs rise from the head, then the cloud pops up with the wish inside.
+// Dark rim so it reads on every sky; the item is drawn bare (no power-up glass) and centred
+const TH_C = [
+    [-4.5, 1, 4.5],
+    [0, -1.5, 5.5],
+    [4.5, 1, 4.5],
+    [0, 2.5, 5],
+  ],
+  TH_OFF = { treat: [1.2, 2], ball: [1.2, 1.5] };
+function drawThought(hx, hy) {
+  const e = 2.2 - thought.t,
+    k = Math.min(1, Math.max(0, (e - 0.16) / 0.18)),
+    s = k < 1 ? k + 0.6 * Math.sin(k * Math.PI) : 1,
+    cx = hx + 9,
+    cy = hy - 19,
+    P = [
+      [hx + 2.5, hy - 5.5, 1.2, 0],
+      [hx + 5, hy - 10, 2, 0.08],
+    ];
+  x.globalAlpha = Math.min(1, thought.t * 4);
+  for (let o = 1; o >= 0; o--) {
+    x.fillStyle = o ? '#14163a' : '#fbf8ef';
     x.beginPath();
-    x.ellipse(cx + 3, cy, 6, 4, 0, 0, 7);
+    for (const [px, py, r, d] of P)
+      if (e > d) {
+        x.moveTo(px + r + o, py);
+        x.arc(px, py, r + o, 0, 7);
+      }
+    if (k > 0)
+      for (const [dx, dy, r] of TH_C) {
+        const X = cx + dx * s,
+          Y = cy + dy * s;
+        x.moveTo(X + r * s + o, Y);
+        x.arc(X, Y, r * s + o, 0, 7);
+      }
     x.fill();
-    x.globalAlpha = 1;
-    drawItem({ x: cx - 0.5, y: cy - G - 2, k: thought.k, think: 1 });
   }
+  if (k === 1) {
+    const [ox, oy] = TH_OFF[thought.k] || [0, 0],
+      bx = cx - 4 + ox;
+    drawItem({
+      x: bx,
+      y: cy - 3.5 + oy - G - Math.sin(bx / 9) * 1.5,
+      k: thought.k,
+      think: 1,
+      bare: 1,
+      gold: thought.k === 'treat',
+    });
+  }
+  x.globalAlpha = 1;
 }
 
 // Rudi lying on the ground, head on his front paws: asleep, awake (he lifts his head) or dazed
