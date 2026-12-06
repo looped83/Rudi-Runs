@@ -7,7 +7,7 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 
 ### Added
 
-- Missions done are kept: a new menu section "Missionen" shows every mission as a badge, from easy to hard. Done ones glow in gold with a stamp, the three active ones are framed, the rest are grey with their goal still readable. A tap names the mission and its state below ("Geschafft", "Gerade aktiv", "Noch offen"). Above the badges: the count ("11/28"), a bar and "Noch 17 Missionen bis zur Medaille" (missions to go until the medal)
+- Missions done are kept: a new menu section "Missionen" shows every mission as a badge, from easy to hard. Done ones glow in gold with a stamp, the three active ones are framed, the rest are grey with their goal still readable. Compact on phones: seven small badges per row, zone goals and clean runs labelled "LV n"; desktops show two rows of 14. A tap names the mission and its state below ("Geschafft", "Gerade aktiv", "Noch offen"). Above the badges: the count ("11/28"), a bar and "Noch 17 Missionen bis zur Medaille" (missions to go until the medal)
 - The count of missions done next to "Missionen" on the start, pause and game-over screens
 - New outfit "Medaille" (medal), not for sale: a gold medal on a red and white ribbon, unlocked once every mission is done. Locked, it shows the missions done ("11/28") instead of a price
 - Missions done are part of the progress backup and are merged when a save code is restored

@@ -582,13 +582,15 @@ function renderBadges() {
     const ids = MK.slice().sort(misRank);
     bdg.innerHTML = ids
       .map((id) => {
-        const [kick, w] = misShort(id);
+        // short enough for a small badge: zone goals and clean runs as LV n
+        const [, k, n] = MS[id],
+          [kick, w] = misShort(id),
+          lb = kick || (k === 'clean' && n < NZ) ? 'LV ' + (n + 1) : w;
         return (
           '<li><button type="button" data-m="' +
           id +
           '"><canvas width="88" height="88" aria-hidden="true"></canvas><b aria-hidden="true">' +
-          (kick ? 'LV ' : '') +
-          w +
+          lb +
           '</b><span class="sr"></span></button></li>'
         );
       })
