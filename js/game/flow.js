@@ -14,9 +14,9 @@ if (window.IntersectionObserver)
     },
     { threshold: 0.5 },
   ).observe(scr);
-// the overlays rest after a minute without a tap or key: the attract run, the game-over scene
-// and the overlay's Rudi keep their last picture instead of drawing on for a screen nobody
-// watches. The next input brings them back where they stopped
+// the overlays rest after a minute without a tap or key: the attract run fades back to the start
+// position and waits there, the game-over scene and the overlay's Rudi keep their last picture
+// instead of drawing on for a screen nobody watches. The next input brings them back
 const REST = 60000;
 let actT = performance.now();
 const resting = () => performance.now() - actT > REST,
@@ -26,7 +26,8 @@ for (const ev of ['pointerdown', 'keydown'])
 /* attract mode: behind the start screen Rudi runs through Kreuzberg by himself. Runs at ~30 fps,
    only while the start screen is visible, never in the calm picture; silent, no missions. */
 let draf = 0,
-  dlast = 0;
+  dlast = 0,
+  fadeC = null;
 const demoOK = () =>
   st === 'start' &&
   !ov.hidden &&
@@ -45,7 +46,29 @@ function demoStop() {
   if (!demo) return;
   demo = false;
   cancelAnimationFrame(draf);
+  fadeEnd();
   reset();
+}
+// at rest the attract run goes back to the start position: its last frame lies on top as a copy
+// and fades out (composited, no frames drawn) over the start picture below, which then waits
+function demoRest() {
+  draf = 0;
+  fadeEnd();
+  const f = (fadeC = document.createElement('canvas'));
+  f.width = cv.width;
+  f.height = cv.height;
+  f.setAttribute('aria-hidden', 'true');
+  f.style.pointerEvents = 'none';
+  f.getContext('2d').drawImage(cv, 0, 0);
+  cv.after(f);
+  reset();
+  mkWalkers();
+  draw();
+  f.animate({ opacity: [1, 0] }, { duration: 900, easing: 'ease-in-out' }).onfinish = fadeEnd;
+}
+function fadeEnd() {
+  if (fadeC) fadeC.remove();
+  fadeC = null;
 }
 // jumps shortly before each obstacle and holds the jump for wide or tall ones
 function demoBot() {
@@ -61,6 +84,7 @@ function handover() {
   const d = dist;
   demo = false;
   cancelAnimationFrame(draf);
+  fadeEnd();
   dOff += d;
   dist = 0;
   nextObs = Math.max(nextObs - d, 170);
@@ -92,8 +116,8 @@ function autoBot() {
 }
 function demoLoop(ts) {
   if (!demoOK()) return demoStop();
-  // at rest the run halts as it is (demo stays on, the world is kept), see the timer below
-  if (resting()) return (draf = 0);
+  // at rest the run fades back to the start position (demo stays on), see the timer below
+  if (resting()) return demoRest();
   draf = requestAnimationFrame(demoLoop);
   if (ts - dlast < 31) return;
   const dt = Math.min(0.034, (ts - dlast) / 1000);
@@ -124,7 +148,7 @@ setInterval(() => {
   hero();
   if (st === 'start') {
     if (demo) {
-      // back from rest: the attract run goes on where it halted
+      // back from rest: the attract run starts again from the start position
       if (!draf) {
         dlast = performance.now();
         draf = requestAnimationFrame(demoLoop);

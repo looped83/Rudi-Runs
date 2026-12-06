@@ -127,6 +127,19 @@ async function run(label, options) {
       (await page.evaluate(() => MK.every((k) => misShort(k)[1] && misShort(k)[2]))),
     'three mission cards with pictures, a short form for every mission',
   );
+  // after a minute without input the attract run fades back to the start position and waits
+  {
+    const ran = await page.evaluate(() => demo && dist > 0);
+    await page.evaluate(() => (actT = performance.now() - REST - 1));
+    await page.waitForTimeout(300);
+    const fading = await page.evaluate(() => !!fadeC && dist === 0 && !draf);
+    await page.waitForTimeout(1100);
+    check(
+      ran && fading && (await page.evaluate(() => !fadeC && demo && dist === 0)),
+      'resting attract run fades back to the start position and waits there',
+    );
+    await page.evaluate(() => stir());
+  }
   check(
     (await page.textContent('#lbMeB')) === '0' && (await page.isVisible('#ovS')) === !mobile,
     'own record above the Top 10; record and treats on the start screen only without touch',

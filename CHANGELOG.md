@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.15.1] – 2026-12-06
+
+### Changed
+
+- The attract run behind the start screen no longer halts mid-run after a minute without a tap or key: it fades softly back to the start position (Rudi at the beginning of Kreuzberg) and waits there. The next tap or key lets it run again from there; a tap still starts the round at once. The fade runs on the compositor (an opacity animation of a copy of the last frame), no extra frames are drawn
+
 ## [1.15.0] – 2026-12-06
 
 ### Added
