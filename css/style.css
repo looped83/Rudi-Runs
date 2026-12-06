@@ -502,10 +502,31 @@ main {
 .screen:not([data-st='start']) .tag {
   display: none;
 }
+/* lines of text over the game: in the pause and after the round on their own dark glass, so
+   they read over any scene (light text on --glass2 keeps 8:1 even over white) */
+.ov #ovP,
+.ov #ovR {
+  padding: 4px 12px;
+  background: var(--glass2);
+  border-radius: 8px;
+  text-shadow: none;
+}
+/* the start screen's hint below the button: no box, a dark pixel outline around each letter
+   instead, with a soft dark halo, so the scene right behind never touches the letters */
 .screen[data-st='start'] #ovP {
   order: 10;
+  padding: 0;
   font-size: 14px;
-  color: var(--mut);
+  font-weight: 600;
+  color: var(--ink);
+  background: none;
+  text-shadow:
+    -1px -1px 0 var(--panel),
+    1px -1px 0 var(--panel),
+    -1px 1px 0 var(--panel),
+    1px 1px 0 var(--panel),
+    0 0 6px var(--panel),
+    0 0 12px var(--panel);
 }
 .stats {
   display: flex;
@@ -1860,6 +1881,50 @@ button.lnk {
 }
 button.lnk:active {
   transform: none;
+}
+/* the start button and, in the pause, "Runde beenden" below it: the same shape (rounded, pixel
+   font, edge below), but secondary: outlined on dark glass, smaller, no pulse. Held, it fills
+   from the left until the round ends */
+.ov .acts {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+.ov #ovE {
+  pointer-events: auto;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 44px;
+  padding: 0 16px;
+  font:
+    400 10px/1 'Press Start 2P',
+    monospace;
+  color: var(--win);
+  background: var(--glass2);
+  border: 2px solid rgba(255, 210, 122, 0.4);
+  border-radius: 10px;
+  box-shadow: 0 3px 0 rgba(165, 82, 15, 0.5);
+  -webkit-touch-callout: none;
+}
+.ov #ovE:active {
+  box-shadow: 0 1px 0 rgba(165, 82, 15, 0.5);
+}
+.ov #ovE::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(255, 210, 122, 0.3);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.ov #ovE.hold::before {
+  transform: scaleX(1);
+  transition: transform 0.9s linear;
+}
+.screen:not([data-st='pause']) #ovE {
+  display: none;
 }
 #lbM {
   margin: 8px 0 0;

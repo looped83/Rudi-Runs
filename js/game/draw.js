@@ -210,7 +210,7 @@ function drawItem(b) {
   if (b.k === 'ball') {
     const bb = Math.abs(Math.sin(t * 6 + b.x * 0.05)),
       sq = bb < 0.18 ? 1 : 0,
-      Yb = Y - Math.round(bb * 10) / 2;
+      Yb = Y - Math.round(bb * (b.think ? 3 : 10)) / 2;
     drawHD(
       hd('ball' + sq, 11, 10, 2, 2, ['#d8ec3a', '#f5ffd0', '#a8bc20'], (g) => {
         if (sq) V.el(g, 3.5, 3.4, 3.9, 2.3, '#d8ec3a');

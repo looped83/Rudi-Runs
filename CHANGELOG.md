@@ -3,6 +3,26 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.14.0] – 2026-12-06
+
+### Added
+
+- Pause: "Runde beenden" (end round), a secondary button below "Weiterspielen": the same shape, but with a faint gold outline on dark glass, smaller and without the pulse. It ends the round only when held for a moment, filling from the left, so a stray tap never does; a short tap says "Halte „Runde beenden“ gedrückt." in the line under the title. The round counts like any other: points, treats, missions and the Top 10. The game-over screen then says "Runde beendet" and Rudi sits instead of lying dazed. Enter or Space held on the focused button works too
+
+### Changed
+
+- Mission rewards rise with the goal: Level 7 (East Side Gallery) now gives 75 treats instead of 50, Level 10 (Ku'damm) 150 instead of 50, 30 treats in a round 75 instead of 50
+- Mission cards are shown from easy to hard: by reward, then by kind and goal, so Level 6 comes before Level 7
+- Mission cards on the start screen: "Bisher 3/5" (so far) instead of "Best 3/5"; score goals show only the points so far ("Bisher 1.500"), as the goal is already in big type, so the line fits on narrow phones
+- Better contrast: the hint under the start button gets a dark outline around each letter and a soft dark halo, the line under the pause title lies on dark glass; both in lighter text, readable over any scene
+
+- Rudi's thought bubble is easier to see: a cloud with a dark rim instead of a small pale oval, higher above his head, with two small puffs that rise first and a short pop when the cloud appears. The wish sits inside the cloud; heart and magnet no longer wear the glass bubble of the power-ups, the bone is golden and the ball bounces only a little, so nothing pokes out
+- Snowmen and the fox no longer look like something to jump: they stand on the pavement with the passers-by, move with them (slower than the street) and get the same darker shade, without a shadow on the road
+
+### Internal
+
+- Snowmen and fox are drawn once into small canvases and reused instead of being drawn from rectangles every frame
+
 ## [1.13.1] – 2026-12-06
 
 ### Changed

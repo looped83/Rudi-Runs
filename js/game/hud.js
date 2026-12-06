@@ -4,14 +4,14 @@
 /* ---------- missions & outfits ---------- */
 const MS = {
   t15: ['Sammle 15 Leckerlis in einer Runde', 'treats', 15],
-  t30: ['Sammle 30 Leckerlis in einer Runde', 'treats', 30],
+  t30: ['Sammle 30 Leckerlis in einer Runde', 'treats', 30, 75],
   sc5: ['Spring über 5 E-Scooter', 'scooter', 5],
   z1: ['Lauf bis zum Spreeufer', 'zone', 1],
   z2: ['Lauf bis zum Tempelhofer Feld', 'zone', 2],
   z3: ['Lauf bis zum Alexanderplatz', 'zone', 3],
   z4: ['Lauf bis zum Brandenburger Tor', 'zone', 4],
-  z6: ['Lauf bis zur East Side Gallery', 'zone', 6],
-  z9: ['Lauf bis zum Kurfürstendamm', 'zone', 9],
+  z6: ['Lauf bis zur East Side Gallery', 'zone', 6, 75],
+  z9: ['Lauf bis zum Kurfürstendamm', 'zone', 9, 150],
   nm3: ['Schaff 3 knappe Sprünge', 'near', 3],
   p2: ['Sammle 2 Power-ups in einer Runde', 'power', 2],
   c5: ['Erreiche Combo ×5', 'combo', 5],
@@ -441,11 +441,12 @@ function misShort(id) {
   const [, k, n] = MS[id];
   return k === 'zone' && n < NZ ? ['LEVEL', String(n + 1), ZN[n].n] : ['', ...MSH[id]];
 }
-// one card: goal, label, progress v of n and reward; cls marks done (ok, new) or just in (fresh)
-function misCard(id, i, live, cls) {
+// one card: goal, label, progress v of n and reward; cls marks done (ok, new) or just in (fresh).
+// i is its place on screen, s its slot in act
+function misCard(id, i, live, cls, s = i) {
   const [txt, k, n, r0] = MS[id],
     [kick, w, lb] = misShort(id),
-    rw = r0 || 50,
+    rw = misRw(id),
     ok = !!mDone[id],
     // a zone goal's best is also the farthest run ever (bestD), so runs from before the mission
     // came up count as well; it stays below the goal (rollMissions drops goals beaten)
@@ -459,11 +460,16 @@ function misCard(id, i, live, cls) {
       ? 'Geschafft!'
       : none
         ? '–'
-        : (!live && v ? 'Best ' : '') +
-          (k === 'score' ? fmt(v) + '/' + fmt(n) : v + lv + '/' + (n + lv));
+        : !live && v
+          ? 'Bisher ' + (k === 'score' ? fmt(v) : v + lv + '/' + (n + lv))
+          : k === 'score'
+            ? fmt(v) + '/' + fmt(n)
+            : v + lv + '/' + (n + lv);
   return (
     '<li class="' +
     cls +
+    '" data-s="' +
+    s +
     '" style="--i:' +
     i +
     '"><span class="sr">' +
@@ -494,26 +500,38 @@ function misCard(id, i, live, cls) {
 // the cards: picture, goal in big type, short label, progress and reward. Progress is the best
 // value so far on the start screen and this round's value in the pause and after the round.
 // Missions done in the round glow and get a stamp; after the round they pop in one by one
+// The cards go from easy to hard: by reward, then by kind and goal (Level 6 before Level 7)
+const misRw = (id) => MS[id][3] || 50;
+function misRank(a, b) {
+  const A = MS[a],
+    B = MS[b];
+  return misRw(a) - misRw(b) || (A[1] < B[1] ? -1 : A[1] > B[1] ? 1 : A[2] - B[2]);
+}
 function renderMis() {
   hero();
   const live = st !== 'start',
-    over = st === 'over';
-  ovM.innerHTML = act
-    .map((id, i) => misCard(id, i, live, mDone[id] ? 'ok' + (over ? ' new' : '') : ''))
+    over = st === 'over',
+    ord = [0, 1, 2].sort((a, b) => misRank(act[a], act[b]));
+  ovM.innerHTML = ord
+    .map((s, i) => {
+      const id = act[s];
+      return misCard(id, i, live, mDone[id] ? 'ok' + (over ? ' new' : '') : '', s);
+    })
     .join('');
-  ovM.querySelectorAll('canvas').forEach((c, i) => misArt(c, act[i]));
+  ovM.querySelectorAll('canvas').forEach((c, i) => misArt(c, act[ord[i]]));
 }
 // after the round, once missions are rolled (flow.js): a card done turns away a moment after its
 // stamp and comes back as the mission that takes its place. Driven by the CSS animation's end,
 // so a card hidden behind the name prompt waits until it shows
 function misFlip() {
   for (const li of ovM.querySelectorAll('li.ok')) {
-    const i = +li.style.getPropertyValue('--i');
+    const i = +li.style.getPropertyValue('--i'),
+      s = +li.dataset.s;
     li.classList.add('flip');
     li.addEventListener('animationend', (e) => {
       if (e.target !== li || !/^misOut/.test(e.animationName) || !li.isConnected) return;
-      li.insertAdjacentHTML('afterend', misCard(act[i], i, false, 'fresh'));
-      misArt(li.nextSibling.querySelector('canvas'), act[i]);
+      li.insertAdjacentHTML('afterend', misCard(act[s], i, false, 'fresh', s));
+      misArt(li.nextSibling.querySelector('canvas'), act[s]);
       li.remove();
     });
   }

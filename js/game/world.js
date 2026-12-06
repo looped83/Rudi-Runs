@@ -201,19 +201,67 @@ function updWorld(dt) {
     if (gpig.x < -60 || gpig.fly > 2.5) gpig = null;
   }
 }
+// snowmen and the fox are scenery: they stand on the pavement with the passers-by, move with
+// them (parallax 0.6) and get the same dark wash, so nobody takes them for something to jump
 let decos = [],
   nextDeco = 600,
   fox = null;
+const DECO_C = ['#d8343a', '#2f8f7a', '#5fd3ff', '#ffd25f'],
+  DECO_SP = {};
+// a sprite is drawn once into its own canvas (2 device pixels per game pixel) and kept
+function decoSprite(key, lw, lh, ax, ay, fn) {
+  let c = DECO_SP[key];
+  if (c) return c;
+  c = DECO_SP[key] = document.createElement('canvas');
+  c.width = lw * 2;
+  c.height = lh * 2;
+  Object.assign(c, { lw, lh, ax, ay });
+  const g = c.getContext('2d');
+  g.scale(2, 2);
+  onCanvas(g, null, () => fn(ax, ay));
+  return c;
+}
+function snowmanSp(X, Y, c) {
+  spr(X, Y, [
+    [1, -6, 8, 6, '#eef2ff'],
+    [2, -10.5, 6, 5, '#eef2ff'],
+    [3, -14, 4, 4, '#eef2ff'],
+  ]);
+  rect(X + 4, Y - 12.5, 0.5, 0.5, '#111');
+  rect(X + 5.5, Y - 12.5, 0.5, 0.5, '#111');
+  rect(X + 6.5, Y - 11.5, 2, 0.5, '#f07f1d');
+  rect(X + 6.5, Y - 11, 1, 0.5, '#d86010');
+  rect(X + 2.5, Y - 10, 5, 1, c);
+  rect(X + 6, Y - 10, 1, 3, c);
+  rect(X + 3, Y - 15, 4, 1.5, '#14163a');
+  rect(X + 2.5, Y - 14, 5, 0.5, '#14163a');
+  rect(X + 4.5, Y - 8.5, 0.5, 0.5, '#111');
+  rect(X + 4.5, Y - 7, 0.5, 0.5, '#111');
+  rect(X + 4.5, Y - 4.5, 0.5, 0.5, '#111');
+  rect(X - 1, Y - 9, 2, 0.5, '#5a3a2a');
+  rect(X + 9, Y - 9.5, 2, 0.5, '#5a3a2a');
+  rect(X + 10.5, Y - 10.5, 0.5, 1, '#5a3a2a');
+}
+function foxSp(X, Y, f) {
+  spr(X, Y, [
+    [1, -4, 6, 2.5, '#d86a2a'],
+    [-1.5, -5, 3, 2.5, '#d86a2a'],
+    [6.5, -4.5, 4, 1.5, '#d86a2a'],
+  ]);
+  rect(X - 2.5, Y - 4, 1, 0.5, '#111');
+  rect(X - 1, Y - 6, 0.5, 1, '#d86a2a');
+  rect(X + 0.5, Y - 6, 0.5, 1, '#d86a2a');
+  rect(X + 9.5, Y - 4.5, 1, 1.5, '#f4f0e8');
+  rect(X - 1, Y - 3, 1.5, 0.5, '#f4f0e8');
+  rect(X + 1.5 + (f ? 0.5 : 0), Y - 1.5, 0.5, 1.5, '#3a2010');
+  rect(X + 5.5 - (f ? 0.5 : 0), Y - 1.5, 0.5, 1.5, '#3a2010');
+}
 function updDecos(dt) {
   if (dist > nextDeco) {
     nextDeco = dist + 500 + rnd() * 900;
-    decos.push({
-      x: W + 20,
-      k: 'snowman',
-      c: ['#d8343a', '#2f8f7a', '#5fd3ff', '#ffd25f'][(rnd() * 4) | 0],
-    });
+    decos.push({ x: W + 20, c: (rnd() * DECO_C.length) | 0 });
   }
-  for (const d of decos) d.x -= spd * dt;
+  for (const d of decos) d.x -= spd * 0.6 * dt;
   prune(decos, (d) => d.x > -30);
   if (!fox && [1, 2, 7].includes(zIdx % NZ) && rnd() < dt * 0.04)
     fox = { x: W + 20, v: 30 + rnd() * 20 };
@@ -223,49 +271,21 @@ function updDecos(dt) {
   }
 }
 function drawDecos() {
-  for (const d of decos) {
-    const X = hp(d.x),
-      Y = G - 1.5;
-    x.globalAlpha = 0.95;
-    spr(X, Y, [
-      [1, -6, 8, 6, '#eef2ff'],
-      [2, -10.5, 6, 5, '#eef2ff'],
-      [3, -14, 4, 4, '#eef2ff'],
-    ]);
-    rect(X + 4, Y - 12.5, 0.5, 0.5, '#111');
-    rect(X + 5.5, Y - 12.5, 0.5, 0.5, '#111');
-    rect(X + 6.5, Y - 11.5, 2, 0.5, '#f07f1d');
-    rect(X + 6.5, Y - 11, 1, 0.5, '#d86010');
-    rect(X + 2.5, Y - 10, 5, 1, d.c);
-    rect(X + 6, Y - 10, 1, 3, d.c);
-    rect(X + 3, Y - 15, 4, 1.5, '#14163a');
-    rect(X + 2.5, Y - 14, 5, 0.5, '#14163a');
-    rect(X + 4.5, Y - 8.5, 0.5, 0.5, '#111');
-    rect(X + 4.5, Y - 7, 0.5, 0.5, '#111');
-    rect(X + 4.5, Y - 4.5, 0.5, 0.5, '#111');
-    rect(X - 1, Y - 9, 2, 0.5, '#5a3a2a');
-    rect(X + 9, Y - 9.5, 2, 0.5, '#5a3a2a');
-    rect(X + 10.5, Y - 10.5, 0.5, 1, '#5a3a2a');
-    x.globalAlpha = 1;
-  }
+  for (const d of decos)
+    litDraw(
+      decoSprite('sm' + d.c, 16, 20, 3, 18, (X, Y) => snowmanSp(X, Y, DECO_C[d.c])),
+      hp(d.x),
+      G - 3,
+      1,
+    );
   if (fox) {
-    const X = hp(fox.x),
-      Y = G - 4,
-      f = ((t * 10) | 0) % 2;
-    x.globalAlpha = 0.85;
-    spr(X, Y, [
-      [1, -4, 6, 2.5, '#d86a2a'],
-      [-1.5, -5, 3, 2.5, '#d86a2a'],
-      [6.5, -4.5, 4, 1.5, '#d86a2a'],
-    ]);
-    rect(X - 2.5, Y - 4, 1, 0.5, '#111');
-    rect(X - 1, Y - 6, 0.5, 1, '#d86a2a');
-    rect(X + 0.5, Y - 6, 0.5, 1, '#d86a2a');
-    rect(X + 9.5, Y - 4.5, 1, 1.5, '#f4f0e8');
-    rect(X - 1, Y - 3, 1.5, 0.5, '#f4f0e8');
-    rect(X + 1.5 + (f ? 0.5 : 0), Y - 1.5, 0.5, 1.5, '#3a2010');
-    rect(X + 5.5 - (f ? 0.5 : 0), Y - 1.5, 0.5, 1.5, '#3a2010');
-    x.globalAlpha = 1;
+    const f = ((t * 10) | 0) % 2;
+    litDraw(
+      decoSprite('fox' + f, 16, 10, 4, 8, (X, Y) => foxSp(X, Y, f)),
+      hp(fox.x),
+      G - 3,
+      1,
+    );
   }
 }
 function drawGPig() {
