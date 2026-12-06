@@ -16,7 +16,8 @@ const fmtCode = (c) => 'RUDI-' + c.slice(0, 4) + '-' + c.slice(4);
 const svM = $('svM');
 $('svC').textContent = fmtCode(saveCode);
 
-const saveData = () => JSON.stringify({ v: 1, bank, best, bestD, fit, mis: act, mb: mBest, nick });
+const saveData = () =>
+  JSON.stringify({ v: 1, bank, best, bestD, fit, mis: act, mb: mBest, mg: mGot, nick });
 let saveT = 0;
 // called after every change worth keeping; sends at most once per change, a moment later
 function cloudSave(wait = 1500) {
@@ -71,6 +72,8 @@ $('svF').addEventListener('submit', async (e) => {
   if (typeof d.fit === 'string') store.set('rudiFit', d.fit);
   if (Array.isArray(d.mis)) store.set('rudiMis', d.mis);
   if (d.mb && typeof d.mb === 'object' && !Array.isArray(d.mb)) store.set('rudiMisB', d.mb);
+  // badges from both devices
+  if (Array.isArray(d.mg)) store.set('rudiMisG', misGot([...mGot, ...d.mg]));
   if (typeof d.nick === 'string' && d.nick) store.set('rudiNick', cleanNick(d.nick));
   store.set('rudiPid', d.pid);
   store.set('rudiCode', c);
@@ -102,6 +105,7 @@ $('prD').addEventListener('click', async () => {
     'FitSeen',
     'Mis',
     'MisB',
+    'MisG',
     'Nick',
     'Pid',
     'Code',

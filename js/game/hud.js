@@ -61,6 +61,10 @@ if (!Array.isArray(act) || act.length !== 3 || act.some((k) => !MS[k])) act = ['
 // best value of each active mission over the rounds it was active (js/game/flow.js, misBest)
 let mBest = store.get('rudiMisB', {});
 if (!mBest || typeof mBest !== 'object' || Array.isArray(mBest)) mBest = {};
+// every mission done so far (badges in the menu); all of them unlock the medal
+const misGot = (a) => [...new Set(Array.isArray(a) ? a : [])].filter((k) => MS[k]);
+let mGot = misGot(store.get('rudiMisG', []));
+const misAll = () => mGot.length === MK.length;
 const FITS = [
   ['none', 'Ohne', 0],
   ['muetze', 'Mütze', 100],
@@ -72,8 +76,11 @@ const FITS = [
   ['kopfhoerer', 'Kopfhörer', 2500],
   ['partyhut', 'Partyhut', 4000],
   ['schein', 'Heiligenschein', 7000],
+  // not for sale: every mission done (price -1)
+  ['medaille', 'Medaille', -1],
 ];
-if (!FITS.some((f) => f[0] === fit && bank >= f[2])) fit = 'none';
+const fitOk = (f) => (f[2] < 0 ? misAll() : bank >= f[2]);
+if (!FITS.some((f) => f[0] === fit && fitOk(f))) fit = 'none';
 const FART = {
   muetze: 'zur Mütze',
   schal: 'zum Schal',
@@ -95,7 +102,7 @@ function fitThumb(c, f) {
   fit = of;
 }
 // outfits unlocked that the player has seen in the menu; one more shows a dot on the burger
-const fitsOpen = () => FITS.filter((f) => bank >= f[2]).length;
+const fitsOpen = () => FITS.filter(fitOk).length;
 let fitSeen = +store.get('rudiFitSeen', -1),
   pgI = -2;
 if (fitSeen < 0) store.set('rudiFitSeen', (fitSeen = fitsOpen()));
@@ -111,7 +118,10 @@ function fitsShown() {
   store.set('rudiFitSeen', (fitSeen = fitsOpen()));
   fitDot();
   const el = $('fits');
-  el.scrollLeft = el.children[fitSeen - 1].offsetLeft - el.firstChild.offsetLeft;
+  let i = FITS.length - 1;
+  while (!fitOk(FITS[i])) i--;
+  el.scrollLeft = el.children[i].offsetLeft - el.firstChild.offsetLeft;
+  renderBadges();
 }
 // a treat on a 44 × 44 canvas
 function treatIcon(c) {
@@ -141,13 +151,17 @@ function renderFits() {
   }
   FITS.forEach(([id, , c], i) => {
     const b = el.children[i],
-      lk = bank < c;
+      lk = !fitOk(FITS[i]);
     b.disabled = lk;
     b.setAttribute('aria-pressed', fit === id);
-    // locked: a lock and the price; unlocked: what a tap does
+    // locked: a lock and the price (the medal: missions done); unlocked: what a tap does
     if (lk)
       b.lastChild.innerHTML =
-        FLOCK + fmt(c) + '<span class="sr"> Leckerlis, noch nicht freigeschaltet</span>';
+        FLOCK +
+        (c < 0
+          ? mGot.length + '/' + MK.length + '<span class="sr"> Missionen geschafft'
+          : fmt(c) + '<span class="sr"> Leckerlis') +
+        ', noch nicht freigeschaltet</span>';
     else b.lastChild.textContent = fit === id ? 'Angezogen' : 'Anziehen';
   });
   $('bankN').textContent = fmt(bank);
@@ -165,7 +179,7 @@ function renderFits() {
   // the same words in the menu and on the start screen
   const nx =
     ni < 0
-      ? 'Alle Outfits freigeschaltet'
+      ? 'Alle Outfits gekauft'
       : 'Noch ' + fmt(FITS[ni][2] - bank) + ' Leckerlis bis ' + FART[FITS[ni][0]];
   $('pgT').textContent = nx;
   $('stK').textContent = fmt(bank);
@@ -449,8 +463,9 @@ function misCard(id, i, live, cls, s = i) {
     rw = misRw(id),
     ok = !!mDone[id],
     // a zone goal's best is also the farthest run ever (bestD), so runs from before the mission
-    // came up count as well; it stays below the goal (rollMissions drops goals beaten)
-    b = Math.max(mBest[id] | 0, k === 'zone' ? Math.floor(bestD / ZLEN) : 0),
+    // came up count as well; a goal the record already beat (it still comes up until done once,
+    // rollMissions) counts its rounds only
+    b = Math.max(mBest[id] | 0, k === 'zone' && !misBeaten(id) ? Math.floor(bestD / ZLEN) : 0),
     v = ok ? n : Math.min(n, (live ? R[k] : b) | 0),
     // zones reached count in levels too (Kreuzberg is level 1); the lap in zones (z10)
     lv = (k === 'zone' || k === 'clean') && n < NZ ? 1 : 0,
@@ -519,6 +534,7 @@ function renderMis() {
     })
     .join('');
   ovM.querySelectorAll('canvas').forEach((c, i) => misArt(c, act[ord[i]]));
+  $('ovMn').textContent = mGot.length + '/' + MK.length;
 }
 // after the round, once missions are rolled (flow.js): a card done turns away a moment after its
 // stamp and comes back as the mission that takes its place. Driven by the CSS animation's end,
@@ -546,7 +562,64 @@ function misBest() {
   }
   for (const id in mBest) if (!act.includes(id)) delete mBest[id];
   store.set('rudiMisB', mBest);
+  mGot = misGot([...mGot, ...Object.keys(mDone)]);
+  store.set('rudiMisG', mGot);
 }
+/* ---------- badges in the menu: every mission, done ones in colour with a stamp ---------- */
+// built when the menu first opens (30 small pictures), then only their state changes
+const bdg = $('msL'),
+  bdgI = $('msI');
+let bdgSel = '';
+function bdgText(id) {
+  return (
+    MS[id][0] +
+    ' · ' +
+    (mGot.includes(id) ? 'Geschafft' : act.includes(id) ? 'Gerade aktiv' : 'Noch offen')
+  );
+}
+function renderBadges() {
+  if (!bdg.firstChild) {
+    const ids = MK.slice().sort(misRank);
+    bdg.innerHTML = ids
+      .map((id) => {
+        const [kick, w] = misShort(id);
+        return (
+          '<li><button type="button" data-m="' +
+          id +
+          '"><canvas width="88" height="88" aria-hidden="true"></canvas><b aria-hidden="true">' +
+          (kick ? 'LV ' : '') +
+          w +
+          '</b><span class="sr"></span></button></li>'
+        );
+      })
+      .join('');
+    bdg.querySelectorAll('canvas').forEach((c, i) => misArt(c, ids[i]));
+    fitThumb($('msC'), 'medaille');
+  }
+  for (const b of bdg.querySelectorAll('button')) {
+    const id = b.dataset.m,
+      ok = mGot.includes(id);
+    b.className = (ok ? 'ok' : act.includes(id) ? 'on' : '') + (id === bdgSel ? ' sel' : '');
+    b.lastChild.textContent = bdgText(id);
+    if (ok && !b.querySelector('.stamp')) b.insertAdjacentHTML('beforeend', MSTAMP);
+  }
+  const n = mGot.length,
+    left = MK.length - n;
+  $('msN').textContent = n + '/' + MK.length;
+  $('msB').style.width = (n / MK.length) * 100 + '%';
+  $('msT').textContent = left
+    ? 'Noch ' + left + (left === 1 ? ' Mission' : ' Missionen') + ' bis zur Medaille'
+    : 'Alle Missionen geschafft, die Medaille ist frei';
+  if (!bdgSel) bdgI.textContent = 'Geschaffte Missionen leuchten. Tipp eins an für Details.';
+}
+// a tap shows the whole mission and its state below the badges
+bdg.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  bdgSel = b.dataset.m;
+  bdgI.textContent = bdgText(bdgSel);
+  for (const o of bdg.querySelectorAll('button')) o.classList.toggle('sel', o === b);
+});
 /* ---------- progress to the next zone ---------- */
 const zp = $('zp'),
   zpB = $('zpB');

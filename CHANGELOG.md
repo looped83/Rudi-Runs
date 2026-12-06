@@ -3,6 +3,23 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.15.0] – 2026-12-06
+
+### Added
+
+- Missions done are kept: a new menu section "Missionen" shows every mission as a badge, from easy to hard. Done ones glow in gold with a stamp, the three active ones are framed, the rest are grey with their goal still readable. A tap names the mission and its state below ("Geschafft", "Gerade aktiv", "Noch offen"). Above the badges: the count ("11/28"), a bar and "Noch 17 Missionen bis zur Medaille" (missions to go until the medal)
+- The count of missions done next to "Missionen" on the start, pause and game-over screens
+- New outfit "Medaille" (medal), not for sale: a gold medal on a red and white ribbon, unlocked once every mission is done. Locked, it shows the missions done ("11/28") instead of a price
+- Missions done are part of the progress backup and are merged when a save code is restored
+
+### Changed
+
+- Missions never done come first when a new one is drawn, including zone and score goals the record already beat, so every badge stays within reach. Only once all are done do goals beaten give way, as before
+- Outfits on desktops: six per row (the medal makes eleven)
+- The outfit progress says "Alle Outfits gekauft" (all outfits bought) once every outfit for sale is unlocked
+
+Missions done before this version are not counted: the badges start at 0.
+
 ## [1.14.0] – 2026-12-06
 
 ### Added

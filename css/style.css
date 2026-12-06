@@ -604,6 +604,13 @@ main {
     400 10px/1 'Press Start 2P',
     monospace;
 }
+/* missions done so far: 12/30 */
+.ov .mh small {
+  font:
+    400 8px/1 'Press Start 2P',
+    monospace;
+  color: var(--win);
+}
 .ov ul {
   list-style: none;
   margin: 0 auto;
@@ -1129,6 +1136,95 @@ button.fc:disabled {
   display: grid;
   gap: 8px;
 }
+/* missions in the menu: the count beside the title, then every mission as a badge (done ones in
+   colour with a stamp, the three active ones framed, the rest grey); a tap names it below */
+.sh .cnt {
+  font:
+    400 14px/1 'Press Start 2P',
+    monospace;
+  color: var(--win);
+}
+.bdg {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 6px;
+}
+/* tablets: 4 rows of 7, desktops: 2 rows of 14 */
+@media (min-width: 601px) {
+  .bdg {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) {
+  .bdg {
+    grid-template-columns: repeat(14, minmax(0, 1fr));
+  }
+}
+.bdg button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 0;
+  padding: 6px 2px;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--dis);
+  border: 2px dashed var(--line2);
+  box-shadow: none;
+  touch-action: manipulation;
+}
+.bdg canvas {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+.bdg b {
+  font:
+    400 8px/1 'Press Start 2P',
+    monospace;
+  white-space: nowrap;
+}
+.bdg button.on {
+  border-style: solid;
+  color: var(--mut2);
+}
+.bdg button.on canvas {
+  opacity: 0.6;
+}
+.bdg button.ok {
+  background: var(--panel);
+  border-style: solid;
+  border-color: var(--win);
+  color: var(--win);
+}
+.bdg button.ok canvas {
+  filter: none;
+  opacity: 1;
+}
+.bdg .stamp {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 12px;
+  height: 12px;
+}
+.bdg button.sel {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.bdi {
+  margin: 10px 0 0;
+  min-height: 1.4em;
+  font-size: 13px;
+  color: var(--mut2);
+}
 /* progress bars: one look in the menu and on the start screen */
 .bar {
   height: 6px;
@@ -1156,7 +1252,8 @@ button.fc:disabled {
   }
 }
 @media (min-width: 900px) {
-  .tiles.six {
+  .tiles.six,
+  .fits {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
