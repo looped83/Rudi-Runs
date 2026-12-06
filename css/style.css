@@ -1882,8 +1882,9 @@ button.lnk {
 button.lnk:active {
   transform: none;
 }
-/* the start button and, in the pause, "Runde beenden" below it: the same button, only smaller
-   and without the pulse. Held, it fills darker from the left until the round ends */
+/* the start button and, in the pause, "Runde beenden" below it: the same shape (rounded, pixel
+   font, edge below), but secondary: outlined on dark glass, smaller, no pulse. Held, it fills
+   from the left until the round ends */
 .ov .acts {
   display: grid;
   justify-items: center;
@@ -1899,20 +1900,22 @@ button.lnk:active {
   font:
     400 10px/1 'Press Start 2P',
     monospace;
-  color: #2a1606;
+  color: var(--win);
+  background: var(--glass2);
+  border: 2px solid rgba(255, 210, 122, 0.4);
   border-radius: 10px;
-  box-shadow: 0 3px 0 #a5520f;
+  box-shadow: 0 3px 0 rgba(165, 82, 15, 0.5);
   -webkit-touch-callout: none;
 }
 .ov #ovE:active {
-  box-shadow: 0 1px 0 #a5520f;
+  box-shadow: 0 1px 0 rgba(165, 82, 15, 0.5);
 }
 .ov #ovE::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: #e8a84a;
+  background: rgba(255, 210, 122, 0.3);
   transform: scaleX(0);
   transform-origin: left;
 }

@@ -7,7 +7,7 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 
 ### Added
 
-- Pause: "Runde beenden" (end round), the same button as "Weiterspielen", only smaller and without the pulse, below it. It ends the round only when held for a moment, filling from the left, so a stray tap never does; a short tap says "Halte „Runde beenden“ gedrückt." in the line under the title. The round counts like any other: points, treats, missions and the Top 10. The game-over screen then says "Runde beendet" and Rudi sits instead of lying dazed. Enter or Space held on the focused button works too
+- Pause: "Runde beenden" (end round), a secondary button below "Weiterspielen": the same shape, but with a faint gold outline on dark glass, smaller and without the pulse. It ends the round only when held for a moment, filling from the left, so a stray tap never does; a short tap says "Halte „Runde beenden“ gedrückt." in the line under the title. The round counts like any other: points, treats, missions and the Top 10. The game-over screen then says "Runde beendet" and Rudi sits instead of lying dazed. Enter or Space held on the focused button works too
 
 ### Changed
 
