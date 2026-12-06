@@ -3,6 +3,13 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.16.2] – 2026-12-06
+
+### Fixed
+
+- "Dein Rekord" above the Top 5 sits in the middle of its box instead of too high
+- The page can no longer be zoomed by pinching or double-tapping, on phones and in the home-screen app
+
 ## [1.16.1] – 2026-12-06
 
 ### Changed
