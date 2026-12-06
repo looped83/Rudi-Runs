@@ -66,6 +66,41 @@ document.querySelector('.hb').addEventListener('pointerdown', (e) => e.stopPropa
 // start button: same as tapping the screen, but reachable by keyboard and screen readers
 ovC.addEventListener('pointerdown', (e) => e.stopPropagation());
 ovC.addEventListener('click', press);
+// "Runde beenden" in the pause ends the round only when held a moment, so a stray tap never
+// does; a short press says how. Enter or Space held on the focused button works the same
+const ovE = $('ovE'),
+  ovEL = ovE.textContent;
+let endT = 0,
+  endH = 0;
+function endGo() {
+  clearTimeout(endT);
+  ovE.classList.add('hold');
+  endT = setTimeout(() => {
+    ovE.classList.remove('hold');
+    quit();
+  }, 900);
+}
+function endStop() {
+  if (!ovE.classList.contains('hold')) return;
+  clearTimeout(endT);
+  ovE.classList.remove('hold');
+  ovE.textContent = 'Zum Beenden gedrückt halten';
+  clearTimeout(endH);
+  endH = setTimeout(() => (ovE.textContent = ovEL), 2200);
+}
+ovE.addEventListener('pointerdown', (e) => {
+  e.stopPropagation();
+  endGo();
+});
+for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) ovE.addEventListener(ev, endStop);
+for (const ev of ['keydown', 'keyup'])
+  ovE.addEventListener(ev, (e) => {
+    if (e.code !== 'Enter' && e.code !== 'Space') return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (ev === 'keyup') endStop();
+    else if (!e.repeat) endGo();
+  });
 const tMenu = $('tMenu'),
   isMo = () => document.body.classList.contains('mo');
 const menuEl = $('menu'),

@@ -180,6 +180,13 @@ async function run(label, options) {
 
   await page.click('#tP');
   check((await state()) === 'pause', 'pause icon pauses');
+  // "Runde beenden" shows in the pause only; a short tap says to hold it, the round goes on
+  await page.click('#ovE');
+  await page.waitForTimeout(150);
+  check(
+    (await state()) === 'pause' && /halten/.test(await page.textContent('#ovE')),
+    'a short tap on "Runde beenden" only says to hold it',
+  );
   // touch: sound and music live in the burger menu's bar, left of the close button
   if (mobile) {
     check(
@@ -422,6 +429,21 @@ async function offline() {
   check(
     (await page.evaluate(() => document.getElementById('screen').dataset.st)) === 'run',
     'round starts offline',
+  );
+  // held a moment in the pause, "Runde beenden" ends the round like any other (no record here,
+  // so the title says it was ended)
+  await page.evaluate(() => (best = 1e9));
+  await page.keyboard.press('KeyP');
+  await page.waitForTimeout(400);
+  await page.hover('#ovE');
+  await page.mouse.down();
+  await page.waitForTimeout(1200);
+  await page.mouse.up();
+  check(
+    (await page.evaluate(() => document.getElementById('screen').dataset.st)) === 'over' &&
+      (await page.textContent('#ovT')) === 'Runde beendet' &&
+      !(await page.isVisible('#ovE')),
+    'holding "Runde beenden" in the pause ends the round',
   );
   check(errors.length === 0, `no JavaScript errors ${errors.join(' | ')}`);
   await browser.close();

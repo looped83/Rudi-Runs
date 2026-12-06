@@ -1861,6 +1861,33 @@ button.lnk {
 button.lnk:active {
   transform: none;
 }
+/* "Runde beenden": only in the pause; held, it fills from the left until the round ends */
+#ovE {
+  pointer-events: auto;
+  justify-self: center;
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#ovE::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--mut2);
+  opacity: 0.3;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+#ovE.hold::before {
+  transform: scaleX(1);
+  transition: transform 0.9s linear;
+}
+.screen:not([data-st='pause']) #ovE {
+  display: none;
+}
 #lbM {
   margin: 8px 0 0;
   font-size: 14px;

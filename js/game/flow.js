@@ -245,7 +245,9 @@ function over() {
       c: i % 2 ? '#ffd27a' : '#fff',
     });
 }
-function finish() {
+// quit: the player ended the round in the pause. It counts like any other round, without the
+// stumble and its words
+function finish(quit) {
   stir();
   ovDone();
   st = scr.dataset.st = 'over';
@@ -272,12 +274,17 @@ function finish() {
   misBest();
   cloudSave();
   renderFits();
-  heroMood(rec ? 'joy' : 'daze');
+  heroMood(rec ? 'joy' : quit ? 'sit' : 'daze');
   ovT.textContent = rec
     ? 'Neuer Rekord!'
-    : ['Rudi ist gestolpert!', 'Autsch, Rudi!', "Platt wie 'ne Stulle!", "Rudi braucht 'ne Pause."][
-        (rnd() * 4) | 0
-      ];
+    : quit
+      ? 'Runde beendet'
+      : [
+          'Rudi ist gestolpert!',
+          'Autsch, Rudi!',
+          "Platt wie 'ne Stulle!",
+          "Rudi braucht 'ne Pause.",
+        ][(rnd() * 4) | 0];
   // the result in big type (a record glows)
   $('ovGS').textContent = fmt(score);
   $('ovGT').textContent = fmt(R.treats);
@@ -307,6 +314,9 @@ function pause() {
   renderMis();
   ovC.textContent = 'Weiterspielen';
   ov.hidden = false;
+}
+function quit() {
+  if (st === 'pause') finish(true);
 }
 function press() {
   audioInit();
