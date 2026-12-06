@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.16.1] – 2026-12-06
+
+### Changed
+
+- The leaderboard is a Top 5 instead of a Top 10: only the five best players are listed and only runs that reach place 5 are stored. Entries on places 6–10 stay in the database and can climb back in with their next record
+
 ## [1.16.0] – 2026-12-06
 
 ### Changed

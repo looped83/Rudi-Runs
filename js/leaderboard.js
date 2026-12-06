@@ -1,5 +1,5 @@
 /*
- * Rudi Runs – leaderboard: Supabase REST calls (read top 10, submit records via rudi_run RPC,
+ * Rudi Runs – leaderboard: Supabase REST calls (read the Top 5, submit records via rudi_run RPC,
  * rename via rudi_nick),
  * offline queue for unsent records and the name prompt in the game-over overlay.
  * The publishable key is meant to be public; the database only allows reads + the RPCs.
@@ -7,7 +7,9 @@
 /* ---------- shared leaderboard (Supabase) ---------- */
 const SB = 'https://jdjnncjrrreseqxyvyrp.supabase.co/rest/v1/',
   SBK = 'sb_publishable_q9kQ-4MEhCpaHnJZtimiZw_NQ8ZVIKu',
-  SBH = { apikey: SBK, 'Content-Type': 'application/json' };
+  SBH = { apikey: SBK, 'Content-Type': 'application/json' },
+  // places on the list; the database stores and ranks only these (supabase/schema.sql)
+  TOP = 5;
 // one call to Supabase: a GET of `path`, or a POST of `body` as JSON. Gives up after 10 s, so a
 // hanging request never blocks later ones; throws with the database's reason (e.g. "too_fast")
 async function sbFetch(path, body) {
@@ -73,7 +75,7 @@ function lbRender(rows) {
     );
     lbL.append(li);
   });
-  for (let i = rows.length; i < 10; i++) {
+  for (let i = rows.length; i < TOP; i++) {
     const li = el('li', 'free', '');
     li.append(
       el('b', '', String(i + 1)),
@@ -83,7 +85,7 @@ function lbRender(rows) {
   }
 }
 // the player's own record above the list: its place in it, the place it would reach (not sent,
-// e.g. from before the name), or how far it is to place 10
+// e.g. from before the name), or how far it is to the last place
 function lbMe() {
   const rows = lbRows || [],
     pl = lbOthers().filter((r) => (Number(r.score) | 0) > best).length + 1,
@@ -93,14 +95,14 @@ function lbMe() {
     ? 'Noch keiner – lauf los!'
     : !lbRows
       ? ''
-      : pl > 10
-        ? 'noch ' + fmt((Number(rows[9].score) | 0) - best + 1) + ' bis Platz 10'
+      : pl > TOP
+        ? 'noch ' + fmt((Number(rows[TOP - 1].score) | 0) - best + 1) + ' bis Platz ' + TOP
         : (mine ? 'Platz ' : 'reicht für Platz ') + pl;
 }
 async function lbLoad() {
   try {
     lbRows = await sbFetch(
-      'rudi_runs?select=id,nick,score,zone&order=score.desc,created_at.asc&limit=10',
+      'rudi_runs?select=id,nick,score,zone&order=score.desc,created_at.asc&limit=' + TOP,
     );
     lbAt = Date.now();
     lbRender(lbRows);
@@ -115,7 +117,7 @@ function lbFresh(age) {
   if (Date.now() - lbAt > age) lbLoad();
 }
 // every round registers its run id with the database first (rudi_start), which notes the time:
-// only rounds it knows reach the Top 10, checked against how long they ran (supabase/schema.sql).
+// only rounds it knows reach the Top 5, checked against how long they ran (supabase/schema.sql).
 // runOK: null while the call is under way, then true or false (offline, no connection)
 let runId = '',
   runOK = null;
@@ -128,10 +130,10 @@ function lbStart() {
     () => id === runId && (runOK = false),
   );
 }
-// one entry per player: only a new record can change it. Would it make the Top 10?
+// one entry per player: only a new record can change it. Would it make the Top 5?
 // (unknown list: let the database decide; `best` is still the record before the round)
 const lbFits = (sc) =>
-  sc > best && (!lbRows || lbRows.length < 10 || sc > (Number(lbRows[9].score) | 0));
+  sc > best && (!lbRows || lbRows.length < TOP || sc > (Number(lbRows[TOP - 1].score) | 0));
 // the others on the list: every entry but the player's own (found by the name it follows)
 const lbOthers = () => (lbRows || []).filter((r) => !nick || cleanNick(r.nick) !== nick);
 // a list of names: "A", "A und B", "A, B und C"
@@ -179,7 +181,7 @@ function lbDrop(run) {
   const q = lbPend().filter((p) => p.run !== run);
   store.set('rudiLbPend', q.length ? q : null);
 }
-// a new record that makes the Top 10 replaces the player's entry; sent only with a name. Below
+// a new record that makes the Top 5 replaces the player's entry; sent only with a name. Below
 // the game-over title: whom to overtake next, or why the run does not count. lbWas: the others
 // ahead of the old record, to name whom the run overtook once the database confirms it
 let lbWas = [];
@@ -189,7 +191,7 @@ function lbSubmit(sc, zone, treats) {
   lbWas = lbOthers().filter((r) => (Number(r.score) | 0) >= best);
   ovR.textContent =
     lbFits(sc) && runOK === false
-      ? 'Ohne Verbindung gestartet – zählt nicht für die Top 10'
+      ? 'Ohne Verbindung gestartet – zählt nicht für die Top 5'
       : lbGap(sc);
   lbRetry();
 }
@@ -206,7 +208,7 @@ async function lbRetry() {
       lbDrop(p.run);
       sent = true;
       lbM.textContent = '';
-      if (res && res.rank > 0) {
+      if (res && res.rank > 0 && res.rank <= TOP) {
         // the round that just ended: its place lands as a third number beside points and treats,
         // with a fanfare, a happy Rudi and whom it overtook (the overlay covers the banners);
         // runs sent later (offline, during a round) get a banner
@@ -241,7 +243,7 @@ async function lbRetry() {
   if (sent) lbLoad();
 }
 addEventListener('online', lbRetry);
-/* name prompt in game-over overlay: pend = a Top-10 run is waiting for a name */
+/* name prompt in game-over overlay: pend = a Top-5 run is waiting for a name */
 const ovR = $('ovR'),
   nf = $('nf'),
   nfI = $('nfI'),
@@ -266,7 +268,7 @@ function nfDone() {
   lbRetry();
 }
 nf.addEventListener('pointerdown', (e) => e.stopPropagation());
-// the player's entry follows the name. Asked for after the first Top-10 run, changed in the
+// the player's entry follows the name. Asked for after the first Top-5 run, changed in the
 // menu under "Spielstand"
 function setNick(v) {
   nick = svNI.value = v;
@@ -292,7 +294,7 @@ $('svN').addEventListener('submit', (e) => {
   // renames the entry at once; offline, the next run sent takes the name along
   sbFetch('rpc/rudi_nick', { p_player: PID, p_nick: v }).then(lbLoad, () => {});
   lbRetry();
-  svNM.textContent = 'Gespeichert. In der Top 10 stehst du jetzt als „' + v + '“.';
+  svNM.textContent = 'Gespeichert. In der Top 5 stehst du jetzt als „' + v + '“.';
 });
 lbS.textContent = 'lädt …';
 lbMe();

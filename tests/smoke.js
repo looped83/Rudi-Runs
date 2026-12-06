@@ -113,7 +113,7 @@ async function run(label, options) {
   const state = () => page.evaluate(() => document.getElementById('screen').dataset.st || 'start');
   const mobile = !!options.isMobile;
 
-  check((await page.locator('#lbL li').count()) === 10, 'Top 10 shows 10 rows');
+  check((await page.locator('#lbL li').count()) === 5, 'Top 5 shows 5 rows');
   check(
     await page.evaluate(() => document.fonts.check('8px "Press Start 2P"')),
     'self-hosted pixel font loaded',
@@ -129,7 +129,7 @@ async function run(label, options) {
   );
   check(
     (await page.textContent('#lbMeB')) === '0' && (await page.isVisible('#ovS')) === !mobile,
-    'own record above the Top 10; record and treats on the start screen only without touch',
+    'own record above the Top 5; record and treats on the start screen only without touch',
   );
   check(
     await page.evaluate(() => {
@@ -269,7 +269,7 @@ async function run(label, options) {
   await page.waitForTimeout(600);
   check(
     posts.length === 1 && posts[0].p_nick === 'Zoë' && /^[0-9a-f-]{36}$/.test(posts[0].p_run),
-    'Top-10 run is sent with the entered name and a run id',
+    'Top-5 run is sent with the entered name and a run id',
   );
   check(
     (calls.rudi_start || []).some((c) => c.p_run === posts[0].p_run),
@@ -281,7 +281,7 @@ async function run(label, options) {
   );
   check(
     (await page.inputValue('#svNI')) === 'Zoë' && (await page.textContent('#ovRk b')) === '#3',
-    'name in the menu under "Spielstand", the Top-10 place as a third number',
+    'name in the menu under "Spielstand", the Top-5 place as a third number',
   );
   await page.waitForTimeout(1800);
   const sv = saves[saves.length - 1];

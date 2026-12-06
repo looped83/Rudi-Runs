@@ -190,7 +190,7 @@ const SFX = {
       tone(f, 0.13, 'square', 0.1, null, AC.currentTime + i * 0.075),
     );
   },
-  // a place in the Top 10: a short fanfare, the last note held
+  // a place in the Top 5: a short fanfare, the last note held
   top() {
     [523, 659, 784, 1047].forEach((f, i) =>
       tone(f, i < 3 ? 0.09 : 0.45, 'square', 0.11, null, AC.currentTime + 0.25 + i * 0.09),
