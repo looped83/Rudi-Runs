@@ -65,7 +65,8 @@ html {
 body {
   margin: 0;
   background: radial-gradient(1100px 520px at 50% -8%, #2c2f78, transparent 70%), var(--bg);
-  touch-action: manipulation;
+  /* scrolling only: no pinch or double-tap zoom (the viewport also says user-scalable=no) */
+  touch-action: pan-x pan-y;
   color: var(--ink);
   font:
     16px/1.55 'DM Sans',
@@ -1662,7 +1663,9 @@ button.fc:disabled {
   align-items: baseline;
   gap: 4px 8px;
   margin: 12px 0 0;
-  padding: 10px 12px;
+  /* line-height 1 and less padding below (room for descenders): the text sits in the middle */
+  padding: 12px 12px 10px;
+  line-height: 1;
   border-radius: 8px;
   background: var(--panel);
   border: 1px solid var(--line2);
