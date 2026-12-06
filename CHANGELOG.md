@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.16.3] – 2026-12-06
+
+### Changed
+
+- The menu's close button shows a thin pixel X with 1-pixel lines, like the burger icon, instead of a bold one
+
 ## [1.16.2] – 2026-12-06
 
 ### Fixed
