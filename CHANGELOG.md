@@ -8,6 +8,11 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 ### Changed
 
 - Rudi's thought bubble is easier to see: a cloud with a dark rim instead of a small pale oval, higher above his head, with two small puffs that rise first and a short pop when the cloud appears. The wish sits inside the cloud; heart and magnet no longer wear the glass bubble of the power-ups, the bone is golden and the ball bounces only a little, so nothing pokes out
+- Snowmen and the fox no longer look like something to jump: they stand on the pavement with the passers-by, move with them (slower than the street) and get the same darker shade, without a shadow on the road
+
+### Internal
+
+- Snowmen and fox are drawn once into small canvases and reused instead of being drawn from rectangles every frame
 
 ## [1.13.1] – 2026-12-06
 
