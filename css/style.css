@@ -268,17 +268,19 @@ main {
 #zp i {
   position: relative;
   flex: 1;
-  height: 3px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.18);
+  height: 4px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.22) 0 4px,
+    transparent 4px 6px
+  );
 }
+/* the fill in the same blocks, uncovered from the left (clip-path: the blocks keep their size) */
 #zp u {
   display: block;
   height: 100%;
-  border-radius: 99px;
-  background: var(--win);
-  transform: scaleX(0);
-  transform-origin: left;
+  background: repeating-linear-gradient(90deg, var(--win) 0 4px, transparent 4px 6px);
+  clip-path: inset(0 100% 0 0);
 }
 #zp i::after {
   content: '';
@@ -572,10 +574,7 @@ main {
 }
 .stats i {
   display: block;
-  height: 6px;
-  border-radius: 99px;
-  background: var(--line);
-  overflow: hidden;
+  margin: 2px;
 }
 .stats u {
   display: block;
@@ -671,12 +670,9 @@ main {
   color: var(--mut);
 }
 .ov li i {
-  width: 100%;
-  height: 4px;
+  width: calc(100% - 4px);
+  height: 6px;
   margin-top: auto;
-  border-radius: 99px;
-  background: var(--line);
-  overflow: hidden;
 }
 .ov li u {
   display: block;
@@ -927,14 +923,21 @@ button:focus-visible {
   display: flex;
   gap: 8px;
 }
+/* secondary buttons in the arcade look: pixel font, square frame, a hard edge below */
 button.chip {
   min-height: 44px;
-  padding: 0 16px;
-  font-size: 14px;
+  padding: 0 14px;
+  font:
+    400 10px/1 'Press Start 2P',
+    monospace;
   background: var(--panel);
-  color: var(--ink);
+  color: var(--win);
+  border: 2px solid var(--line2);
+  border-radius: 4px;
+  box-shadow: 0 3px 0 var(--line2);
+}
+button.chip:active {
   box-shadow: none;
-  border: 1px solid var(--line2);
 }
 button.chip[aria-pressed='true'] {
   background: var(--win);
@@ -944,6 +947,7 @@ button.chip[aria-pressed='true'] {
 button.chip:disabled {
   color: var(--dis);
   border-color: var(--line);
+  box-shadow: none;
   cursor: default;
 }
 kbd {
@@ -1237,12 +1241,43 @@ button.fc:disabled {
   font-size: 13px;
   color: var(--mut2);
 }
-/* progress bars: one look in the menu and on the start screen */
-.bar {
-  height: 6px;
-  border-radius: 99px;
-  background: var(--line);
+/* progress bars in the game's pixel look, one for all (menu, start screen, game over, mission
+   cards): a dark well in a square 2 px frame, the fill with a light top and a dark bottom row,
+   cut into blocks by a fixed grid above it, so the blocks stay put while the fill grows */
+.bar,
+.stats i,
+.ov li i {
+  position: relative;
+  height: 8px;
+  background: #07081c;
+  box-shadow: 0 0 0 2px var(--line2);
   overflow: hidden;
+}
+.bar::after,
+.stats i::after,
+.ov li i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 6px, #07081c 6px 8px);
+}
+.bar i,
+.stats u,
+.ov li u {
+  box-shadow:
+    inset 0 2px rgba(255, 255, 255, 0.45),
+    inset 0 -2px rgba(0, 0, 0, 0.3);
+}
+.ov li i {
+  height: 6px;
+}
+.ov li u {
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.45),
+    inset 0 -1px rgba(0, 0, 0, 0.3);
+}
+.bar {
+  margin: 2px;
 }
 .bar i {
   display: block;
@@ -1865,12 +1900,15 @@ button.fc:disabled {
 }
 #lbL li.free .n {
   color: var(--dis);
-  font-style: italic;
 }
+/* names in pixel type, like the high-score table of an arcade machine */
 #lbL .n {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font:
+    400 10px/1.4 'Press Start 2P',
+    monospace;
 }
 #lbL .z {
   color: var(--mut);
@@ -2282,8 +2320,8 @@ button.lnk:active {
   display: inline-flex;
   margin: 0 0 8px;
   padding: 4px;
-  border: 0;
-  border-radius: 12px;
+  border: 2px solid var(--line2);
+  border-radius: 6px;
   background: var(--panel);
 }
 .seg legend {
@@ -2304,16 +2342,20 @@ button.lnk:active {
 .seg span {
   display: block;
   min-width: 84px;
-  padding: 8px 16px;
-  line-height: 28px;
-  border-radius: 8px;
+  padding: 8px 14px;
+  font:
+    400 10px/28px 'Press Start 2P',
+    monospace;
+  border-radius: 4px;
   text-align: center;
-  font-weight: 600;
   color: var(--mut2);
 }
 .seg input:checked + span {
   background: var(--win);
-  color: var(--bg);
+  color: #2a1606;
+  box-shadow:
+    inset 0 2px rgba(255, 255, 255, 0.45),
+    inset 0 -2px rgba(165, 82, 15, 0.6);
 }
 .seg input:focus-visible + span {
   outline: 3px solid var(--ink);
@@ -2349,17 +2391,19 @@ button.lnk:active {
   color: var(--win);
   letter-spacing: 1px;
 }
+/* fields like the name prompt after a round: pixel type, 16 px so iOS does not zoom in */
 .svf input {
   font:
-    16px 'DM Sans',
-    sans-serif;
+    400 16px/1 'Press Start 2P',
+    monospace;
   min-height: 44px;
   padding: 0 12px;
-  border-radius: 8px;
-  border: 1px solid var(--line2);
-  background: var(--panel);
-  color: var(--ink);
-  width: min(220px, 100%);
+  border-radius: 4px;
+  border: 2px solid var(--line2);
+  background: #07081c;
+  color: var(--win);
+  caret-color: var(--win);
+  width: min(252px, 100%);
   text-transform: uppercase;
 }
 .svf input::placeholder {
@@ -2367,8 +2411,9 @@ button.lnk:active {
   opacity: 1;
 }
 .svf input:focus-visible {
-  outline: 2px solid var(--win);
-  outline-offset: 1px;
+  outline: none;
+  border-color: var(--win);
+  box-shadow: 0 0 10px rgba(255, 210, 122, 0.4);
 }
 .svl {
   display: block;

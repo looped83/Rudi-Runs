@@ -17,6 +17,8 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 - The mission "Schaff eine ganze Runde durch Berlin" now asks for all 14 levels; anyone who has done it keeps the badge
 - Difficulty is bound to the distance run (a step every 40,000), not to the lap, so the extra levels leave the balance as it was
 - Leaderboard: entries from before this version show the level they reached on the old ten-level lap
+- Progress bars in the game's pixel look everywhere: a dark well in a square frame, a gold fill with a light top and a dark bottom row, cut into blocks (next outfit, mission cards, outfits and medal in the menu). The level line during a run is a row of pixel blocks too
+- The rest of the menu in the arcade look: buttons ("Speichern", "Kopieren", "Laden", "Meine Daten löschen") in pixel letters with a square frame and a hard edge below, the settings switches in pixel letters, the name and code fields in large pixel type, and the names in the Top 5 in pixel letters like a high-score table. Descriptions and small labels stay in DM Sans, so longer text keeps reading easily
 - Game over in the arcade look of the game: the line "Du hast … überholt!" (you overtook …) stands in pixel letters in a gold frame, glowing, with a hopping pixel arrow on each side, and lands right after the place stamp. The line "Noch … Punkte, um … zu überholen" (points needed to overtake …) gets the same pixel letters in a quiet frame. The name prompt for the Top 5 looks like a high-score entry: gold frame, pixel letters, the name field in large pixel type and "Eintragen" (enter) shaped like the start button
 
 ### Fixed

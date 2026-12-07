@@ -646,6 +646,6 @@ function zpUpd() {
   const p = Math.min(100, Math.floor(((dist - zIdx * ZLEN) / ZLEN) * 100));
   if (p === zpP) return;
   zpP = p;
-  zpB.style.transform = 'scaleX(' + p / 100 + ')';
+  zpB.style.clipPath = 'inset(0 ' + (100 - p) + '% 0 0)';
   zp.style.setProperty('--f', p / 100);
 }
