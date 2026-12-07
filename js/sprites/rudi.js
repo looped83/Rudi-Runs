@@ -463,7 +463,7 @@ RB.ay = 28;
 // pixel. ofN draws in neck space (offsets from the head centre, not turned), for what hangs
 // from the collar. o.k = collar band [x0, y0, x1, y1] and bow spot [tx, ty] as offsets from the
 // head centre. What floats free (notes, sparkles, glow) is drawn on the picture after the
-// sprite, unlit, with fxH and fxN (FITX), or before it (FITU)
+// sprite, unlit, with fxH and fxN (FITX)
 const K_SIT = [10.2, -14.4, 15.4, -11.7, 14.1, -11.1],
   K_RUN = [-5, -0.3, -0.75, 5.65, -1, 5.6];
 const OF = {
@@ -621,8 +621,9 @@ function fxH(dx, dy, w, h, c) {
 }
 // a twinkle at a spot in head space: a white dot, with arms (big) a cross around it
 function fxStar(dx, dy, big) {
-  const X = hp(OF.cx + dx * OF.cs - dy * OF.sn),
-    Y = hp(OF.cy + dx * OF.sn + dy * OF.cs);
+  star(hp(OF.cx + dx * OF.cs - dy * OF.sn), hp(OF.cy + dx * OF.sn + dy * OF.cs), big);
+}
+function star(X, Y, big) {
   if (big) {
     rect(X - 0.5, Y, 1.5, 0.5, '#fff6c4');
     rect(X, Y - 0.5, 0.5, 1.5, '#fff6c4');
@@ -644,9 +645,9 @@ function fitOn(hx, hy, ha, pose) {
   OF.w = Math.round(Math.sin(t * 5));
   return FITP[fit] ? RBO : RB0;
 }
-// the outfit's effects around the sprite drawn at (px, g0): FITU before it, FITX after it
-function fitFx(tb, px, g0) {
-  const f = tb[fit];
+// the outfit's effects (FITX) around the sprite just drawn at (px, g0)
+function fitFx(px, g0) {
+  const f = FITX[fit];
   if (!f) return;
   OF.cx = px + OF.x;
   OF.cy = g0 + OF.y;
@@ -1031,30 +1032,32 @@ const FITP = {
     ofArt(['K'], -6 + sw, 0, FLIEGER);
     ofArt(['S'], -6 + sw * 2, 1, FLIEGER);
   },
-
-  schein() {
-    // halo floating just above the head
-    const by = -6.5 + Math.round(Math.sin(t * 2.5)) * 0.5;
-    ofH(-2.5, by, 5, 0.5, '#ffe27a');
-    ofH(-1, by, 2, 0.5, '#fff6c4');
-    ofH(-3.5, by + 0.5, 1, 0.5, '#ffe27a');
-    ofH(2.5, by + 0.5, 1, 0.5, '#ffe27a');
-    ofH(-2.5, by + 1, 5, 0.5, '#e8b84a');
-  },
 };
 // before the sprite: the halo's soft glow
-const FITU = {
-  schein() {
-    const by = -6.5 + Math.round(Math.sin(t * 2.5)) * 0.5;
-    x.globalAlpha = 0.18;
-    fxH(-3, by - 0.5, 6, 2.5, '#fff0b0');
-    fxH(-4, by, 8, 1.5, '#fff0b0');
-    x.globalAlpha = 1;
-  },
-};
 // after the sprite: sparkles and the note of the headphones
 // an eighth note: oval head, stem, flag curling down
 const NOTE = ['..##.', '..#.#', '..#..', '..#..', '.##..', '###..', '##...'];
+// the halo: a ring of gold seen from a little above, the far edge darker, the near one
+// brightest; ':' is the hole. HALOG: the cells round it that glow, one and two cells off
+const HALO = [
+    '....oOOOOo....',
+    '..oO::::::Oo..',
+    '.Y::::::::::Y.',
+    '..Yy::::::yY..',
+    '....yWWWWy....',
+  ],
+  HALOC = { o: '#c8902a', O: '#e8b84a', Y: '#ffd27a', y: '#ffe9a0', W: '#fffbe6' },
+  HALOG = [[], []];
+for (let j = -2; j < 7; j++)
+  for (let i = -2; i < 16; i++) {
+    const c = HALO[j] && HALO[j][i];
+    if (c && c !== '.') continue;
+    let d = 3;
+    for (let v = 0; v < 5; v++)
+      for (let u = 0; u < 14; u++)
+        if (HALOC[HALO[v][u]]) d = Math.min(d, Math.max(Math.abs(u - i), Math.abs(v - j)));
+    if (d < 3) HALOG[d - 1].push(i / 2, j / 2);
+  }
 const FITX = {
   krone() {
     // a small star twinkles by the right point now and then: a dot, then a cross
@@ -1084,7 +1087,27 @@ const FITX = {
     if (k < 1) fxStar(2.5, -6, k < 0.5 ? 0 : 1);
   },
   schein() {
-    if (((t * 3) | 0) % 5 === 0) fxH(4, -8 + Math.round(Math.sin(t * 2.5)) * 0.5, 0.5, 0.5, '#fff');
+    // the halo floats level over the head and bobs, a soft glow round it; a star twinkles at
+    // its right end now and then. Light of its own: unlit and without an outline
+    const dy = -7.5 + Math.round(Math.sin(t * 2.5)) * 0.5,
+      X = hp(OF.cx - dy * OF.sn - 3.5),
+      Y = hp(OF.cy + dy * OF.cs - 1.25);
+    x.globalCompositeOperation = 'lighter';
+    x.fillStyle = '#ffd27a';
+    for (let d = 0; d < 2; d++) {
+      const g = HALOG[d];
+      x.globalAlpha = d ? 0.08 : 0.2;
+      for (let n = 0; n < g.length; n += 2) x.fillRect(X + g[n], Y + g[n + 1], 0.5, 0.5);
+    }
+    x.globalAlpha = 1;
+    x.globalCompositeOperation = 'source-over';
+    for (let j = 0; j < 5; j++)
+      for (let i = 0; i < 14; i++) {
+        const c = HALOC[HALO[j][i]];
+        if (c) rect(X + i / 2, Y + j / 2, 0.5, 0.5, c);
+      }
+    const k = (t % 1.9) / 0.24;
+    if (k < 1) star(X + 6.5, Y + 0.5, k < 0.5 ? 0 : 1);
   },
 };
 let thought = null,
@@ -1108,19 +1131,17 @@ function rudi(px, g0, st, o) {
     const b = P.br * 0.35;
     for (let i = 0; i < 6; i++) OF.k[i] = K_SIT[i] - (i % 2 ? P.hy - b : P.hx + 0.2);
     const op = fitOn(P.hx + 0.2, P.hy, P.ha, 0);
-    fitFx(FITU, px, g0);
     pixLive(RB, (g) => rudiSitVec(g, P), RPAL, op);
     drawHD(RB, px, g0);
-    fitFx(FITX, px, g0);
+    fitFx(px, g0);
     return;
   }
   RA.coat = P_.shield ? 1 : 0;
   fitK(RA.ha);
   const op = fitOn(RA.hx + 0.2, RA.hy, RA.ha, 1);
-  fitFx(FITU, px, g0);
   pixLive(RB, (g) => rudiVec(g, RA), RPAL, op);
   litDraw(RB, px, g0);
-  fitFx(FITX, px, g0);
+  fitFx(px, g0);
   if (thought && x === main) drawThought(px + RA.hx, g0 + RA.hy);
 }
 // thought cloud: two puffs rise from the head, then the cloud pops up with the wish inside.
@@ -1205,10 +1226,9 @@ function rudiLie(px, g0, k) {
     };
   fitK(P.ha);
   const op = fitOn(P.hx + 0.2, P.hy, P.ha, 2);
-  fitFx(FITU, px, g0);
   pixLive(RB, (g) => rudiVec(g, P), RPAL, op);
   drawHD(RB, px, g0);
-  fitFx(FITX, px, g0);
+  fitFx(px, g0);
 }
 const sb = document.createElement('canvas');
 sb.width = 88;
