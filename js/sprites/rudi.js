@@ -471,9 +471,12 @@ const OF = {
     x: 0,
     y: 0,
     ha: 0,
-    // 1 while running (things swing), the wobble of the gallop (-1, 0, 1), collar spots
+    // pose: 0 sits, 1 runs or jumps, 2 lies; run 1 while running (things swing), the wobble
+    // of the gallop (-1, 0, 1), the ground below the head centre, collar spots
+    pose: 0,
     run: 0,
     w: 0,
+    gy: 0,
     k: [0, 0, 0, 0, 0, 0],
     // for the cells: head centre in sprite pixels, shear factors, size, area drawn
     X: 0,
@@ -518,6 +521,10 @@ function ofH(dx, dy, w, h, c) {
         s2 = v + Math.round(OF.sa * (s1 + 0.5));
       ofPut(OF.X + s1 - Math.round(OF.ta * (s2 + 0.5)), OF.Y + s2, cc);
     }
+}
+// one cell in neck space
+function ofC(u, v, c) {
+  ofPut(OF.X + u, OF.Y + v, ofc(c));
 }
 function ofN(dx, dy, w, h, c) {
   const u0 = Math.round(dx * 2),
@@ -602,13 +609,15 @@ function fxH(dx, dy, w, h, c) {
 function fxN(dx, dy, w, h, c) {
   rect(hp(OF.cx + dx), hp(OF.cy + dy), w, h, c);
 }
-// the outfit for the next sprite: head centre (hx, hy) and tilt ha, run 1 while running; the
-// options for pixLive (RBO draws the outfit into the sprite)
-function fitOn(hx, hy, ha, run) {
+// the outfit for the next sprite: head centre (hx, hy) above the ground, tilt ha and pose
+// (0 sits, 1 runs or jumps, 2 lies); the options for pixLive (RBO draws the outfit into it)
+function fitOn(hx, hy, ha, pose) {
   OF.x = hx;
   OF.y = hy;
   OF.ha = ha;
-  OF.run = run;
+  OF.pose = pose;
+  OF.run = pose === 1 ? 1 : 0;
+  OF.gy = -hy;
   OF.w = Math.round(Math.sin(t * 5));
   return FITP[fit] ? RBO : RB0;
 }
@@ -640,6 +649,13 @@ const MUETZE = {
   S: '#c9c3d6',
   H: '#ffffff',
 };
+const SCHAL = {
+  T: '#2f8f7a',
+  L: '#4fb39a',
+  D: '#1f6a5a',
+  C: '#e9e3d3',
+  c: '#c7bfa8',
+};
 const FITP = {
   muetze(o) {
     // knitted beanie: a round dome with ribs, the tip flopping back to a pompom that bounces
@@ -666,30 +682,84 @@ const FITP = {
     );
   },
   schal(o) {
-    // knitted scarf wrapped along the collar, one end hanging in front, one trailing behind
-    const f = Math.round(Math.sin(t * 9)) * 0.5,
-      [x0, y0, x1, y1] = o.k,
-      n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2);
-    for (let i = 0; i <= n; i++) {
-      const u = i / n,
-        px = x0 + (x1 - x0) * u,
-        py = y0 + (y1 - y0) * u;
-      ofN(px - 1, py - 1, 2, 2, '#2f8f7a');
-      ofN(px - 1, py + 0.5, 2, 0.5, '#1f6a5a');
-      if (i % 4 === 2) ofN(px - 0.5, py - 0.5, 1, 1, '#e9e3d3');
-    }
-    ofN(x1 - 1, y1 + 0.5, 1.5, 2.5, '#2f8f7a');
-    ofN(x1 - 1, y1 + 1.5, 1.5, 0.5, '#e9e3d3');
-    ofN(x1 - 1, y1 + 3, 0.5, 0.5, '#2f8f7a');
-    ofN(x1, y1 + 3, 0.5, 0.5, '#2f8f7a');
-    if (o.run) {
-      const bx = x0 + (x1 - x0) * 0.25,
-        by = y0 + (y1 - y0) * 0.25;
-      ofN(bx - 4, by - 0.5 + f, 3.5, 1.5, '#2f8f7a');
-      ofN(bx - 2.5, by - 0.5 + f, 0.5, 1.5, '#e9e3d3');
-      ofN(bx - 4, by + 0.5 + f, 3.5, 0.5, '#1f6a5a');
-      ofN(bx - 4.5, by - 0.5 + f * 2, 0.5, 0.5, '#2f8f7a');
-      ofN(bx - 4.5, by + 0.5 + f * 2, 0.5, 0.5, '#2f8f7a');
+    // knitted scarf, teal with cream stripes, wound thick along the collar and knotted at the
+    // throat. The front end hangs down with fringes (where it reaches the ground it lies on
+    // it); the back end flies behind in waves on the run, hangs down the back when sitting
+    // and lies on it when lying
+    const [ax, ay, bx, by] = o.k,
+      P = SCHAL,
+      A = Math.round(ax * 2),
+      B = Math.round(ay * 2);
+    // a cross-section of 3 cells: light, middle, dark; cream on stripes
+    const sec = (u, v, du, dv, st) => {
+      ofC(u - du, v - dv, P[st ? 'c' : 'L']);
+      ofC(u, v, P[st ? 'C' : 'T']);
+      ofC(u + du, v + dv, P[st ? 'c' : 'D']);
+    };
+    if (o.pose === 1)
+      for (let i = 0; i < 12; i++) {
+        // the back end on the run: flies back over the shoulders and waves, more towards its tip
+        const v = B + Math.round(-i * 0.08 + Math.sin(t * 13 - i * 0.6) * (0.3 + i * 0.12));
+        if (i < 11) sec(A - 1 - i, v, 0, 1, i % 4 === 2);
+        else for (let j = -1; j <= 1; j += 2) ofC(A - 1 - i, v + j, P.T);
+      }
+    else if (o.pose === 2)
+      for (let i = 0; i < 9; i++) {
+        // lying: along the back
+        const v = B - 1 + Math.round(i * 0.15);
+        if (i < 8) sec(A - 1 - i, v, 0, 1, i % 4 === 2);
+        else for (let j = -1; j <= 1; j += 2) ofC(A - 1 - i, v + j, P.T);
+      }
+    else
+      for (let j = 0; j < 8; j++) {
+        // sitting: down the back
+        if (j < 7) sec(A - 1, B + 1 + j, 1, 0, j === 4);
+        else for (let i = -1; i <= 1; i += 2) ofC(A - 1 + i, B + 1 + j, P.T);
+      }
+    // the wrap: cells within a band along the collar, stripes across it, light towards the head
+    const dx = bx - ax,
+      dy = by - ay,
+      L = Math.hypot(dx, dy),
+      ux = dx / L,
+      uy = dy / L;
+    for (let v = Math.floor((Math.min(ay, by) - 1.5) * 2); v <= (Math.max(ay, by) + 1.5) * 2; v++)
+      for (
+        let u = Math.floor((Math.min(ax, bx) - 1.5) * 2);
+        u <= (Math.max(ax, bx) + 1.5) * 2;
+        u++
+      ) {
+        const px = (u + 0.5) / 2 - ax,
+          py = (v + 0.5) / 2 - ay,
+          sa = px * ux + py * uy,
+          d = py * ux - px * uy;
+        if (sa < (o.pose ? -0.2 : -1.4) || sa > L || d < -1.1 || d > 1.1) continue;
+        const st = ((sa * 2 + 8) | 0) % 5 === 2;
+        ofC(u, v, P[d < -0.55 ? (st ? 'C' : 'L') : d > 0.55 ? (st ? 'c' : 'D') : st ? 'C' : 'T']);
+      }
+    // the knot at the throat, then the front end from it
+    const K = Math.round(bx * 2),
+      Y = Math.min(Math.round(by * 2), Math.floor(o.gy * 2) - 3);
+    for (let j = -2; j <= 2; j++)
+      for (let i = -2; i <= 2; i++)
+        if (i * i + j * j < 6) ofC(K + i, Y + j, P[i + j < -1 ? 'L' : i + j > 1 ? 'D' : 'T']);
+    // front end: 4 cells wide, 7 long and the fringe; swings back on the run, lies forward
+    // along the ground where it reaches it
+    const sw = o.run ? 1 + Math.round(Math.sin(t * 13)) * 0.5 : 0,
+      gv = Math.floor(o.gy * 2) - 2;
+    let u = K - 2,
+      v = Y + 3;
+    for (let n = 0; n < 8; n++) {
+      const flat = v > gv,
+        st = n === 3 || n === 5,
+        lean = flat ? 0 : Math.round((sw * n) / 4);
+      for (let c = 0; c < 4; c++) {
+        if (n === 7 && c % 2) continue;
+        const col = P[st ? (c === 3 ? 'c' : 'C') : c === 0 ? 'L' : c === 3 ? 'D' : 'T'];
+        if (flat) ofC(u, gv - 3 + c, col);
+        else ofC(u + c - lean, v, col);
+      }
+      if (flat) u++;
+      else v++;
     }
   },
   brille() {
@@ -979,7 +1049,7 @@ function rudiLie(px, g0, k) {
       ],
     };
   fitK(P.ha);
-  const op = fitOn(P.hx + 0.2, P.hy, P.ha, 1);
+  const op = fitOn(P.hx + 0.2, P.hy, P.ha, 2);
   fitFx(FITU, px, g0);
   pixLive(RB, (g) => rudiVec(g, P), RPAL, op);
   drawHD(RB, px, g0);
