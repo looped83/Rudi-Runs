@@ -708,6 +708,15 @@ const FLIEGE = {
   K: '#4a2aa8',
   k: '#8c6cff',
 };
+const CAP = {
+  O: '#ff8a2a',
+  L: '#ffb066',
+  H: '#ffd6a8',
+  D: '#c25a12',
+  d: '#8a3c0c',
+  W: '#f2f2f2',
+  w: '#c9c3d6',
+};
 const FITP = {
   muetze(o) {
     // knitted beanie: a round dome with ribs, the tip flopping back to a pompom that bounces
@@ -871,14 +880,23 @@ const FITP = {
     );
   },
   cap() {
-    ofH(-3, -4.5, 6, 2, '#ff8a2a');
-    ofH(-2.5, -5, 5, 0.5, '#ff8a2a');
-    ofH(-2.5, -5, 3, 0.5, '#ffb066');
-    ofH(0.5, -4, 2, 1, '#f2f2f2');
-    ofH(-3, -3, 6, 0.5, '#c25a12');
-    ofH(3, -3, 3, 1, '#ff8a2a');
-    ofH(3, -2.5, 3, 0.5, '#c25a12');
-    ofH(-0.5, -5.5, 1, 0.5, '#c25a12');
+    // baseball cap: a round crown with the button on top, lit at the top left, a white badge
+    // at the front; the brim reaches forward over the eye, lit on top and dark beneath
+    ofArt(
+      [
+        '.......Dd..........',
+        '.....HLLOOD........',
+        '...HLLOOOOOD.......',
+        '..HLOOOOOWWWD......',
+        '.LLOOOOOOwwwD......',
+        '.LOOOOOOOOOOD......',
+        '.DDOOOOOOOOOLLLLO..',
+        '...........DDDDDDd.',
+      ],
+      -7,
+      -12,
+      CAP,
+    );
   },
   kopfhoerer() {
     // band arching over the head into a padded cup on the ear
