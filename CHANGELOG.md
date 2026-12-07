@@ -7,11 +7,12 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 
 ### Changed
 
-- The missions done in the menu are marked by their gold frame alone, without the check in the corner: nothing is chosen there, unlike the outfits. The cards after a round keep their stamp
+- The missions done in the menu show in colour on a dark card, without the gold frame and the check in the corner: nothing is chosen there, unlike the outfits. The cards after a round keep their stamp
 
 ### Fixed
 
 - The gap between the medal's bar and the mission tabs is as wide as above the outfits again, not twice that
+- After a round, "Noch … Punkte, um … zu überholen" counted from the record, though it stands right below the round's points. It now counts from them: how many more points a round needs to overtake the next one above the record
 
 ## [1.24.0] – 2026-12-07
 

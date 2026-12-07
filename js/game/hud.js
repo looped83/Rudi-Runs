@@ -576,7 +576,7 @@ function misBest() {
   store.set('rudiMisG', mGot);
   medCheck();
 }
-/* ---------- badges in the menu: every mission, done ones in colour with a gold frame ---------- */
+/* ---------- badges in the menu: every mission, done ones in colour ---------- */
 // built when the menu first opens (one small picture each), then only their state changes. A tab
 // per area shows its badges; the tab stays while the page is open
 const bdg = $('msL'),

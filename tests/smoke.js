@@ -305,6 +305,17 @@ async function run(label, options) {
     'game over names whom to overtake next',
   );
   check(
+    await page.evaluate(() => {
+      // a record of 9.000, a round of 3.190: Spreehund (9.800) is next, 6.611 more than this round
+      const b = best;
+      best = 9000;
+      const t = lbGap(3190);
+      best = b;
+      return t === 'Noch 6.611 Punkte, um Spreehund zu überholen';
+    }),
+    "whom to overtake: the next above the record, counted from this round's points",
+  );
+  check(
     (await page.inputValue('#svNI')) === 'Zoë' && (await page.textContent('#ovRk b')) === '#3',
     'name in the menu under "Spielstand", the Top-5 place as a third number',
   );
@@ -342,7 +353,7 @@ async function run(label, options) {
       (await page.locator('#msL .stamp').count()) === 0 &&
       (await page.locator('#msL button.on').count()) ===
         (await page.evaluate(() => act.filter((k) => !mGot.includes(k)).length)),
-    'every mission as a badge in its area of the menu, done ones in gold without a check, active ones framed',
+    'every mission as a badge in its area of the menu, done ones in colour without a check, active ones framed',
   );
   check(
     await page.evaluate(() => {

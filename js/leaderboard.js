@@ -149,14 +149,15 @@ const lbFits = (sc) =>
 const lbOthers = () => (lbRows || []).filter((r) => !nick || cleanNick(r.nick) !== nick);
 // a list of names: "A", "A und B", "A, B und C"
 const lbNames = (a) => (a.length > 1 ? a.slice(0, -1).join(', ') + ' und ' : '') + a[a.length - 1];
-// below the game-over title: whom to overtake next, from the player's best (this run or before)
+// below the game-over title: whom to overtake next, the next one above the player's best (this
+// run or before), and how many points more than this run's it takes, as they stand right above
 function lbGap(sc) {
   const base = Math.max(sc, best),
     up = lbOthers().filter((r) => (Number(r.score) | 0) >= base),
     t = up[up.length - 1];
   return t
     ? 'Noch ' +
-        fmt((Number(t.score) | 0) - base + 1) +
+        fmt((Number(t.score) | 0) - sc + 1) +
         ' Punkte, um ' +
         cleanNick(t.nick) +
         ' zu überholen'
