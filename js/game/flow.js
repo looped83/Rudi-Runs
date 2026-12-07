@@ -202,7 +202,7 @@ const misNext = (id) =>
   !MK.some((k) => MS[k][1] === MS[id][1] && MS[k][2] < MS[id][2] && !mGot.includes(k));
 // the easiest first: fewest treats, then the order of the menu
 const misEase = (a, b) => misRw(a) - misRw(b) || MORD.indexOf(a) - MORD.indexOf(b);
-// each card has its area (Strecke, Sammeln, Springen or Punkte & Combo, js/game/hud.js). A mission
+// each card has its area (Strecke, Sammeln, Springen or Punkte, js/game/hud.js). A mission
 // done gives way to the easiest next step there, as does one done before (a better result covered
 // it, misImply), while open ones stay. An area with none left lends from the others. Once all are
 // done, goals beaten give way too, to ones still to reach; only if none is left does any come back

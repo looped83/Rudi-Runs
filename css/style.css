@@ -1149,27 +1149,46 @@ button.fc:disabled {
   display: grid;
   gap: 8px;
 }
-/* missions in the menu: the count beside the title, then every mission as a badge in its area
-   (done ones in colour with a stamp, the three active ones framed, the rest grey); a tap names it
-   below */
+/* missions in the menu: the count beside the title, then a tab per area with how many are done,
+   below it the area's missions as badges (done ones in colour with a stamp, the three active ones
+   framed, the rest grey); a tap names it below */
 .sh .cnt {
   font:
     400 14px/1 'Press Start 2P',
     monospace;
   color: var(--win);
 }
-.bdh {
-  display: flex;
-  justify-content: space-between;
-  margin: 14px 0 6px;
-  font:
-    400 8px/1 'Press Start 2P',
-    monospace;
-  color: var(--mut2);
+.seg.bdt {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  min-width: 0;
+  width: 100%;
+  margin: 14px 0 10px;
 }
-.bdh b {
+.seg.bdt span {
+  min-width: 0;
+  padding: 8px 0;
+  font-size: 8px;
+  line-height: 1;
+}
+.bdt b {
+  display: block;
+  margin-top: 6px;
   font-weight: 400;
   color: var(--win);
+}
+.bdt input:checked + span b {
+  color: inherit;
+}
+/* the smallest phones: the tab names in a size that still fits four in a row */
+@media (max-width: 359px) {
+  .seg.bdt span {
+    font-size: 7px;
+  }
+}
+/* only the chosen area's badges */
+.bdg:not(.cur) {
+  display: none;
 }
 .bdg {
   list-style: none;
