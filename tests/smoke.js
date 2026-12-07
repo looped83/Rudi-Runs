@@ -339,11 +339,10 @@ async function run(label, options) {
     (await page.locator('#msL button canvas').count()) === (await page.evaluate(() => MK.length)) &&
       (await page.locator('#msL .bdt input').count()) === 4 &&
       (await page.locator('#msL button.ok').count()) === (await page.evaluate(() => mGot.length)) &&
-      (await page.locator('#msL .stamp rect').count()) ===
-        (await page.evaluate(() => mGot.length)) &&
+      (await page.locator('#msL .stamp').count()) === 0 &&
       (await page.locator('#msL button.on').count()) ===
         (await page.evaluate(() => act.filter((k) => !mGot.includes(k)).length)),
-    'every mission as a badge in its area of the menu, done ones marked, active ones framed',
+    'every mission as a badge in its area of the menu, done ones in gold without a check, active ones framed',
   );
   check(
     await page.evaluate(() => {

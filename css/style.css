@@ -1150,20 +1150,22 @@ button.fc:disabled {
   gap: 8px;
 }
 /* missions in the menu: the count beside the title, then a tab per area with how many are done,
-   below it the area's missions as badges (done ones in colour with a stamp, the three active ones
-   framed, the rest grey); a tap names it below */
+   below it the area's missions as badges (done ones in colour with a gold frame, no check: nothing
+   is chosen here, unlike the outfits; the three active ones framed, the rest grey); a tap names it
+   below */
 .sh .cnt {
   font:
     400 14px/1 'Press Start 2P',
     monospace;
   color: var(--win);
 }
+/* no top margin: the mission list is a size container, so the bar's 12 px below stays the gap */
 .seg.bdt {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   min-width: 0;
   width: 100%;
-  margin: 14px 0 10px;
+  margin: 0 0 10px;
 }
 .seg.bdt span {
   min-width: 0;
@@ -1277,13 +1279,6 @@ button.fc:disabled {
 .bdg button.ok canvas {
   filter: none;
   opacity: 1;
-}
-.bdg .stamp {
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  width: 10px;
-  height: 10px;
 }
 .bdg button.sel {
   outline: 2px solid var(--ink);

@@ -3,6 +3,16 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.24.1] – 2026-12-07
+
+### Changed
+
+- The missions done in the menu are marked by their gold frame alone, without the check in the corner: nothing is chosen there, unlike the outfits. The cards after a round keep their stamp
+
+### Fixed
+
+- The gap between the medal's bar and the mission tabs is as wide as above the outfits again, not twice that
+
 ## [1.24.0] – 2026-12-07
 
 ### Changed
