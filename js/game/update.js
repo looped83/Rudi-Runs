@@ -100,8 +100,6 @@ function reset() {
   nextDeco = 600;
   fox = null;
   prints = [];
-  snowAcc = 0;
-  shakeR = 0;
   thought = null;
   thinkT = 8;
   spd = 120;
@@ -421,8 +419,6 @@ function update(dt) {
       dog.dbl = false;
       botHold = false;
       squashT = 0.1;
-      // the landing shakes some of the snow off Rudi's back
-      if (snowAcc > 0.3) snowAcc *= 0.8;
       puff(DX + 10, -1, 8, SN, 1);
       sfx('land');
       shake = Math.max(shake, 1);

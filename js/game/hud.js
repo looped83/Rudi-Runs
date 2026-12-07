@@ -323,7 +323,6 @@ function renderLives(hit) {
 function hurt(o) {
   lives--;
   R.hits++;
-  if (snowAcc > 0.2) shakeR = 0.6;
   renderLives(1);
   combo = 0;
   comboT = 0;

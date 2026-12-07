@@ -8,6 +8,11 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 ### Changed
 
 - The button for settings and more in the desktop menu column shows a clearer pixel gear, with teeth and a hole on a finer grid, in white like the other buttons instead of grey
+- Passers-by, snowmen and the fox stand on the pavement line Rudi runs on instead of three pixels above it, where they seemed to float, most visibly on desktops
+
+### Removed
+
+- The snow that gathered on Rudi's back and head, and his shaking it off (also after a hit): it read as a glitch rather than as snow. The snowfall, the landing puff and the paw prints stay
 
 ## [1.17.0] – 2026-12-07
 
