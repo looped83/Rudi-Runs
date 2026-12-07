@@ -505,12 +505,16 @@ main {
 .screen:not([data-st='start']) .tag {
   display: none;
 }
-/* the line of text over the game in the pause on its own dark glass, so it reads over any scene
-   (light text on --glass2 keeps 8:1 even over white) */
+/* the line of text over the game, in pixel letters like the game; in the pause on its own dark
+   glass, so it reads over any scene (light text on --glass2 keeps 8:1 even over white) */
 .ov #ovP {
-  padding: 4px 12px;
+  padding: 6px 12px;
+  font:
+    400 10px/1.8 'Press Start 2P',
+    monospace;
+  max-width: 48ch;
   background: var(--glass2);
-  border-radius: 8px;
+  border-radius: 4px;
   text-shadow: none;
 }
 /* the start screen's hint below the button: no box, a dark pixel outline around each letter
@@ -518,8 +522,6 @@ main {
 .screen[data-st='start'] #ovP {
   order: 10;
   padding: 0;
-  font-size: 14px;
-  font-weight: 600;
   color: var(--ink);
   background: none;
   text-shadow:
@@ -820,11 +822,15 @@ main {
     var(--sh),
     2px 2px 0 var(--panel);
 }
+/* the banner's second line in pixel letters too, smaller than the title */
 .zb p {
-  margin: 4px 0 0;
-  font-size: 14px;
-  font-weight: 600;
-  text-shadow: var(--sh);
+  margin: 6px 0 0;
+  font:
+    400 10px/1.8 'Press Start 2P',
+    monospace;
+  text-shadow:
+    var(--sh),
+    1px 1px 0 var(--panel);
 }
 .zb.show {
   animation: zb 2.8s ease both;
@@ -850,8 +856,8 @@ main {
   font-size: clamp(11px, 2vw, 15px);
 }
 .zb.lvl p {
-  font-size: 12px;
-  opacity: 0.8;
+  font-size: 8px;
+  opacity: 0.85;
 }
 .zb.lvl.show {
   animation-duration: 2.4s;
@@ -1143,12 +1149,26 @@ button.fc:disabled {
   display: grid;
   gap: 8px;
 }
-/* missions in the menu: the count beside the title, then every mission as a badge (done ones in
-   colour with a stamp, the three active ones framed, the rest grey); a tap names it below */
+/* missions in the menu: the count beside the title, then every mission as a badge in its area
+   (done ones in colour with a stamp, the three active ones framed, the rest grey); a tap names it
+   below */
 .sh .cnt {
   font:
     400 14px/1 'Press Start 2P',
     monospace;
+  color: var(--win);
+}
+.bdh {
+  display: flex;
+  justify-content: space-between;
+  margin: 14px 0 6px;
+  font:
+    400 8px/1 'Press Start 2P',
+    monospace;
+  color: var(--mut2);
+}
+.bdh b {
+  font-weight: 400;
   color: var(--win);
 }
 .bdg {
@@ -1159,7 +1179,7 @@ button.fc:disabled {
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px;
 }
-/* desktops: 2 rows of 14, larger pictures */
+/* wide windows with the menu below the game: 14 to a row, larger pictures */
 @media (min-width: 900px) {
   .bdg {
     grid-template-columns: repeat(14, minmax(0, 1fr));
@@ -1647,13 +1667,17 @@ button.fc:disabled {
   .tiles.six {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  /* six to a row in the narrow side column, so labels like "Sauber" or "LV 12" fit the badge */
   .bdg {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 6px;
   }
   .bdg canvas {
     width: 32px;
     height: 32px;
+  }
+  .bdg b {
+    font-size: 7px;
   }
   /* start, pause and game over have the window's whole height: more air between logo, title,
      missions and buttons, growing with the height (.screen twice: beats the game-over rules) */

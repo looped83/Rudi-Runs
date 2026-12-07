@@ -16,8 +16,21 @@ const fmtCode = (c) => 'RUDI-' + c.slice(0, 4) + '-' + c.slice(4);
 const svM = $('svM');
 $('svC').textContent = fmtCode(saveCode);
 
+// v 2: the medal flag md, sent only once earned, so the database (which keeps the keys a save
+// leaves out) never loses it; a v 1 save earned it with every mission there was (medFrom)
 const saveData = () =>
-  JSON.stringify({ v: 1, bank, best, bestD, fit, mis: act, mb: mBest, mg: mGot, nick });
+  JSON.stringify({
+    v: 2,
+    bank,
+    best,
+    bestD,
+    fit,
+    mis: act,
+    mb: mBest,
+    mg: mGot,
+    ...(medal && { md: 1 }),
+    nick,
+  });
 let saveT = 0;
 // called after every change worth keeping; sends at most once per change, a moment later
 function cloudSave(wait = 1500) {
@@ -57,6 +70,7 @@ function cloudTake(r) {
       if (n(r.mb[id]) > (mBest[id] | 0)) store.set('rudiMisB', ((mBest[id] = n(r.mb[id])), mBest));
   const g = misGot([...mGot, ...(Array.isArray(r.mg) ? r.mg : [])]);
   if (g.length > mGot.length) store.set('rudiMisG', (mGot = g));
+  if (!medal && (r.md === 1 || medFrom(mGot, r.v !== 2))) store.set('rudiMed', (medal = true));
   // taken over: the next save sends it back only if something changes again
   const d = saveData();
   if (d !== store.get('rudiSaved', '')) {
@@ -102,8 +116,10 @@ $('svF').addEventListener('submit', async (e) => {
   if (typeof d.fit === 'string') store.set('rudiFit', d.fit);
   if (Array.isArray(d.mis)) store.set('rudiMis', d.mis);
   if (d.mb && typeof d.mb === 'object' && !Array.isArray(d.mb)) store.set('rudiMisB', d.mb);
-  // badges from both devices
-  if (Array.isArray(d.mg)) store.set('rudiMisG', misGot([...mGot, ...d.mg]));
+  // badges and medal from both devices
+  const g = misGot([...mGot, ...(Array.isArray(d.mg) ? d.mg : [])]);
+  store.set('rudiMisG', g);
+  if (medal || d.md === 1 || medFrom(g, d.v !== 2)) store.set('rudiMed', true);
   if (typeof d.nick === 'string' && d.nick) store.set('rudiNick', cleanNick(d.nick));
   store.set('rudiPid', d.pid);
   store.set('rudiCode', c);
@@ -136,6 +152,7 @@ $('prD').addEventListener('click', async () => {
     'Mis',
     'MisB',
     'MisG',
+    'Med',
     'Nick',
     'Pid',
     'Code',

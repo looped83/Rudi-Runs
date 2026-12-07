@@ -263,10 +263,15 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 $('upd').addEventListener('pointerdown', (e) => e.stopPropagation());
 $('upd').addEventListener('click', () => location.reload());
 $('ver').textContent = 'Rudi Runs ' + VERSION;
+// missions a better result already covers count as done, also for saves from before (and a
+// restored one); then done and beaten goals are swapped at once
+{
+  const rw = misImply();
+  if (rw) store.set('rudiBank', (bank += rw));
+}
 menuRudi();
 renderFits();
 puIcons();
-// once every mission is done, goals beaten meanwhile (a restored save) are swapped at once
 rollMissions();
 renderMis();
 sndUI();

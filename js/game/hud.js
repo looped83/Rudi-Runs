@@ -24,6 +24,11 @@ const MS = {
   z5: ['Lauf bis zur Museumsinsel', 'zone', 5, 75],
   z7: ['Lauf bis zum Mauerpark', 'zone', 7, 100],
   z8: ['Lauf bis zum Potsdamer Platz', 'zone', 8, 125],
+  // the west, levels 11–14 (ids by level: z10 is the lap)
+  lv11: ['Lauf bis zum Schloss Charlottenburg', 'zone', 10, 175],
+  lv12: ['Lauf bis zum Funkturm', 'zone', 11, 200],
+  lv13: ['Lauf bis zum Olympiastadion', 'zone', 12, 225],
+  lv14: ['Lauf bis zum Teufelsberg', 'zone', 13, 250],
   // a lap: all 14 zones (the id is from the time Berlin had ten)
   z10: ['Schaff eine ganze Runde durch Berlin', 'zone', 14, 350],
   nm8: ['Schaff 8 knappe Sprünge', 'near', 8, 75],
@@ -34,8 +39,8 @@ const MS = {
   cl4: ['Lauf ohne Treffer bis zum Brandenburger Tor', 'clean', 4, 150],
   s5000: ['Mach 5000 Punkte', 'score', 5000, 150],
 };
-// the same missions in short for their cards: [goal in big type, label]. Zone goals (z1–z9) need
-// none: misShort shows them as LEVEL n with the place below
+// the same missions in short for their cards: [goal in big type, label]. Level goals (z1–z9,
+// lv11–lv14) need none: misShort shows them as LEVEL n with the place below
 const MSH = {
   t15: ['15', 'Leckerlis in einer Runde'],
   t30: ['30', 'Leckerlis in einer Runde'],
@@ -58,14 +63,45 @@ const MSH = {
   cl4: ['Sauber', 'ohne Treffer bis Brandenburger Tor'],
 };
 const MK = Object.keys(MS);
-if (!Array.isArray(act) || act.length !== 3 || act.some((k) => !MS[k])) act = ['t15', 'z1', 'sc5'];
+// the missions in four areas, each from easy to hard: its kinds in this order, then by goal. The
+// menu shows them so, and each active card has its area: Strecke, Sammeln, then Springen or
+// Punkte & Combo (rollMissions, js/game/flow.js)
+const MGRP = [
+  ['Strecke', ['zone', 'clean']],
+  ['Sammeln', ['treats', 'power', 'ball', 'sock']],
+  ['Springen', ['scooter', 'rider', 'near', 'pair', 'dj']],
+  ['Punkte & Combo', ['score', 'combo', 'smash']],
+];
+const MKR = {};
+MGRP.forEach(([, ks], i) => ks.forEach((k, j) => (MKR[k] = i * 10 + j)));
+const misArea = (id) => (MKR[MS[id][1]] / 10) | 0,
+  misSlot = (id) => Math.min(misArea(id), 2),
+  MORD = MK.slice().sort((a, b) => MKR[MS[a][1]] - MKR[MS[b][1]] || MS[a][2] - MS[b][2]);
+if (!Array.isArray(act) || act.length !== 3 || act.some((k) => !MS[k])) act = ['z1', 't15', 'sc5'];
+// each card in its area's slot where it can (saves from before the areas, 1.20.0)
+{
+  const s = [null, null, null],
+    rest = [];
+  for (const id of act) s[misSlot(id)] === null ? (s[misSlot(id)] = id) : rest.push(id);
+  act = s.map((id) => id || rest.shift());
+}
 // best value of each active mission over the rounds it was active (js/game/flow.js, misBest)
 let mBest = store.get('rudiMisB', {});
 if (!mBest || typeof mBest !== 'object' || Array.isArray(mBest)) mBest = {};
-// every mission done so far (badges in the menu); all of them unlock the medal
+// every mission done so far (badges in the menu)
 const misGot = (a) => [...new Set(Array.isArray(a) ? a : [])].filter((k) => MS[k]);
 let mGot = misGot(store.get('rudiMisG', []));
-const misAll = () => mGot.length === MK.length;
+// the medal: every mission done. Once earned it stays, also when missions are added later
+// (rudiMed, md in the save). Progress from before that flag earned it with every mission there
+// was then, all but these four (old)
+const MED0 = ['lv11', 'lv12', 'lv13', 'lv14'];
+const medFrom = (g, old) => MK.every((k) => g.includes(k) || (old && MED0.includes(k)));
+let medal = store.get('rudiMed', null);
+if (typeof medal !== 'boolean') store.set('rudiMed', (medal = medFrom(mGot, medal === null)));
+// missions done changed: all of them earn the medal
+function medCheck() {
+  if (!medal && medFrom(mGot)) store.set('rudiMed', (medal = true));
+}
 const FITS = [
   ['none', 'Ohne', 0],
   ['muetze', 'Mütze', 100],
@@ -81,7 +117,7 @@ const FITS = [
   // not for sale: every mission done (price -1)
   ['medaille', 'Medaille', -1],
 ];
-const fitOk = (f) => (f[2] < 0 ? misAll() : bank >= f[2]);
+const fitOk = (f) => (f[2] < 0 ? medal : bank >= f[2]);
 if (!FITS.some((f) => f[0] === fit && fitOk(f))) fit = 'none';
 const FART = {
   muetze: 'zur Mütze',
@@ -372,8 +408,23 @@ const MPC = {
   y: '#ffd25f',
   d: '#7a3a10',
   f: '#ff7a2e',
+  b: '#3f7fd0',
+  l: '#8ec2ff',
 };
 const MPX = {
+  // a clean run: a shield with a tick, no hit taken
+  shield: [
+    'ooooooooo',
+    'olllbbbbo',
+    'olbbbbwbo',
+    'olbbbwwbo',
+    'olwbwwbbo',
+    'obwwwbbbo',
+    '.obwbbbo.',
+    '..obbbo..',
+    '...obo...',
+    '....o....',
+  ],
   pin: [
     '..ooooo..',
     '.orrrrro.',
@@ -423,7 +474,7 @@ const MART = {
   sock: [8, 4, 8, () => misItem('socke')],
   smash: [8, 4, 8, () => misItem('zoom')],
   dj: [8, 0, 8, () => misItem('dbl')],
-  clean: [8, 4, 12, () => misItem('herz')],
+  clean: [8, 8, 4, () => pxArt('shield', 0, 0)],
   power: [5, 16, 22, () => misItem('mag', 0, 0)],
   zone: [8, 8, 4, () => pxArt('pin', 0, 0)],
   score: [8, 8, 8, () => pxArt('star', 0, 0)],
@@ -524,26 +575,17 @@ function misCard(id, i, live, cls, s = i) {
 }
 // the cards: picture, goal in big type, short label, progress and reward. Progress is the best
 // value so far on the start screen and this round's value in the pause and after the round.
-// Missions done in the round glow and get a stamp; after the round they pop in one by one
-// The cards go from easy to hard: by reward, then by kind and goal (Level 6 before Level 7)
+// Missions done in the round glow and get a stamp; after the round they pop in one by one.
+// Each card keeps its place, as its slot is its area: Strecke, Sammeln, Springen or Punkte
 const misRw = (id) => MS[id][3] || 50;
-function misRank(a, b) {
-  const A = MS[a],
-    B = MS[b];
-  return misRw(a) - misRw(b) || (A[1] < B[1] ? -1 : A[1] > B[1] ? 1 : A[2] - B[2]);
-}
 function renderMis() {
   hero();
   const live = st !== 'start',
-    over = st === 'over',
-    ord = [0, 1, 2].sort((a, b) => misRank(act[a], act[b]));
-  ovM.innerHTML = ord
-    .map((s, i) => {
-      const id = act[s];
-      return misCard(id, i, live, mDone[id] ? 'ok' + (over ? ' new' : '') : '', s);
-    })
+    over = st === 'over';
+  ovM.innerHTML = act
+    .map((id, s) => misCard(id, s, live, mDone[id] ? 'ok' + (over ? ' new' : '') : ''))
     .join('');
-  ovM.querySelectorAll('canvas').forEach((c, i) => misArt(c, act[ord[i]]));
+  ovM.querySelectorAll('canvas').forEach((c, i) => misArt(c, act[i]));
   $('ovMn').textContent = mGot.length + '/' + MK.length;
 }
 // after the round, once missions are rolled (flow.js): a card done turns away a moment after its
@@ -564,6 +606,27 @@ function misFlip() {
 }
 const MSTAMP =
   '<svg class="stamp" viewBox="-1 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" width="9" height="9" rx="2" fill="#ffd27a"/><path fill="#2a1606" d="M6 2h1v1H6zM5 3h2v1H5zM0 4h1v1H0zM4 4h2v1H4zM0 5h2v1H0zM3 5h2v1H3zM1 6h3v1H1zM2 7h1v1H2z"/></svg>';
+// missions a better result already covers count as done, active or not, and pay their reward once:
+// a level reached on the farthest run (bestD) or a record (best) beyond the goal, and every
+// mission of the same kind with a lower goal than one done (Level 8 covers Level 2–7, 50 treats
+// cover 30 and 15, clean to Level 5 covers clean to Level 3). The lap is no such goal: until 1.19.0
+// it was ten levels, so the levels beyond count by the farthest run only. Returns the treats to pay
+function misImply() {
+  let rw = 0;
+  for (const id of MK) {
+    const [, k, n] = MS[id];
+    if (mGot.includes(id)) continue;
+    if (misBeaten(id) || mGot.some((g) => g !== 'z10' && MS[g][1] === k && MS[g][2] >= n)) {
+      mGot.push(id);
+      rw += misRw(id);
+    }
+  }
+  if (rw) {
+    store.set('rudiMisG', mGot);
+    medCheck();
+  }
+  return rw;
+}
 // after a round: the best value of each mission still open; done ones leave the list
 function misBest() {
   for (const id of act) {
@@ -574,9 +637,10 @@ function misBest() {
   store.set('rudiMisB', mBest);
   mGot = misGot([...mGot, ...Object.keys(mDone)]);
   store.set('rudiMisG', mGot);
+  medCheck();
 }
 /* ---------- badges in the menu: every mission, done ones in colour with a stamp ---------- */
-// built when the menu first opens (30 small pictures), then only their state changes
+// built when the menu first opens (one small picture each), then only their state changes
 const bdg = $('msL'),
   bdgI = $('msI');
 let bdgSel = '';
@@ -587,41 +651,55 @@ function bdgText(id) {
     (mGot.includes(id) ? 'Geschafft' : act.includes(id) ? 'Gerade aktiv' : 'Noch offen')
   );
 }
+// one badge: short enough for its size, zone goals as LV n, clean runs as "Sauber" (the level is
+// in the details), so they never look like a second level goal
+function bdgItem(id) {
+  const [kick, w] = misShort(id);
+  return (
+    '<li><button type="button" data-m="' +
+    id +
+    '"><canvas width="88" height="88" aria-hidden="true"></canvas><b aria-hidden="true">' +
+    (kick ? 'LV ' + (MS[id][2] + 1) : w) +
+    '</b><span class="sr"></span></button></li>'
+  );
+}
+// the areas one below the other, each with its title and how many are done
+const bdgArea = (i) => MORD.filter((id) => misArea(id) === i);
 function renderBadges() {
   if (!bdg.firstChild) {
-    const ids = MK.slice().sort(misRank);
-    bdg.innerHTML = ids
-      .map((id) => {
-        // short enough for a small badge: zone goals and clean runs as LV n
-        const [, k, n] = MS[id],
-          [kick, w] = misShort(id),
-          lb = kick || (k === 'clean' && n < NZ) ? 'LV ' + (n + 1) : w;
-        return (
-          '<li><button type="button" data-m="' +
-          id +
-          '"><canvas width="88" height="88" aria-hidden="true"></canvas><b aria-hidden="true">' +
-          lb +
-          '</b><span class="sr"></span></button></li>'
-        );
-      })
-      .join('');
-    bdg.querySelectorAll('canvas').forEach((c, i) => misArt(c, ids[i]));
+    bdg.innerHTML = MGRP.map(
+      ([t], i) =>
+        '<h3 class="bdh">' +
+        t +
+        ' <b></b></h3><ul class="bdg">' +
+        bdgArea(i).map(bdgItem).join('') +
+        '</ul>',
+    ).join('');
+    bdg.querySelectorAll('canvas').forEach((c, i) => misArt(c, MORD[i]));
     fitThumb($('msC'), 'medaille');
   }
+  bdg.querySelectorAll('.bdh b').forEach((b, i) => {
+    const ids = bdgArea(i);
+    b.textContent = ids.filter((id) => mGot.includes(id)).length + '/' + ids.length;
+  });
   for (const b of bdg.querySelectorAll('button')) {
     const id = b.dataset.m,
       ok = mGot.includes(id);
     b.className = (ok ? 'ok' : act.includes(id) ? 'on' : '') + (id === bdgSel ? ' sel' : '');
-    b.lastChild.textContent = bdgText(id);
+    b.querySelector('.sr').textContent = bdgText(id);
     if (ok && !b.querySelector('.stamp')) b.insertAdjacentHTML('beforeend', MSTAMP);
   }
+  // beside the medal: missions to it, or once earned the ones added since
   const n = mGot.length,
-    left = MK.length - n;
+    left = MK.length - n,
+    ms = left + (left === 1 ? ' Mission' : ' Missionen');
   $('msN').textContent = n + '/' + MK.length;
   $('msB').style.width = (n / MK.length) * 100 + '%';
-  $('msT').textContent = left
-    ? 'Noch ' + left + (left === 1 ? ' Mission' : ' Missionen') + ' bis zur Medaille'
-    : 'Alle Missionen geschafft, die Medaille ist frei';
+  $('msT').textContent = !left
+    ? 'Alle Missionen geschafft, die Medaille ist frei'
+    : medal
+      ? 'Medaille frei, noch ' + ms + ' offen'
+      : 'Noch ' + ms + ' bis zur Medaille';
   if (!bdgSel) bdgI.textContent = 'Geschaffte Missionen leuchten. Tipp eins an für Details.';
 }
 // a tap shows the whole mission and its state below the badges

@@ -196,18 +196,32 @@ function misBeaten(id) {
   const [, k, n] = MS[id];
   return (k === 'zone' && Math.floor(bestD / ZLEN) >= n) || (k === 'score' && best >= n);
 }
-// missions done in the round give way to new ones. Missions never done come first, even a goal
-// a record already beat, so every badge stays within reach; once all are done, goals beaten
-// give way too and new ones are still to reach. Only if none is left does any mission come back
+// a ladder (levels, treats, points, clean runs…) offers its next step: a goal comes up once every
+// lower goal of its kind is done, so a first round never asks for Level 14
+const misNext = (id) =>
+  !MK.some((k) => MS[k][1] === MS[id][1] && MS[k][2] < MS[id][2] && !mGot.includes(k));
+// the easiest first: fewest treats, then the order of the menu
+const misEase = (a, b) => misRw(a) - misRw(b) || MORD.indexOf(a) - MORD.indexOf(b);
+// each card has its area (Strecke, Sammeln, Springen or Punkte & Combo, js/game/hud.js). A mission
+// done gives way to the easiest next step there, as does one done before (a better result covered
+// it, misImply), while open ones stay. An area with none left lends from the others. Once all are
+// done, goals beaten give way too, to ones still to reach; only if none is left does any come back
 function rollMissions() {
-  for (let i = 0; i < 3; i++)
-    if (mDone[act[i]] || (misBeaten(act[i]) && mGot.includes(act[i]))) {
-      const free = MK.filter((k) => !act.includes(k)),
-        fresh = free.filter((k) => !mGot.includes(k)),
+  for (let i = 0; i < 3; i++) {
+    const id = act[i],
+      free = MK.filter((k) => !act.includes(k)),
+      fresh = free.filter((k) => !mGot.includes(k));
+    if (mDone[id] || (mGot.includes(id) && (fresh.length || misBeaten(id)))) {
+      const next = fresh.filter(misNext).sort(misEase),
         open = free.filter((k) => !misBeaten(k)),
-        pool = fresh.length ? fresh : open.length ? open : free;
-      act[i] = pool[(rnd() * pool.length) | 0];
+        pool = open.length ? open : free;
+      act[i] =
+        next.find((k) => misSlot(k) === i) ||
+        next[0] ||
+        fresh.sort(misEase)[0] ||
+        pool[(rnd() * pool.length) | 0];
     }
+  }
   store.set('rudiMis', act);
 }
 function start() {
@@ -271,9 +285,10 @@ function finish(quit) {
     bestD = dist | 0;
     store.set('rudiBestD', bestD);
   }
-  bank += R.treats + mReward;
-  store.set('rudiBank', bank);
+  // missions of the round, then the ones a better result covers (paid once, misImply)
   misBest();
+  bank += R.treats + mReward + misImply();
+  store.set('rudiBank', bank);
   cloudSave();
   renderFits();
   heroMood(rec ? 'joy' : quit ? 'sit' : 'daze');
