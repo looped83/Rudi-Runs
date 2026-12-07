@@ -3,13 +3,25 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
-## [1.19.1] – 2026-12-07
+## [1.20.0] – 2026-12-07
+
+### Added
+
+- Four level missions for the west: "Lauf bis zum Schloss Charlottenburg" (Level 11, +175), "… zum Funkturm" (Level 12, +200), "… zum Olympiastadion" (Level 13, +225) and "… zum Teufelsberg" (Level 14, +250). Anyone who already ran that far gets them, with their treats, on the next start. 32 missions in all
 
 ### Changed
+
+- Missions of one kind come up in order: a new mission is the next step of its ladder (Level 3 once Level 2 is done, 30 treats once 15 are, 5000 points once 1500 are), so a first round never asks for Level 14 or the lap
+- The medal stays at 28 missions (all there were when it came), so missions added later are more to collect and never lock it again. Beside the medal the menu counts down to it, then shows the missions still open ("Medaille frei, noch … offen")
 
 - Missions count what a better result already covers, active or not: the farthest level ever reached marks every level mission up to it as done (Level 8 covers Level 2–7), the record covers the points missions below it, and a harder mission of the same kind covers the easier ones (50 treats cover 30 and 15, 8 near misses cover 3, a clean run to the Brandenburger Tor covers the one to Tempelhof). Each such mission pays its treats once; saves from before get theirs on the next start. Missions done this way leave the three active cards for new ones
 - The two missions "Lauf ohne Treffer bis …" (run without a hit to …) show a blue shield with a tick and the label "Sauber" (clean) instead of a heart with "LV 3" / "LV 5", so they no longer look like a second set of level missions; the level is in the details
 - The line of text over the game in pixel letters like the rest of the game: the hint on the start screen ("Leertaste zum Springen, halten springt höher." / "Tippen zum Springen …", how to jump) and the line in the pause. The second line of the banners during a run (level subtitle, zone effect, missions) is in pixel letters too
+
+### Fixed
+
+- The tick on mission badges done no longer disappears once the menu is drawn a second time (desktops redraw it after every round)
+- Mission badges in the desktop side column sit six to a row, so labels like "Sauber" or "LV 12" fit inside their frame
 
 ## [1.19.0] – 2026-12-07
 

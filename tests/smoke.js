@@ -333,6 +333,8 @@ async function run(label, options) {
   check(
     (await page.locator('#msL button canvas').count()) === (await page.evaluate(() => MK.length)) &&
       (await page.locator('#msL button.ok').count()) === (await page.evaluate(() => mGot.length)) &&
+      (await page.locator('#msL .stamp rect').count()) ===
+        (await page.evaluate(() => mGot.length)) &&
       (await page.locator('#msL button.on').count()) ===
         (await page.evaluate(() => act.filter((k) => !mGot.includes(k)).length)),
     'every mission as a badge in the menu, done ones marked, active ones framed',
@@ -341,13 +343,14 @@ async function run(label, options) {
     await page.evaluate(() => {
       const g = mGot,
         d = bestD;
-      mGot = ['z7', 't50'];
+      // the lap (z10) from the ten-level days covers no level beyond the farthest run
+      mGot = ['z7', 't50', 'z10'];
       bestD = 2.5 * ZLEN;
       const rw = misImply(),
-        add = mGot.slice(2),
+        add = mGot.slice(3),
         ok =
           ['z1', 'z2', 'z3', 'z4', 'z5', 'z6', 't15', 't30'].every((k) => mGot.includes(k)) &&
-          !mGot.includes('z8') &&
+          !['z8', 'lv11', 'lv14'].some((k) => mGot.includes(k)) &&
           rw === add.reduce((a, k) => a + misRw(k), 0) &&
           misImply() === 0;
       mGot = g;
@@ -356,6 +359,41 @@ async function run(label, options) {
       return ok;
     }),
     'a level or goal reached marks the missions below it as done, rewarded once',
+  );
+  check(
+    await page.evaluate(() => {
+      const g = mGot,
+        a = act.slice(),
+        d = mDone;
+      mGot = ['z1', 'z2', 't15'];
+      act = ['z1', 'z2', 't15'];
+      mDone = { z1: 1, z2: 1, t15: 1 };
+      rollMissions();
+      const ok =
+        act.every((k) => misNext(k) && !mGot.includes(k)) &&
+        !act.some((k) => ['z4', 'lv14', 'z10', 't50'].includes(k)) &&
+        misNext('z3') &&
+        misNext('t30');
+      mGot = g;
+      act = a;
+      mDone = d;
+      store.set('rudiMis', a);
+      return ok;
+    }),
+    'new missions are the next step of their ladder, never Level 14 on a first round',
+  );
+  check(
+    await page.evaluate(() => {
+      const g = mGot,
+        med = FITS.find((f) => f[0] === 'medaille');
+      mGot = MK.slice(0, MEDAL - 1);
+      const no = fitOk(med);
+      mGot = MK.slice(0, MEDAL);
+      const ok = !no && fitOk(med) && MK.length > MEDAL;
+      mGot = g;
+      return ok;
+    }),
+    'the medal unlocks at 28 missions, missions added later never lock it again',
   );
   check(
     await page.evaluate(() => {

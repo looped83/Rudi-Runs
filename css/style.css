@@ -1165,7 +1165,7 @@ button.fc:disabled {
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px;
 }
-/* desktops: 2 rows of 14, larger pictures */
+/* wide windows with the menu below the game: 14 to a row, larger pictures */
 @media (min-width: 900px) {
   .bdg {
     grid-template-columns: repeat(14, minmax(0, 1fr));
@@ -1653,13 +1653,17 @@ button.fc:disabled {
   .tiles.six {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  /* six to a row in the narrow side column, so labels like "Sauber" or "LV 12" fit the badge */
   .bdg {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 6px;
   }
   .bdg canvas {
     width: 32px;
     height: 32px;
+  }
+  .bdg b {
+    font-size: 7px;
   }
   /* start, pause and game over have the window's whole height: more air between logo, title,
      missions and buttons, growing with the height (.screen twice: beats the game-over rules) */

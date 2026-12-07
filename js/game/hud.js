@@ -24,6 +24,11 @@ const MS = {
   z5: ['Lauf bis zur Museumsinsel', 'zone', 5, 75],
   z7: ['Lauf bis zum Mauerpark', 'zone', 7, 100],
   z8: ['Lauf bis zum Potsdamer Platz', 'zone', 8, 125],
+  // the west, levels 11–14 (ids by level: z10 is the lap)
+  lv11: ['Lauf bis zum Schloss Charlottenburg', 'zone', 10, 175],
+  lv12: ['Lauf bis zum Funkturm', 'zone', 11, 200],
+  lv13: ['Lauf bis zum Olympiastadion', 'zone', 12, 225],
+  lv14: ['Lauf bis zum Teufelsberg', 'zone', 13, 250],
   // a lap: all 14 zones (the id is from the time Berlin had ten)
   z10: ['Schaff eine ganze Runde durch Berlin', 'zone', 14, 350],
   nm8: ['Schaff 8 knappe Sprünge', 'near', 8, 75],
@@ -34,8 +39,8 @@ const MS = {
   cl4: ['Lauf ohne Treffer bis zum Brandenburger Tor', 'clean', 4, 150],
   s5000: ['Mach 5000 Punkte', 'score', 5000, 150],
 };
-// the same missions in short for their cards: [goal in big type, label]. Zone goals (z1–z9) need
-// none: misShort shows them as LEVEL n with the place below
+// the same missions in short for their cards: [goal in big type, label]. Level goals (z1–z9,
+// lv11–lv14) need none: misShort shows them as LEVEL n with the place below
 const MSH = {
   t15: ['15', 'Leckerlis in einer Runde'],
   t30: ['30', 'Leckerlis in einer Runde'],
@@ -62,10 +67,11 @@ if (!Array.isArray(act) || act.length !== 3 || act.some((k) => !MS[k])) act = ['
 // best value of each active mission over the rounds it was active (js/game/flow.js, misBest)
 let mBest = store.get('rudiMisB', {});
 if (!mBest || typeof mBest !== 'object' || Array.isArray(mBest)) mBest = {};
-// every mission done so far (badges in the menu); all of them unlock the medal
+// every mission done so far (badges in the menu). 28 of them unlock the medal: all there were when
+// it came, so missions added since are more to collect and never lock it again
 const misGot = (a) => [...new Set(Array.isArray(a) ? a : [])].filter((k) => MS[k]);
 let mGot = misGot(store.get('rudiMisG', []));
-const misAll = () => mGot.length === MK.length;
+const MEDAL = 28;
 const FITS = [
   ['none', 'Ohne', 0],
   ['muetze', 'Mütze', 100],
@@ -78,10 +84,10 @@ const FITS = [
   ['partyhut', 'Partyhut', 4000],
   ['flieger', 'Fliegerkappe', 5500],
   ['schein', 'Heiligenschein', 7000],
-  // not for sale: every mission done (price -1)
+  // not for sale: MEDAL missions done (price -1)
   ['medaille', 'Medaille', -1],
 ];
-const fitOk = (f) => (f[2] < 0 ? misAll() : bank >= f[2]);
+const fitOk = (f) => (f[2] < 0 ? mGot.length >= MEDAL : bank >= f[2]);
 if (!FITS.some((f) => f[0] === fit && fitOk(f))) fit = 'none';
 const FART = {
   muetze: 'zur Mütze',
@@ -164,7 +170,7 @@ function renderFits() {
       b.lastChild.innerHTML =
         FLOCK +
         (c < 0
-          ? mGot.length + '/' + MK.length + '<span class="sr"> Missionen geschafft'
+          ? mGot.length + '/' + MEDAL + '<span class="sr"> Missionen geschafft'
           : fmt(c) + '<span class="sr"> Leckerlis') +
         ', noch nicht freigeschaltet</span>';
     else b.lastChild.textContent = fit === id ? 'Angezogen' : 'Anziehen';
@@ -582,13 +588,14 @@ const MSTAMP =
 // missions a better result already covers count as done, active or not, and pay their reward once:
 // a level reached on the farthest run (bestD) or a record (best) beyond the goal, and every
 // mission of the same kind with a lower goal than one done (Level 8 covers Level 2–7, 50 treats
-// cover 30 and 15, clean to Level 5 covers clean to Level 3). Returns the treats to pay
+// cover 30 and 15, clean to Level 5 covers clean to Level 3). The lap is no such goal: until 1.19.0
+// it was ten levels, so the levels beyond count by the farthest run only. Returns the treats to pay
 function misImply() {
   let rw = 0;
   for (const id of MK) {
     const [, k, n] = MS[id];
     if (mGot.includes(id)) continue;
-    if (misBeaten(id) || mGot.some((g) => MS[g][1] === k && MS[g][2] >= n)) {
+    if (misBeaten(id) || mGot.some((g) => g !== 'z10' && MS[g][1] === k && MS[g][2] >= n)) {
       mGot.push(id);
       rw += misRw(id);
     }
@@ -608,7 +615,7 @@ function misBest() {
   store.set('rudiMisG', mGot);
 }
 /* ---------- badges in the menu: every mission, done ones in colour with a stamp ---------- */
-// built when the menu first opens (30 small pictures), then only their state changes
+// built when the menu first opens (one small picture each), then only their state changes
 const bdg = $('msL'),
   bdgI = $('msI');
 let bdgSel = '';
@@ -644,16 +651,22 @@ function renderBadges() {
     const id = b.dataset.m,
       ok = mGot.includes(id);
     b.className = (ok ? 'ok' : act.includes(id) ? 'on' : '') + (id === bdgSel ? ' sel' : '');
-    b.lastChild.textContent = bdgText(id);
+    b.querySelector('.sr').textContent = bdgText(id);
     if (ok && !b.querySelector('.stamp')) b.insertAdjacentHTML('beforeend', MSTAMP);
   }
+  // the bar beside the medal: missions to it, then once it is free all missions there are
   const n = mGot.length,
-    left = MK.length - n;
+    need = MEDAL - n,
+    left = MK.length - n,
+    ms = (k) => k + (k === 1 ? ' Mission' : ' Missionen');
   $('msN').textContent = n + '/' + MK.length;
-  $('msB').style.width = (n / MK.length) * 100 + '%';
-  $('msT').textContent = left
-    ? 'Noch ' + left + (left === 1 ? ' Mission' : ' Missionen') + ' bis zur Medaille'
-    : 'Alle Missionen geschafft, die Medaille ist frei';
+  $('msB').style.width = (n / (need > 0 ? MEDAL : MK.length)) * 100 + '%';
+  $('msT').textContent =
+    need > 0
+      ? 'Noch ' + ms(need) + ' bis zur Medaille'
+      : left
+        ? 'Medaille frei, noch ' + ms(left) + ' offen'
+        : 'Alle Missionen geschafft, die Medaille ist frei';
   if (!bdgSel) bdgI.textContent = 'Geschaffte Missionen leuchten. Tipp eins an für Details.';
 }
 // a tap shows the whole mission and its state below the badges

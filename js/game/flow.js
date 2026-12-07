@@ -196,17 +196,23 @@ function misBeaten(id) {
   const [, k, n] = MS[id];
   return (k === 'zone' && Math.floor(bestD / ZLEN) >= n) || (k === 'score' && best >= n);
 }
+// a ladder (levels, treats, points, clean runs…) offers its next step: a goal comes up once every
+// lower goal of its kind is done, so a first round never asks for Level 14
+const misNext = (id) =>
+  !MK.some((k) => MS[k][1] === MS[id][1] && MS[k][2] < MS[id][2] && !mGot.includes(k));
 // missions done in the round give way to new ones, as do missions done before (a better result
-// covered them, misImply) while missions never done are left. Once all are done, goals beaten
-// give way too and new ones are still to reach. Only if none is left does any mission come back
+// covered them, misImply) while missions never done are left. New ones are next steps where there
+// are any. Once all are done, goals beaten give way too and new ones are still to reach. Only if
+// none is left does any mission come back
 function rollMissions() {
   for (let i = 0; i < 3; i++) {
     const id = act[i],
       free = MK.filter((k) => !act.includes(k)),
       fresh = free.filter((k) => !mGot.includes(k));
     if (mDone[id] || (mGot.includes(id) && (fresh.length || misBeaten(id)))) {
-      const open = free.filter((k) => !misBeaten(k)),
-        pool = fresh.length ? fresh : open.length ? open : free;
+      const next = fresh.filter(misNext),
+        open = free.filter((k) => !misBeaten(k)),
+        pool = next.length ? next : fresh.length ? fresh : open.length ? open : free;
       act[i] = pool[(rnd() * pool.length) | 0];
     }
   }
