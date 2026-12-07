@@ -3,6 +3,17 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.24.0] – 2026-12-07
+
+### Changed
+
+- The missions in the menu: a tab per area ("Strecke", "Sammeln", "Springen", "Punkte") with how many of its missions are done, and below it only that area's badges instead of all 50 at once. The tab stays while the page is open, arrow keys switch it, a badge's details go with a switch
+- The area "Punkte & Combo" is called "Punkte", so four tabs fit in a row on small phones too
+
+### Fixed
+
+- On small phones (320 to 375 px wide) labels like "Sauber" or "15.000" ran over the edge of their badge. There the badges now stand 5 or 6 to a row instead of 7, so every label fits
+
 ## [1.23.0] – 2026-12-07
 
 ### Added

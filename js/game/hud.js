@@ -101,13 +101,13 @@ const MSH = {
 };
 const MK = Object.keys(MS);
 // the missions in four areas, each from easy to hard: its kinds in this order, then by goal. The
-// menu shows them so, and each active card has its area: Strecke, Sammeln, then Springen or
-// Punkte & Combo (rollMissions, js/game/flow.js)
+// menu shows them so, a tab each, and each active card has its area: Strecke, Sammeln, then
+// Springen or Punkte (rollMissions, js/game/flow.js). Names short enough for four tabs in a row
 const MGRP = [
   ['Strecke', ['zone', 'clean']],
   ['Sammeln', ['treats', 'power', 'ball', 'sock']],
   ['Springen', ['scooter', 'rider', 'near', 'pair', 'dj']],
-  ['Punkte & Combo', ['score', 'combo', 'smash']],
+  ['Punkte', ['score', 'combo', 'smash']],
 ];
 const MKR = {};
 MGRP.forEach(([, ks], i) => ks.forEach((k, j) => (MKR[k] = i * 10 + j)));
@@ -577,10 +577,13 @@ function misBest() {
   medCheck();
 }
 /* ---------- badges in the menu: every mission, done ones in colour with a stamp ---------- */
-// built when the menu first opens (one small picture each), then only their state changes
+// built when the menu first opens (one small picture each), then only their state changes. A tab
+// per area shows its badges; the tab stays while the page is open
 const bdg = $('msL'),
-  bdgI = $('msI');
-let bdgSel = '';
+  bdgI = $('msI'),
+  BDG_HINT = 'Geschaffte Missionen leuchten. Tipp eins an für Details.';
+let bdgSel = '',
+  bdgTab = 0;
 function bdgText(id) {
   return (
     MS[id][0] +
@@ -600,22 +603,36 @@ function bdgItem(id) {
     '</b><span class="sr"></span></button></li>'
   );
 }
-// the areas one below the other, each with its title and how many are done
+// the areas as tabs (radio buttons, so arrow keys switch them), each with how many are done; below
+// them the badges of the chosen one
 const bdgArea = (i) => MORD.filter((id) => misArea(id) === i);
 function renderBadges() {
   if (!bdg.firstChild) {
-    bdg.innerHTML = MGRP.map(
-      ([t], i) =>
-        '<h3 class="bdh">' +
-        t +
-        ' <b></b></h3><ul class="bdg">' +
-        bdgArea(i).map(bdgItem).join('') +
-        '</ul>',
-    ).join('');
+    bdg.innerHTML =
+      '<fieldset class="seg bdt"><legend>Bereich</legend>' +
+      MGRP.map(
+        ([t], i) =>
+          '<label><input type="radio" name="bdt" value="' +
+          i +
+          '"' +
+          (i === bdgTab ? ' checked' : '') +
+          ' /><span>' +
+          t +
+          ' <b></b></span></label>',
+      ).join('') +
+      '</fieldset>' +
+      MGRP.map(
+        (_, i) =>
+          '<ul class="bdg' +
+          (i === bdgTab ? ' cur' : '') +
+          '">' +
+          bdgArea(i).map(bdgItem).join('') +
+          '</ul>',
+      ).join('');
     bdg.querySelectorAll('canvas').forEach((c, i) => misArt(c, MORD[i]));
     fitThumb($('msC'), 'medaille');
   }
-  bdg.querySelectorAll('.bdh b').forEach((b, i) => {
+  bdg.querySelectorAll('.bdt b').forEach((b, i) => {
     const ids = bdgArea(i);
     b.textContent = ids.filter((id) => mGot.includes(id)).length + '/' + ids.length;
   });
@@ -637,8 +654,16 @@ function renderBadges() {
     : medal
       ? 'Medaille frei, noch ' + ms + ' offen'
       : 'Noch ' + ms + ' bis zur Medaille';
-  if (!bdgSel) bdgI.textContent = 'Geschaffte Missionen leuchten. Tipp eins an für Details.';
+  if (!bdgSel) bdgI.textContent = BDG_HINT;
 }
+// another tab: its area's badges, the details of a badge in the last one go
+bdg.addEventListener('change', (e) => {
+  bdgTab = +e.target.value;
+  bdg.querySelectorAll('.bdg').forEach((u, i) => u.classList.toggle('cur', i === bdgTab));
+  bdg.querySelector('.sel')?.classList.remove('sel');
+  bdgSel = '';
+  bdgI.textContent = BDG_HINT;
+});
 // a tap shows the whole mission and its state below the badges
 bdg.addEventListener('click', (e) => {
   const b = e.target.closest('button');

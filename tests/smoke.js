@@ -337,7 +337,7 @@ async function run(label, options) {
   await page.evaluate(() => fitsShown());
   check(
     (await page.locator('#msL button canvas').count()) === (await page.evaluate(() => MK.length)) &&
-      (await page.locator('#msL .bdh').count()) === 4 &&
+      (await page.locator('#msL .bdt input').count()) === 4 &&
       (await page.locator('#msL button.ok').count()) === (await page.evaluate(() => mGot.length)) &&
       (await page.locator('#msL .stamp rect').count()) ===
         (await page.evaluate(() => mGot.length)) &&
@@ -345,6 +345,57 @@ async function run(label, options) {
         (await page.evaluate(() => act.filter((k) => !mGot.includes(k)).length)),
     'every mission as a badge in its area of the menu, done ones marked, active ones framed',
   );
+  check(
+    await page.evaluate(() => {
+      const tab = (n) => {
+          const r = document.querySelectorAll('#msL .bdt input')[n];
+          r.checked = true;
+          r.dispatchEvent(new Event('change', { bubbles: true }));
+        },
+        shown = () =>
+          [...document.querySelectorAll('#msL .bdg')].map(
+            (u) => getComputedStyle(u).display !== 'none',
+          );
+      const first = shown();
+      tab(2);
+      const third = shown(),
+        n = document.querySelector('#msL .bdg.cur').children.length;
+      tab(0);
+      return (
+        first.join() === 'true,false,false,false' &&
+        third.join() === 'false,false,true,false' &&
+        n === MK.filter((k) => misArea(k) === 2).length &&
+        document.querySelector('#msL .bdt b').textContent ===
+          MK.filter((k) => misArea(k) === 0 && mGot.includes(k)).length +
+            '/' +
+            MK.filter((k) => misArea(k) === 0).length
+      );
+    }),
+    'a tab per area shows only its badges, with how many of them are done',
+  );
+  // the smallest phones: fewer badges to a row, so no label runs over its badge in any tab
+  if (mobile) {
+    const vp = page.viewportSize();
+    await page.setViewportSize({ width: 320, height: 640 });
+    check(
+      await page.evaluate(() => {
+        const ls = [...document.querySelectorAll('#msL .bdg')],
+          cur = document.querySelector('#msL .bdg.cur'),
+          ok = ls.every((u) => {
+            ls.forEach((o) => o.classList.toggle('cur', o === u));
+            return [...u.querySelectorAll('button')].every((b) => {
+              const o = b.getBoundingClientRect(),
+                t = b.querySelector('b').getBoundingClientRect();
+              return o.width > 0 && t.left >= o.left && t.right <= o.right;
+            });
+          });
+        ls.forEach((o) => o.classList.toggle('cur', o === cur));
+        return ok;
+      }),
+      'small phones (320 px): every mission label fits its badge',
+    );
+    await page.setViewportSize(vp);
+  }
   check(
     await page.evaluate(() => {
       const lv = MK.filter((k) => MS[k][1] === 'zone');
