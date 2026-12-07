@@ -499,8 +499,12 @@ const OF = {
   OFC = {},
   RBO = { post: outfitPix },
   RB0 = {};
-// colour as 0xRRGGBB with a set bit 24, so black is not empty
-const ofc = (c) => OFC[c] || (OFC[c] = parseInt(c.slice(1), 16) | 0x1000000);
+// colour as 0xRRGGBB with bit 24 set (outlined) or, for a colour written '~#rrggbb', bit 25
+// (no outline: thin parts that lie on the fur, such as the arm of the shades); never 0
+const ofc = (c) =>
+  OFC[c] ||
+  (OFC[c] =
+    c[0] === '~' ? parseInt(c.slice(2), 16) | 0x2000000 : parseInt(c.slice(1), 16) | 0x1000000);
 function ofPut(X, Y, c) {
   if (X < 0 || Y < 0 || X >= OF.W || Y >= OF.H) return;
   OFM[Y * OF.W + X] = c;
@@ -544,6 +548,7 @@ function ofArt(rows, u, v, pal) {
     }
 }
 // pixLive's post step for RB: the outfit's cells, then its outline around them
+const HARD = 0x1000000;
 function outfitPix(od, W2, H2) {
   const f = FITP[fit];
   if (!f) return;
@@ -572,10 +577,10 @@ function outfitPix(od, W2, H2) {
         od[o + 2] = c & 255;
         od[o + 3] = 255;
       } else if (
-        (x0 > 0 && OFM[i - 1]) ||
-        (x0 < W2 - 1 && OFM[i + 1]) ||
-        (y > 0 && OFM[i - W2]) ||
-        (y < H2 - 1 && OFM[i + W2])
+        (x0 > 0 && OFM[i - 1] & HARD) ||
+        (x0 < W2 - 1 && OFM[i + 1] & HARD) ||
+        (y > 0 && OFM[i - W2] & HARD) ||
+        (y < H2 - 1 && OFM[i + W2] & HARD)
       ) {
         if (od[o + 3] < 200) {
           od[o] = OL[0];
@@ -589,10 +594,10 @@ function outfitPix(od, W2, H2) {
         }
       } else if (
         !od[o + 3] &&
-        ((x0 > 0 && y > 0 && OFM[i - W2 - 1]) ||
-          (x0 < W2 - 1 && y < H2 - 1 && OFM[i + W2 + 1]) ||
-          (x0 > 0 && y < H2 - 1 && OFM[i + W2 - 1]) ||
-          (x0 < W2 - 1 && y > 0 && OFM[i - W2 + 1]))
+        ((x0 > 0 && y > 0 && OFM[i - W2 - 1] & HARD) ||
+          (x0 < W2 - 1 && y < H2 - 1 && OFM[i + W2 + 1] & HARD) ||
+          (x0 > 0 && y < H2 - 1 && OFM[i + W2 - 1] & HARD) ||
+          (x0 < W2 - 1 && y > 0 && OFM[i - W2 + 1] & HARD))
       ) {
         od[o] = OL[0];
         od[o + 1] = OL[1];
@@ -655,6 +660,16 @@ const SCHAL = {
   D: '#1f6a5a',
   C: '#e9e3d3',
   c: '#c7bfa8',
+};
+const BRILLE = {
+  A: '~#2a2a36',
+  F: '#3a3a4c',
+  f: '#6a6a84',
+  K: '#111118',
+  B: '#24304e',
+  b: '#1a2236',
+  W: '#eaf8ff',
+  C: '#5fd3ff',
 };
 const FITP = {
   muetze(o) {
@@ -763,14 +778,22 @@ const FITP = {
     }
   },
   brille() {
-    // shades over the eye, arm back to the ear, a glint that sweeps across
-    ofH(-2.5, -2, 3, 0.5, '#1a1a22');
-    ofH(0.5, -2.5, 3, 1.5, '#111111');
-    ofH(1, -1, 2, 0.5, '#111111');
-    ofH(0.5, -2.5, 3, 0.5, '#3a3a48');
-    ofH(3.5, -2.5, 0.5, 0.5, '#3a3a48');
-    ofH(1 + (((t * 2) | 0) % 3) * 0.5, -2, 0.5, 0.5, '#5fd3ff');
-    ofH(1.5, -1.5, 1, 0.5, '#24304a');
+    // sunglasses: a dark lens over the eye with a light frame on top and the sky mirrored at
+    // its foot, the bridge in front, the arm back to the ear (no outline, it lies on the fur).
+    // A glint sits in the corner and sweeps across the lens every few seconds
+    ofArt(
+      ['...AAAFffffF.', 'AAA...KKKKKKF', '......KKKKKK.', '......bBBBBb.', '.......bbbb..'],
+      -5,
+      -5,
+      BRILLE,
+    );
+    const g = ((t % 3.2) / 0.45) * 9 - 2;
+    if (g < 8)
+      for (let j = 0; j < 3; j++) {
+        const u = Math.floor(g) + j;
+        if (u >= 1 && u <= 6) ofArt(['W'], u, -2 - j, BRILLE);
+      }
+    else ofArt(['W.', '.C'], 2, -4, BRILLE);
   },
   krone() {
     // crown resting on the head: band with gems, three points topped with pearls
