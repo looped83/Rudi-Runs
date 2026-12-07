@@ -576,7 +576,7 @@ function misBest() {
   store.set('rudiMisG', mGot);
   medCheck();
 }
-/* ---------- badges in the menu: every mission, done ones in colour with a stamp ---------- */
+/* ---------- badges in the menu: every mission, done ones in colour ---------- */
 // built when the menu first opens (one small picture each), then only their state changes. A tab
 // per area shows its badges; the tab stays while the page is open
 const bdg = $('msL'),
@@ -641,7 +641,6 @@ function renderBadges() {
       ok = mGot.includes(id);
     b.className = (ok ? 'ok' : act.includes(id) ? 'on' : '') + (id === bdgSel ? ' sel' : '');
     b.querySelector('.sr').textContent = bdgText(id);
-    if (ok && !b.querySelector('.stamp')) b.insertAdjacentHTML('beforeend', MSTAMP);
   }
   // beside the medal: missions to it, or once earned the ones added since
   const n = mGot.length,
