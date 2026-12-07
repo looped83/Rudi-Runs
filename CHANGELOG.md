@@ -3,6 +3,18 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.22.0] – 2026-12-07
+
+### Changed
+
+- Every mission has a new picture on its card and badge: pixel art on one grid, with the dark outline and lit edges of the game's sprites, centred and the same size, so none is cut off any more
+  - Each level goal shows its place instead of the same red pin: the Oberbaumbrücke (Spreeufer), a kite over the grass (Tempelhofer Feld), the Fernsehturm (Alexanderplatz), the Brandenburger Tor, the Berliner Dom (Museumsinsel), painted slabs of the Wall (East Side Gallery), the swing (Mauerpark), the traffic light tower between the high-rises (Potsdamer Platz), the Gedächtniskirche (Kurfürstendamm), Schloss Charlottenburg, the Funkturm, the Olympiastadion and the radar domes on the Teufelsberg. The whole lap ("Runde") is a chequered flag
+  - Treats: one bone for 15, a full bowl for 30, a golden bone for 50
+  - "Sauber" (clean run): the shield with the tick, with a gold rim for the run to the Brandenburger Tor
+  - Power-ups: the glass bubble with the sausage. Ball, sock, e-scooter, cyclist and duck are drawn anew, the duck with two arrows for the double jump
+  - Near misses: the jump just clears a bollard, sparks fly. Double obstacles: one jump over a bollard and a bin
+  - Points: a star, for 5.000 a cup. Combo: a flame. Clearing obstacles: Turbo's bolt sends a cone flying
+
 ## [1.21.0] – 2026-12-07
 
 ### Changed

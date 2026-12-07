@@ -347,6 +347,22 @@ async function run(label, options) {
   );
   check(
     await page.evaluate(() => {
+      const lv = MK.filter((k) => MS[k][1] === 'zone');
+      return (
+        MK.every((k) => ICO[k] || ICO[MS[k][1]]) &&
+        new Set(lv.map(icon)).size === lv.length &&
+        [...document.querySelectorAll('#msL canvas, #ovM canvas')].every((c) =>
+          c
+            .getContext('2d')
+            .getImageData(0, 0, 22, 22)
+            .data.some((v, i) => i % 4 === 3 && v),
+        )
+      );
+    }),
+    'every mission has a picture on its badge and card, each level goal its own place',
+  );
+  check(
+    await page.evaluate(() => {
       const g = mGot,
         d = bestD;
       // the lap (z10) from the ten-level days covers no level beyond the farthest run
