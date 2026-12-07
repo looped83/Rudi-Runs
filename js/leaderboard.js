@@ -58,7 +58,15 @@ if (!/^[0-9a-f-]{36}$/.test(PID)) {
 const lbL = $('lbL'),
   lbM = $('lbM'),
   lbS = $('lbS'),
-  ZNM = ZN.map((z) => z.n);
+  ZNM = ZN.map((z) => z.n),
+  // an entry keeps the zone count of its run; until 1.19.0 Berlin had ten zones, so entries from
+  // before then are named after that lap (14 zones since)
+  ZN10_AT = Date.parse('2026-12-08T00:00:00Z');
+function lbZone(v) {
+  const z = Number(v.zone) | 0,
+    n = Date.parse(v.created_at) < ZN10_AT ? 10 : NZ;
+  return ZNM[((z % n) + n) % n];
+}
 function lbRender(rows) {
   lbL.textContent = '';
   const el = (t, c, v) => {
@@ -73,7 +81,7 @@ function lbRender(rows) {
     li.append(
       el('b', '', String(i + 1)),
       el('span', 'n', cleanNick(v.nick) || '–'),
-      el('span', 'z', ZNM[(((Number(v.zone) | 0) % NZ) + NZ) % NZ]),
+      el('span', 'z', lbZone(v)),
       el('span', 'p', fmt(sc)),
     );
     lbL.append(li);
@@ -105,7 +113,7 @@ function lbMe() {
 async function lbLoad() {
   try {
     lbRows = await sbFetch(
-      'rudi_runs?select=id,nick,score,zone&order=score.desc,created_at.asc&limit=' + TOP,
+      'rudi_runs?select=id,nick,score,zone,created_at&order=score.desc,created_at.asc&limit=' + TOP,
     );
     lbAt = Date.now();
     lbRender(lbRows);

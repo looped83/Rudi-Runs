@@ -1,6 +1,6 @@
 # Rudi Runs
 
-A pixel-art endless runner through Berlin. Rudi the dog runs through ten zones, from Kreuzberg to the Ku'damm, then starts over. The game itself is in German.
+A pixel-art endless runner through Berlin. Rudi the dog runs through 14 zones, from Kreuzberg to the Teufelsberg, then starts over. The game itself is in German.
 
 **[Play in the browser](https://looped83.github.io/Rudi-Runs/)**, free, no sign-up. Can be added to the home screen and played offline.
 
@@ -8,7 +8,7 @@ A pixel-art endless runner through Berlin. Rudi the dog runs through ten zones, 
 
 ## Features
 
-- Ten Berlin zones with their own skyline, street life, music and effects
+- 14 Berlin zones with their own skyline, street life, music and effects, joined by soft scrolling transitions
 - Power-ups, missions with a badge for each one done, and outfits bought with collected treats
 - Shared Top 5 leaderboard
 - Progress backup with a personal save code, restorable on any device

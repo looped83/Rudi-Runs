@@ -40,6 +40,14 @@ const PENTE = [
 ];
 const PKATZE = ['#2b2b3a', '#3c3c50', '#ffe066', '#111111', '#ff7a8a', '#4a4a62'];
 const PHASE = ['#9a8a7a', '#b8a898', '#7a6a5a', '#e8b0b0', '#ffffff', '#111111'];
+const PSAU = ['#4a3a32', '#2e2420', '#3a2c26', '#5a463c', '#c89080', '#f4f0e8', '#ffcf6a'];
+// suitcases at the trade fair: shell and its darker ribs
+const KOF = [
+  ['#2a6ab8', '#1c4a86'],
+  ['#d8343a', '#9a1e26'],
+  ['#2f8f7a', '#1e6252'],
+  ['#e8c02c', '#a8861a'],
+];
 const SKIN = '#e8b177';
 function ik(hx, hy, fx, fy, a, b, front) {
   const dx = fx - hx,
@@ -459,6 +467,51 @@ const SPR = {
         V.el(g, 3.6, -19.8 + cr, 0.35, 0.35, '#111111');
       },
     ),
+  // wild boar of the Grunewald, galloping towards Rudi (f: 4 frames)
+  wildschwein: (f) =>
+    hd('sau' + f, 24, 16, 5, 14, PSAU, (g) => {
+      const b = [0, -0.6, 0, 0.4][f],
+        s = [1, 0.3, -1, -0.3][f];
+      V.ln(g, [3.2, -3.4 + b, 3.2 - s * 1.4, -0.2], 1.3, '#2e2420');
+      V.ln(g, [10.4, -3.6 + b, 10.4 + s * 1.4, -0.2], 1.3, '#2e2420');
+      V.el(g, 7.6, -6 + b, 6.4, 3.6, '#4a3a32');
+      V.el(g, 8.4, -4.2 + b, 4.6, 1.3, '#5a463c');
+      V.el(g, 8, -8.6 + b, 5.4, 1.5, '#2e2420');
+      for (let i = 0; i < 5; i++)
+        V.ln(g, [4 + i * 2, -9.6 + b, 4.6 + i * 2, -10.8 + b], 0.5, '#2e2420');
+      V.ln(g, [4.6, -3.4 + b, 4.6 + s * 1.2, -0.2], 1.3, '#3a2c26');
+      V.ln(g, [11.8, -3.6 + b, 11.8 - s * 1.2, -0.2], 1.3, '#3a2c26');
+      V.el(g, 2.2, -6.2 + b, 3, 2.9, '#4a3a32');
+      V.po(g, [0.8, -7.8 + b, -2.6, -4.8 + b, -2.4, -3.2 + b, 1.6, -3.8 + b], '#5a463c');
+      V.el(g, -2.6, -4 + b, 0.7, 0.9, '#c89080');
+      V.ln(g, [-1.2, -3.6 + b, -1.9, -5.4 + b], 0.55, '#f4f0e8');
+      V.po(g, [2.4, -8.4 + b, 3.6, -10.8 + b, 4.6, -8.2 + b], '#2e2420');
+      V.el(g, 0.9, -6.9 + b, 0.5, 0.5, '#ffcf6a');
+      V.ln(g, [13.8, -7 + b, 15, -5.8 + b + s * 0.5], 0.55, '#2e2420');
+    }),
+  // a wheeled suitcase with its handle pulled out (k: colour)
+  koffer: (k) =>
+    hd(
+      'koffer' + k,
+      14,
+      24,
+      2,
+      21,
+      [KOF[k][0], KOF[k][1], '#3a3d4e', '#8a8cab', '#111111', '#ffd25f', SNW],
+      (g) => {
+        const [c, d] = KOF[k];
+        V.ln(g, [3, -13, 3, -18.6], 0.8, '#8a8cab');
+        V.ln(g, [7, -13, 7, -18.6], 0.8, '#8a8cab');
+        V.rr(g, 2.2, -19.8, 5.6, 1.5, 0.6, '#3a3d4e');
+        V.rr(g, 0, -13.6, 10, 12.6, 1.6, c);
+        for (const rx of [2.5, 5, 7.5]) V.ln(g, [rx, -12, rx, -2.6], 0.7, d);
+        V.rr(g, 0.3, -14.3, 9.4, 1, 0.5, SNW);
+        V.rr(g, 8.4, -10.2, 2.2, 2.8, 0.4, '#ffd25f');
+        V.ln(g, [8.8, -10.2, 8, -11.8], 0.35, '#3a3d4e');
+        V.el(g, 1.8, -0.6, 1.1, 1.1, '#111111');
+        V.el(g, 8.2, -0.6, 1.1, 1.1, '#111111');
+      },
+    ),
   tourist: (f, c) =>
     hd(
       'to' + f + c,
@@ -721,6 +774,22 @@ const OB = {
         if ((((t * 4) | 0) + i) % 3)
           rect(X + a, Y + b, 0.5, 0.5, ['#ff5f5f', '#ffd25f', '#5fd3ff', '#ffffff'][i % 4]);
       });
+    },
+  },
+  wildschwein: {
+    box: [[-1, -10, 15, 10]],
+    sp: 45,
+    draw(X, Y, o) {
+      drawOb(SPR.wildschwein(o.flee ? 0 : ((t * 12) | 0) % 4), X, Y);
+    },
+  },
+  koffer: {
+    box: [[0, -14, 10, 14]],
+    init(o) {
+      o.c = (rnd() * KOF.length) | 0;
+    },
+    draw(X, Y, o) {
+      drawOb(SPR.koffer(o.c), X, Y);
     },
   },
   becher: {

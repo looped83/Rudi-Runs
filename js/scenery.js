@@ -3,6 +3,9 @@
  * zone dynamics (trains, trams, river, life in the windows) and the sky. The zones themselves
  * live in js/zones/*.js and load before this file.
  */
+// n name, s subtitle, b builder, ob obstacle weights, k short name, fx zone effect;
+// mf 'hill' / fg 'grass' for the far hills and the grass in front, noCars: no road traffic in
+// portrait, park: joggers and no pigeons on the pavement, fox: the fox may cross
 const ZN = [
   {
     n: 'Kreuzberg',
@@ -17,6 +20,7 @@ const ZN = [
     b: zSpree,
     ob: { poller: 3, bank: 2, ente: 3, taube: 2, rad: 3, tonne: 2 },
     k: 'Spree',
+    fox: 1,
     fx: { t: 'Ballsaison am Ufer', d: 'Viel mehr Bälle – 50 Punkte pro Stück', ball: 0.4 },
   },
   {
@@ -25,6 +29,8 @@ const ZN = [
     b: zFeld,
     ob: { drachen: 3, skater: 2, kaninchen: 3, grill: 2, krahe: 2, rad: 2 },
     k: 'Tempelhof',
+    park: 1,
+    fox: 1,
     fx: { t: 'Rückenwind!', d: 'Rudi segelt weiter und landet später', g: 0.82 },
   },
   {
@@ -66,6 +72,8 @@ const ZN = [
     mf: 'hill',
     fg: 'grass',
     noCars: 1,
+    park: 1,
+    fox: 1,
     ob: { kaninchen: 3, krahe: 2, skater: 2, rad: 2, grill: 2, tonne: 2 },
     k: 'Mauerpark',
     fx: { t: 'Flohmarkt', d: 'Hier liegen überall Socken herum', sock: 0.14 },
@@ -86,10 +94,61 @@ const ZN = [
     k: "Ku'damm",
     fx: { t: 'Shoppingmeile', d: 'Power-ups doppelt so oft', pow: 0.5 },
   },
+  {
+    n: 'Schloss Charlottenburg',
+    s: 'Barockschloss, Kuppel und Weihnachtsmarkt',
+    b: zSchloss,
+    ob: { tourist: 3, becher: 2, baum: 2, taube: 2, bank: 2, poller: 2 },
+    k: 'Schloss',
+    fox: 1,
+    fx: { t: 'Schlossweihnacht', d: 'Fehlt dir ein Leben, gibt es öfter Herzen', herz: 0.75 },
+  },
+  {
+    n: 'Funkturm & Messe',
+    s: 'Funkturm, ICC und Messehallen',
+    b: zFunk,
+    ob: { koffer: 3, scooter: 3, tourist: 2, bake: 2, poller: 2, taube: 2 },
+    k: 'Funkturm',
+    fx: { t: 'Funkturm-Signal', d: 'Power-ups halten anderthalbmal so lang', dur: 1.5 },
+  },
+  {
+    n: 'Olympiastadion',
+    s: 'Stadion, Glockenturm und Flutlicht',
+    b: zOlymp,
+    ob: { tourist: 2, becher: 3, poller: 2, bake: 2, scooter: 2, rad: 2 },
+    k: 'Olympia',
+    park: 1,
+    fx: { t: 'Stadionjubel', d: 'Knappe Sprünge zählen doppelt', near: 2 },
+  },
+  {
+    n: 'Teufelsberg',
+    s: 'Grunewald, Wildschweine und Radarkuppeln',
+    b: zTeufel,
+    mf: 'hill',
+    fg: 'grass',
+    noCars: 1,
+    park: 1,
+    fox: 1,
+    ob: { wildschwein: 3, kaninchen: 2, krahe: 2, rad: 2, grill: 1 },
+    k: 'Teufelsberg',
+    fx: { t: 'Waldluft', d: 'Deine Combo hält länger', combo: 1.7 },
+  },
 ];
 const NZ = ZN.length,
   FX0 = {};
 const ZLEN = 4000;
+// the picture's zone mix, set each frame by zoneMix (js/game/draw.js): zone zA cross-fading to
+// zB by zP (0…1) during a level change, otherwise zA = zB = the current zone
+let zA = 0,
+  zB = 0,
+  zP = 0;
+// a per-zone tuple (colour, light) mixed like the picture, written into out: no array per call
+function zMix(tab, out) {
+  const a = tab[zA],
+    b = tab[zB];
+  for (let i = 0; i < out.length; i++) out[i] = a[i] + (b[i] - a[i]) * zP;
+  return out;
+}
 function bloom(src) {
   const w = src.lw,
     h = src.lh,
@@ -139,8 +198,12 @@ const GRADE = [
   '#ffa060',
   '#40d8ff',
   '#ff7090',
+  '#ffc46a',
+  '#7a9aff',
+  '#d0ff9a',
+  '#7ac890',
 ];
-const FARY = [1, 0.78, 0.86, 1, 1, 1, 1, 0.9, 1, 1];
+const FARY = [1, 0.78, 0.86, 1, 1, 1, 1, 0.9, 1, 1, 1, 1, 1, 0.86];
 function blurLayer(c, f, keep) {
   const w = c.width,
     h = c.height,
@@ -429,6 +492,13 @@ const DYN = {
     x.drawImage(glow, sx - 5, y - 5, 10, 10);
     x.globalAlpha = 1;
     x.globalCompositeOperation = 'source-over';
+  },
+  // an owl's eyes in a pine: they blink now and then
+  eyes(sx, y, d) {
+    if ((t * 0.7 + d[1] * 0.013) % 4 > 3.7) return;
+    x.fillStyle = '#ffd25f';
+    x.fillRect(sx, y, 1, 1);
+    x.fillRect(sx + 2, y, 1, 1);
   },
 };
 function drawTrain() {
@@ -764,6 +834,10 @@ const SKYP = [
   { c: ['#0e1438', '#3a3478', '#d0705a', '#ffc070'], m: 'sun', st: 0.5 },
   { c: ['#010814', '#06223e', '#105a78', '#40d0d0'], m: 'crescent', st: 0.8, band: '80,220,255' },
   { c: ['#16061a', '#40122e', '#982e52', '#ffa06a'], m: 'moon', st: 0.8 },
+  { c: ['#120a24', '#3a1e48', '#a8506a', '#ffb070'], m: 'moon', st: 0.9 },
+  { c: ['#030a24', '#0e2258', '#2a5aa0', '#90b8f0'], m: 'crescent', st: 1.4, band: '140,180,255' },
+  { c: ['#06101e', '#16304a', '#4a7a8a', '#d8f0d0'], m: 'big', st: 0.4, band: '220,255,220' },
+  { c: ['#02060e', '#081a24', '#1e3e48', '#6a9a90'], m: 'moon', st: 2.2 },
 ];
 let SKYC = [];
 function skyOf(z) {

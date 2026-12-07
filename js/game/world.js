@@ -26,17 +26,21 @@ const WPAL = [
   '#e8ecff',
   '#7a7c9a',
 ];
-let walkers = [],
-  gpig = null,
+let gpig = null,
   wind = 8,
   gust = 0;
-function mkWalkers() {
-  walkers = [];
-  const Z = ZC[zIdx % NZ],
-    n = (Z && Z.walk) || 0;
+// the passers-by of zone zi (absolute, so every lap has its own): fixed by zi and the time, so
+// the next zone's walkers can show before it begins (level change). Sets near zi are kept
+const WSC = new Map();
+function walkSet(zi) {
+  let ws = WSC.get(zi);
+  if (ws) return ws;
+  const z = zi % NZ,
+    n = zone(z).walk || 0;
+  ws = [];
   for (let i = 0; i < n; i++) {
-    const r = (k) => (hsh(zIdx * 97 + i * 31 + k) % 1000) / 1000;
-    walkers.push({
+    const r = (k) => (hsh(zi * 97 + i * 31 + k) % 1000) / 1000;
+    ws.push({
       x0: r(1) * (W + 80),
       v: (r(2) < 0.5 ? -1 : 1) * (8 + r(3) * 10),
       coat: ['#2a2a50', '#5a2a3a', '#2f5a46', '#3a3d4e', '#6a4a3a', '#1f3a6a'][(r(4) * 6) | 0],
@@ -47,11 +51,18 @@ function mkWalkers() {
       dog: r(9) < 0.25,
       umb: r(10) < 0.2,
       kid: r(11) < 0.15,
-      jog: (zIdx % NZ === 2 || zIdx % NZ === 7) && r(12) < 0.5,
+      jog: !!ZN[z].park && r(12) < 0.5,
       ph: r(13) * 6,
       cv: null,
     });
   }
+  for (const k of WSC.keys()) if (k < zi - 1 || k > zi + 1) WSC.delete(k);
+  WSC.set(zi, ws);
+  return ws;
+}
+// a new round or attract run: walkers are made anew for the current size
+function mkWalkers() {
+  WSC.clear();
 }
 function walkerVec(g, w) {
   const ph = t * (w.jog ? 11 : 6.5) + w.ph,
@@ -112,11 +123,20 @@ function dogVec(g, w) {
     V.ln(g, [hx, -2.4, hx + s * k * 0.8, 0], 0.8, '#c8c0a0');
   V.ln(g, [7, -3.6, 6.2, -5 + Math.sin(ph * 2) * 0.4], 0.6, '#e8e0c0');
 }
+// during a level change the old zone's walkers fade out across the near seam, the new one's in
 function drawWalkers(off) {
+  if (zX) {
+    const sn = seamX(0.6);
+    drawWalk(walkSet(zX.ia), off, sn, -1);
+    drawWalk(walkSet(zX.ib), off, sn, 1);
+  } else drawWalk(walkSet(zIdx), off, 0, 0);
+}
+function drawWalk(ws, off, s, side) {
   const span = W + 80;
-  for (const w of walkers) {
-    const sx = hp(((((w.x0 + t * w.v - off * 0.6) % span) + span) % span) - 40);
-    if (sx < -20 || sx > W + 20) continue;
+  for (const w of ws) {
+    const sx = hp(((((w.x0 + t * w.v - off * 0.6) % span) + span) % span) - 40),
+      k = side ? (side > 0 ? seamW(sx, s) : 1 - seamW(sx, s)) : 1;
+    if (sx < -20 || sx > W + 20 || k <= 0) continue;
     if (!w.cv) {
       w.cv = document.createElement('canvas');
       w.cv.width = 64;
@@ -144,7 +164,9 @@ function drawWalkers(off) {
         {},
       );
     }
+    x.globalAlpha = k;
     litDraw(w.cv, sx, G, 1);
+    x.globalAlpha = 1;
   }
 }
 let friendT = 0;
@@ -158,7 +180,7 @@ function updCharm(dt) {
   }
   friendT = Math.max(0, friendT - dt);
   const span = W + 80;
-  for (const w of walkers) {
+  for (const w of walkSet(zIdx)) {
     if (!w.dog) continue;
     const sx = ((((w.x0 + t * w.v - (dist + dOff) * 0.6) % span) + span) % span) - 40;
     if (Math.abs(sx - (DX + 14)) < 22) {
@@ -173,7 +195,7 @@ function updCharm(dt) {
 function updWorld(dt) {
   gust = Math.pow(Math.max(0, Math.sin(t * 0.21 + 1)), 8);
   wind = 8 + gust * 90 + Math.sin(t * 0.13) * 6;
-  if (!gpig && rnd() < dt * 0.05 && zIdx % NZ !== 2 && zIdx % NZ !== 7)
+  if (!gpig && rnd() < dt * 0.05 && !ZN[zIdx % NZ].park)
     gpig = { x: W + 30, n: 3 + ((rnd() * 3) | 0), fly: 0, ph: rnd() * 6 };
   if (gpig) {
     gpig.x -= spd * dt;
@@ -244,8 +266,7 @@ function updDecos(dt) {
   }
   for (const d of decos) d.x -= spd * 0.6 * dt;
   prune(decos, (d) => d.x > -30);
-  if (!fox && [1, 2, 7].includes(zIdx % NZ) && rnd() < dt * 0.04)
-    fox = { x: W + 20, v: 30 + rnd() * 20 };
+  if (!fox && ZN[zIdx % NZ].fox && rnd() < dt * 0.04) fox = { x: W + 20, v: 30 + rnd() * 20 };
   if (fox) {
     fox.x -= (spd * 0.6 + fox.v) * dt;
     if (fox.x < -30) fox = null;

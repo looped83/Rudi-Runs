@@ -3,6 +3,21 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.19.0] – 2026-12-07
+
+### Added
+
+- Four new levels after the Ku'damm, a "Westen-Finale": Schloss Charlottenburg (baroque palace with its green dome and a Christmas market), Funkturm & Messe (radio tower, the silver ICC, trade fair flags), Olympiastadion (stone stadium under floodlight, bell tower, gate towers) and Teufelsberg (Grunewald pines, the radar domes on the hill, owls, a frozen lake). A lap now has 14 levels before it starts over in Kreuzberg
+- Each new level has its own song, sky, light and effect: "Schlossweihnacht" (hearts come more often while a life is missing), "Funkturm-Signal" (power-ups last one and a half times as long), "Stadionjubel" (near misses count double) and "Waldluft" (the combo holds longer)
+- Two new obstacles: suitcases at the trade fair and wild boars in the Grunewald
+
+### Changed
+
+- Level changes are a spatial transition instead of a white flash: the next level moves in from the right, every parallax layer with its own soft edge, while sky, colour grade and light blend over. Walkers and street lamps of both levels fade across the edge, and the music crossfades into the next song on the beat
+- The mission "Schaff eine ganze Runde durch Berlin" now asks for all 14 levels; anyone who has done it keeps the badge
+- Difficulty is bound to the distance run (a step every 40,000), not to the lap, so the extra levels leave the balance as it was
+- Leaderboard: entries from before this version show the level they reached on the old ten-level lap
+
 ## [1.18.3] – 2026-12-07
 
 ### Changed

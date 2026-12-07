@@ -39,7 +39,6 @@ let nextObs,
   lock = 0;
 let zIdx = 0,
   prevZ = null,
-  zt = 1,
   combo = 0,
   comboT = 0,
   mReward = 0,
@@ -123,7 +122,6 @@ function reset() {
   nextPow = demo ? Infinity : 900;
   zIdx = 0;
   prevZ = null;
-  zt = 1;
   botHold = false;
   auto = false;
   resetRun();
@@ -160,7 +158,7 @@ function pop(txt, px, py, c) {
     c: c || '#ffd27a',
   });
 }
-// zone banners carry a small "LEVEL n/10" kicker and show at once; other banners (missions,
+// zone banners carry a small "LEVEL n/14" kicker and show at once; other banners (missions,
 // zone effects, leaderboard) queue up and follow one after the other, so none hides another
 const zbQ = [];
 let zbUntil = 0,
@@ -237,11 +235,13 @@ function smash(o, free) {
       c: ['#ff5f5f', '#ffd25f', '#5fd3ff', '#b6ff5f'][i % 4],
     });
 }
-// effects of the current zone (ZN[].fx): gravity, spacing, pairs, item odds
+// effects of the current zone (ZN[].fx): gravity, spacing, pairs, item odds, hearts (herz),
+// power-up time (dur), combo time (combo), near-miss bonus (near)
 const zfx = () => ZN[zIdx % NZ].fx || FX0;
-// difficulty once the speed cap is near: tension grows from zone 4 to zone 10, every new lap
-// through Berlin adds more; the spacing never drops below what one jump can handle
-const lap = () => Math.min(3, Math.floor(zIdx / NZ));
+// difficulty once the speed cap is near: tension grows from zone 4 to zone 10, and every 40,000
+// distance (ten zones) adds a step, up to three; the spacing never drops below what one jump can
+// handle. Bound to the distance, not to the lap, so more zones leave the balance as it is
+const lap = () => Math.min(3, Math.floor(dist / (10 * ZLEN)));
 const tension = () => Math.min(1, Math.max(0, (dist - 3 * ZLEN) / (6 * ZLEN))) + lap() * 0.25;
 // static ground obstacles: the only ones used for back-to-back pairs
 const lowGround = (k) => !OB[k].fly && !OB[k].sp;
@@ -334,7 +334,7 @@ function update(dt) {
   if (st === 'dying') return updDying(dt);
   t += dt;
   if (auto) autoBot();
-  // every lap through Berlin raises the top speed a little; the attract run keeps the start speed
+  // every step (40,000 distance) raises the top speed a little; the attract run keeps the start speed
   const base = demo ? 120 : Math.min(maxSpd * (1 + 0.07 * lap()), 120 + dist / 140);
   spdN = base * (P_.zoom > 0 ? 1.35 : 1);
   // dog whistle: slow motion, easing back to full speed over its last second
@@ -344,20 +344,16 @@ function update(dt) {
   if (zi !== zIdx) {
     prevZ = zIdx % NZ;
     zIdx = zi;
-    zt = 0;
     R.zone = Math.max(R.zone, zi);
     if (!R.hits) R.clean = zi;
     const Z = ZN[zi % NZ];
     banner(Z.n, Z.s, (zi % NZ) + 1);
     if (Z.fx) banner(Z.fx.t, Z.fx.d);
     zpName();
-    setTimeout(mkWalkers, 1400);
     sfx('zone');
-    flash = 0.4;
     check('zone');
     check('clean');
   }
-  if (zt < 1) zt = Math.min(1, zt + dt / 1.4);
   // the next zone is built in small steps in the background, ready long before it starts
   if (dist > zIdx * ZLEN + ZLEN * 0.45) zonePre((zIdx + 1) % NZ);
   for (const k of TIMED) P_[k] = Math.max(0, P_[k] - dt);
@@ -465,7 +461,7 @@ function update(dt) {
       x: W + 10,
       y: -36,
       k:
-        lives < 3 && rnd() < 0.35
+        lives < 3 && rnd() < (zfx().herz || 0.35)
           ? 'herz'
           : ['mantel', 'zoom', 'mag', 'dbl', 'pfeife'][(rnd() * 5) | 0],
     });
@@ -568,10 +564,13 @@ function update(dt) {
         renderLives();
         sfx('life');
       } else if (b.k === 'mantel') P_.shield = true;
-      else if (b.k === 'zoom') P_.zoom = 4.5;
-      else if (b.k === 'mag') P_.mag = 9;
-      else if (b.k === 'pfeife') P_.slow = 6;
-      else P_.dbl = 10;
+      else {
+        const du = zfx().dur || 1;
+        if (b.k === 'zoom') P_.zoom = 4.5 * du;
+        else if (b.k === 'mag') P_.mag = 9 * du;
+        else if (b.k === 'pfeife') P_.slow = 6 * du;
+        else P_.dbl = 10 * du;
+      }
       pop(PU_NAME[b.k], b.x - 10, b.y - 6, '#8ccfff');
       for (let i = 0; i < 12; i++)
         parts.push({
@@ -585,7 +584,7 @@ function update(dt) {
       return false;
     }
     combo = comboT > 0 ? Math.min(5, combo + 1) : 1;
-    comboT = 1.8;
+    comboT = 1.8 * (zfx().combo || 1);
     R.combo = Math.max(R.combo, combo);
     check('combo');
     if (b.k === 'socke') {
@@ -671,10 +670,11 @@ function update(dt) {
         check('rider');
       }
       if (o.gap >= 0 && o.gap < 4) {
+        const nb = 10 * (zfx().near || 1);
         sfx('near');
         R.near++;
-        bonus += 10;
-        pop('Knapp! +10', DX - 4, dog.h - 30, '#b6ff5f');
+        bonus += nb;
+        pop('Knapp! +' + nb, DX - 4, dog.h - 30, '#b6ff5f');
         check('near');
       }
     }
