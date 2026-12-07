@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.18.4] – 2026-12-07
+
+### Changed
+
+- Phones held upright show the game about 20 % closer: the view is 180 instead of 216 pixels wide, so Rudi, the obstacles and the street are larger and fill more of the screen. The top speed in portrait drops from 200 to 165 to match, so obstacles still take about a second from the screen edge to Rudi and the game is no harder than before. Landscape and desktops are unchanged
+
 ## [1.18.3] – 2026-12-07
 
 ### Changed
