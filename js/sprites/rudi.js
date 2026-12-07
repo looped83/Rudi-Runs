@@ -547,6 +547,14 @@ function ofArt(rows, u, v, pal) {
       if (ch !== '.') ofH((u + i) / 2, (v + j) / 2, 0.5, 0.5, pal[ch]);
     }
 }
+// the same in neck space (upright), from cell (u, v) of the neck
+function ofArtN(rows, u, v, pal) {
+  for (let j = 0; j < rows.length; j++)
+    for (let i = 0; i < rows[j].length; i++) {
+      const ch = rows[j][i];
+      if (ch !== '.') ofC(u + i, v + j, pal[ch]);
+    }
+}
 // pixLive's post step for RB: the outfit's cells, then its outline around them
 const HARD = 0x1000000;
 function outfitPix(od, W2, H2) {
@@ -691,6 +699,15 @@ const KRONE = {
   R: '#e0303c',
   B: '#3a8ad8',
 };
+const FLIEGE = {
+  H: '#d6c8ff',
+  L: '#a88bff',
+  M: '#7a4cff',
+  D: '#5a34d6',
+  d: '#3e2296',
+  K: '#4a2aa8',
+  k: '#8c6cff',
+};
 const FITP = {
   muetze(o) {
     // knitted beanie: a round dome with ribs, the tip flopping back to a pompom that bounces
@@ -834,21 +851,24 @@ const FITP = {
     );
   },
   fliege(o) {
-    // bow tie on the collar: wings taper to a knot
-    const tx = o.k[4],
-      ty = o.k[5];
-    for (const [dx, h] of [
-      [2.5, 3],
-      [2, 2.5],
-      [1.5, 2],
-      [1, 1.5],
-    ]) {
-      ofN(tx - dx, ty - h / 2, 0.5, h, '#7a4cff');
-      ofN(tx + dx - 0.5, ty - h / 2, 0.5, h, '#7a4cff');
-    }
-    ofN(tx - 2.5, ty - 1.5, 1, 0.5, '#a88bff');
-    ofN(tx + 1.5, ty - 1.5, 1, 0.5, '#a88bff');
-    ofN(tx - 0.5, ty - 0.75, 1, 1.5, '#4a2aa8');
+    // bow tie at the throat: two wings pinched into a knot, the cloth gathered dark beside it, light
+    // on the top, shade at the foot and on the far wing; lying it stays above the ground
+    const X = Math.round(o.k[4] * 2),
+      Y = Math.min(Math.round(o.k[5] * 2), Math.floor(o.gy * 2) - 4);
+    ofArtN(
+      [
+        'HL......LM',
+        'LLL....LMD',
+        'LMMDkMDMMD',
+        'LMDDMMDDMD',
+        'LMMDMKDMMD',
+        'MMD....MDd',
+        'DD......dd',
+      ],
+      X - 5,
+      Y - 3,
+      FLIEGE,
+    );
   },
   cap() {
     ofH(-3, -4.5, 6, 2, '#ff8a2a');
