@@ -458,12 +458,12 @@ RB.ay = 28;
 // lit (pixLive's post step, outfitPix), so they move with him to the pixel, take the light of
 // the street and get his dark outline; where that outline falls on his fur, the fur darkens
 // instead, like a shadow under the brim. Cells are half a game pixel, the sprite's pixels.
-// ofH draws in head space (x to the nose, y down from the head centre) and turns with the head
-// by three shears: each moves whole rows or columns, so a tilted hat neither tears nor loses a
-// pixel. ofN draws in neck space (offsets from the head centre, not turned), for what hangs
-// from the collar. o.k = collar band [x0, y0, x1, y1] and bow spot [tx, ty] as offsets from the
-// head centre. What floats free (notes, sparkles, glow) is drawn on the picture after the
-// sprite, unlit, with fxH and fxN (FITX)
+// Each outfit is pixel art (ofArt): in head space (x to the nose, y down from the head centre)
+// it turns with the head by three shears (ofH): each moves whole rows or columns, so a tilted
+// hat neither tears nor loses a pixel. ofArtN and ofC draw in neck space (offsets from the head
+// centre, not turned), for what hangs from the collar. o.k = collar band [x0, y0, x1, y1] and
+// bow spot [tx, ty] as offsets from the head centre. What floats free (notes, sparkles, glow)
+// is drawn on the picture after the sprite, unlit and without an outline (FITX)
 const K_SIT = [10.2, -14.4, 15.4, -11.7, 14.1, -11.1],
   K_RUN = [-5, -0.3, -0.75, 5.65, -1, 5.6];
 const OF = {
@@ -494,6 +494,9 @@ const OF = {
     cy: 0,
     cs: 1,
     sn: 0,
+    // a spot for an effect, in cells from the head centre (the medal's glint)
+    mu: 0,
+    mv: 0,
   },
   OFM = new Uint32Array(RB.width * RB.height),
   OFC = {},
@@ -529,14 +532,6 @@ function ofH(dx, dy, w, h, c) {
 // one cell in neck space
 function ofC(u, v, c) {
   ofPut(OF.X + u, OF.Y + v, ofc(c));
-}
-function ofN(dx, dy, w, h, c) {
-  const u0 = Math.round(dx * 2),
-    v0 = Math.round(dy * 2),
-    u1 = u0 + Math.round(w * 2),
-    v1 = v0 + Math.round(h * 2),
-    cc = ofc(c);
-  for (let v = v0; v < v1; v++) for (let u = u0; u < u1; u++) ofPut(OF.X + u, OF.Y + v, cc);
 }
 // pixel art in head space: rows of characters from cell (u, v), one cell each; '.' is empty,
 // any other character a colour of pal
@@ -615,11 +610,8 @@ function outfitPix(od, W2, H2) {
     }
   for (let y = OF.y0; y <= OF.y1; y++) OFM.fill(0, y * W2 + OF.x0, y * W2 + OF.x1 + 1);
 }
-// effects on the picture: head space (the spot turns with the head) and neck space
-function fxH(dx, dy, w, h, c) {
-  rect(hp(OF.cx + dx * OF.cs - dy * OF.sn), hp(OF.cy + dx * OF.sn + dy * OF.cs), w, h, c);
-}
-// a twinkle at a spot in head space: a white dot, with arms (big) a cross around it
+// a twinkle at a spot in head space (it turns with the head): a white dot, with arms (big) a
+// cross around it; star draws it at a spot on the picture
 function fxStar(dx, dy, big) {
   star(hp(OF.cx + dx * OF.cs - dy * OF.sn), hp(OF.cy + dx * OF.sn + dy * OF.cs), big);
 }
@@ -629,9 +621,6 @@ function star(X, Y, big) {
     rect(X, Y - 0.5, 0.5, 1.5, '#fff6c4');
   }
   rect(X, Y, 0.5, 0.5, '#fff');
-}
-function fxN(dx, dy, w, h, c) {
-  rect(hp(OF.cx + dx), hp(OF.cy + dy), w, h, c);
 }
 // the outfit for the next sprite: head centre (hx, hy) above the ground, tilt ha and pose
 // (0 sits, 1 runs or jumps, 2 lies); the options for pixLive (RBO draws the outfit into it)
@@ -757,6 +746,15 @@ const FLIEGER = {
   B: '#5fd3ff',
   b: '#2f8fc0',
   G: '#e0f6ff',
+};
+const MEDAL = {
+  R: '#e0303c',
+  r: '#a8222e',
+  W: '#f2efe6',
+  Y: '#ffd27a',
+  y: '#fff0b0',
+  O: '#d9a640',
+  o: '#a8782a',
 };
 const FITP = {
   muetze(o) {
@@ -984,25 +982,27 @@ const FITP = {
     ofArt(['.hPP.', 'hPPPQ', 'PPPQQ', '.QQQ.'], -2 + (o.run ? o.w : 0), -21, PARTY);
   },
   medaille(o) {
-    // gold medal on a ribbon in red and white from the collar, a dark rim so it reads on the
-    // fur; it swings a little on the run
-    const tx = o.k[4],
-      ty = o.k[5],
-      m = tx + (o.run ? o.w * 0.5 : 0),
-      ol = '#4a2a08';
-    ofN(tx - 1, ty - 0.5, 2.5, 2, ol);
-    ofN(tx - 0.5, ty - 0.5, 0.5, 2, '#d8343a');
-    ofN(tx, ty - 0.5, 0.5, 2, '#f2f2f2');
-    ofN(tx + 0.5, ty - 0.5, 0.5, 2, '#d8343a');
-    ofN(m - 1, ty + 1.5, 2.5, 4, ol);
-    ofN(m - 1.5, ty + 2, 3.5, 3, ol);
-    ofN(m - 0.5, ty + 2, 1.5, 3, '#ffd27a');
-    ofN(m - 1, ty + 2.5, 2.5, 2, '#ffd27a');
-    ofN(m + 1, ty + 2.5, 0.5, 2, '#d9a640');
-    ofN(m - 0.5, ty + 4.5, 1.5, 0.5, '#d9a640');
-    ofN(m - 1, ty + 2.5, 0.5, 0.5, '#fff0b0');
-    ofN(m - 0.5, ty + 2, 0.5, 0.5, '#fff0b0');
+    // gold medal: a ribbon in red, white and red from the collar, a gold eye, the coin with
+    // a rim (light at the top left), a 1 struck in it. On the run the lower part swings back;
+    // lying, the ribbon shortens and the coin rests above the ground
+    const X = Math.round(o.k[4] * 2),
+      Y = Math.round(o.k[5] * 2) - 1,
+      G = Math.floor(o.gy * 2) - 1,
+      rib = Math.max(1, Math.min(4, G - 7 - Y)),
+      sw = o.run ? Math.round(Math.sin(t * 14) * 0.5 - 0.5) : 0,
+      cv = Math.min(Y + rib + 1, G - 6);
+    for (let j = 0; j < rib; j++) ofArtN(['RWr'], X - 1 + (j > 1 ? sw : 0), Y + j, MEDAL);
+    ofArtN(['O'], X + sw, Y + rib, MEDAL);
+    ofArtN(
+      ['..OOO..', '.OyyYO.', 'OyYoYYo', 'OYooYYo', 'OYYoYYo', '.oYYYo.', '..ooo..'],
+      X - 3 + sw,
+      cv,
+      MEDAL,
+    );
+    o.mu = X - 2 + sw;
+    o.mv = cv + 1;
   },
+
   flieger(o) {
     // leather aviator cap (Tempelhof): a dome lit at the top left, goggles pushed up on it
     // (silver rims, blue glass with a glint, the far lens peeking out) on a strap round the
@@ -1078,9 +1078,11 @@ const FITX = {
     }
   },
   medaille(o) {
-    if (((t * 3) | 0) % 5 === 0)
-      fxN(o.k[4] + (o.run ? o.w * 0.5 : 0) + 1.5, o.k[5] + 1.5, 0.5, 0.5, '#fff');
+    // the coin flashes now and then at its light edge
+    const k = (t % 1.7) / 0.24;
+    if (k < 1) star(hp(o.cx + o.mu / 2), hp(o.cy + o.mv / 2), k < 0.5 ? 0 : 1);
   },
+
   flieger() {
     // the goggles flash now and then: a dot, then a cross at the rim
     const k = (t % 2.2) / 0.24;
