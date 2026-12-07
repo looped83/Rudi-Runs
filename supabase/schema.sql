@@ -211,9 +211,24 @@ create table if not exists public.rudi_saves (
 alter table public.rudi_saves enable row level security;
 revoke all on public.rudi_saves from anon, authenticated;
 
--- save the progress of a player; the code fixed on the first save must match later ones
+-- a number from a save (0 for anything else); used only inside rudi_save()
+create or replace function public.rudi_n(p jsonb)
+returns numeric
+language sql
+immutable
+set search_path to ''
+as $$
+  select case when jsonb_typeof(p) = 'number' then greatest(p::text::numeric, 0) else 0 end;
+$$;
+
+-- save the progress of a player; the code fixed on the first save must match later ones.
+-- Progress only grows: two devices on the same code (or an old one restored late) never lower it.
+-- Treats, records and best values of missions keep the higher value, missions done are joined;
+-- outfit, active missions and name come from the newest save (a field it lacks keeps its old value).
+-- Returns the saved progress, so the device can take over what another one reached.
+drop function if exists public.rudi_save(uuid, text, jsonb);
 create or replace function public.rudi_save(p_player uuid, p_code text, p_data jsonb)
-returns boolean
+returns jsonb
 language plpgsql
 security definer
 set search_path to ''
@@ -221,6 +236,8 @@ as $$
 declare
   v_hash bytea;
   v_row public.rudi_saves;
+  v_old jsonb;
+  v_data jsonb := p_data;
 begin
   if p_player is null or coalesce(p_code, '') !~ '^[A-Z2-9]{8}$'
      or jsonb_typeof(p_data) is distinct from 'object' or pg_column_size(p_data) > 4096 then
@@ -231,11 +248,29 @@ begin
   if found then
     if v_row.code_hash <> v_hash then raise exception 'forbidden'; end if;
     if v_row.updated_at > now() - interval '3 seconds' then raise exception 'too_fast'; end if;
-    update public.rudi_saves set data = p_data, updated_at = now() where player = p_player;
+    v_old := v_row.data;
+    v_data := v_old || p_data || jsonb_build_object(
+      'bank',  greatest(public.rudi_n(p_data->'bank'),  public.rudi_n(v_old->'bank')),
+      'best',  greatest(public.rudi_n(p_data->'best'),  public.rudi_n(v_old->'best')),
+      'bestD', greatest(public.rudi_n(p_data->'bestD'), public.rudi_n(v_old->'bestD')),
+      -- missions done: on either side
+      'mg', (select coalesce(jsonb_agg(m), '[]'::jsonb) from (
+               select jsonb_array_elements_text(case when jsonb_typeof(p_data->'mg') = 'array'
+                                                     then p_data->'mg' else '[]' end) m
+               union
+               select jsonb_array_elements_text(case when jsonb_typeof(v_old->'mg') = 'array'
+                                                     then v_old->'mg' else '[]' end)) g),
+      -- best values of the active missions (those of the newest save)
+      'mb', (select coalesce(jsonb_object_agg(k, greatest(public.rudi_n(v), public.rudi_n(v_old->'mb'->k))),
+                             '{}'::jsonb)
+               from jsonb_each(case when jsonb_typeof(p_data->'mb') = 'object'
+                                    then p_data->'mb' else '{}' end) e(k, v)));
+    if pg_column_size(v_data) > 4096 then v_data := p_data; end if;
+    update public.rudi_saves set data = v_data, updated_at = now() where player = p_player;
   else
     insert into public.rudi_saves (player, code_hash, data) values (p_player, v_hash, p_data);
   end if;
-  return true;
+  return v_data;
 end;
 $$;
 
@@ -252,6 +287,7 @@ as $$
     where code_hash = extensions.digest(upper(coalesce(p_code, '')), 'sha256');
 $$;
 
+revoke all on function public.rudi_n(jsonb) from public, anon, authenticated;
 revoke all on function public.rudi_save(uuid, text, jsonb) from public;
 revoke all on function public.rudi_load(text) from public;
 grant execute on function public.rudi_save(uuid, text, jsonb) to anon, authenticated;

@@ -26,14 +26,44 @@ function cloudSave(wait = 1500) {
     const d = saveData();
     if ((!bank && !best) || d === store.get('rudiSaved', '') || navigator.onLine === false) return;
     try {
-      await sbFetch('rpc/rudi_save', { p_player: PID, p_code: saveCode, p_data: JSON.parse(d) });
+      const r = await sbFetch('rpc/rudi_save', {
+        p_player: PID,
+        p_code: saveCode,
+        p_data: JSON.parse(d),
+      });
       store.set('rudiSaved', d);
+      cloudTake(r);
     } catch (e) {
       if (e.message === 'too_fast') cloudSave(4000);
     }
   }, wait);
 }
 addEventListener('online', () => cloudSave());
+// the database keeps the higher progress of every device on this code (supabase/schema.sql) and
+// answers with it: take over treats, records, mission best values and badges another device
+// reached. Not during a round (records and the flag must not move mid-run): the next save brings it
+function cloudTake(r) {
+  if (!r || typeof r !== 'object' || (st !== 'start' && st !== 'over')) return;
+  const n = (v) => Math.max(0, Math.floor(+v) || 0);
+  if (n(r.bank) > bank) store.set('rudiBank', (bank = n(r.bank)));
+  if (n(r.best) > best) {
+    store.set('rudiBest', (best = n(r.best)));
+    hi.textContent = 'REKORD ' + fmt(best);
+    $('stB').textContent = fmt(best);
+  }
+  if (n(r.bestD) > bestD) store.set('rudiBestD', (bestD = n(r.bestD)));
+  if (r.mb && typeof r.mb === 'object')
+    for (const id of act)
+      if (n(r.mb[id]) > (mBest[id] | 0)) store.set('rudiMisB', ((mBest[id] = n(r.mb[id])), mBest));
+  const g = misGot([...mGot, ...(Array.isArray(r.mg) ? r.mg : [])]);
+  if (g.length > mGot.length) store.set('rudiMisG', (mGot = g));
+  // taken over: the next save sends it back only if something changes again
+  const d = saveData();
+  if (d !== store.get('rudiSaved', '')) {
+    store.set('rudiSaved', d);
+    renderFits();
+  }
+}
 
 $('svCp').addEventListener('click', async () => {
   try {
