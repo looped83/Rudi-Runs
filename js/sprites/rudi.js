@@ -742,6 +742,21 @@ const PARTY = {
   O: '#d9a640',
   o: '#a8782a',
 };
+const FLIEGER = {
+  M: '#7a4a26',
+  L: '#a06a3a',
+  H: '#c08a52',
+  D: '#5a3418',
+  K: '#2a1e16',
+  F: '#efe2c4',
+  f: '#c8b890',
+  W: '#fff6e0',
+  S: '#c9ccd8',
+  s: '#8a8ea0',
+  B: '#5fd3ff',
+  b: '#2f8fc0',
+  G: '#e0f6ff',
+};
 const FITP = {
   muetze(o) {
     // knitted beanie: a round dome with ribs, the tip flopping back to a pompom that bounces
@@ -988,28 +1003,35 @@ const FITP = {
     ofN(m - 0.5, ty + 2, 0.5, 0.5, '#fff0b0');
   },
   flieger(o) {
-    // leather aviator cap (Tempelhof): fleece rim, goggles pushed up on the brow, an ear flap
-    // with a chin strap that swings back on the run
-    const f = o.run ? Math.round(Math.sin(t * 14)) * 0.5 + 0.5 : 0;
-    ofH(-3.5, -5, 6.5, 2, '#7a4a26');
-    ofH(-3, -6, 5.5, 1, '#7a4a26');
-    ofH(-2, -6.5, 3.5, 0.5, '#7a4a26');
-    ofH(-2, -6, 2.5, 0.5, '#a06a3a');
-    ofH(-1, -6.5, 1.5, 0.5, '#a06a3a');
-    ofH(-0.5, -6.5, 0.5, 3.5, '#5a3418');
-    ofH(-4, -3.5, 7, 1, '#efe2c4');
-    ofH(-4, -2.5, 7, 0.5, '#c8b890');
-    ofH(-4 - f, -2.5, 2.5, 3, '#7a4a26');
-    ofH(-4 - f, -2.5, 0.5, 3, '#5a3418');
-    ofH(-4 - f, 0.5, 2.5, 1, '#efe2c4');
-    ofH(-2 - f, 1.5, 0.5, 1, '#3a2a20');
-    ofH(-3.5, -5, 3.5, 0.5, '#2a1e16');
-    ofH(0, -6, 3.5, 2, '#c9ccd8');
-    ofH(0.5, -5.5, 1, 1, '#5fd3ff');
-    ofH(2, -5.5, 1, 1, '#5fd3ff');
-    ofH(0.5, -5.5, 0.5, 0.5, '#e0f6ff');
-    ofH(1.5, -5.5, 0.5, 1, '#8a8ea0');
+    // leather aviator cap (Tempelhof): a dome lit at the top left, goggles pushed up on it
+    // (silver rims, blue glass with a glint, the far lens peeking out) on a strap round the
+    // cap, a fleece trim above the eye, the ear flap with fleece at its foot; its chin strap
+    // with the buckle swings back on the run
+    ofArt(
+      [
+        '..........SSS...',
+        '.....HLLMSGBBSs.',
+        '...HLLMMMSBBbsbs',
+        '..KKKKKKKSBbbsbs',
+        '.LMMMMMMMMsssDs.',
+        '.LMMMMMMMMMMMDD.',
+        'LMMMWFFFFFFFFFf.',
+        'LMMMD...........',
+        'LMMMD...........',
+        'LMMMD...........',
+        'MMMDD...........',
+        '.FFf............',
+      ],
+      -9,
+      -13,
+      FLIEGER,
+    );
+    const sw = o.run ? Math.round(Math.sin(t * 14) * 0.5 - 0.5) : 0;
+    ofArt(['K'], -6, -1, FLIEGER);
+    ofArt(['K'], -6 + sw, 0, FLIEGER);
+    ofArt(['S'], -6 + sw * 2, 1, FLIEGER);
   },
+
   schein() {
     // halo floating just above the head
     const by = -6.5 + Math.round(Math.sin(t * 2.5)) * 0.5;
@@ -1057,7 +1079,9 @@ const FITX = {
       fxN(o.k[4] + (o.run ? o.w * 0.5 : 0) + 1.5, o.k[5] + 1.5, 0.5, 0.5, '#fff');
   },
   flieger() {
-    if (((t * 3) | 0) % 5 === 0) fxH(3.5, -6.5, 0.5, 0.5, '#fff');
+    // the goggles flash now and then: a dot, then a cross at the rim
+    const k = (t % 2.2) / 0.24;
+    if (k < 1) fxStar(2.5, -6, k < 0.5 ? 0 : 1);
   },
   schein() {
     if (((t * 3) | 0) % 5 === 0) fxH(4, -8 + Math.round(Math.sin(t * 2.5)) * 0.5, 0.5, 0.5, '#fff');
