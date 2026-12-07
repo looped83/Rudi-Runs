@@ -26,7 +26,7 @@ const MS = {
   z8: ['Lauf bis zum Potsdamer Platz', 'zone', 8, 125],
   z10: ['Schaff eine ganze Runde durch Berlin', 'zone', 10, 250],
   nm8: ['Schaff 8 knappe Sprünge', 'near', 8, 75],
-  sm3: ['Räum 3 Hindernisse mit Zoomies oder Mantel ab', 'smash', 3, 75],
+  sm3: ['Räum 3 Hindernisse mit Turbo oder Mantel ab', 'smash', 3, 75],
   pr3: ['Spring über 3 Doppel-Hindernisse', 'pair', 3, 100],
   dj5: ['Mach 5 Doppelsprünge mit der Quietsche-Ente', 'dj', 5, 75],
   cl2: ['Lauf ohne Treffer bis zum Tempelhofer Feld', 'clean', 2, 75],

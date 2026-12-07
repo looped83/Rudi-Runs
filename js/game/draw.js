@@ -238,11 +238,23 @@ function drawItem(b) {
     rect(X + 1, Y + 4, 7, 1, '#7a1a20');
     rect(X + 1, Y + 1, 2, 1, '#c8343a');
   } else if (b.k === 'zoom') {
-    rect(X + 5, Y, 2, 3, '#ffd25f');
-    rect(X + 3, Y + 3, 4, 1, '#ffd25f');
-    rect(X + 3, Y + 4, 2, 2, '#ffd25f');
-    rect(X + 2, Y + 6, 2, 2, '#ffd25f');
-    rect(X + 4, Y + 4, 3, 1, '#ffb02e');
+    // Turbo: lightning bolt with a lit edge, Rudi races, unbeatable
+    for (const [y, x0, w] of [
+      [0, 4, 4],
+      [1, 3, 4],
+      [2, 2, 4],
+      [3, 1, 7],
+      [4, 4, 3],
+      [5, 3, 3],
+      [6, 2, 3],
+      [7, 2, 2],
+    ])
+      rect(X + x0, Y + y, w, 1, '#ffd25f');
+    rect(X + 4, Y, 3, 1, '#fff3b0');
+    rect(X + 1, Y + 3, 4, 1, '#fff3b0');
+    rect(X + 6, Y + 3, 2, 1, '#ffb02e');
+    rect(X + 5, Y + 4, 2, 1, '#ffb02e');
+    rect(X + 4, Y + 5, 2, 1, '#ffb02e');
   } else if (b.k === 'mag') {
     rect(X + 1, Y + 3, 7, 3, '#d8607a');
     rect(X, Y + 4, 1, 1, '#d8607a');
@@ -260,21 +272,37 @@ function drawItem(b) {
     rect(X + 1, Y + 2, 1, 1, '#ffb0b8');
     rect(X + 1.5, Y + 1.5, 0.5, 0.5, '#fff');
   } else if (b.k === 'pfeife') {
-    // silver dog whistle on a yellow ring, with two sound marks
-    rect(X, Y + 3, 2, 2, '#ffd25f');
-    rect(X + 1, Y + 5, 5, 3, '#c9cde8');
-    rect(X + 5, Y + 5, 3, 1, '#c9cde8');
-    rect(X + 2, Y + 5, 2, 1, '#5a5e8a');
-    rect(X + 1, Y + 7, 5, 1, '#8e93bf');
-    rect(X + 4, Y + 6, 1, 1, '#fff');
-    rect(X + 6, Y + 1, 1, 2, '#fff');
-    rect(X + 8, Y + 2, 1, 2, '#fff');
+    // silver whistle: big round chamber with a slot on top, short mouthpiece to the left, a
+    // yellow cord ring, sound marks rising from the slot
+    rect(X + 4, Y + 3, 4, 1, '#c9cde8');
+    rect(X + 3, Y + 4, 6, 3, '#c9cde8');
+    rect(X + 4, Y + 7, 4, 1, '#8e93bf');
+    rect(X + 8, Y + 5, 1, 2, '#8e93bf');
+    rect(X, Y + 3, 4, 2, '#c9cde8');
+    rect(X, Y + 3, 4, 0.5, '#fff');
+    rect(X, Y + 4.5, 3, 0.5, '#8e93bf');
+    rect(X + 5, Y + 3, 2, 1, '#3a3d5e');
+    rect(X + 4, Y + 4, 1, 1, '#fff');
+    rect(X + 9, Y + 6, 1, 1, '#ffd25f');
+    rect(X + 9, Y + 4, 1, 1, '#ffd25f');
+    rect(X + 10, Y + 5, 0.5, 1, '#ffd25f');
+    rect(X + 4.5, Y, 1, 2, '#fff');
+    rect(X + 7, Y, 1, 2, '#fff');
   } else {
-    rect(X + 3, Y + 4, 5, 3, '#ffd25f');
-    rect(X + 1, Y + 2, 3, 3, '#ffd25f');
-    rect(X, Y + 3, 1, 1, '#ff8a2e');
-    rect(X + 2, Y + 3, 1, 1, '#111');
-    rect(X + 7, Y + 3, 1, 1, '#ffd25f');
+    // rubber duck: round head with eye and orange beak, plump body, tail up, a wing
+    rect(X + 2, Y, 3, 1, '#ffd25f');
+    rect(X + 1, Y + 1, 5, 3, '#ffd25f');
+    rect(X + 2, Y + 4, 3, 1, '#ffd25f');
+    rect(X - 1, Y + 2, 2, 1, '#ff8a2e');
+    rect(X - 1, Y + 3, 1, 0.5, '#d86010');
+    rect(X + 2, Y + 1, 1, 1, '#111');
+    rect(X + 2, Y, 1, 0.5, '#fff3b0');
+    rect(X + 1, Y + 5, 8, 2, '#ffd25f');
+    rect(X + 2, Y + 7, 6, 1, '#e8a820');
+    rect(X + 8, Y + 3, 1, 2, '#ffd25f');
+    rect(X + 9, Y + 3, 1, 1, '#ffd25f');
+    rect(X + 4, Y + 5, 3, 1, '#e8a820');
+    rect(X + 5, Y + 6, 2, 0.5, '#e8a820');
   }
 }
 // flag at the farthest run so far: pole, waving gold pennant, label above

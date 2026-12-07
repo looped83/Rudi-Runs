@@ -16,6 +16,10 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 - Passers-by, snowmen and the fox stand on the pavement line Rudi runs on instead of three pixels above it, where they seemed to float, most visibly on desktops
 - Every name in the Top 5 starts with a capital letter, also names entered in lower case before; a name entered in lower case is saved with a capital first letter. The same goes for the names in the overtake messages and the name under "Spielstand"
 
+- The power-up "Zoomies" is called "Turbo" (dog owners' slang that few knew), in the menu, on pickup, in the HUD and in the mission "Räum 3 Hindernisse mit Turbo oder Mantel ab"
+- Clearer power-up icons, in the game and in the menu: a lightning bolt for Turbo, a rubber duck with eye, beak, wing and tail, and a round whistle with a mouthpiece and sound marks
+- The "Leertaste" key under "So spielst du" fits its tile in the desktop menu column
+
 ### Removed
 
 - The snow that gathered on Rudi's back and head, and his shaking it off (also after a hit): it read as a glitch rather than as snow. The snowfall, the landing puff and the paw prints stay

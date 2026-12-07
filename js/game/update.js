@@ -720,7 +720,7 @@ function update(dt) {
     pwK = pk;
     pw.textContent = [
       P_.shield ? 'MANTEL' : '',
-      zs ? 'ZOOMIES ' + zs : '',
+      zs ? 'TURBO ' + zs : '',
       ms ? 'WURST ' + ms : '',
       ds ? 'ENTE ' + ds : '',
       ss ? 'PFEIFE ' + ss : '',
@@ -732,7 +732,7 @@ function update(dt) {
 const PU_NAME = {
   mantel: 'Hundemantel!',
   herz: 'Extra-Leben!',
-  zoom: 'Zoomies!',
+  zoom: 'Turbo!',
   mag: 'Fleischwurst!',
   dbl: 'Quietsche-Ente!',
   pfeife: 'Hundepfeife!',

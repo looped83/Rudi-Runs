@@ -1628,6 +1628,14 @@ button.fc:disabled {
   .screen.screen[data-st='over'] #hero {
     width: clamp(88px, 11vh, 120px);
   }
+  /* keys in "So spielst du": small enough for a third of the column */
+  .below .ico kbd {
+    height: 28px;
+    font-size: 8px;
+  }
+  .below .ico kbd.w {
+    min-width: 0;
+  }
   /* three tiles a row: longer names wrap instead of being cut */
   .below .tile b,
   .below .tile > div > span {
