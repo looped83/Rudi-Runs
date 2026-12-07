@@ -729,6 +729,19 @@ const KOPF = {
   r: '#ff8ebd',
   Q: '#a82e66',
 };
+const PARTY = {
+  B: '#5fd3ff',
+  L: '#9ae6ff',
+  D: '#3aa8d8',
+  P: '#ff5f9f',
+  p: '#ff9cc4',
+  Q: '#c23a78',
+  h: '#ffd0e4',
+  Y: '#ffd27a',
+  y: '#fff0b0',
+  O: '#d9a640',
+  o: '#a8782a',
+};
 const FITP = {
   muetze(o) {
     // knitted beanie: a round dome with ribs, the tip flopping back to a pompom that bounces
@@ -932,16 +945,27 @@ const FITP = {
     );
   },
   partyhut(o) {
-    // cone, dotted, with a rim and a pompom on the tip
-    for (let j = 0; j < 5; j++) {
-      const xx = -2.5 + j * 0.5;
-      ofH(xx, -4.5 - j, 5 - j, 1, '#5fd3ff');
-      ofH(xx, -4.5 - j, 0.5, 1, '#3aa8d8');
-      if (j < 4) ofH(xx + 1 + (j % 2), -4.25 - j, 0.5, 0.5, j % 2 ? '#ff5f9f' : '#ffd27a');
-    }
-    ofH(-2.75, -3.5, 5.5, 0.5, '#ffd27a');
-    ofH(-0.75 + o.w * 0.25, -10, 1.5, 1.5, '#ff5f9f');
-    ofH(-0.75 + o.w * 0.25, -10, 0.5, 0.5, '#ffb0d0');
+    // party hat: a slim cone, light at the left and shaded at the right, a pink stripe
+    // winding round it, a tinsel rim of gold; the fluffy pompom on the tip bobs on the run
+    ofArt(
+      [
+        '.....LD.....',
+        '.....LD.....',
+        '....LBPQ....',
+        '....LPPD....',
+        '...LPPBBD...',
+        '...pPBBBQ...',
+        '..pPBBBPQD..',
+        '..pBBBPPDD..',
+        '.pBBBPPBBDQ.',
+        '.LBBPPBBBQQ.',
+        'yYyYyYYOYOOo',
+      ],
+      -6,
+      -17,
+      PARTY,
+    );
+    ofArt(['.hPP.', 'hPPPQ', 'PPPQQ', '.QQQ.'], -2 + (o.run ? o.w : 0), -21, PARTY);
   },
   medaille(o) {
     // gold medal on a ribbon in red and white from the collar, a dark rim so it reads on the
