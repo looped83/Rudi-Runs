@@ -3,6 +3,23 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.23.0] – 2026-12-07
+
+### Added
+
+- 18 new missions, 50 in all. Each ladder goes further, its next step comes up once the one below is done:
+  - Points: "Mach 10.000 Punkte" (+200), 15.000 (+250), 20.000 (+300), 25.000 (+400) and 30.000 (+500). Anyone whose record is already that high gets them, with their treats, on the next start
+  - Combo ×8 (+75) and ×10 (+125)
+  - Collecting: 75 treats (+150), 100 treats (+200), 10 balls (+100), 4 socks (+200), 4 power-ups (+100)
+  - Jumping: over 10 e-scooters (+100), 8 riders or skaters (+100), 6 double obstacles (+150), 15 near misses (+125), 10 double jumps with the duck (+125)
+  - Clearing 6 obstacles with Turbo or the coat (+125)
+- Pictures that step up with the goal: points from the star through cups in bronze (5.000), silver (10.000) and gold (15.000), the gold cup with a ruby, a crown to a diamond; the combo flame burns orange, blue at ×8 and violet at ×10; a sack of treats for 75 and a chest of golden bones for 100; three balls, a pair of socks, two power-up bubbles, a skater, two cones flying; the jump arc turns silver for 8 near misses and gold for the top step of the jumps
+
+### Changed
+
+- The combo now climbs to ×10 instead of ×5 and multiplies the points of treats, balls and socks as far. Each step beyond ×5 raises the treat sound by a semitone instead of a whole tone
+- The medal needs the new missions too; anyone who has it keeps it
+
 ## [1.22.0] – 2026-12-07
 
 ### Changed

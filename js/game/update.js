@@ -583,7 +583,7 @@ function update(dt) {
         });
       return false;
     }
-    combo = comboT > 0 ? Math.min(5, combo + 1) : 1;
+    combo = comboT > 0 ? Math.min(10, combo + 1) : 1;
     comboT = 1.8 * (zfx().combo || 1);
     R.combo = Math.max(R.combo, combo);
     check('combo');

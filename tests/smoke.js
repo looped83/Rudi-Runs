@@ -385,6 +385,27 @@ async function run(label, options) {
   check(
     await page.evaluate(() => {
       const g = mGot,
+        b = best,
+        pts = ['s1500', 's5000', 's10000', 's15000', 's20000'];
+      // a record from before the points missions to 30.000 pays the ones it beats on the next start
+      mGot = ['s1500', 's5000'];
+      best = 21000;
+      const rw = misImply(),
+        ok =
+          pts.every((k) => mGot.includes(k)) &&
+          !mGot.includes('s25000') &&
+          rw === mGot.slice(2).reduce((a, k) => a + misRw(k), 0) &&
+          misImply() === 0;
+      mGot = g;
+      best = b;
+      store.set('rudiMisG', g);
+      return ok;
+    }),
+    'a record marks every points mission up to it as done, rewarded once',
+  );
+  check(
+    await page.evaluate(() => {
+      const g = mGot,
         a = act.slice(),
         d = mDone;
       mGot = ['z1', 'z2', 't15'];
