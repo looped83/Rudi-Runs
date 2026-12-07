@@ -527,6 +527,15 @@ function ofN(dx, dy, w, h, c) {
     cc = ofc(c);
   for (let v = v0; v < v1; v++) for (let u = u0; u < u1; u++) ofPut(OF.X + u, OF.Y + v, cc);
 }
+// pixel art in head space: rows of characters from cell (u, v), one cell each; '.' is empty,
+// any other character a colour of pal
+function ofArt(rows, u, v, pal) {
+  for (let j = 0; j < rows.length; j++)
+    for (let i = 0; i < rows[j].length; i++) {
+      const ch = rows[j][i];
+      if (ch !== '.') ofH((u + i) / 2, (v + j) / 2, 0.5, 0.5, pal[ch]);
+    }
+}
 // pixLive's post step for RB: the outfit's cells, then its outline around them
 function outfitPix(od, W2, H2) {
   const f = FITP[fit];
@@ -622,21 +631,39 @@ function fitK(ha) {
     OF.k[i + 1] = K_RUN[i] * s + K_RUN[i + 1] * c;
   }
 }
+const MUETZE = {
+  R: '#d8343a',
+  K: '#c22c36',
+  D: '#a8222e',
+  L: '#f26a64',
+  W: '#f2efe6',
+  S: '#c9c3d6',
+  H: '#ffffff',
+};
 const FITP = {
   muetze(o) {
-    // beanie: dome, folded cuff, tip flopping back with a pompom that bounces
-    const b = o.run ? o.w * 0.5 : 0;
-    ofH(-3, -5, 5.5, 1.5, '#d8343a');
-    ofH(-2.5, -5.5, 4.5, 0.5, '#d8343a');
-    ofH(-1.5, -5.5, 2.5, 0.5, '#f05a5a');
-    ofH(-0.5, -5, 2, 0.5, '#f05a5a');
-    ofH(-4.5, -5 + b, 2, 1.5, '#d8343a');
-    ofH(-4.5, -5 + b, 2, 0.5, '#f05a5a');
-    ofH(-6, -5 + b, 2, 2, '#ffffff');
-    ofH(-6, -3.5 + b, 2, 0.5, '#d8d8e8');
-    ofH(-3.5, -3.5, 6.5, 1.5, '#f2f2f2');
-    ofH(-3.5, -3.5, 6.5, 0.5, '#ffffff');
-    ofH(-3.5, -2.5, 6.5, 0.5, '#d0d0e0');
+    // knitted beanie: a round dome with ribs, the tip flopping back to a pompom that bounces
+    // on the run, a folded cuff with ribs above the eye
+    ofArt(
+      [
+        '..........DRLLR.....',
+        '.....DDDRRRLLLLRR...',
+        '....DDDRRRRRLLRRRR..',
+        '......DRRKRRKRRKRRR.',
+        '......DRRKRRKRRKRRR.',
+        '......DRRKRRKRRKRRR.',
+      ],
+      -13,
+      -14,
+      MUETZE,
+    );
+    ofArt(['.HHH.', 'HHHWW', 'HWWWS', 'WWWSS', '.SSS.'], -13, -12 + (o.run ? o.w : 0), MUETZE);
+    ofArt(
+      ['.HHHHHHHHHHHHH.', 'WWSWWSWWSWWSWWS', 'WWSWWSWWSWWSWWS', '.SSSSSSSSSSSSS.'],
+      -8,
+      -8,
+      MUETZE,
+    );
   },
   schal(o) {
     // knitted scarf wrapped along the collar, one end hanging in front, one trailing behind
