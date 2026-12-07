@@ -1198,6 +1198,21 @@ button.fc:disabled {
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px;
 }
+/* small phones (320–360 px): fewer to a row where a badge would be narrower than its longest
+   label, "Sauber" or "15.000" (six letters at 7 px and the border: 44 px each, 4 px between) */
+#msL {
+  container-type: inline-size;
+}
+@container (width < 332px) {
+  .bdg {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@container (width < 284px) {
+  .bdg {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
 /* wide windows with the menu below the game: 14 to a row, larger pictures */
 @media (min-width: 900px) {
   .bdg {

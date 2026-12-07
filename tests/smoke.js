@@ -373,6 +373,29 @@ async function run(label, options) {
     }),
     'a tab per area shows only its badges, with how many of them are done',
   );
+  // the smallest phones: fewer badges to a row, so no label runs over its badge in any tab
+  if (mobile) {
+    const vp = page.viewportSize();
+    await page.setViewportSize({ width: 320, height: 640 });
+    check(
+      await page.evaluate(() => {
+        const ls = [...document.querySelectorAll('#msL .bdg')],
+          cur = document.querySelector('#msL .bdg.cur'),
+          ok = ls.every((u) => {
+            ls.forEach((o) => o.classList.toggle('cur', o === u));
+            return [...u.querySelectorAll('button')].every((b) => {
+              const o = b.getBoundingClientRect(),
+                t = b.querySelector('b').getBoundingClientRect();
+              return o.width > 0 && t.left >= o.left && t.right <= o.right;
+            });
+          });
+        ls.forEach((o) => o.classList.toggle('cur', o === cur));
+        return ok;
+      }),
+      'small phones (320 px): every mission label fits its badge',
+    );
+    await page.setViewportSize(vp);
+  }
   check(
     await page.evaluate(() => {
       const lv = MK.filter((k) => MS[k][1] === 'zone');
