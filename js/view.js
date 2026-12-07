@@ -275,12 +275,18 @@ const IOS_APP =
 // sizes the game to the viewport; true if the size changed (then everything is built anew and
 // the caller draws, outside a round)
 function layout() {
-  const port = innerHeight > innerWidth * 1.1,
+  const cs = getComputedStyle(scr),
+    // touch devices: the screen is fixed to the viewport (see CSS) and always fills it; wide
+    // desktops: it fills the viewport left of the menu column
+    full = cs.position === 'fixed',
+    // wide desktops (--gmin set): at least the framed game's 320 px view ahead, and portrait
+    // follows the screen's own shape, which is narrower than the window there
+    gmin = parseInt(cs.getPropertyValue('--gmin')),
+    minW = gmin || 240,
+    port = gmin ? scr.clientHeight > scr.clientWidth * 1.1 : innerHeight > innerWidth * 1.1,
     cab = scr.parentNode,
     chrome = cab.offsetHeight - scr.offsetHeight,
-    avail = innerHeight - chrome - cab.offsetTop - (innerWidth > 600 ? 20 : 0),
-    // touch devices: the screen is fixed to the viewport (see CSS) and always fills it
-    full = getComputedStyle(scr).position === 'fixed';
+    avail = innerHeight - chrome - cab.offsetTop - (innerWidth > 600 ? 20 : 0);
   let w = 320,
     h = 180;
   scr.style.bottom = scr.style.height = '';
@@ -297,13 +303,13 @@ function layout() {
       scr.style.height = (port ? Math.max : Math.min)(screen.width, screen.height) + 'px';
     }
     // logical size follows the screen's aspect ratio exactly, so nothing is stretched:
-    // portrait keeps ~216 px width, landscape keeps ~180 px height
+    // portrait keeps ~216 px width, landscape keeps ~180 px height (taller where minW asks more)
     const r = scr.clientHeight / scr.clientWidth;
     if (port) {
       h = Math.round(Math.min(520, Math.max(300, 216 * r)));
       w = Math.round(h / r);
     } else {
-      w = Math.round(Math.min(480, Math.max(240, 180 / r)));
+      w = Math.round(Math.min(480, Math.max(minW, 180 / r)));
       h = Math.round(w * r);
     }
   } else if (port) {

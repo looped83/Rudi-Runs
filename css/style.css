@@ -1442,38 +1442,6 @@ button.fc:disabled {
   }
   .mbar {
     display: flex;
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    justify-content: space-between;
-    align-items: center;
-    /* same top as the HUD: the close button takes the burger button's place */
-    padding: var(--hudT) 0 12px;
-    background: var(--bg);
-    font:
-      400 14px/1 'Press Start 2P',
-      monospace;
-    color: var(--acc);
-  }
-  /* Rudi's head in front of the title, in the look of the start logo */
-  .mbar > span {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 16px;
-    color: var(--win);
-    white-space: nowrap;
-    text-shadow:
-      -1px 0 0 var(--panel),
-      1px 0 0 var(--panel),
-      0 -1px 0 var(--panel),
-      0 2px 0 #e0892a,
-      0 3px 0 #7a3a10,
-      0 4px 0 var(--panel),
-      0 0 12px rgba(255, 190, 90, 0.45);
-  }
-  .mbar .i {
-    margin-left: calc(1px - 0.2em);
   }
   /* small phones: title and three buttons still side by side */
   @media (max-width: 360px) {
@@ -1482,15 +1450,57 @@ button.fc:disabled {
       gap: 8px;
     }
   }
-  #mHead {
-    width: 23px;
-    height: 19px;
-    image-rendering: pixelated;
-  }
   .below > .sec:first-of-type,
   .below > .board {
     margin-top: 8px;
   }
+}
+/* menu bar (touch: burger menu, wide desktops: column) */
+.mbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  justify-content: space-between;
+  align-items: center;
+  /* same top as the HUD: the close button takes the burger button's place */
+  padding: var(--hudT) 0 12px;
+  background: var(--bg);
+  font:
+    400 14px/1 'Press Start 2P',
+    monospace;
+  color: var(--acc);
+}
+/* Rudi's head in front of the title, in the look of the start logo */
+.mbar > span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  color: var(--win);
+  white-space: nowrap;
+  text-shadow:
+    -1px 0 0 var(--panel),
+    1px 0 0 var(--panel),
+    0 -1px 0 var(--panel),
+    0 2px 0 #e0892a,
+    0 3px 0 #7a3a10,
+    0 4px 0 var(--panel),
+    0 0 12px rgba(255, 190, 90, 0.45);
+}
+.mbar .i {
+  margin-left: calc(1px - 0.2em);
+}
+#mHead {
+  width: 23px;
+  height: 19px;
+  image-rendering: pixelated;
+}
+#mMore {
+  display: none;
+}
+#mMore[aria-pressed='true'] .gear,
+#mMore[aria-pressed='false'] .cl {
+  display: none;
 }
 /* touch devices: the game always fills the whole screen, in both orientations (no frame, no
    margins); layout() adapts the logical size to the screen's aspect ratio */
@@ -1515,6 +1525,91 @@ button.fc:disabled {
   .screen::after {
     border-radius: 0;
     box-shadow: none;
+  }
+}
+/* wide desktops: the game fills the window left of the menu, which stands as a column on the
+   right: leaderboard, outfits and missions; the gear swaps them for the rest (.ex).
+   --gmin: the game keeps the framed game's 320 px view ahead (see layout()) */
+@media (hover: hover) and (pointer: fine) and (min-width: 1100px) {
+  :root {
+    --sb: 400px;
+    --hudT: 8px;
+  }
+  main {
+    padding: 0;
+  }
+  .cab {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .keys,
+  .ov .stats {
+    display: none;
+  }
+  .screen {
+    --gmin: 320;
+    position: fixed;
+    inset: 0 var(--sb) 0 0;
+    aspect-ratio: auto !important;
+    border-radius: 0;
+  }
+  .screen::after {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .below {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: var(--sb);
+    max-width: none;
+    margin: 0;
+    padding: 0 16px 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    background: var(--bg);
+    box-shadow: inset 3px 0 0 var(--panel);
+  }
+  .mbar {
+    display: flex;
+    padding-left: 4px;
+  }
+  #mClose {
+    display: none;
+  }
+  #mMore {
+    display: block;
+  }
+  .below:not(.more) > .ex,
+  .below.more > :not(.mbar, .ex) {
+    display: none;
+  }
+  .below > .sec,
+  .below > .board {
+    margin: 0 0 12px;
+    padding-inline: 16px;
+  }
+  .fits,
+  .tiles,
+  .tiles.six {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .bdg {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .bdg canvas {
+    width: 32px;
+    height: 32px;
+  }
+  /* three tiles a row: longer names wrap instead of being cut */
+  .below .tile b,
+  .below .tile > div > span {
+    white-space: normal;
   }
 }
 /* portrait: HUD stays clear of notch and status bar. --hudT: top of the HUD, also used by the

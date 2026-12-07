@@ -112,6 +112,11 @@ async function run(label, options) {
 
   const state = () => page.evaluate(() => document.getElementById('screen').dataset.st || 'start');
   const mobile = !!options.isMobile;
+  // wide desktops: the menu is a fixed column beside the game instead of below it
+  const wide =
+    !mobile &&
+    (await page.evaluate(() => getComputedStyle(document.getElementById('menu')).position)) ===
+      'fixed';
 
   check((await page.locator('#lbL li').count()) === 5, 'Top 5 shows 5 rows');
   check(
@@ -128,8 +133,9 @@ async function run(label, options) {
     'three mission cards with pictures, a short form for every mission',
   );
   check(
-    (await page.textContent('#lbMeB')) === '0' && (await page.isVisible('#ovS')) === !mobile,
-    'own record above the Top 5; record and treats on the start screen only without touch',
+    (await page.textContent('#lbMeB')) === '0' &&
+      (await page.isVisible('#ovS')) === (!mobile && !wide),
+    'own record above the Top 5; record and treats on the start screen only beside no menu',
   );
   check(
     await page.evaluate(() => {
@@ -228,7 +234,7 @@ async function run(label, options) {
   check((await state()) === 'run', 'play icon resumes');
 
   // desktop: scrolled down to the menu below the game, the round pauses instead of running unseen
-  if (!mobile) {
+  if (!mobile && !wide) {
     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
     await page
       .waitForFunction(() => document.getElementById('screen').dataset.st === 'pause', null, {
@@ -304,6 +310,11 @@ async function run(label, options) {
         (await page.evaluate(() => mGot.length + '/' + MK.length)),
     'missions done are kept, backed up and counted on the cards',
   );
+  if (!mobile)
+    check(
+      (await page.locator('#msL button').count()) === (await page.evaluate(() => MK.length)),
+      'desktop: mission badges drawn without a menu to open',
+    );
   await page.evaluate(() => fitsShown());
   check(
     (await page.locator('#msL button canvas').count()) === (await page.evaluate(() => MK.length)) &&
@@ -348,6 +359,34 @@ async function run(label, options) {
     check(h <= 2, `page fits the screen (overflow ${h}px)`);
   } else {
     check(!(await page.isVisible('#tMenu')), 'no burger menu on desktop');
+  }
+  if (wide) {
+    const fit = await page.evaluate(() => {
+      const s = document.getElementById('screen').getBoundingClientRect(),
+        m = document.getElementById('menu').getBoundingClientRect();
+      return (
+        s.left === 0 &&
+        s.top === 0 &&
+        s.bottom === innerHeight &&
+        Math.abs(s.right - m.left) < 1 &&
+        m.right === innerWidth &&
+        W >= 320
+      );
+    });
+    check(fit, 'wide desktop: game fills the window left of the menu column, 320 px view ahead');
+    const shown = () => Promise.all(['.board', '#svN', '#prD'].map((q) => page.isVisible(q)));
+    check(
+      (await shown()).join() === 'true,false,false',
+      'wide desktop: the column shows the leaderboard, settings and save sit behind the gear',
+    );
+    await page.click('#mMore');
+    check(
+      (await shown()).join() === 'false,true,true' &&
+        (await page.getAttribute('#mMore', 'aria-pressed')) === 'true',
+      'the gear shows settings, save and privacy instead',
+    );
+    await page.click('#mMore');
+    check((await shown()).join() === 'true,false,false', 'and back to the overview');
   }
 
   // the media-query change event arrives with the next frame, so wait for it
@@ -493,6 +532,7 @@ async function offline() {
 
 (async () => {
   await run('Desktop 1280×800', { viewport: { width: 1280, height: 800 } });
+  await run('Desktop 1024×768', { viewport: { width: 1024, height: 768 } });
   await run('iPhone 13', { ...devices['iPhone 13'] });
   await run('Pixel 7 landscape', { ...devices['Pixel 7 landscape'] });
   await offline();

@@ -225,7 +225,25 @@
             ><span aria-hidden="true">RUD<span class="i">I</span> RUNS</span></span
           >
           <div class="hb" id="mB">
-            <button type="button" class="ib" id="mClose" aria-label="Menü schließen">
+            <button
+              type="button"
+              class="ib"
+              id="mMore"
+              aria-pressed="false"
+              aria-label="Einstellungen und mehr"
+              aria-controls="menu"
+            >
+              <svg viewBox="0 0 10 10" shape-rendering="crispEdges" fill="currentColor">
+                <path
+                  class="gear"
+                  d="M4 0h2v1H4zM1 1h1v1H1zM3 1h4v1H3zM8 1h1v1H8zM2 2h6v1H2zM1 3h3v1H1zM6 3h3v1H6zM0 4h3v2H0zM7 4h3v2H7zM1 6h3v1H1zM6 6h3v1H6zM2 7h6v1H2zM1 8h1v1H1zM3 8h4v1H3zM8 8h1v1H8zM4 9h2v1H4z"
+                />
+                <path
+                  class="cl"
+                  d="M2 2h1v1H2zM8 2h1v1H8zM3 3h1v1H3zM7 3h1v1H7zM4 4h1v1H4zM6 4h1v1H6zM5 5h1v1H5zM4 6h1v1H4zM6 6h1v1H6zM3 7h1v1H3zM7 7h1v1H7zM2 8h1v1H2zM8 8h1v1H8z"
+                />
+              </svg></button
+            ><button type="button" class="ib" id="mClose" aria-label="Menü schließen">
               <svg viewBox="0.5 0.5 10 10" shape-rendering="crispEdges" fill="currentColor">
                 <path
                   d="M2 2h1v1H2zM8 2h1v1H8zM3 3h1v1H3zM7 3h1v1H7zM4 4h1v1H4zM6 4h1v1H6zM5 5h1v1H5zM4 6h1v1H4zM6 6h1v1H6zM3 7h1v1H3zM7 7h1v1H7zM2 8h1v1H2zM8 8h1v1H8z"
@@ -279,7 +297,7 @@
           <ul class="bdg" id="msL"></ul>
           <p class="bdi" id="msI" aria-live="polite"></p>
         </section>
-        <section class="sec" aria-labelledby="puT">
+        <section class="sec ex" aria-labelledby="puT">
           <div class="sh"><h2 id="puT">Power-ups</h2></div>
           <div class="tiles six">
             <div class="tile">
@@ -308,7 +326,7 @@
             </div>
           </div>
         </section>
-        <section class="sec" aria-labelledby="howT">
+        <section class="sec ex" aria-labelledby="howT">
           <div class="sh"><h2 id="howT">So spielst du</h2></div>
           <div class="tiles">
             <div class="tile kb-only">
@@ -347,7 +365,7 @@
             </div>
           </div>
         </section>
-        <section class="sec set" aria-labelledby="setT">
+        <section class="sec ex set" aria-labelledby="setT">
           <div class="sh"><h2 id="setT">Einstellungen</h2></div>
           <div class="opts">
             <div>
@@ -376,7 +394,7 @@
             </div>
           </div>
         </section>
-        <section class="sec sv" aria-labelledby="svT">
+        <section class="sec ex sv" aria-labelledby="svT">
           <div class="sh"><h2 id="svT">Spielstand</h2></div>
           <label class="svl" for="svNI">Dein Name in der Top 5</label>
           <form class="svf" id="svN" autocomplete="off">
@@ -404,7 +422,7 @@
           </form>
           <p id="svM" role="status"></p>
         </section>
-        <section class="sec priv" aria-labelledby="privT">
+        <section class="sec ex priv" aria-labelledby="privT">
           <div class="sh"><h2 id="privT">Datenschutz</h2></div>
           <p>
             Keine Cookies, kein Tracking. An Supabase (EU) gehen nur Name, Punkte, Zone, eine
@@ -414,12 +432,17 @@
           <button type="button" class="chip" id="prD">Meine Daten löschen</button>
           <p id="prM" role="status"></p>
         </section>
-        <button type="button" class="egg" id="egg" aria-label="Rudi schläft. Antippen weckt ihn.">
+        <button
+          type="button"
+          class="egg ex"
+          id="egg"
+          aria-label="Rudi schläft. Antippen weckt ihn."
+        >
           <canvas id="eggC" width="64" height="40"></canvas
           ><span class="zz" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span
           ><span class="wuff" aria-hidden="true">Wuff!</span>
         </button>
-        <p class="ver" id="ver"></p>
+        <p class="ver ex" id="ver"></p>
       </div>
     </main>
   </body>
