@@ -200,20 +200,26 @@ function misBeaten(id) {
 // lower goal of its kind is done, so a first round never asks for Level 14
 const misNext = (id) =>
   !MK.some((k) => MS[k][1] === MS[id][1] && MS[k][2] < MS[id][2] && !mGot.includes(k));
-// missions done in the round give way to new ones, as do missions done before (a better result
-// covered them, misImply) while missions never done are left. New ones are next steps where there
-// are any. Once all are done, goals beaten give way too and new ones are still to reach. Only if
-// none is left does any mission come back
+// the easiest first: fewest treats, then the order of the menu
+const misEase = (a, b) => misRw(a) - misRw(b) || MORD.indexOf(a) - MORD.indexOf(b);
+// each card has its area (Strecke, Sammeln, Springen or Punkte & Combo, js/game/hud.js). A mission
+// done gives way to the easiest next step there, as does one done before (a better result covered
+// it, misImply), while open ones stay. An area with none left lends from the others. Once all are
+// done, goals beaten give way too, to ones still to reach; only if none is left does any come back
 function rollMissions() {
   for (let i = 0; i < 3; i++) {
     const id = act[i],
       free = MK.filter((k) => !act.includes(k)),
       fresh = free.filter((k) => !mGot.includes(k));
     if (mDone[id] || (mGot.includes(id) && (fresh.length || misBeaten(id)))) {
-      const next = fresh.filter(misNext),
+      const next = fresh.filter(misNext).sort(misEase),
         open = free.filter((k) => !misBeaten(k)),
-        pool = next.length ? next : fresh.length ? fresh : open.length ? open : free;
-      act[i] = pool[(rnd() * pool.length) | 0];
+        pool = open.length ? open : free;
+      act[i] =
+        next.find((k) => misSlot(k) === i) ||
+        next[0] ||
+        fresh.sort(misEase)[0] ||
+        pool[(rnd() * pool.length) | 0];
     }
   }
   store.set('rudiMis', act);

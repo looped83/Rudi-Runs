@@ -1149,12 +1149,26 @@ button.fc:disabled {
   display: grid;
   gap: 8px;
 }
-/* missions in the menu: the count beside the title, then every mission as a badge (done ones in
-   colour with a stamp, the three active ones framed, the rest grey); a tap names it below */
+/* missions in the menu: the count beside the title, then every mission as a badge in its area
+   (done ones in colour with a stamp, the three active ones framed, the rest grey); a tap names it
+   below */
 .sh .cnt {
   font:
     400 14px/1 'Press Start 2P',
     monospace;
+  color: var(--win);
+}
+.bdh {
+  display: flex;
+  justify-content: space-between;
+  margin: 14px 0 6px;
+  font:
+    400 8px/1 'Press Start 2P',
+    monospace;
+  color: var(--mut2);
+}
+.bdh b {
+  font-weight: 400;
   color: var(--win);
 }
 .bdg {

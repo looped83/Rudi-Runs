@@ -180,11 +180,16 @@ async function run(label, options) {
   check(
     await page.evaluate(() => {
       const g = mGot,
+        m = medal,
         f = FITS.find((x) => x[0] === 'medaille');
+      medal = false;
+      const none = fitOk(f);
       mGot = MK.slice();
+      medCheck();
       const all = fitOk(f);
       mGot = g;
-      return all && !fitOk(f);
+      store.set('rudiMed', (medal = m));
+      return all && !none;
     }),
     'the medal outfit unlocks with every mission done',
   );
@@ -332,12 +337,13 @@ async function run(label, options) {
   await page.evaluate(() => fitsShown());
   check(
     (await page.locator('#msL button canvas').count()) === (await page.evaluate(() => MK.length)) &&
+      (await page.locator('#msL .bdh').count()) === 4 &&
       (await page.locator('#msL button.ok').count()) === (await page.evaluate(() => mGot.length)) &&
       (await page.locator('#msL .stamp rect').count()) ===
         (await page.evaluate(() => mGot.length)) &&
       (await page.locator('#msL button.on').count()) ===
         (await page.evaluate(() => act.filter((k) => !mGot.includes(k)).length)),
-    'every mission as a badge in the menu, done ones marked, active ones framed',
+    'every mission as a badge in its area of the menu, done ones marked, active ones framed',
   );
   check(
     await page.evaluate(() => {
@@ -369,31 +375,41 @@ async function run(label, options) {
       act = ['z1', 'z2', 't15'];
       mDone = { z1: 1, z2: 1, t15: 1 };
       rollMissions();
+      // each card from its area (Strecke, Sammeln, Springen or Punkte), its easiest next step
       const ok =
-        act.every((k) => misNext(k) && !mGot.includes(k)) &&
-        !act.some((k) => ['z4', 'lv14', 'z10', 't50'].includes(k)) &&
-        misNext('z3') &&
-        misNext('t30');
+        act.every((k, i) => misNext(k) && !mGot.includes(k) && misSlot(k) === i) &&
+        act[0] === 'z3' &&
+        !act.some((k) => ['z4', 'lv14', 'z10', 't30', 't50'].includes(k));
       mGot = g;
       act = a;
       mDone = d;
       store.set('rudiMis', a);
       return ok;
     }),
-    'new missions are the next step of their ladder, never Level 14 on a first round',
+    'each card brings the easiest next step of its area, never Level 14 on a first round',
   );
   check(
     await page.evaluate(() => {
       const g = mGot,
-        med = FITS.find((f) => f[0] === 'medaille');
-      mGot = MK.slice(0, MEDAL - 1);
+        m = medal,
+        med = FITS.find((f) => f[0] === 'medaille'),
+        old = MK.filter((k) => !MED0.includes(k));
+      medal = false;
+      mGot = MK.slice(0, -1);
+      medCheck();
       const no = fitOk(med);
-      mGot = MK.slice(0, MEDAL);
-      const ok = !no && fitOk(med) && MK.length > MEDAL;
+      mGot = MK.slice();
+      medCheck();
+      const yes = fitOk(med) && store.get('rudiMed') === true && JSON.parse(saveData()).md === 1;
+      // a mission added later leaves it on, and progress from before the flag earned it with
+      // every mission there was then
+      mGot = MK.slice(0, -1);
+      const ok = !no && yes && fitOk(med) && medFrom(old, true) && !medFrom(old, false);
       mGot = g;
+      store.set('rudiMed', (medal = m));
       return ok;
     }),
-    'the medal unlocks at 28 missions, missions added later never lock it again',
+    'the medal needs every mission, and once earned stays when missions are added',
   );
   check(
     await page.evaluate(() => {
