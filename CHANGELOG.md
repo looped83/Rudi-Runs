@@ -3,6 +3,17 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.25.0] – 2026-12-07
+
+### Added
+
+- Points missions up to 50.000, 54 missions in all: "Mach 35.000 Punkte" (+600), 40.000 (+700), 45.000 (+800) and 50.000 (+1.000). Each comes up once the step below is done; anyone whose record is already that high gets them, with their treats, on the next start
+- Their pictures go on from the diamond: a ruby, an emerald, an amethyst and, for 50.000, a gem of gold
+
+### Changed
+
+- The medal needs the new missions too; anyone who has it keeps it
+
 ## [1.24.1] – 2026-12-07
 
 ### Changed
