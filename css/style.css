@@ -1498,8 +1498,8 @@ button.fc:disabled {
 #mMore {
   display: none;
 }
-#mMore[aria-pressed='true'] .gear,
-#mMore[aria-pressed='false'] .cl {
+#mMore[aria-expanded='true'] .gear,
+#mMore[aria-expanded='false'] .cl {
   display: none;
 }
 /* touch devices: the game always fills the whole screen, in both orientations (no frame, no

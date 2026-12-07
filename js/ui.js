@@ -148,7 +148,7 @@ function menuSet(o) {
 const mMore = $('mMore');
 mMore.addEventListener('click', () => {
   const o = menuEl.classList.toggle('more');
-  mMore.setAttribute('aria-pressed', o);
+  mMore.setAttribute('aria-expanded', o);
   mMore.setAttribute('aria-label', o ? 'Zurück zur Übersicht' : 'Einstellungen und mehr');
   menuEl.scrollTop = 0;
 });

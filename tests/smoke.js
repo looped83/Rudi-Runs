@@ -382,7 +382,7 @@ async function run(label, options) {
     await page.click('#mMore');
     check(
       (await shown()).join() === 'false,true,true' &&
-        (await page.getAttribute('#mMore', 'aria-pressed')) === 'true',
+        (await page.getAttribute('#mMore', 'aria-expanded')) === 'true',
       'the gear shows settings, save and privacy instead',
     );
     await page.click('#mMore');

@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.17.1] – 2026-12-07
+
+### Changed
+
+- The button for settings and more in the desktop menu column shows a clearer pixel gear, with teeth and a hole on a finer grid, in white like the other buttons instead of grey
+
 ## [1.17.0] – 2026-12-07
 
 ### Changed
