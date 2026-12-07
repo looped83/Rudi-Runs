@@ -717,6 +717,18 @@ const CAP = {
   W: '#f2f2f2',
   w: '#c9c3d6',
 };
+const KOPF = {
+  G: '#7a7f9c',
+  K: '#3a3e52',
+  g: '#565a74',
+  s: '#c9cbe0',
+  S: '#8a8ea8',
+  P: '#ff5f9f',
+  h: '#ffc0dc',
+  R: '#d8408a',
+  r: '#ff8ebd',
+  Q: '#a82e66',
+};
 const FITP = {
   muetze(o) {
     // knitted beanie: a round dome with ribs, the tip flopping back to a pompom that bounces
@@ -899,15 +911,25 @@ const FITP = {
     );
   },
   kopfhoerer() {
-    // band arching over the head into a padded cup on the ear
-    ofH(-3.5, -4.5, 1, 1.5, '#2a2d3a');
-    ofH(-3, -5, 3.5, 1, '#2a2d3a');
-    ofH(-3, -5, 3.5, 0.5, '#4a4e66');
-    ofH(0.5, -4.5, 1, 1, '#2a2d3a');
-    ofH(-4.5, -3, 3, 3, '#ff5f9f');
-    ofH(-4.5, -3, 3, 0.5, '#ffa0c8');
-    ofH(-4.5, -0.5, 3, 0.5, '#c23a78');
-    ofH(-4.5, -2.5, 0.5, 2, '#c23a78');
+    // headphones: the band arches over the head, light on its outside, into a slider and a
+    // round cup on the ear with a pink rim (lit at the top left) around a darker plate
+    ofArt(
+      [
+        '....GGGGG...',
+        '...GKKKKKG..',
+        '...sS....Kg.',
+        '...sS.......',
+        '..hPPP......',
+        '.hPRRPQ.....',
+        '.PRrRRQ.....',
+        '.PRRRRQ.....',
+        '.PPRRQQ.....',
+        '..QQQQ......',
+      ],
+      -10,
+      -10,
+      KOPF,
+    );
   },
   partyhut(o) {
     // cone, dotted, with a rim and a pompom on the tip
@@ -985,6 +1007,8 @@ const FITU = {
   },
 };
 // after the sprite: sparkles and the note of the headphones
+// an eighth note: oval head, stem, flag curling down
+const NOTE = ['..##.', '..#.#', '..#..', '..#..', '.##..', '###..', '##...'];
 const FITX = {
   krone() {
     // a small star twinkles by the right point now and then: a dot, then a cross
@@ -992,15 +1016,15 @@ const FITX = {
     if (k < 1) fxStar(3.5, -7.5, k < 0.5 ? 0 : 1);
   },
   kopfhoerer() {
-    // a small note drifts up now and then
-    const nt = (t * 0.8) % 2;
+    // now and then a note rises from the cup, sways back behind the head and fades
+    const nt = (t * 0.7) % 2;
     if (nt < 1) {
-      const nx = hp(OF.cx + 4 + nt * 2),
-        ny = hp(OF.cy - 7 - nt * 4);
-      x.globalAlpha = 1 - nt;
-      rect(nx, ny, 1, 1, '#ffd27a');
-      rect(nx + 1, ny - 2, 0.5, 2.5, '#ffd27a');
-      rect(nx + 1.5, ny - 2, 1, 0.5, '#ffd27a');
+      const X = hp(OF.cx - 5 - nt * 2.5 + Math.sin(nt * 7) * 0.5),
+        Y = hp(OF.cy - 8.5 - nt * 4.5);
+      x.globalAlpha = 1 - nt * nt;
+      for (let j = 0; j < 7; j++)
+        for (let i = 0; i < 5; i++)
+          if (NOTE[j][i] === '#') rect(X + i / 2, Y + j / 2, 0.5, 0.5, '#ffd27a');
       x.globalAlpha = 1;
     }
   },
