@@ -29,12 +29,21 @@ async function sbFetch(path, body) {
     clearTimeout(tm);
   }
 }
+// names as shown and sent: allowed characters only, single spaces, and a capital first letter
+// (also for names from the list and saves made before that rule)
+const cleanNick = (v) => {
+  const s = String(v || '')
+    .replace(/[^\p{L}\p{N} .\-_]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return (s.charAt(0).toUpperCase() + s.slice(1)).slice(0, 14);
+};
 let lbBusy = false,
   lbRows = null,
   // when the list was last loaded, and the run of the round that just ended
   lbAt = 0,
   lbLast = '',
-  nick = String(store.get('rudiNick', '') || '').slice(0, 14);
+  nick = cleanNick(store.get('rudiNick', ''));
 const uuid = () =>
   crypto.randomUUID
     ? crypto.randomUUID()
@@ -50,12 +59,6 @@ const lbL = $('lbL'),
   lbM = $('lbM'),
   lbS = $('lbS'),
   ZNM = ZN.map((z) => z.n);
-const cleanNick = (v) =>
-  String(v || '')
-    .replace(/[^\p{L}\p{N} .\-_]/gu, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 14);
 function lbRender(rows) {
   lbL.textContent = '';
   const el = (t, c, v) => {

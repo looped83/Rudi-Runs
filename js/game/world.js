@@ -144,30 +144,11 @@ function drawWalkers(off) {
         {},
       );
     }
-    litDraw(w.cv, sx, G - 3, 1);
+    litDraw(w.cv, sx, G, 1);
   }
 }
 let friendT = 0;
 function updCharm(dt) {
-  snowAcc = Math.min(1, snowAcc + dt * (0.012 + gust * 0.05));
-  if (snowAcc >= 1 && shakeR <= 0) {
-    shakeR = 0.6;
-  }
-  if (shakeR > 0) {
-    shakeR -= dt;
-    if (snowAcc > 0) {
-      for (let i = 0; i < 3; i++)
-        parts.push({
-          x: DX + 6 + rnd() * 14,
-          y: dog.h - 12 - rnd() * 4,
-          vx: spd * 0.5 + (rnd() - 0.5) * 80,
-          vy: -30 - rnd() * 40,
-          life: 0.5,
-          c: '#f4f6ff',
-        });
-      snowAcc = Math.max(0, snowAcc - dt * 3);
-    }
-  }
   if (thought) {
     thought.t -= dt;
     if (thought.t <= 0) thought = null;
@@ -275,7 +256,7 @@ function drawDecos() {
     litDraw(
       decoSprite('sm' + d.c, 16, 20, 3, 18, (X, Y) => snowmanSp(X, Y, DECO_C[d.c])),
       hp(d.x),
-      G - 3,
+      G,
       1,
     );
   if (fox) {
@@ -283,7 +264,7 @@ function drawDecos() {
     litDraw(
       decoSprite('fox' + f, 16, 10, 4, 8, (X, Y) => foxSp(X, Y, f)),
       hp(fox.x),
-      G - 3,
+      G,
       1,
     );
   }

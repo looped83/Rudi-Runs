@@ -611,6 +611,29 @@ function outfit(cx, cy, ha, k, run) {
     a(m - 1, ty + 2.5, 0.5, 0.5, '#fff0b0');
     a(m - 0.5, ty + 2, 0.5, 0.5, '#fff0b0');
     if (((t * 3) | 0) % 5 === 0) a(m + 1.5, ty + 1.5, 0.5, 0.5, '#fff');
+  } else if (fit === 'flieger') {
+    // leather aviator cap (Tempelhof): fleece rim, goggles pushed up on the brow, an ear flap
+    // with a chin strap that swings back on the run
+    const f = run ? Math.round(Math.sin(t * 14)) * 0.5 + 0.5 : 0;
+    q(-3.5, -5, 6.5, 2, '#7a4a26');
+    q(-3, -6, 5.5, 1, '#7a4a26');
+    q(-2, -6.5, 3.5, 0.5, '#7a4a26');
+    q(-2, -6, 2.5, 0.5, '#a06a3a');
+    q(-1, -6.5, 1.5, 0.5, '#a06a3a');
+    q(-0.5, -6.5, 0.5, 3.5, '#5a3418');
+    q(-4, -3.5, 7, 1, '#efe2c4');
+    q(-4, -2.5, 7, 0.5, '#c8b890');
+    q(-4 - f, -2.5, 2.5, 3, '#7a4a26');
+    q(-4 - f, -2.5, 0.5, 3, '#5a3418');
+    q(-4 - f, 0.5, 2.5, 1, '#efe2c4');
+    q(-2 - f, 1.5, 0.5, 1, '#3a2a20');
+    q(-3.5, -5, 3.5, 0.5, '#2a1e16');
+    q(0, -6, 3.5, 2, '#c9ccd8');
+    q(0.5, -5.5, 1, 1, '#5fd3ff');
+    q(2, -5.5, 1, 1, '#5fd3ff');
+    q(0.5, -5.5, 0.5, 0.5, '#e0f6ff');
+    q(1.5, -5.5, 0.5, 1, '#8a8ea0');
+    if (((t * 3) | 0) % 5 === 0) q(3.5, -6.5, 0.5, 0.5, '#fff');
   } else if (fit === 'schein') {
     // halo floating just above the head, with a soft glow
     const by = -6.5 + Math.round(Math.sin(t * 2.5)) * 0.5;
@@ -626,9 +649,7 @@ function outfit(cx, cy, ha, k, run) {
     if (((t * 3) | 0) % 5 === 0) q(4, by - 1.5, 0.5, 0.5, '#fff');
   }
 }
-let snowAcc = 0,
-  shakeR = 0,
-  thought = null,
+let thought = null,
   thinkT = 8;
 // o: changes to the sitting pose (tongue, ears …), for the overlay's moods
 function rudi(px, g0, st, o) {
@@ -656,34 +677,14 @@ function rudi(px, g0, st, o) {
     return;
   }
   RA.coat = P_.shield ? 1 : 0;
-  const sh_ = shakeR > 0 ? (Math.sin(shakeR * 60) * 1.2 * shakeR) / 0.6 : 0;
   pixLive(RB, (g) => rudiVec(g, RA), RPAL, {});
-  litDraw(RB, px + sh_, g0);
+  litDraw(RB, px, g0);
   if (fit !== 'none') {
     const k = [];
     for (let i = 0; i < 6; i += 2) k.push(...rot(-0.2, 0, RA.ha, K_RUN[i], K_RUN[i + 1]));
-    outfit(px + sh_ + RA.hx + 0.2, g0 + RA.hy, RA.ha, k, 1);
+    outfit(px + RA.hx + 0.2, g0 + RA.hy, RA.ha, k, 1);
   }
-  if (snowAcc > 0.12 && x === main) {
-    const n = Math.floor(snowAcc * 10),
-      bx_ = px + sh_,
-      by_ = g0 + RA.by - 3.6;
-    for (let i = 0; i < n; i++) {
-      const xx = hp(bx_ + 5 + i * 1.2),
-        yy = hp(by_ - (i % 3 ? 0.5 : 0) + Math.sin(i * 1.3) * 0.3 - RA.ba * (i - 5));
-      rect(xx, yy, 1.5, 0.5 + (i % 2) * 0.5, '#f4f6ff');
-      if (i % 3 === 0) rect(xx, yy - 0.5, 0.5, 0.5, '#ffffff');
-    }
-    if (snowAcc > 0.5)
-      rect(
-        hp(bx_ + RA.hx - 2),
-        hp(g0 + RA.hy - 3.6),
-        3,
-        0.5 + (snowAcc > 0.8 ? 0.5 : 0),
-        '#f4f6ff',
-      );
-  }
-  if (thought && x === main) drawThought(px + sh_ + RA.hx, g0 + RA.hy);
+  if (thought && x === main) drawThought(px + RA.hx, g0 + RA.hy);
 }
 // thought cloud: two puffs rise from the head, then the cloud pops up with the wish inside.
 // Dark rim so it reads on every sky; the item is drawn bare (no power-up glass) and centred

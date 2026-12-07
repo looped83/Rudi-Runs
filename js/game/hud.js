@@ -26,7 +26,7 @@ const MS = {
   z8: ['Lauf bis zum Potsdamer Platz', 'zone', 8, 125],
   z10: ['Schaff eine ganze Runde durch Berlin', 'zone', 10, 250],
   nm8: ['Schaff 8 knappe Sprünge', 'near', 8, 75],
-  sm3: ['Räum 3 Hindernisse mit Zoomies oder Mantel ab', 'smash', 3, 75],
+  sm3: ['Räum 3 Hindernisse mit Turbo oder Mantel ab', 'smash', 3, 75],
   pr3: ['Spring über 3 Doppel-Hindernisse', 'pair', 3, 100],
   dj5: ['Mach 5 Doppelsprünge mit der Quietsche-Ente', 'dj', 5, 75],
   cl2: ['Lauf ohne Treffer bis zum Tempelhofer Feld', 'clean', 2, 75],
@@ -75,6 +75,7 @@ const FITS = [
   ['cap', 'Basecap', 2000],
   ['kopfhoerer', 'Kopfhörer', 2500],
   ['partyhut', 'Partyhut', 4000],
+  ['flieger', 'Fliegerkappe', 5500],
   ['schein', 'Heiligenschein', 7000],
   // not for sale: every mission done (price -1)
   ['medaille', 'Medaille', -1],
@@ -90,6 +91,7 @@ const FART = {
   cap: 'zur Basecap',
   kopfhoerer: 'zum Kopfhörer',
   partyhut: 'zum Partyhut',
+  flieger: 'zur Fliegerkappe',
   schein: 'zum Heiligenschein',
 };
 function fitThumb(c, f) {
@@ -323,7 +325,6 @@ function renderLives(hit) {
 function hurt(o) {
   lives--;
   R.hits++;
-  if (snowAcc > 0.2) shakeR = 0.6;
   renderLives(1);
   combo = 0;
   comboT = 0;

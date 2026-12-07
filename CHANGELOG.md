@@ -3,6 +3,27 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.18.0] – 2026-12-07
+
+### Added
+
+- New outfit "Fliegerkappe" (aviator cap) for 5,500 treats, between the party hat and the halo: a leather cap with a fleece rim and goggles pushed up on the brow, a nod to Tempelhof. Its ear flap swings back on the run. Twelve outfits now fill the rows evenly: two rows of six on desktops, four rows of three in the menu column
+
+### Changed
+
+- Wide desktops: more air on the start, pause and game-over screens between logo or title, missions and buttons, growing with the window's height, and a slightly larger Rudi after the round
+- The button for settings and more in the desktop menu column shows a clearer pixel gear, with teeth and a hole on a finer grid, in white like the other buttons instead of grey
+- Passers-by, snowmen and the fox stand on the pavement line Rudi runs on instead of three pixels above it, where they seemed to float, most visibly on desktops
+- Every name in the Top 5 starts with a capital letter, also names entered in lower case before; a name entered in lower case is saved with a capital first letter. The same goes for the names in the overtake messages and the name under "Spielstand"
+
+- The power-up "Zoomies" is called "Turbo" (dog owners' slang that few knew), in the menu, on pickup, in the HUD and in the mission "Räum 3 Hindernisse mit Turbo oder Mantel ab"
+- Clearer power-up icons, in the game and in the menu: a lightning bolt for Turbo, a rubber duck with eye, beak, wing and tail, and a round whistle with a mouthpiece and sound marks
+- The "Leertaste" key under "So spielst du" fits its tile in the desktop menu column
+
+### Removed
+
+- The snow that gathered on Rudi's back and head, and his shaking it off (also after a hit): it read as a glitch rather than as snow. The snowfall, the landing puff and the paw prints stay
+
 ## [1.17.0] – 2026-12-07
 
 ### Changed
