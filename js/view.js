@@ -272,9 +272,6 @@ const IOS_APP =
   'standalone' in navigator &&
   (navigator.standalone ||
     matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
-// logical width of the game in portrait: narrower than the 320 px landscape view, so Rudi and
-// the street fill more of a phone held upright
-const PW = 180;
 // sizes the game to the viewport; true if the size changed (then everything is built anew and
 // the caller draws, outside a round)
 function layout() {
@@ -306,18 +303,18 @@ function layout() {
       scr.style.height = (port ? Math.max : Math.min)(screen.width, screen.height) + 'px';
     }
     // logical size follows the screen's aspect ratio exactly, so nothing is stretched:
-    // portrait keeps ~180 px width, landscape keeps ~180 px height (taller where minW asks more)
+    // portrait keeps ~216 px width, landscape keeps ~180 px height (taller where minW asks more)
     const r = scr.clientHeight / scr.clientWidth;
     if (port) {
-      h = Math.round(Math.min(435, Math.max(250, PW * r)));
+      h = Math.round(Math.min(520, Math.max(300, 216 * r)));
       w = Math.round(h / r);
     } else {
       w = Math.round(Math.min(480, Math.max(minW, 180 / r)));
       h = Math.round(w * r);
     }
   } else if (port) {
-    w = PW;
-    h = Math.round(Math.min(435, Math.max(250, (w * avail) / (scr.clientWidth || 300))));
+    w = 216;
+    h = Math.round(Math.min(520, Math.max(300, (w * avail) / (scr.clientWidth || 300))));
   } else {
     cab.style.maxWidth = Math.max(280, (avail * 16) / 9) + cab.offsetWidth - scr.offsetWidth + 'px';
     document.documentElement.style.setProperty('--gw', cab.style.maxWidth);
@@ -329,8 +326,7 @@ function layout() {
   PORT = port;
   G = port ? H - 58 : H - 22;
   DX = port ? 22 : 34;
-  // portrait sees less road ahead, so its top speed is lower: about 1 s from the screen edge to Rudi
-  maxSpd = port ? 165 : 235;
+  maxSpd = port ? 200 : 235;
   cv.width = W * S;
   cv.height = H * S;
   main.imageSmoothingEnabled = false;
