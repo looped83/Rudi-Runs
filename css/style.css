@@ -1338,6 +1338,18 @@ button.fc:disabled {
     display: none;
   }
 }
+/* "So spielst du" with a keyboard: four tiles (space, P, M, lives) in one row, or 2 × 2 in the
+   menu column and on narrow windows instead of a row of three with one left over */
+@media (hover: hover) and (pointer: fine) {
+  .tiles.four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 520px) and (max-width: 1099px) {
+  .tiles.four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
 @media (pointer: coarse) {
   .ib {
     width: 44px;
