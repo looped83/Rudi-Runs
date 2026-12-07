@@ -125,6 +125,11 @@ async function run(label, options) {
     'names in the Top 5 start with a capital letter',
   );
   check(
+    (await page.locator('#fits [data-f]').count()) === 12 &&
+      (await page.isVisible('#fits [data-f="flieger"]')) === !mobile,
+    'twelve outfits, the aviator cap among them',
+  );
+  check(
     await page.evaluate(() => document.fonts.check('8px "Press Start 2P"')),
     'self-hosted pixel font loaded',
   );

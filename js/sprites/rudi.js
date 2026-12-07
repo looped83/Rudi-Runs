@@ -611,6 +611,29 @@ function outfit(cx, cy, ha, k, run) {
     a(m - 1, ty + 2.5, 0.5, 0.5, '#fff0b0');
     a(m - 0.5, ty + 2, 0.5, 0.5, '#fff0b0');
     if (((t * 3) | 0) % 5 === 0) a(m + 1.5, ty + 1.5, 0.5, 0.5, '#fff');
+  } else if (fit === 'flieger') {
+    // leather aviator cap (Tempelhof): fleece rim, goggles pushed up on the brow, an ear flap
+    // with a chin strap that swings back on the run
+    const f = run ? Math.round(Math.sin(t * 14)) * 0.5 + 0.5 : 0;
+    q(-3.5, -5, 6.5, 2, '#7a4a26');
+    q(-3, -6, 5.5, 1, '#7a4a26');
+    q(-2, -6.5, 3.5, 0.5, '#7a4a26');
+    q(-2, -6, 2.5, 0.5, '#a06a3a');
+    q(-1, -6.5, 1.5, 0.5, '#a06a3a');
+    q(-0.5, -6.5, 0.5, 3.5, '#5a3418');
+    q(-4, -3.5, 7, 1, '#efe2c4');
+    q(-4, -2.5, 7, 0.5, '#c8b890');
+    q(-4 - f, -2.5, 2.5, 3, '#7a4a26');
+    q(-4 - f, -2.5, 0.5, 3, '#5a3418');
+    q(-4 - f, 0.5, 2.5, 1, '#efe2c4');
+    q(-2 - f, 1.5, 0.5, 1, '#3a2a20');
+    q(-3.5, -5, 3.5, 0.5, '#2a1e16');
+    q(0, -6, 3.5, 2, '#c9ccd8');
+    q(0.5, -5.5, 1, 1, '#5fd3ff');
+    q(2, -5.5, 1, 1, '#5fd3ff');
+    q(0.5, -5.5, 0.5, 0.5, '#e0f6ff');
+    q(1.5, -5.5, 0.5, 1, '#8a8ea0');
+    if (((t * 3) | 0) % 5 === 0) q(3.5, -6.5, 0.5, 0.5, '#fff');
   } else if (fit === 'schein') {
     // halo floating just above the head, with a soft glow
     const by = -6.5 + Math.round(Math.sin(t * 2.5)) * 0.5;

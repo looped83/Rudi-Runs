@@ -75,6 +75,7 @@ const FITS = [
   ['cap', 'Basecap', 2000],
   ['kopfhoerer', 'Kopfhörer', 2500],
   ['partyhut', 'Partyhut', 4000],
+  ['flieger', 'Fliegerkappe', 5500],
   ['schein', 'Heiligenschein', 7000],
   // not for sale: every mission done (price -1)
   ['medaille', 'Medaille', -1],
@@ -90,6 +91,7 @@ const FART = {
   cap: 'zur Basecap',
   kopfhoerer: 'zum Kopfhörer',
   partyhut: 'zum Partyhut',
+  flieger: 'zur Fliegerkappe',
   schein: 'zum Heiligenschein',
 };
 function fitThumb(c, f) {

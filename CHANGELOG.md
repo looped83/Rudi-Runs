@@ -3,7 +3,11 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
-## [1.17.1] – 2026-12-07
+## [1.18.0] – 2026-12-07
+
+### Added
+
+- New outfit "Fliegerkappe" (aviator cap) for 5,500 treats, between the party hat and the halo: a leather cap with a fleece rim and goggles pushed up on the brow, a nod to Tempelhof. Its ear flap swings back on the run. Twelve outfits now fill the rows evenly: two rows of six on desktops, four rows of three in the menu column
 
 ### Changed
 
