@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.18.3] – 2026-12-07
+
+### Changed
+
+- "So spielst du" on devices with a keyboard: the mute key M gets its own tile "Ton – an/aus" instead of sharing the pause tile, which now says "auch mit Esc" (Esc pauses too). The four tiles sit in one row, or 2 × 2 in the desktop menu column. Touch devices keep "Tippen" and "3 Leben"
+
 ## [1.18.2] – 2026-12-07
 
 ### Fixed
