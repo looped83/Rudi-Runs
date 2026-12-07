@@ -75,8 +75,10 @@ async function mockNetwork(page, posts, saves = [], calls = {}) {
         });
       }
       if (url.pathname.endsWith('rudi_save')) {
-        saves.push(req.postDataJSON());
-        return route.fulfill({ status: 200, headers: CORS, body: 'true' });
+        // the database answers with the progress it keeps (here: no other device)
+        const sv = req.postDataJSON();
+        saves.push(sv);
+        return route.fulfill({ status: 200, headers: CORS, body: JSON.stringify(sv.p_data) });
       }
       if (url.pathname.endsWith('rudi_load')) {
         const ok = req.postDataJSON().p_code === 'ABCD2345';
@@ -332,6 +334,22 @@ async function run(label, options) {
       (await page.locator('#msL button.on').count()) ===
         (await page.evaluate(() => act.filter((k) => !mGot.includes(k)).length)),
     'every mission as a badge in the menu, done ones marked, active ones framed',
+  );
+  check(
+    await page.evaluate(() => {
+      const b = bank;
+      const free = MK.find((k) => !mGot.includes(k));
+      cloudTake({ ...JSON.parse(saveData()), bank: b + 777, best: 1, mg: [...mGot, free] });
+      return (
+        bank === b + 777 &&
+        store.get('rudiBank', 0) === bank &&
+        $('bankN').textContent === fmt(bank) &&
+        best > 1 &&
+        mGot.includes(free) &&
+        store.get('rudiSaved', '') === saveData()
+      );
+    }),
+    'progress another device reached is taken over from the database, never lowered',
   );
   check(
     (await page.textContent('#svC')) === 'RUDI-' + sv.p_code.slice(0, 4) + '-' + sv.p_code.slice(4),
