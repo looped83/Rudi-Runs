@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.18.1] – 2026-12-07
+
+### Changed
+
+- The social sharing image shows the start screen at link-preview size: Rudi and the "RUDI RUNS" logo much larger, and the lines "Von Kreuzberg bis zum Ku'damm" and "Pixel-Endless-Runner durch Berlin" in large pixel letters that stay readable in small previews. The image address carries the version, so WhatsApp, LinkedIn and others fetch the new image instead of a cached one
+
 ## [1.18.0] – 2026-12-07
 
 ### Added
