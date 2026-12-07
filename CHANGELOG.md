@@ -3,11 +3,17 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
-## [1.18.1] – 2026-12-07
+## [1.18.2] – 2026-12-07
 
 ### Fixed
 
 - The progress backup can no longer lose progress when two devices play with the same save code, or an old device saves after a restore: the database keeps the higher number of treats, the better records and mission best values, and every mission done on either device. Outfit, active missions and name come from the newest save. The database answers each save with what it keeps, so a device takes over treats, records and badges reached on another one after its next round (database: `rudi_save` in `supabase/schema.sql`)
+
+## [1.18.1] – 2026-12-07
+
+### Changed
+
+- The social sharing image shows the start screen at link-preview size: Rudi and the "RUDI RUNS" logo much larger, and the lines "Von Kreuzberg bis zum Ku'damm" and "Pixel-Endless-Runner durch Berlin" in large pixel letters that stay readable in small previews. The image address carries the version, so WhatsApp, LinkedIn and others fetch the new image instead of a cached one
 
 ## [1.18.0] – 2026-12-07
 
