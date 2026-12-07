@@ -2,8 +2,8 @@
  * Rudi Runs – drawing: background, ground, lights and shadows, items and the frame (draw).
  */
 /* ---------- draw ---------- */
-function drawBG(z, off) {
-  const Z = zone(z);
+// the background in four groups, back to front, each drawn for one zone Z
+function bgBack(Z, off) {
   tile(Z.far, off * 0.12, 0);
   tileB(Z.farB, off * 0.12);
   if (Z.mf) {
@@ -16,36 +16,187 @@ function drawBG(z, off) {
       for (const [px, py] of Z.blinks) rect((b + px) | 0, py | 0, 1, 2, '#ff4a3a');
   }
   Z.dFar && Z.dFar(off);
-  diBand(fog);
+}
+function bgMid(Z, off) {
   tile(Z.mid, off * 0.35, 0);
   drawLife(Z, off);
   tileB(Z.midB, off * 0.35);
-  x.globalAlpha = 0.45;
-  diBand(fog);
-  x.globalAlpha = 1;
+}
+function bgNear(Z, off) {
   tile(Z.near, off * 0.6, 0);
   tileB(Z.nearB, off * 0.6);
   Z.dNear && Z.dNear(off);
-  diBand(lane);
-  drawGround(Z, off);
-  if (Z.lamps.length) {
-    x.globalCompositeOperation = 'lighter';
-    x.globalAlpha = 0.55;
-    const o = -((off * 0.6) % 384);
-    for (let c = o; c < W + 40; c += 384)
-      for (const l of Z.lamps) {
-        const p = c + l + 2;
-        if (p > -40 && p < W + 40) {
-          x.globalAlpha =
-            0.55 *
-            (0.88 + 0.12 * Math.sin(t * 13 + l)) *
-            (hsh(((t * 12) | 0) + l) % 90 === 0 ? 0.3 : 1);
-          x.drawImage(glow, (p - 32) | 0, G - 6, 64, 16);
-        }
+}
+const bgFG = (Z, off) => tile(Z.fg, off * 1.45, 0),
+  nbMid = (Z, off) => tile(Z.midB, off * 0.35, 0),
+  nbNear = (Z, off) => tile(Z.nearB, off * 0.6, 0);
+// the lamps' glow on the street; side -1 / 1: only zone A's lamps left of the seam s / zone B's
+// right of it, faded across the soft edge (side 0: all)
+function bgLamps(Z, off, s, side) {
+  if (!Z.lamps.length) return;
+  x.globalCompositeOperation = 'lighter';
+  const o = -((off * 0.6) % 384);
+  for (let c = o; c < W + 40; c += 384)
+    for (const l of Z.lamps) {
+      const p = c + l + 2,
+        k = side ? (side > 0 ? seamW(p, s) : 1 - seamW(p, s)) : 1;
+      if (p > -40 && p < W + 40 && k > 0) {
+        x.globalAlpha =
+          0.55 *
+          k *
+          (0.88 + 0.12 * Math.sin(t * 13 + l)) *
+          (hsh(((t * 12) | 0) + l) % 90 === 0 ? 0.3 : 1);
+        x.drawImage(glow, (p - 32) | 0, G - 6, 64, 16);
       }
+    }
+  x.globalAlpha = 1;
+  x.globalCompositeOperation = 'source-over';
+}
+function drawBG(off) {
+  const X_ = zX;
+  if (!X_) {
+    const Z = zone(zA);
+    bgBack(Z, off);
+    diBand(fog);
+    bgMid(Z, off);
+    x.globalAlpha = 0.45;
+    diBand(fog);
     x.globalAlpha = 1;
-    x.globalCompositeOperation = 'source-over';
+    bgNear(Z, off);
+    diBand(lane);
+    drawGround(Z, off);
+    bgLamps(Z, off, 0, 0);
+    return;
   }
+  const A = zone(X_.a),
+    B = zone(X_.b),
+    sb = seamX(0.35),
+    sn = seamX(0.6);
+  seam(bgBack, A, B, off, sb);
+  diBand(fog);
+  seam(bgMid, A, B, off, sb);
+  x.globalAlpha = 0.45;
+  diBand(fog);
+  x.globalAlpha = 1;
+  seam(bgNear, A, B, off, sn);
+  diBand(lane);
+  seamGround(A, B, off, seamX(1));
+  bgLamps(A, off, sn, -1);
+  bgLamps(B, off, sn, 1);
+}
+/* ---------- level change: a soft seam per layer ----------
+   The next zone moves in from the right. Its border is tied to each parallax layer (street 1,
+   near 0.6, the mid and far layers 0.35, the foreground 1.45), so all seams meet at Rudi when he
+   crosses into the zone and the farther layers change later, like a real place coming into view.
+   zX = { a, b, ia, ib, d }: zone a (absolute ia) left of the seams, zone b (ib) right of them,
+   d the distance to the border (negative once crossed); null outside a change. The sky, colour
+   grade and lighting cross-fade with zP, how far the back seam has come across the screen. */
+const SEAM = 18,
+  ZX = {};
+let zX = null;
+const seamX = (q) => DX + zX.d * q;
+// weight of zone B at screen x for a seam at s: 0 left of the soft edge, 1 right of it
+function seamW(px, s) {
+  const u = Math.min(1, Math.max(0, (px - s + SEAM) / (2 * SEAM)));
+  return u * u * (3 - 2 * u);
+}
+function zoneMix() {
+  zX = null;
+  zA = zB = zIdx % NZ;
+  zP = 0;
+  if (demo || !W) return;
+  const ahead = (zIdx + 1) * ZLEN - dist,
+    behind = dist - zIdx * ZLEN;
+  if (DX + ahead * 0.35 < W + SEAM) {
+    ZX.ia = zIdx;
+    ZX.d = ahead;
+  } else if (zIdx > 0 && DX - behind * 0.35 > -SEAM) {
+    ZX.ia = zIdx - 1;
+    ZX.d = -behind;
+  } else return;
+  zX = ZX;
+  ZX.ib = ZX.ia + 1;
+  ZX.a = zA = ZX.ia % NZ;
+  ZX.b = zB = ZX.ib % NZ;
+  const u = Math.min(1, Math.max(0, (W + SEAM - seamX(0.35)) / (W + 2 * SEAM)));
+  zP = u * u * (3 - 2 * u);
+}
+// layer fn of zone A left of the seam at s, of zone B right of it; on the soft edge both go
+// through the buffer, A fading out and B fading in. Composited with the context's current
+// alpha and blend mode, so additive layers (night bloom) work the same way
+function seam(fn, A, B, off, s) {
+  const l = s - SEAM,
+    r = s + SEAM;
+  if (r <= 0) return fn(B, off);
+  if (l >= W) return fn(A, off);
+  if (l > 0) clipX(fn, A, off, -8, l);
+  if (r < W) clipX(fn, B, off, r, W + 8);
+  const gr = bx.createLinearGradient(l, 0, r, 0);
+  gr.addColorStop(0, 'rgba(0,0,0,0)');
+  gr.addColorStop(0.25, 'rgba(0,0,0,.16)');
+  gr.addColorStop(0.5, 'rgba(0,0,0,.5)');
+  gr.addColorStop(0.75, 'rgba(0,0,0,.84)');
+  gr.addColorStop(1, 'rgba(0,0,0,1)');
+  viaBuf(fn, A, off, l, r, 0, H, gr, 'destination-out');
+  viaBuf(fn, B, off, l, r, 0, H, gr, 'destination-in');
+}
+function clipX(fn, Z, off, a, b) {
+  x.save();
+  x.beginPath();
+  x.rect(a, -8, b - a, H + 16);
+  x.clip();
+  fn(Z, off);
+  x.restore();
+}
+// draws fn for zone Z into the buffer within x a…b, y y0…y1, masks it with gr (op) and puts it
+// on the canvas; only that strip is cleared, drawn and copied
+function viaBuf(fn, Z, off, a, b, y0, y1, gr, op) {
+  const p0 = Math.max(0, Math.floor(a * S)),
+    p1 = Math.min(W * S, Math.ceil(b * S)),
+    q0 = Math.max(0, Math.floor(y0 * S)),
+    q1 = Math.min(H * S, Math.ceil(y1 * S));
+  if (p1 <= p0 || q1 <= q0) return;
+  const m = x,
+    ga = p0 / S,
+    gb = q0 / S,
+    gw = (p1 - p0) / S,
+    gh = (q1 - q0) / S;
+  x = bx;
+  bx.setTransform(S, 0, 0, S, 0, 0);
+  bx.save();
+  bx.beginPath();
+  bx.rect(ga, gb, gw, gh);
+  bx.clip();
+  bx.clearRect(ga, gb, gw, gh);
+  fn(Z, off);
+  bx.globalAlpha = 1;
+  bx.globalCompositeOperation = op;
+  bx.fillStyle = gr;
+  bx.fillRect(ga, gb, gw, gh);
+  bx.restore();
+  x = m;
+  x.drawImage(bufC, p0, q0, p1 - p0, q1 - q0, ga, gb, gw, gh);
+}
+// the street's seam follows its perspective: a straight line from s on the horizon to where the
+// widening rows put it at the bottom edge. Zone A is opaque everywhere, so only B is faded in
+function seamGround(A, B, off, s) {
+  const s1 = W / 2 + (s - W / 2) * (1 + PK()),
+    lo = Math.min(s, s1) - SEAM,
+    hi = Math.max(s, s1) + SEAM;
+  if (hi <= 0) return drawGround(B, off);
+  if (lo >= W) return drawGround(A, off);
+  clipX(drawGround, A, off, -8, hi);
+  // gradient across the slanted line: its normal, SEAM to either side of the horizon point
+  const dx = s1 - s,
+    dy = H - G,
+    n = Math.hypot(dx, dy),
+    nx = (dy / n) * SEAM,
+    ny = (-dx / n) * SEAM,
+    gr = bx.createLinearGradient(s - nx, G - ny, s + nx, G + ny);
+  gr.addColorStop(0, 'rgba(0,0,0,0)');
+  gr.addColorStop(0.5, 'rgba(0,0,0,.5)');
+  gr.addColorStop(1, 'rgba(0,0,0,1)');
+  viaBuf(drawGround, B, off, lo, W, G, H, gr, 'destination-in');
 }
 const PK = () => (PORT ? 0.85 : 0.45);
 function drawGround(Z, off) {
@@ -60,30 +211,40 @@ function drawGround(Z, off) {
     x.drawImage(gw, o0 + (W * S - sw) / 2, r, sw, 1, 0, G + r / S, W, 1 / S);
   }
 }
-function Z_fg() {
-  const Z = ZC[zIdx % NZ];
-  return Z && Z.fg;
-}
 function tileFG(off) {
-  const Z = ZC[zIdx % NZ];
   x.globalAlpha = 0.92;
-  tile(Z.fg, off * 1.45, 0);
+  if (zX) seam(bgFG, zone(zX.a), zone(zX.b), off, seamX(1.45));
+  else bgFG(zone(zA), off);
   x.globalAlpha = 1;
 }
 function persp(y) {
   return 1 + ((y - G) / (H - G)) * PK();
 }
+// lamps in view (x), the height of each one's head (LYc) and its weight (LKc): during a level
+// change zone A's lamps fade out across the near seam and zone B's fade in
 function lampXs(off) {
-  const Z = ZC[zIdx % NZ],
-    L = [];
-  if (!Z || !Z.lamps.length) return L;
+  const L = [];
+  LYc.length = LKc.length = 0;
+  if (zX) {
+    const sn = seamX(0.6);
+    lampsOf(ZC[zX.a], off, L, sn, -1);
+    lampsOf(ZC[zX.b], off, L, sn, 1);
+  } else lampsOf(ZC[zA], off, L, 0, 0);
+  return L;
+}
+function lampsOf(Z, off, L, s, side) {
+  if (!Z || !Z.lamps.length) return;
   const o = -((off * 0.6) % 384);
   for (let c = o - 384; c < W + 40; c += 384)
     for (const l of Z.lamps) {
-      const p = c + l + 2;
-      if (p > -60 && p < W + 60) L.push(p);
+      const p = c + l + 2,
+        k = side ? (side > 0 ? seamW(p, s) : 1 - seamW(p, s)) : 1;
+      if (p > -60 && p < W + 60 && k > 0.5) {
+        L.push(p);
+        LYc.push(Z.lampY);
+        LKc.push(k);
+      }
     }
-  return L;
 }
 function castShadow(ox, w, LX) {
   const best = nearLamp(ox, LX),
@@ -99,7 +260,7 @@ function castShadow(ox, w, LX) {
   x.imageSmoothingEnabled = false;
 }
 // opacity of the reflection per zone, and its fade (rebuilt when the street's height changes)
-const REFA = [0.55, 0.85, 0.4, 0.6, 0.6, 0.6, 0.55, 0.4, 0.85, 0.65];
+const REFA = [0.55, 0.85, 0.4, 0.6, 0.6, 0.6, 0.55, 0.4, 0.85, 0.65, 0.6, 0.7, 0.55, 0.35];
 let refGr = null,
   refRows = 0;
 function reflect() {
@@ -125,28 +286,29 @@ function reflect() {
   }
   g.fillStyle = refGr;
   g.fillRect(0, 0, refC.width, rows);
-  x.globalAlpha = REFA[zIdx % NZ];
+  x.globalAlpha = REFA[zA] + (REFA[zB] - REFA[zA]) * zP;
   x.drawImage(refC, 0, 0, refC.width, rows, 0, G, W, h);
   x.globalAlpha = 1;
 }
 function godRays(LX) {
-  const Z = ZC[zIdx % NZ];
-  if (!Z || !Z.lampY) return;
   x.imageSmoothingEnabled = true;
   x.globalCompositeOperation = 'lighter';
-  for (const p of LX) {
-    const fl =
-        (0.85 + 0.15 * Math.sin(t * 11 + p)) * (hsh(((t * 12) | 0) + (p | 0)) % 90 === 0 ? 0.3 : 1),
-      hgt = G - Z.lampY + 4;
+  LX.forEach((p, i) => {
+    const ly = LYc[i],
+      fl =
+        (0.85 + 0.15 * Math.sin(t * 11 + p)) *
+        (hsh(((t * 12) | 0) + (p | 0)) % 90 === 0 ? 0.3 : 1) *
+        (2 * LKc[i] - 1),
+      hgt = G - ly + 4;
     x.globalAlpha = 0.42 * fl;
-    x.drawImage(ray, p - 20, Z.lampY + 2, 40, hgt);
+    x.drawImage(ray, p - 20, ly + 2, 40, hgt);
     x.globalAlpha = 0.55 * fl;
-    x.drawImage(glow, p - 10, Z.lampY - 8, 20, 20);
+    x.drawImage(glow, p - 10, ly - 8, 20, 20);
     x.globalAlpha = 0.6 * fl;
     x.fillStyle = '#fff6e0';
-    x.fillRect(p - 5, Z.lampY + 1.75, 10, 0.5);
-    x.fillRect(p - 0.25, Z.lampY - 3, 0.5, 9);
-  }
+    x.fillRect(p - 5, ly + 1.75, 10, 0.5);
+    x.fillRect(p - 0.25, ly - 3, 0.5, 9);
+  });
   x.globalAlpha = 1;
   x.globalCompositeOperation = 'source-over';
   x.imageSmoothingEnabled = false;
@@ -336,15 +498,16 @@ function draw() {
   night = demo ? 0 : Math.min(1, dist / 16000);
   x.setTransform(S, 0, 0, S, 0, 0);
   x.imageSmoothingEnabled = false;
+  zoneMix();
   {
-    const cz = zIdx % NZ,
-      sk = skyOf(cz);
-    if (zt < 1 && prevZ !== null && skyOf(prevZ) !== sk) {
-      di(skyOf(prevZ), 0, 0);
-      x.globalAlpha = zt;
-      di(sk, 0, 0);
+    const sa = skyOf(zA),
+      sb = skyOf(zB);
+    di(sa, 0, 0);
+    if (zP > 0 && sb !== sa) {
+      x.globalAlpha = zP;
+      di(sb, 0, 0);
       x.globalAlpha = 1;
-    } else di(sk, 0, 0);
+    }
   }
   if (night > 0) {
     x.fillStyle = 'rgba(8,10,40,' + night * 0.55 + ')';
@@ -401,23 +564,10 @@ function draw() {
   di(mrays, 0, 0);
   x.globalAlpha = 1;
   x.globalCompositeOperation = 'source-over';
-  const cz = zIdx % NZ;
   x.save();
   if (shake > 0 && !calm) x.translate(((rnd() - 0.5) * shake) | 0, ((rnd() - 0.5) * shake) | 0);
-  if (zt < 1 && prevZ !== null) {
-    drawBG(prevZ, off);
-    const m = x;
-    x = bx;
-    bx.setTransform(S, 0, 0, S, 0, 0);
-    bx.clearRect(0, 0, W, H);
-    drawBG(cz, off);
-    x = m;
-    x.globalAlpha = zt;
-    x.drawImage(bufC, 0, 0, W, H);
-    x.globalAlpha = 1;
-  } else drawBG(cz, off);
+  drawBG(off);
   if (night > 0) {
-    const Z = ZC[cz];
     x.globalCompositeOperation = 'multiply';
     x.fillStyle =
       'rgb(' +
@@ -428,13 +578,19 @@ function draw() {
       ((255 - night * 60) | 0) +
       ')';
     x.fillRect(-4, -4, W + 8, H + 8);
-    if (Z) {
-      x.globalCompositeOperation = 'lighter';
-      x.globalAlpha = night * 0.45;
-      tile(Z.midB, off * 0.35, 0);
-      tile(Z.nearB, off * 0.6, 0);
-      x.globalAlpha = 1;
+    x.globalCompositeOperation = 'lighter';
+    x.globalAlpha = night * 0.45;
+    if (zX) {
+      const A = zone(zX.a),
+        B = zone(zX.b);
+      seam(nbMid, A, B, off, seamX(0.35));
+      seam(nbNear, A, B, off, seamX(0.6));
+    } else {
+      const Z = zone(zA);
+      nbMid(Z, off);
+      nbNear(Z, off);
     }
+    x.globalAlpha = 1;
     x.globalCompositeOperation = 'source-over';
   }
   for (const c of cars) {
@@ -572,17 +728,18 @@ function draw() {
     }
   reflect();
   godRays(LX);
-  if (Z_fg()) tileFG(off);
+  tileFG(off);
   x.restore();
-  const LY = (ZC[cz] && ZC[cz].lampY) || 0,
-    nAct = Math.floor(snow.length * (0.45 + 0.4 * (0.5 + 0.5 * Math.sin(t * 0.05)) + gust * 0.3));
+  const nAct = Math.floor(
+    snow.length * (0.45 + 0.4 * (0.5 + 0.5 * Math.sin(t * 0.05)) + gust * 0.3),
+  );
   let fi = 0;
   for (const f of snow) {
     if (++fi > nAct) break;
     let lit = false;
-    if (LY && f.y > LY && f.y < G)
-      for (const lx of LX)
-        if (Math.abs(f.x - lx) < 6 + (f.y - LY) * 0.32) {
+    if (f.y < G)
+      for (let i = 0; i < LX.length; i++)
+        if (f.y > LYc[i] && Math.abs(f.x - LX[i]) < 6 + (f.y - LYc[i]) * 0.32) {
           lit = true;
           break;
         }
@@ -611,13 +768,12 @@ function draw() {
   x.globalAlpha = 1;
   x.imageSmoothingEnabled = false;
   {
-    const gz = GRADE[cz];
     x.globalCompositeOperation = 'soft-light';
-    x.globalAlpha = 0.35 * (zt < 1 && prevZ !== null ? zt : 1);
-    rect(0, 0, W, H, gz);
-    if (zt < 1 && prevZ !== null) {
-      x.globalAlpha = 0.35 * (1 - zt);
-      rect(0, 0, W, H, GRADE[prevZ]);
+    x.globalAlpha = 0.35 * (1 - zP);
+    rect(0, 0, W, H, GRADE[zA]);
+    if (zP > 0) {
+      x.globalAlpha = 0.35 * zP;
+      rect(0, 0, W, H, GRADE[zB]);
     }
     x.globalAlpha = 1;
     x.globalCompositeOperation = 'source-over';

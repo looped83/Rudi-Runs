@@ -133,7 +133,12 @@ function initGL() {
       [1, 0.6, 0.3],
       [0.3, 0.9, 1],
       [1, 0.4, 0.55],
+      [1, 0.65, 0.3],
+      [0.4, 0.6, 1],
+      [0.7, 1, 0.5],
+      [0.35, 0.9, 0.6],
     ];
+    const TNT = [0, 0, 0];
     // uniforms of the passes that change, updated in place: no new objects per frame
     const BU = { th: 0 },
       RU = { moon: new Float32Array(2) },
@@ -209,23 +214,20 @@ function initGL() {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
       BU.th = 0.62 - night * 0.08;
       // up to four street lamps in view light the fog
-      const Z = ZC[zIdx % NZ];
       let k = 0;
-      if (Z && Z.lampY)
-        for (const p of LXc) {
-          if (k > 3) break;
-          if (p < -30 || p > W + 30) continue;
-          const L = LS[k++];
-          L[0] = p / W;
-          L[1] = 1 - Z.lampY / H;
-          L[2] = (0.85 + 0.15 * Math.sin(t * 11 + p)) * (0.8 + night * 0.5);
-          L[3] = 0;
-        }
+      LXc.forEach((p, i) => {
+        if (k > 3 || p < -30 || p > W + 30) return;
+        const L = LS[k++];
+        L[0] = p / W;
+        L[1] = 1 - LYc[i] / H;
+        L[2] = (0.85 + 0.15 * Math.sin(t * 11 + p)) * (0.8 + night * 0.5) * (2 * LKc[i] - 1);
+        L[3] = 0;
+      });
       while (k < 4) LS[k++].fill(0);
       CU.time = t % 100;
       CU.bi = 0.7 + night * 0.45;
       CU.night = night;
-      CU.tint = TINT[zIdx % NZ];
+      CU.tint = zMix(TINT, TNT);
       CU.fogA = 0.6 + night * 0.6 + gust * 0.6;
       if (spark) {
         CU.SP[0] = spark.x / W;

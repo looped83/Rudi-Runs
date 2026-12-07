@@ -1,5 +1,5 @@
 /*
- * Rudi Runs – zone 4/10 (ZN[3]): Alexanderplatz – Christmas market under the TV tower.
+ * Rudi Runs – zone 4/14 (ZN[3]): Alexanderplatz – Christmas market under the TV tower.
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
 function zAlex(port) {

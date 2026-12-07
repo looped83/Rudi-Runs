@@ -411,6 +411,10 @@ const AMBC = [
     [0.5, 0.54, 0.74],
     [0.52, 0.5, 0.78],
     [0.66, 0.52, 0.6],
+    [0.66, 0.54, 0.52],
+    [0.5, 0.54, 0.76],
+    [0.6, 0.62, 0.66],
+    [0.48, 0.56, 0.66],
   ],
   MOONC = [
     [0.4, 0.42, 0.62],
@@ -423,6 +427,10 @@ const AMBC = [
     [0.46, 0.55, 0.85],
     [0.44, 0.48, 0.88],
     [0.42, 0.42, 0.66],
+    [0.42, 0.42, 0.64],
+    [0.44, 0.52, 0.86],
+    [0.46, 0.5, 0.7],
+    [0.5, 0.56, 0.84],
   ];
 function litDraw(c, X, Y, far) {
   if (far || x !== main || !c.width || c.width > 200 || c.height > 200)
@@ -437,7 +445,7 @@ function litDraw(c, X, Y, far) {
     bs = e.base;
   const left = X - c.ax,
     top = Y - c.ay,
-    Z = ZC[zIdx % NZ],
+    Z = ZC[zA],
     ly0 = Z && Z.lampY ? Z.lampY : G - 40,
     cx = left + c.lw / 2,
     best = nearLamp(cx, LXc),
@@ -446,8 +454,8 @@ function litDraw(c, X, Y, far) {
     lx = best === null ? 0 : (best - left) * 2,
     ly = (ly0 - top) * 2,
     lz = 70,
-    am = AMBC[zIdx % NZ],
-    mc = MOONC[zIdx % NZ],
+    am = zMix(AMBC, AMM),
+    mc = zMix(MOONC, MOM),
     dk = 1 - night * 0.3;
   for (let y = 0; y < h; y++)
     for (let x0 = 0; x0 < w; x0++) {
@@ -517,9 +525,19 @@ const AMB = [
   [255, 160, 90, 0.18],
   [80, 220, 255, 0.18],
   [255, 110, 140, 0.18],
+  [255, 180, 100, 0.16],
+  [110, 160, 255, 0.17],
+  [200, 255, 180, 0.14],
+  [120, 220, 170, 0.16],
 ];
+// mixed light of the zones in the picture (zMix), and the lamps in view: x, head height, weight
+const AMM = [0, 0, 0],
+  MOM = [0, 0, 0],
+  AMT = [0, 0, 0, 0];
 let night = 0,
-  LXc = [];
+  LXc = [],
+  LYc = [],
+  LKc = [];
 // the lamp nearest to px among the lamp positions LX (null without lamps)
 function nearLamp(px, LX) {
   let best = null,
@@ -568,11 +586,19 @@ function litTint(c, X, Y, far) {
     ltx.fillStyle = gv;
     ltx.fillRect(0, 0, w, h);
   }
-  const a = AMB[zIdx % NZ],
+  const a = zMix(AMB, AMT),
     ga = ltx.createLinearGradient(w, 0, w * 0.4, 0);
   ga.addColorStop(
     0,
-    'rgba(' + a[0] + ',' + a[1] + ',' + a[2] + ',' + a[3] * (1 + night * 0.6) + ')',
+    'rgba(' +
+      (a[0] | 0) +
+      ',' +
+      (a[1] | 0) +
+      ',' +
+      (a[2] | 0) +
+      ',' +
+      a[3] * (1 + night * 0.6) +
+      ')',
   );
   ga.addColorStop(1, 'rgba(0,0,0,0)');
   ltx.fillStyle = ga;

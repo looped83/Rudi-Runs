@@ -24,7 +24,8 @@ const MS = {
   z5: ['Lauf bis zur Museumsinsel', 'zone', 5, 75],
   z7: ['Lauf bis zum Mauerpark', 'zone', 7, 100],
   z8: ['Lauf bis zum Potsdamer Platz', 'zone', 8, 125],
-  z10: ['Schaff eine ganze Runde durch Berlin', 'zone', 10, 250],
+  // a lap: all 14 zones (the id is from the time Berlin had ten)
+  z10: ['Schaff eine ganze Runde durch Berlin', 'zone', 14, 350],
   nm8: ['Schaff 8 knappe Sprünge', 'near', 8, 75],
   sm3: ['Räum 3 Hindernisse mit Turbo oder Mantel ab', 'smash', 3, 75],
   pr3: ['Spring über 3 Doppel-Hindernisse', 'pair', 3, 100],
@@ -476,7 +477,7 @@ function misCard(id, i, live, cls, s = i) {
     // rollMissions) counts its rounds only
     b = Math.max(mBest[id] | 0, k === 'zone' && !misBeaten(id) ? Math.floor(bestD / ZLEN) : 0),
     v = ok ? n : Math.min(n, (live ? R[k] : b) | 0),
-    // zones reached count in levels too (Kreuzberg is level 1); the lap in zones (z10)
+    // zones reached count in levels too (Kreuzberg is level 1); the lap (z10) in zones
     lv = (k === 'zone' || k === 'clean') && n < NZ ? 1 : 0,
     // on the start screen a level goal never reached shows no "1/n": Kreuzberg is no progress
     none = !live && lv && !v,
@@ -645,6 +646,6 @@ function zpUpd() {
   const p = Math.min(100, Math.floor(((dist - zIdx * ZLEN) / ZLEN) * 100));
   if (p === zpP) return;
   zpP = p;
-  zpB.style.transform = 'scaleX(' + p / 100 + ')';
+  zpB.style.clipPath = 'inset(0 ' + (100 - p) + '% 0 0)';
   zp.style.setProperty('--f', p / 100);
 }
