@@ -17,6 +17,11 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 - The mission "Schaff eine ganze Runde durch Berlin" now asks for all 14 levels; anyone who has done it keeps the badge
 - Difficulty is bound to the distance run (a step every 40,000), not to the lap, so the extra levels leave the balance as it was
 - Leaderboard: entries from before this version show the level they reached on the old ten-level lap
+- Game over in the arcade look of the game: the line "Du hast … überholt!" (you overtook …) stands in pixel letters in a gold frame, glowing, with a hopping pixel arrow on each side, and lands right after the place stamp. The line "Noch … Punkte, um … zu überholen" (points needed to overtake …) gets the same pixel letters in a quiet frame. The name prompt for the Top 5 looks like a high-score entry: gold frame, pixel letters, the name field in large pixel type and "Eintragen" (enter) shaped like the start button
+
+### Fixed
+
+- While the name prompt shows, the "Missionen" heading below it is hidden too, as the mission cards already were
 
 ## [1.18.3] – 2026-12-07
 

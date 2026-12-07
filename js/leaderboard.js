@@ -198,6 +198,7 @@ function lbDrop(run) {
 let lbWas = [];
 function lbSubmit(sc, zone, treats) {
   ovRk.hidden = true;
+  ovR.classList.remove('up');
   lbLast = lbQueue(sc, zone, treats);
   lbWas = lbOthers().filter((r) => (Number(r.score) | 0) >= best);
   ovR.textContent =
@@ -229,7 +230,10 @@ async function lbRetry() {
             .map((r) => cleanNick(r.nick));
           ovRk.firstChild.textContent = '#' + res.rank;
           ovRk.hidden = false;
-          if (by.length) ovR.textContent = 'Du hast ' + lbNames(by) + ' überholt!';
+          if (by.length) {
+            ovR.textContent = 'Du hast ' + lbNames(by) + ' überholt!';
+            ovR.classList.add('up');
+          }
           heroMood('joy');
           sfx('top');
           buzz([30, 60, 30, 60, 80]);

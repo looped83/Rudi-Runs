@@ -503,10 +503,9 @@ main {
 .screen:not([data-st='start']) .tag {
   display: none;
 }
-/* lines of text over the game: in the pause and after the round on their own dark glass, so
-   they read over any scene (light text on --glass2 keeps 8:1 even over white) */
-.ov #ovP,
-.ov #ovR {
+/* the line of text over the game in the pause on its own dark glass, so it reads over any scene
+   (light text on --glass2 keeps 8:1 even over white) */
+.ov #ovP {
   padding: 4px 12px;
   background: var(--glass2);
   border-radius: 8px;
@@ -599,6 +598,9 @@ main {
   line-height: 1;
   color: var(--mut2);
   text-shadow: var(--sh);
+}
+.ov .mh[hidden] {
+  display: none;
 }
 .ov .mh span {
   font:
@@ -1897,45 +1899,72 @@ button.fc:disabled {
 }
 .nf {
   display: grid;
-  gap: 8px;
+  gap: 10px;
   justify-items: center;
+  justify-self: center;
   margin: 0 auto;
-  padding: 12px;
-  background: var(--glass2);
-  border-radius: 12px;
+  padding: 14px 16px 8px;
+  background: var(--panel);
+  border: 2px solid var(--win);
+  border-radius: 4px;
+  box-shadow: 0 0 18px rgba(255, 210, 122, 0.25);
   pointer-events: auto;
   cursor: auto;
 }
 .nf[hidden] {
   display: none;
 }
+/* the name prompt: an arcade high-score entry. Pixel font throughout, the name field 16 px so
+   iOS does not zoom in, the entry button shaped like the start button it stands in for, but
+   still */
 .nf label {
-  font-size: 14px;
-  font-weight: 600;
+  font:
+    400 10px/1.6 'Press Start 2P',
+    monospace;
+  color: var(--win);
+  text-shadow: 1px 1px 0 #a5520f;
 }
 .nf div {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
 }
 .nf input {
   font:
-    16px 'DM Sans',
-    sans-serif;
-  min-height: 44px;
+    400 16px/1 'Press Start 2P',
+    monospace;
+  min-height: 48px;
   padding: 0 12px;
-  border-radius: 8px;
-  border: 1px solid var(--line2);
-  background: var(--panel);
-  color: var(--ink);
-  width: min(200px, 45vw);
+  border-radius: 4px;
+  border: 2px solid var(--line2);
+  background: #07081c;
+  color: var(--win);
+  caret-color: var(--win);
+  width: min(252px, 100%);
 }
 .nf input::placeholder {
   color: var(--dis);
   opacity: 1;
 }
 .nf input:focus-visible {
-  outline: 2px solid var(--win);
-  outline-offset: 1px;
+  outline: none;
+  border-color: var(--win);
+  box-shadow: 0 0 10px rgba(255, 210, 122, 0.4);
+}
+.ov .nf .cta {
+  margin: 0;
+  padding: 0 20px;
+  min-height: 48px;
+  font-size: 12px;
+  /* no pulse: it would pull the eye away from the name being typed */
+  animation: none;
+}
+.nf button.lnk {
+  font:
+    400 8px/1 'Press Start 2P',
+    monospace;
 }
 /* new release ready (sw.js): reload offer in the overlay */
 /* new release: at the bottom edge of the screen, out of the way of title, missions and start
@@ -2104,10 +2133,74 @@ button.fc:disabled {
     0 3px 0 #7a3a10,
     0 0 18px rgba(255, 210, 122, 0.7);
 }
-/* below the result: how far it is from the Top 5 */
+/* below the result: how far it is from the Top 5, in the arcade look of #upd (pixel font, square
+   frame) but flat, as it is no button */
 .ov #ovR {
-  font-size: 14px;
+  padding: 8px 12px;
+  font:
+    400 8px/1.8 'Press Start 2P',
+    monospace;
   color: var(--win);
+  background: var(--panel);
+  border: 2px solid var(--line2);
+  border-radius: 4px;
+  max-width: 40ch;
+}
+/* whom the run overtook: framed in gold, glowing, with a pixel arrow on each side; it lands
+   after the place stamp beside the points */
+.ov #ovR.up {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  font-size: 10px;
+  border-color: var(--win);
+  box-shadow: 0 0 16px rgba(255, 210, 122, 0.35);
+  text-shadow: 0 0 8px rgba(255, 210, 122, 0.55);
+  animation: upIn 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) 0.5s both;
+}
+.ov #ovR.up::before,
+.ov #ovR.up::after {
+  content: '';
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background: var(--win);
+  clip-path: polygon(
+    4px 0,
+    8px 0,
+    8px 2px,
+    10px 2px,
+    10px 4px,
+    12px 4px,
+    12px 6px,
+    8px 6px,
+    8px 12px,
+    4px 12px,
+    4px 6px,
+    0 6px,
+    0 4px,
+    2px 4px,
+    2px 2px,
+    4px 2px
+  );
+  animation: upHop 0.8s steps(2) 1s infinite;
+}
+@keyframes upIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.6);
+  }
+}
+@keyframes upHop {
+  50% {
+    transform: translateY(-2px);
+  }
+}
+.calm .ov #ovR.up,
+.calm .ov #ovR.up::before,
+.calm .ov #ovR.up::after {
+  animation: none;
 }
 .screen:not([data-st='over']) #ovR,
 .ov #ovR:empty {
