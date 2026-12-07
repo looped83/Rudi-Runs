@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.19.1] – 2026-12-07
+
+### Changed
+
+- The line of text over the game in pixel letters like the rest of the game: the hint on the start screen ("Leertaste zum Springen, halten springt höher." / "Tippen zum Springen …", how to jump) and the line in the pause. The second line of the banners during a run (level subtitle, zone effect, missions) is in pixel letters too
+
 ## [1.19.0] – 2026-12-07
 
 ### Added

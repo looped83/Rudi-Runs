@@ -505,12 +505,16 @@ main {
 .screen:not([data-st='start']) .tag {
   display: none;
 }
-/* the line of text over the game in the pause on its own dark glass, so it reads over any scene
-   (light text on --glass2 keeps 8:1 even over white) */
+/* the line of text over the game, in pixel letters like the game; in the pause on its own dark
+   glass, so it reads over any scene (light text on --glass2 keeps 8:1 even over white) */
 .ov #ovP {
-  padding: 4px 12px;
+  padding: 6px 12px;
+  font:
+    400 10px/1.8 'Press Start 2P',
+    monospace;
+  max-width: 48ch;
   background: var(--glass2);
-  border-radius: 8px;
+  border-radius: 4px;
   text-shadow: none;
 }
 /* the start screen's hint below the button: no box, a dark pixel outline around each letter
@@ -518,8 +522,6 @@ main {
 .screen[data-st='start'] #ovP {
   order: 10;
   padding: 0;
-  font-size: 14px;
-  font-weight: 600;
   color: var(--ink);
   background: none;
   text-shadow:
@@ -820,11 +822,15 @@ main {
     var(--sh),
     2px 2px 0 var(--panel);
 }
+/* the banner's second line in pixel letters too, smaller than the title */
 .zb p {
-  margin: 4px 0 0;
-  font-size: 14px;
-  font-weight: 600;
-  text-shadow: var(--sh);
+  margin: 6px 0 0;
+  font:
+    400 10px/1.8 'Press Start 2P',
+    monospace;
+  text-shadow:
+    var(--sh),
+    1px 1px 0 var(--panel);
 }
 .zb.show {
   animation: zb 2.8s ease both;
@@ -850,8 +856,8 @@ main {
   font-size: clamp(11px, 2vw, 15px);
 }
 .zb.lvl p {
-  font-size: 12px;
-  opacity: 0.8;
+  font-size: 8px;
+  opacity: 0.85;
 }
 .zb.lvl.show {
   animation-duration: 2.4s;
