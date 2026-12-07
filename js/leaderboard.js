@@ -59,9 +59,9 @@ const lbL = $('lbL'),
   lbM = $('lbM'),
   lbS = $('lbS'),
   ZNM = ZN.map((z) => z.n),
-  // an entry keeps the zone count of its run; until 1.19.0 Berlin had ten zones, so entries from
-  // before then are named after that lap (14 zones since)
-  ZN10_AT = Date.parse('2026-12-08T00:00:00Z');
+  // an entry keeps the zone count of its run; until 1.19.0 (released 2026-12-07) Berlin had ten
+  // zones, so entries from before then are named after that lap (14 zones since)
+  ZN10_AT = Date.parse('2026-12-07T17:00:00Z');
 function lbZone(v) {
   const z = Number(v.zone) | 0,
     n = Date.parse(v.created_at) < ZN10_AT ? 10 : NZ;
