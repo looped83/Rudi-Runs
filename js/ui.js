@@ -126,7 +126,7 @@ function menuSet(o) {
 // touch devices have the burger menu: sound and music sit in its bar, left of the close button,
 // pause sits in the bottom right corner; elsewhere all three stay in the HUD
 {
-  const mq = matchMedia('(pointer: coarse)'),
+  const mq = TOUCH,
     snd = [$('tS'), $('tM')],
     tP = $('tP'),
     hb = tP.parentNode,
@@ -143,6 +143,15 @@ function menuSet(o) {
   place();
   mq.addEventListener('change', place);
 }
+// wide desktops: the menu is a column beside the game; its gear swaps leaderboard, outfits and
+// missions for power-ups, controls, settings, save and privacy, and back
+const mMore = $('mMore');
+mMore.addEventListener('click', () => {
+  const o = menuEl.classList.toggle('more');
+  mMore.setAttribute('aria-pressed', o);
+  mMore.setAttribute('aria-label', o ? 'Zurück zur Übersicht' : 'Einstellungen und mehr');
+  menuEl.scrollTop = 0;
+});
 tMenu.addEventListener('click', () => menuSet(true));
 $('mClose').addEventListener('click', () => menuSet(false));
 $('tP').addEventListener('click', () => {

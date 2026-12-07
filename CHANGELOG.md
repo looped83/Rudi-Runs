@@ -3,6 +3,17 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.17.0] – 2026-12-07
+
+### Changed
+
+- Desktops from 1100 px wide: the game fills the window edge to edge, without the arcade frame, and the menu stands as a column on the right with the Top 5, the outfits and the missions. A gear at the top of the column swaps them for power-ups, controls, settings, save code and privacy, and an X brings them back. The game keeps at least the 320-pixel view ahead of the framed game; windows with a taller shape show more sky above. Record and treats are no longer repeated on the start screen there, as on phones
+- Narrower desktop windows keep the framed game with the menu below it
+
+### Fixed
+
+- On desktops the mission badges in the menu were empty: they are drawn at once and kept current after each round
+
 ## [1.16.3] – 2026-12-06
 
 ### Changed
