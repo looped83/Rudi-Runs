@@ -18,7 +18,8 @@ const CORS = {
 };
 const ROWS = [
   { id: 1, nick: 'Kiezläufer', score: 15200, zone: 3 },
-  { id: 2, nick: 'Spreehund', score: 9800, zone: 2 },
+  // stored in lower case: shown with a capital first letter
+  { id: 2, nick: 'spreehund', score: 9800, zone: 2 },
 ];
 
 const SAVE = {
@@ -119,6 +120,10 @@ async function run(label, options) {
       'fixed';
 
   check((await page.locator('#lbL li').count()) === 5, 'Top 5 shows 5 rows');
+  check(
+    (await page.textContent('#lbL li:nth-child(2) .n')) === 'Spreehund',
+    'names in the Top 5 start with a capital letter',
+  );
   check(
     await page.evaluate(() => document.fonts.check('8px "Press Start 2P"')),
     'self-hosted pixel font loaded',
@@ -270,12 +275,12 @@ async function run(label, options) {
     timeout: 90000,
   });
   check(await page.isVisible('#nf'), 'name prompt appears after first record');
-  await page.fill('#nfI', 'Zoë');
+  await page.fill('#nfI', 'zoë');
   await page.click('#nf button[type=submit]');
   await page.waitForTimeout(600);
   check(
     posts.length === 1 && posts[0].p_nick === 'Zoë' && /^[0-9a-f-]{36}$/.test(posts[0].p_run),
-    'Top-5 run is sent with the entered name and a run id',
+    'Top-5 run is sent with the entered name, capitalised, and a run id',
   );
   check(
     (calls.rudi_start || []).some((c) => c.p_run === posts[0].p_run),

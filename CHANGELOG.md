@@ -9,6 +9,7 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 
 - The button for settings and more in the desktop menu column shows a clearer pixel gear, with teeth and a hole on a finer grid, in white like the other buttons instead of grey
 - Passers-by, snowmen and the fox stand on the pavement line Rudi runs on instead of three pixels above it, where they seemed to float, most visibly on desktops
+- Every name in the Top 5 starts with a capital letter, also names entered in lower case before; a name entered in lower case is saved with a capital first letter. The same goes for the names in the overtake messages and the name under "Spielstand"
 
 ### Removed
 
