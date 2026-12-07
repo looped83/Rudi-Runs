@@ -3,6 +3,29 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.21.0] – 2026-12-07
+
+### Changed
+
+- Rudi's outfits are pixel art drawn into his sprite: they move with him to the pixel, take the light of the street and get his dark outline, and a tilted head no longer tears a hat apart. Every outfit is reworked:
+  - "Mütze" (beanie): a knitted dome with ribs, a round pompom that bounces on the run, a ribbed cuff
+  - "Schal" (scarf): a striped wrap with a knot and fringed ends; the back end flies in waves on the run, hangs down when sitting and lies on the back when lying
+  - "Sonnenbrille" (sunglasses): a shaped lens with a light frame and the sky mirrored at its foot, a thin arm to the ear, a glint that sweeps across now and then
+  - "Krone" (crown): three points with pearls, red velvet between them, a gold band with a ruby between two sapphires, a twinkling star
+  - "Fliege" (bow tie): two wings pinched into a knot, the cloth gathered beside it, light on the top and shade at the foot
+  - "Basecap": a round crown with the button on top, a white badge at the front, the brim lit on top and dark beneath
+  - "Kopfhörer" (headphones): the band resting on the head, a slider, a round pink cup; an eighth note rises behind the head, sways and fades
+  - "Partyhut" (party hat): a slim cone with a pink stripe winding round it, a tinsel rim, a fluffy pompom that bobs on the run
+  - "Fliegerkappe" (aviator cap): a leather dome, round goggles with blue glass that flash now and then, a fleece trim above the eye, an ear flap whose buckled chin strap swings on the run
+  - "Heiligenschein" (halo): a gold ring seen from a little above with a clear hole and a soft glow round it, level over the head however it tilts, with a twinkle
+  - "Medaille" (medal): a striped ribbon, a gold eye, a round coin with a struck 1 that flashes now and then; the lower part swings back on the run
+- The outfit tiles in the menu always show the same moment: eyes open, the note just above the headphones, the stars of crown, halo and medal
+
+### Fixed
+
+- Lying down, the scarf, the bow tie and the medal no longer hang through the ground
+- The halo's glow is no longer a grey box behind it
+
 ## [1.20.0] – 2026-12-07
 
 ### Added

@@ -131,13 +131,17 @@ const FART = {
   flieger: 'zur Fliegerkappe',
   schein: 'zum Heiligenschein',
 };
+// an outfit's menu tile: Rudi sitting, always at the same moment (THUMB_T), chosen so the eyes
+// are open, the head is up, the note has just left the headphones and the crown, the halo and
+// the medal twinkle
+const THUMB_T = 1905.83;
 function fitThumb(c, f) {
   const g = c.getContext('2d'),
     of = fit;
   g.setTransform(2, 0, 0, 2, 0, 0);
   g.clearRect(0, 0, 32, 30);
   fit = f;
-  onCanvas(g, 1.3, () => rudi(7, 29, 'sit'));
+  onCanvas(g, THUMB_T, () => rudi(7, 29, 'sit'));
   fit = of;
 }
 // touch devices have the burger menu (see CSS)
