@@ -454,201 +454,664 @@ RB.lw = 36;
 RB.lh = 32;
 RB.ax = 5;
 RB.ay = 28;
-// outfits: pixel rects in head space (x to the nose, y down), anchors follow the head tilt `ha`
-// so hats stay seated when Rudi looks up; k = collar band [x0, y0, x1, y1] and bow spot [tx, ty]
-// as offsets from the head centre
+// Outfits are pixels in Rudi's sprite: written into RB after it is pixelled and before it is
+// lit (pixLive's post step, outfitPix), so they move with him to the pixel, take the light of
+// the street and get his dark outline; where that outline falls on his fur, the fur darkens
+// instead, like a shadow under the brim. Cells are half a game pixel, the sprite's pixels.
+// Each outfit is pixel art (ofArt): in head space (x to the nose, y down from the head centre)
+// it turns with the head by three shears (ofH): each moves whole rows or columns, so a tilted
+// hat neither tears nor loses a pixel. ofArtN and ofC draw in neck space (offsets from the head
+// centre, not turned), for what hangs from the collar. o.k = collar band [x0, y0, x1, y1] and
+// bow spot [tx, ty] as offsets from the head centre. What floats free (notes, sparkles, glow)
+// is drawn on the picture after the sprite, unlit and without an outline (FITX)
 const K_SIT = [10.2, -14.4, 15.4, -11.7, 14.1, -11.1],
   K_RUN = [-5, -0.3, -0.75, 5.65, -1, 5.6];
-function outfit(cx, cy, ha, k, run) {
-  const w = Math.round(Math.sin(t * 5)),
-    hpx = (v) => Math.round(v * 2) / 2,
-    cs = Math.cos(ha),
-    sn = Math.sin(ha),
-    q = (dx, dy, ww, hh, c) =>
-      rect(hpx(cx + dx * cs - dy * sn), hpx(cy + dx * sn + dy * cs), ww, hh, c),
-    a = (dx, dy, ww, hh, c) => rect(hpx(cx + dx), hpx(cy + dy), ww, hh, c);
-  if (fit === 'muetze') {
-    // beanie: dome, folded cuff, tip flopping back with a pompom that bounces
-    const b = run ? w * 0.5 : 0;
-    q(-3, -5, 5.5, 1.5, '#d8343a');
-    q(-2.5, -5.5, 4.5, 0.5, '#d8343a');
-    q(-1.5, -5.5, 2.5, 0.5, '#f05a5a');
-    q(-0.5, -5, 2, 0.5, '#f05a5a');
-    q(-4.5, -5 + b, 2, 1.5, '#d8343a');
-    q(-4.5, -5 + b, 2, 0.5, '#f05a5a');
-    q(-6, -5 + b, 2, 2, '#fff');
-    q(-6, -3.5 + b, 2, 0.5, '#d8d8e8');
-    q(-3.5, -3.5, 6.5, 1.5, '#f2f2f2');
-    q(-3.5, -3.5, 6.5, 0.5, '#fff');
-    q(-3.5, -2.5, 6.5, 0.5, '#d0d0e0');
-  } else if (fit === 'schal') {
-    // knitted scarf wrapped along the collar, one end hanging in front, one trailing behind
-    const f = Math.round(Math.sin(t * 9)) * 0.5,
-      [x0, y0, x1, y1] = k,
-      n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2);
-    for (let i = 0; i <= n; i++) {
-      const u = i / n,
-        px = x0 + (x1 - x0) * u,
-        py = y0 + (y1 - y0) * u;
-      a(px - 1, py - 1, 2, 2, '#2f8f7a');
-      a(px - 1, py + 0.5, 2, 0.5, '#1f6a5a');
-      if (i % 4 === 2) a(px - 0.5, py - 0.5, 1, 1, '#e9e3d3');
+const OF = {
+    // head centre relative to the sprite's anchor (game pixels) and tilt
+    x: 0,
+    y: 0,
+    ha: 0,
+    // pose: 0 sits, 1 runs or jumps, 2 lies; run 1 while running (things swing), the wobble
+    // of the gallop (-1, 0, 1), the ground below the head centre, collar spots
+    pose: 0,
+    run: 0,
+    w: 0,
+    gy: 0,
+    k: [0, 0, 0, 0, 0, 0],
+    // for the cells: head centre in sprite pixels, shear factors, size, area drawn
+    X: 0,
+    Y: 0,
+    ta: 0,
+    sa: 0,
+    W: 0,
+    H: 0,
+    x0: 0,
+    x1: 0,
+    y0: 0,
+    y1: 0,
+    // for the effects: head centre on the picture, turn
+    cx: 0,
+    cy: 0,
+    cs: 1,
+    sn: 0,
+    // a spot for an effect, in cells from the head centre (the medal's glint)
+    mu: 0,
+    mv: 0,
+  },
+  OFM = new Uint32Array(RB.width * RB.height),
+  OFC = {},
+  RBO = { post: outfitPix },
+  RB0 = {};
+// colour as 0xRRGGBB with bit 24 set (outlined) or, for a colour written '~#rrggbb', bit 25
+// (no outline: thin parts that lie on the fur, such as the arm of the shades); never 0
+const ofc = (c) =>
+  OFC[c] ||
+  (OFC[c] =
+    c[0] === '~' ? parseInt(c.slice(2), 16) | 0x2000000 : parseInt(c.slice(1), 16) | 0x1000000);
+function ofPut(X, Y, c) {
+  if (X < 0 || Y < 0 || X >= OF.W || Y >= OF.H) return;
+  OFM[Y * OF.W + X] = c;
+  if (X < OF.x0) OF.x0 = X;
+  if (X > OF.x1) OF.x1 = X;
+  if (Y < OF.y0) OF.y0 = Y;
+  if (Y > OF.y1) OF.y1 = Y;
+}
+function ofH(dx, dy, w, h, c) {
+  const u0 = Math.round(dx * 2),
+    v0 = Math.round(dy * 2),
+    u1 = u0 + Math.round(w * 2),
+    v1 = v0 + Math.round(h * 2),
+    cc = ofc(c);
+  for (let v = v0; v < v1; v++)
+    for (let u = u0; u < u1; u++) {
+      const s1 = u - Math.round(OF.ta * (v + 0.5)),
+        s2 = v + Math.round(OF.sa * (s1 + 0.5));
+      ofPut(OF.X + s1 - Math.round(OF.ta * (s2 + 0.5)), OF.Y + s2, cc);
     }
-    a(x1 - 1, y1 + 0.5, 1.5, 2.5, '#2f8f7a');
-    a(x1 - 1, y1 + 1.5, 1.5, 0.5, '#e9e3d3');
-    a(x1 - 1, y1 + 3, 0.5, 0.5, '#2f8f7a');
-    a(x1, y1 + 3, 0.5, 0.5, '#2f8f7a');
-    if (run) {
-      const bx = x0 + (x1 - x0) * 0.25,
-        by = y0 + (y1 - y0) * 0.25;
-      a(bx - 4, by - 0.5 + f, 3.5, 1.5, '#2f8f7a');
-      a(bx - 2.5, by - 0.5 + f, 0.5, 1.5, '#e9e3d3');
-      a(bx - 4, by + 0.5 + f, 3.5, 0.5, '#1f6a5a');
-      a(bx - 4.5, by - 0.5 + f * 2, 0.5, 0.5, '#2f8f7a');
-      a(bx - 4.5, by + 0.5 + f * 2, 0.5, 0.5, '#2f8f7a');
+}
+// one cell in neck space
+function ofC(u, v, c) {
+  ofPut(OF.X + u, OF.Y + v, ofc(c));
+}
+// pixel art in head space: rows of characters from cell (u, v), one cell each; '.' is empty,
+// any other character a colour of pal
+function ofArt(rows, u, v, pal) {
+  for (let j = 0; j < rows.length; j++)
+    for (let i = 0; i < rows[j].length; i++) {
+      const ch = rows[j][i];
+      if (ch !== '.') ofH((u + i) / 2, (v + j) / 2, 0.5, 0.5, pal[ch]);
     }
-  } else if (fit === 'brille') {
-    // shades over the eye, arm back to the ear, a glint that sweeps across
-    q(-2.5, -2, 3, 0.5, '#1a1a22');
-    q(0.5, -2.5, 3, 1.5, '#111');
-    q(1, -1, 2, 0.5, '#111');
-    q(0.5, -2.5, 3, 0.5, '#3a3a48');
-    q(3.5, -2.5, 0.5, 0.5, '#3a3a48');
-    q(1 + (((t * 2) | 0) % 3) * 0.5, -2, 0.5, 0.5, '#5fd3ff');
-    q(1.5, -1.5, 1, 0.5, '#24304a');
-  } else if (fit === 'krone') {
-    // crown resting on the head: band with gems, three points topped with pearls
-    q(-2.5, -4.5, 5, 1.5, '#ffd27a');
-    q(-2.5, -3.5, 5, 0.5, '#d9a640');
-    q(-2.5, -4.5, 5, 0.5, '#fff0b0');
-    for (const [kx, ky] of [
-      [-2.5, -5.5],
-      [-0.5, -6.5],
-      [1.5, -5.5],
-    ]) {
-      q(kx, ky, 1, -4.5 - ky, '#ffd27a');
-      q(kx + 0.25, ky - 0.5, 0.5, 0.5, '#fff0b0');
+}
+// the same in neck space (upright), from cell (u, v) of the neck
+function ofArtN(rows, u, v, pal) {
+  for (let j = 0; j < rows.length; j++)
+    for (let i = 0; i < rows[j].length; i++) {
+      const ch = rows[j][i];
+      if (ch !== '.') ofC(u + i, v + j, pal[ch]);
     }
-    q(-1.5, -5, 3, 0.5, '#ffd27a');
-    q(-1.5, -4, 0.5, 0.5, '#5fd3ff');
-    q(0, -4, 0.5, 0.5, '#d8343a');
-    q(1.5, -4, 0.5, 0.5, '#5fd3ff');
-    if (((t * 3) | 0) % 4 === 0) q(3, -7, 0.5, 0.5, '#fff');
-  } else if (fit === 'fliege') {
-    // bow tie on the collar: wings taper to a knot
-    const tx = k[4],
-      ty = k[5];
-    for (const [dx, h] of [
-      [2.5, 3],
-      [2, 2.5],
-      [1.5, 2],
-      [1, 1.5],
-    ]) {
-      a(tx - dx, ty - h / 2, 0.5, h, '#7a4cff');
-      a(tx + dx - 0.5, ty - h / 2, 0.5, h, '#7a4cff');
+}
+// pixLive's post step for RB: the outfit's cells, then its outline around them
+const HARD = 0x1000000;
+function outfitPix(od, W2, H2) {
+  const f = FITP[fit];
+  if (!f) return;
+  OF.W = W2;
+  OF.H = H2;
+  OF.X = Math.round((OF.x + RB.ax) * 2);
+  OF.Y = Math.round((OF.y + RB.ay) * 2);
+  OF.ta = Math.tan(OF.ha / 2);
+  OF.sa = Math.sin(OF.ha);
+  OF.x0 = OF.y0 = 1e9;
+  OF.x1 = OF.y1 = -1;
+  f(OF);
+  if (OF.x1 < 0) return;
+  const xa = Math.max(0, OF.x0 - 1),
+    xb = Math.min(W2 - 1, OF.x1 + 1),
+    ya = Math.max(0, OF.y0 - 1),
+    yb = Math.min(H2 - 1, OF.y1 + 1);
+  for (let y = ya; y <= yb; y++)
+    for (let x0 = xa; x0 <= xb; x0++) {
+      const i = y * W2 + x0,
+        o = i * 4,
+        c = OFM[i];
+      if (c) {
+        od[o] = (c >> 16) & 255;
+        od[o + 1] = (c >> 8) & 255;
+        od[o + 2] = c & 255;
+        od[o + 3] = 255;
+      } else if (
+        (x0 > 0 && OFM[i - 1] & HARD) ||
+        (x0 < W2 - 1 && OFM[i + 1] & HARD) ||
+        (y > 0 && OFM[i - W2] & HARD) ||
+        (y < H2 - 1 && OFM[i + W2] & HARD)
+      ) {
+        if (od[o + 3] < 200) {
+          od[o] = OL[0];
+          od[o + 1] = OL[1];
+          od[o + 2] = OL[2];
+          od[o + 3] = 255;
+        } else {
+          od[o] *= 0.6;
+          od[o + 1] *= 0.6;
+          od[o + 2] *= 0.6;
+        }
+      } else if (
+        !od[o + 3] &&
+        ((x0 > 0 && y > 0 && OFM[i - W2 - 1] & HARD) ||
+          (x0 < W2 - 1 && y < H2 - 1 && OFM[i + W2 + 1] & HARD) ||
+          (x0 > 0 && y < H2 - 1 && OFM[i + W2 - 1] & HARD) ||
+          (x0 < W2 - 1 && y > 0 && OFM[i - W2 + 1] & HARD))
+      ) {
+        od[o] = OL[0];
+        od[o + 1] = OL[1];
+        od[o + 2] = OL[2];
+        od[o + 3] = 110;
+      }
     }
-    a(tx - 2.5, ty - 1.5, 1, 0.5, '#a88bff');
-    a(tx + 1.5, ty - 1.5, 1, 0.5, '#a88bff');
-    a(tx - 0.5, ty - 0.75, 1, 1.5, '#4a2aa8');
-  } else if (fit === 'cap') {
-    q(-3, -4.5, 6, 2, '#ff8a2a');
-    q(-2.5, -5, 5, 0.5, '#ff8a2a');
-    q(-2.5, -5, 3, 0.5, '#ffb066');
-    q(0.5, -4, 2, 1, '#f2f2f2');
-    q(-3, -3, 6, 0.5, '#c25a12');
-    q(3, -3, 3, 1, '#ff8a2a');
-    q(3, -2.5, 3, 0.5, '#c25a12');
-    q(-0.5, -5.5, 1, 0.5, '#c25a12');
-  } else if (fit === 'kopfhoerer') {
-    // band arching over the head into a padded cup on the ear
-    q(-3.5, -4.5, 1, 1.5, '#2a2d3a');
-    q(-3, -5, 3.5, 1, '#2a2d3a');
-    q(-3, -5, 3.5, 0.5, '#4a4e66');
-    q(0.5, -4.5, 1, 1, '#2a2d3a');
-    q(-4.5, -3, 3, 3, '#ff5f9f');
-    q(-4.5, -3, 3, 0.5, '#ffa0c8');
-    q(-4.5, -0.5, 3, 0.5, '#c23a78');
-    q(-4.5, -2.5, 0.5, 2, '#c23a78');
-    // a small note drifts up now and then
-    const nt = (t * 0.8) % 2;
-    if (nt < 1) {
-      const nx = hpx(cx + 4 + nt * 2),
-        ny = hpx(cy - 7 - nt * 4);
-      x.globalAlpha = 1 - nt;
-      rect(nx, ny, 1, 1, '#ffd27a');
-      rect(nx + 1, ny - 2, 0.5, 2.5, '#ffd27a');
-      rect(nx + 1.5, ny - 2, 1, 0.5, '#ffd27a');
-      x.globalAlpha = 1;
-    }
-  } else if (fit === 'partyhut') {
-    // cone, dotted, with a rim and a pompom on the tip
-    for (let j = 0; j < 5; j++) {
-      const xx = -2.5 + j * 0.5;
-      q(xx, -4.5 - j, 5 - j, 1, '#5fd3ff');
-      q(xx, -4.5 - j, 0.5, 1, '#3aa8d8');
-      if (j < 4) q(xx + 1 + (j % 2), -4.25 - j, 0.5, 0.5, j % 2 ? '#ff5f9f' : '#ffd27a');
-    }
-    q(-2.75, -3.5, 5.5, 0.5, '#ffd27a');
-    q(-0.75 + w * 0.25, -10, 1.5, 1.5, '#ff5f9f');
-    q(-0.75 + w * 0.25, -10, 0.5, 0.5, '#ffb0d0');
-  } else if (fit === 'medaille') {
-    // gold medal on a ribbon in red and white from the collar, a dark rim so it reads on the fur;
-    // it swings a little on the run
-    const tx = k[4],
-      ty = k[5],
-      m = tx + (run ? w * 0.5 : 0),
-      ol = '#4a2a08';
-    a(tx - 1, ty - 0.5, 2.5, 2, ol);
-    a(tx - 0.5, ty - 0.5, 0.5, 2, '#d8343a');
-    a(tx, ty - 0.5, 0.5, 2, '#f2f2f2');
-    a(tx + 0.5, ty - 0.5, 0.5, 2, '#d8343a');
-    a(m - 1, ty + 1.5, 2.5, 4, ol);
-    a(m - 1.5, ty + 2, 3.5, 3, ol);
-    a(m - 0.5, ty + 2, 1.5, 3, '#ffd27a');
-    a(m - 1, ty + 2.5, 2.5, 2, '#ffd27a');
-    a(m + 1, ty + 2.5, 0.5, 2, '#d9a640');
-    a(m - 0.5, ty + 4.5, 1.5, 0.5, '#d9a640');
-    a(m - 1, ty + 2.5, 0.5, 0.5, '#fff0b0');
-    a(m - 0.5, ty + 2, 0.5, 0.5, '#fff0b0');
-    if (((t * 3) | 0) % 5 === 0) a(m + 1.5, ty + 1.5, 0.5, 0.5, '#fff');
-  } else if (fit === 'flieger') {
-    // leather aviator cap (Tempelhof): fleece rim, goggles pushed up on the brow, an ear flap
-    // with a chin strap that swings back on the run
-    const f = run ? Math.round(Math.sin(t * 14)) * 0.5 + 0.5 : 0;
-    q(-3.5, -5, 6.5, 2, '#7a4a26');
-    q(-3, -6, 5.5, 1, '#7a4a26');
-    q(-2, -6.5, 3.5, 0.5, '#7a4a26');
-    q(-2, -6, 2.5, 0.5, '#a06a3a');
-    q(-1, -6.5, 1.5, 0.5, '#a06a3a');
-    q(-0.5, -6.5, 0.5, 3.5, '#5a3418');
-    q(-4, -3.5, 7, 1, '#efe2c4');
-    q(-4, -2.5, 7, 0.5, '#c8b890');
-    q(-4 - f, -2.5, 2.5, 3, '#7a4a26');
-    q(-4 - f, -2.5, 0.5, 3, '#5a3418');
-    q(-4 - f, 0.5, 2.5, 1, '#efe2c4');
-    q(-2 - f, 1.5, 0.5, 1, '#3a2a20');
-    q(-3.5, -5, 3.5, 0.5, '#2a1e16');
-    q(0, -6, 3.5, 2, '#c9ccd8');
-    q(0.5, -5.5, 1, 1, '#5fd3ff');
-    q(2, -5.5, 1, 1, '#5fd3ff');
-    q(0.5, -5.5, 0.5, 0.5, '#e0f6ff');
-    q(1.5, -5.5, 0.5, 1, '#8a8ea0');
-    if (((t * 3) | 0) % 5 === 0) q(3.5, -6.5, 0.5, 0.5, '#fff');
-  } else if (fit === 'schein') {
-    // halo floating just above the head, with a soft glow
-    const by = -6.5 + Math.round(Math.sin(t * 2.5)) * 0.5;
-    x.globalAlpha = 0.18;
-    q(-3, by - 0.5, 6, 2.5, '#fff0b0');
-    q(-4, by, 8, 1.5, '#fff0b0');
-    x.globalAlpha = 1;
-    q(-2.5, by, 5, 0.5, '#ffe27a');
-    q(-1, by, 2, 0.5, '#fff6c4');
-    q(-3.5, by + 0.5, 1, 0.5, '#ffe27a');
-    q(2.5, by + 0.5, 1, 0.5, '#ffe27a');
-    q(-2.5, by + 1, 5, 0.5, '#e8b84a');
-    if (((t * 3) | 0) % 5 === 0) q(4, by - 1.5, 0.5, 0.5, '#fff');
+  for (let y = OF.y0; y <= OF.y1; y++) OFM.fill(0, y * W2 + OF.x0, y * W2 + OF.x1 + 1);
+}
+// a twinkle at a spot in head space (it turns with the head): a white dot, with arms (big) a
+// cross around it; star draws it at a spot on the picture
+function fxStar(dx, dy, big) {
+  star(hp(OF.cx + dx * OF.cs - dy * OF.sn), hp(OF.cy + dx * OF.sn + dy * OF.cs), big);
+}
+function star(X, Y, big) {
+  if (big) {
+    rect(X - 0.5, Y, 1.5, 0.5, '#fff6c4');
+    rect(X, Y - 0.5, 0.5, 1.5, '#fff6c4');
+  }
+  rect(X, Y, 0.5, 0.5, '#fff');
+}
+// the outfit for the next sprite: head centre (hx, hy) above the ground, tilt ha and pose
+// (0 sits, 1 runs or jumps, 2 lies); the options for pixLive (RBO draws the outfit into it)
+function fitOn(hx, hy, ha, pose) {
+  OF.x = hx;
+  OF.y = hy;
+  OF.ha = ha;
+  OF.pose = pose;
+  OF.run = pose === 1 ? 1 : 0;
+  OF.gy = -hy;
+  OF.w = Math.round(Math.sin(t * 5));
+  return FITP[fit] ? RBO : RB0;
+}
+// the outfit's effects (FITX) around the sprite just drawn at (px, g0)
+function fitFx(px, g0) {
+  const f = FITX[fit];
+  if (!f) return;
+  OF.cx = px + OF.x;
+  OF.cy = g0 + OF.y;
+  OF.cs = Math.cos(OF.ha);
+  OF.sn = Math.sin(OF.ha);
+  f(OF);
+}
+// collar spots while running or lying, turned with the head
+function fitK(ha) {
+  const c = Math.cos(ha),
+    s = Math.sin(ha);
+  for (let i = 0; i < 6; i += 2) {
+    OF.k[i] = -0.2 + K_RUN[i] * c - K_RUN[i + 1] * s;
+    OF.k[i + 1] = K_RUN[i] * s + K_RUN[i + 1] * c;
   }
 }
+const MUETZE = {
+  R: '#d8343a',
+  K: '#c22c36',
+  D: '#a8222e',
+  L: '#f26a64',
+  W: '#f2efe6',
+  S: '#c9c3d6',
+  H: '#ffffff',
+};
+const SCHAL = {
+  T: '#2f8f7a',
+  L: '#4fb39a',
+  D: '#1f6a5a',
+  C: '#e9e3d3',
+  c: '#c7bfa8',
+};
+const BRILLE = {
+  A: '~#2a2a36',
+  F: '#3a3a4c',
+  f: '#6a6a84',
+  K: '#111118',
+  B: '#24304e',
+  b: '#1a2236',
+  W: '#eaf8ff',
+  C: '#5fd3ff',
+};
+const KRONE = {
+  Y: '#ffd27a',
+  y: '#fff0b0',
+  O: '#d9a640',
+  o: '#a8782a',
+  v: '#9a1f3a',
+  P: '#fff8e8',
+  R: '#e0303c',
+  B: '#3a8ad8',
+};
+const FLIEGE = {
+  H: '#d6c8ff',
+  L: '#a88bff',
+  M: '#7a4cff',
+  D: '#5a34d6',
+  d: '#3e2296',
+  K: '#4a2aa8',
+  k: '#8c6cff',
+};
+const CAP = {
+  O: '#ff8a2a',
+  L: '#ffb066',
+  H: '#ffd6a8',
+  D: '#c25a12',
+  d: '#8a3c0c',
+  W: '#f2f2f2',
+  w: '#c9c3d6',
+};
+const KOPF = {
+  G: '#7a7f9c',
+  K: '#3a3e52',
+  g: '#565a74',
+  s: '#c9cbe0',
+  S: '#8a8ea8',
+  P: '#ff5f9f',
+  h: '#ffc0dc',
+  R: '#d8408a',
+  r: '#ff8ebd',
+  Q: '#a82e66',
+};
+const PARTY = {
+  B: '#5fd3ff',
+  L: '#9ae6ff',
+  D: '#3aa8d8',
+  P: '#ff5f9f',
+  p: '#ff9cc4',
+  Q: '#c23a78',
+  h: '#ffd0e4',
+  Y: '#ffd27a',
+  y: '#fff0b0',
+  O: '#d9a640',
+  o: '#a8782a',
+};
+const FLIEGER = {
+  M: '#7a4a26',
+  L: '#a06a3a',
+  H: '#c08a52',
+  D: '#5a3418',
+  K: '#2a1e16',
+  F: '#efe2c4',
+  f: '#c8b890',
+  W: '#fff6e0',
+  S: '#c9ccd8',
+  s: '#8a8ea0',
+  B: '#5fd3ff',
+  b: '#2f8fc0',
+  G: '#e0f6ff',
+};
+const MEDAL = {
+  R: '#e0303c',
+  r: '#a8222e',
+  W: '#f2efe6',
+  Y: '#ffd27a',
+  y: '#fff0b0',
+  O: '#d9a640',
+  o: '#a8782a',
+};
+const FITP = {
+  muetze(o) {
+    // knitted beanie: a round dome with ribs, the tip flopping back to a pompom that bounces
+    // on the run, a folded cuff with ribs above the eye
+    ofArt(
+      [
+        '..........DRLLR.....',
+        '.....DDDRRRLLLLRR...',
+        '....DDDRRRRRLLRRRR..',
+        '......DRRKRRKRRKRRR.',
+        '......DRRKRRKRRKRRR.',
+        '......DRRKRRKRRKRRR.',
+      ],
+      -13,
+      -14,
+      MUETZE,
+    );
+    ofArt(['.HHH.', 'HHHWW', 'HWWWS', 'WWWSS', '.SSS.'], -13, -12 + (o.run ? o.w : 0), MUETZE);
+    ofArt(
+      ['.HHHHHHHHHHHHH.', 'WWSWWSWWSWWSWWS', 'WWSWWSWWSWWSWWS', '.SSSSSSSSSSSSS.'],
+      -8,
+      -8,
+      MUETZE,
+    );
+  },
+  schal(o) {
+    // knitted scarf, teal with cream stripes, wound thick along the collar and knotted at the
+    // throat. The front end hangs down with fringes (where it reaches the ground it lies on
+    // it); the back end flies behind in waves on the run, hangs down the back when sitting
+    // and lies on it when lying
+    const [ax, ay, bx, by] = o.k,
+      P = SCHAL,
+      A = Math.round(ax * 2),
+      B = Math.round(ay * 2);
+    // a cross-section of 3 cells: light, middle, dark; cream on stripes
+    const sec = (u, v, du, dv, st) => {
+      ofC(u - du, v - dv, P[st ? 'c' : 'L']);
+      ofC(u, v, P[st ? 'C' : 'T']);
+      ofC(u + du, v + dv, P[st ? 'c' : 'D']);
+    };
+    if (o.pose === 1)
+      for (let i = 0; i < 12; i++) {
+        // the back end on the run: flies back over the shoulders and waves, more towards its tip
+        const v = B + Math.round(-i * 0.08 + Math.sin(t * 13 - i * 0.6) * (0.3 + i * 0.12));
+        if (i < 11) sec(A - 1 - i, v, 0, 1, i % 4 === 2);
+        else for (let j = -1; j <= 1; j += 2) ofC(A - 1 - i, v + j, P.T);
+      }
+    else if (o.pose === 2)
+      for (let i = 0; i < 9; i++) {
+        // lying: along the back
+        const v = B - 1 + Math.round(i * 0.15);
+        if (i < 8) sec(A - 1 - i, v, 0, 1, i % 4 === 2);
+        else for (let j = -1; j <= 1; j += 2) ofC(A - 1 - i, v + j, P.T);
+      }
+    else
+      for (let j = 0; j < 8; j++) {
+        // sitting: down the back
+        if (j < 7) sec(A - 1, B + 1 + j, 1, 0, j === 4);
+        else for (let i = -1; i <= 1; i += 2) ofC(A - 1 + i, B + 1 + j, P.T);
+      }
+    // the wrap: cells within a band along the collar, stripes across it, light towards the head
+    const dx = bx - ax,
+      dy = by - ay,
+      L = Math.hypot(dx, dy),
+      ux = dx / L,
+      uy = dy / L;
+    for (let v = Math.floor((Math.min(ay, by) - 1.5) * 2); v <= (Math.max(ay, by) + 1.5) * 2; v++)
+      for (
+        let u = Math.floor((Math.min(ax, bx) - 1.5) * 2);
+        u <= (Math.max(ax, bx) + 1.5) * 2;
+        u++
+      ) {
+        const px = (u + 0.5) / 2 - ax,
+          py = (v + 0.5) / 2 - ay,
+          sa = px * ux + py * uy,
+          d = py * ux - px * uy;
+        if (sa < (o.pose ? -0.2 : -1.4) || sa > L || d < -1.1 || d > 1.1) continue;
+        const st = ((sa * 2 + 8) | 0) % 5 === 2;
+        ofC(u, v, P[d < -0.55 ? (st ? 'C' : 'L') : d > 0.55 ? (st ? 'c' : 'D') : st ? 'C' : 'T']);
+      }
+    // the knot at the throat, then the front end from it
+    const K = Math.round(bx * 2),
+      Y = Math.min(Math.round(by * 2), Math.floor(o.gy * 2) - 3);
+    for (let j = -2; j <= 2; j++)
+      for (let i = -2; i <= 2; i++)
+        if (i * i + j * j < 6) ofC(K + i, Y + j, P[i + j < -1 ? 'L' : i + j > 1 ? 'D' : 'T']);
+    // front end: 4 cells wide, 7 long and the fringe; swings back on the run, lies forward
+    // along the ground where it reaches it
+    const sw = o.run ? 1 + Math.round(Math.sin(t * 13)) * 0.5 : 0,
+      gv = Math.floor(o.gy * 2) - 2;
+    let u = K - 2,
+      v = Y + 3;
+    for (let n = 0; n < 8; n++) {
+      const flat = v > gv,
+        st = n === 3 || n === 5,
+        lean = flat ? 0 : Math.round((sw * n) / 4);
+      for (let c = 0; c < 4; c++) {
+        if (n === 7 && c % 2) continue;
+        const col = P[st ? (c === 3 ? 'c' : 'C') : c === 0 ? 'L' : c === 3 ? 'D' : 'T'];
+        if (flat) ofC(u, gv - 3 + c, col);
+        else ofC(u + c - lean, v, col);
+      }
+      if (flat) u++;
+      else v++;
+    }
+  },
+  brille() {
+    // sunglasses: a dark lens over the eye with a light frame on top and the sky mirrored at
+    // its foot, the bridge in front, the arm back to the ear (no outline, it lies on the fur).
+    // A glint sits in the corner and sweeps across the lens every few seconds
+    ofArt(
+      ['...AAAFffffF.', 'AAA...KKKKKKF', '......KKKKKK.', '......bBBBBb.', '.......bbbb..'],
+      -5,
+      -5,
+      BRILLE,
+    );
+    const g = ((t % 3.2) / 0.45) * 9 - 2;
+    if (g < 8)
+      for (let j = 0; j < 3; j++) {
+        const u = Math.floor(g) + j;
+        if (u >= 1 && u <= 6) ofArt(['W'], u, -2 - j, BRILLE);
+      }
+    else ofArt(['W.', '.C'], 2, -4, BRILLE);
+  },
+  krone() {
+    // crown: three points with pearls, red velvet between them, a gold band with a light top
+    // and a dark foot, a ruby between two sapphires
+    ofArt(
+      [
+        '.....P.....',
+        '.P...Y...P.',
+        '.Y..yYO..Y.',
+        'yYOvyYOvyYO',
+        'yyyyyyyyyyO',
+        'YBYYYRYYYBO',
+        'OOOOOOOOOOo',
+      ],
+      -5,
+      -13,
+      KRONE,
+    );
+  },
+  fliege(o) {
+    // bow tie at the throat: two wings pinched into a knot, the cloth gathered dark beside it, light
+    // on the top, shade at the foot and on the far wing; lying it stays above the ground
+    const X = Math.round(o.k[4] * 2),
+      Y = Math.min(Math.round(o.k[5] * 2), Math.floor(o.gy * 2) - 4);
+    ofArtN(
+      [
+        'HL......LM',
+        'LLL....LMD',
+        'LMMDkMDMMD',
+        'LMDDMMDDMD',
+        'LMMDMKDMMD',
+        'MMD....MDd',
+        'DD......dd',
+      ],
+      X - 5,
+      Y - 3,
+      FLIEGE,
+    );
+  },
+  cap() {
+    // baseball cap: a round crown with the button on top, lit at the top left, a white badge
+    // at the front; the brim reaches forward over the eye, lit on top and dark beneath
+    ofArt(
+      [
+        '.......Dd..........',
+        '.....HLLOOD........',
+        '...HLLOOOOOD.......',
+        '..HLOOOOOWWWD......',
+        '.LLOOOOOOwwwD......',
+        '.LOOOOOOOOOOD......',
+        '.DDOOOOOOOOOLLLLO..',
+        '...........DDDDDDd.',
+      ],
+      -7,
+      -12,
+      CAP,
+    );
+  },
+  kopfhoerer() {
+    // headphones: the band arches over the head, light on its outside, into a slider and a
+    // round cup on the ear with a pink rim (lit at the top left) around a darker plate
+    ofArt(
+      [
+        '....GGGGG...',
+        '...GKKKKKG..',
+        '...sS....Kg.',
+        '...sS.......',
+        '..hPPP......',
+        '.hPRRPQ.....',
+        '.PRrRRQ.....',
+        '.PRRRRQ.....',
+        '.PPRRQQ.....',
+        '..QQQQ......',
+      ],
+      -10,
+      -10,
+      KOPF,
+    );
+  },
+  partyhut(o) {
+    // party hat: a slim cone, light at the left and shaded at the right, a pink stripe
+    // winding round it, a tinsel rim of gold; the fluffy pompom on the tip bobs on the run
+    ofArt(
+      [
+        '.....LD.....',
+        '.....LD.....',
+        '....LBPQ....',
+        '....LPPD....',
+        '...LPPBBD...',
+        '...pPBBBQ...',
+        '..pPBBBPQD..',
+        '..pBBBPPDD..',
+        '.pBBBPPBBDQ.',
+        '.LBBPPBBBQQ.',
+        'yYyYyYYOYOOo',
+      ],
+      -6,
+      -17,
+      PARTY,
+    );
+    ofArt(['.hPP.', 'hPPPQ', 'PPPQQ', '.QQQ.'], -2 + (o.run ? o.w : 0), -21, PARTY);
+  },
+  medaille(o) {
+    // gold medal: a ribbon in red, white and red from the collar, a gold eye, the coin with
+    // a rim (light at the top left), a 1 struck in it. On the run the lower part swings back;
+    // lying, the ribbon shortens and the coin rests above the ground
+    const X = Math.round(o.k[4] * 2),
+      Y = Math.round(o.k[5] * 2) - 1,
+      G = Math.floor(o.gy * 2) - 1,
+      rib = Math.max(1, Math.min(4, G - 7 - Y)),
+      sw = o.run ? Math.round(Math.sin(t * 14) * 0.5 - 0.5) : 0,
+      cv = Math.min(Y + rib + 1, G - 6);
+    for (let j = 0; j < rib; j++) ofArtN(['RWr'], X - 1 + (j > 1 ? sw : 0), Y + j, MEDAL);
+    ofArtN(['O'], X + sw, Y + rib, MEDAL);
+    ofArtN(
+      ['..OOO..', '.OyyYO.', 'OyYoYYo', 'OYooYYo', 'OYYoYYo', '.oYYYo.', '..ooo..'],
+      X - 3 + sw,
+      cv,
+      MEDAL,
+    );
+    o.mu = X - 2 + sw;
+    o.mv = cv + 1;
+  },
+
+  flieger(o) {
+    // leather aviator cap (Tempelhof): a dome lit at the top left, goggles pushed up on it
+    // (silver rims, blue glass with a glint, the far lens peeking out) on a strap round the
+    // cap, a fleece trim above the eye, the ear flap with fleece at its foot; its chin strap
+    // with the buckle swings back on the run
+    ofArt(
+      [
+        '..........SSS...',
+        '.....HLLMSGBBSs.',
+        '...HLLMMMSBBbsbs',
+        '..KKKKKKKSBbbsbs',
+        '.LMMMMMMMMsssDs.',
+        '.LMMMMMMMMMMMDD.',
+        'LMMMWFFFFFFFFFf.',
+        'LMMMD...........',
+        'LMMMD...........',
+        'LMMMD...........',
+        'MMMDD...........',
+        '.FFf............',
+      ],
+      -9,
+      -13,
+      FLIEGER,
+    );
+    const sw = o.run ? Math.round(Math.sin(t * 14) * 0.5 - 0.5) : 0;
+    ofArt(['K'], -6, -1, FLIEGER);
+    ofArt(['K'], -6 + sw, 0, FLIEGER);
+    ofArt(['S'], -6 + sw * 2, 1, FLIEGER);
+  },
+};
+// before the sprite: the halo's soft glow
+// after the sprite: sparkles and the note of the headphones
+// an eighth note: oval head, stem, flag curling down
+const NOTE = ['..##.', '..#.#', '..#..', '..#..', '.##..', '###..', '##...'];
+// the halo: a ring of gold seen from a little above, the far edge darker, the near one
+// brightest; ':' is the hole. HALOG: the cells round it that glow, one and two cells off
+const HALO = [
+    '....oOOOOo....',
+    '..oO::::::Oo..',
+    '.Y::::::::::Y.',
+    '..Yy::::::yY..',
+    '....yWWWWy....',
+  ],
+  HALOC = { o: '#c8902a', O: '#e8b84a', Y: '#ffd27a', y: '#ffe9a0', W: '#fffbe6' },
+  HALOG = [[], []];
+for (let j = -2; j < 7; j++)
+  for (let i = -2; i < 16; i++) {
+    const c = HALO[j] && HALO[j][i];
+    if (c && c !== '.') continue;
+    let d = 3;
+    for (let v = 0; v < 5; v++)
+      for (let u = 0; u < 14; u++)
+        if (HALOC[HALO[v][u]]) d = Math.min(d, Math.max(Math.abs(u - i), Math.abs(v - j)));
+    if (d < 3) HALOG[d - 1].push(i / 2, j / 2);
+  }
+const FITX = {
+  krone() {
+    // a small star twinkles by the right point now and then: a dot, then a cross
+    const k = (t % 1.6) / 0.24;
+    if (k < 1) fxStar(3.5, -7.5, k < 0.5 ? 0 : 1);
+  },
+  kopfhoerer() {
+    // now and then a note rises from the cup, sways back behind the head and fades
+    const nt = (t * 0.7) % 2;
+    if (nt < 1) {
+      const X = hp(OF.cx - 5 - nt * 2.5 + Math.sin(nt * 7) * 0.5),
+        Y = hp(OF.cy - 8.5 - nt * 4.5);
+      x.globalAlpha = 1 - nt * nt;
+      for (let j = 0; j < 7; j++)
+        for (let i = 0; i < 5; i++)
+          if (NOTE[j][i] === '#') rect(X + i / 2, Y + j / 2, 0.5, 0.5, '#ffd27a');
+      x.globalAlpha = 1;
+    }
+  },
+  medaille(o) {
+    // the coin flashes now and then at its light edge
+    const k = (t % 1.7) / 0.24;
+    if (k < 1) star(hp(o.cx + o.mu / 2), hp(o.cy + o.mv / 2), k < 0.5 ? 0 : 1);
+  },
+
+  flieger() {
+    // the goggles flash now and then: a dot, then a cross at the rim
+    const k = (t % 2.2) / 0.24;
+    if (k < 1) fxStar(2.5, -6, k < 0.5 ? 0 : 1);
+  },
+  schein() {
+    // the halo floats level over the head and bobs, a soft glow round it; a star twinkles at
+    // its right end now and then. Light of its own: unlit and without an outline
+    const dy = -7.5 + Math.round(Math.sin(t * 2.5)) * 0.5,
+      X = hp(OF.cx - dy * OF.sn - 3.5),
+      Y = hp(OF.cy + dy * OF.cs - 1.25);
+    x.globalCompositeOperation = 'lighter';
+    x.fillStyle = '#ffd27a';
+    for (let d = 0; d < 2; d++) {
+      const g = HALOG[d];
+      x.globalAlpha = d ? 0.08 : 0.2;
+      for (let n = 0; n < g.length; n += 2) x.fillRect(X + g[n], Y + g[n + 1], 0.5, 0.5);
+    }
+    x.globalAlpha = 1;
+    x.globalCompositeOperation = 'source-over';
+    for (let j = 0; j < 5; j++)
+      for (let i = 0; i < 14; i++) {
+        const c = HALOC[HALO[j][i]];
+        if (c) rect(X + i / 2, Y + j / 2, 0.5, 0.5, c);
+      }
+    const k = (t % 1.9) / 0.24;
+    if (k < 1) star(X + 6.5, Y + 0.5, k < 0.5 ? 0 : 1);
+  },
+};
 let thought = null,
   thinkT = 8;
 // o: changes to the sitting pose (tongue, ears …), for the overlay's moods
@@ -667,23 +1130,20 @@ function rudi(px, g0, st, o) {
       beard: Math.sin(t * 2.4) * 0.2,
     };
     if (o) Object.assign(P, o);
-    pixLive(RB, (g) => rudiSitVec(g, P), RPAL, {});
+    const b = P.br * 0.35;
+    for (let i = 0; i < 6; i++) OF.k[i] = K_SIT[i] - (i % 2 ? P.hy - b : P.hx + 0.2);
+    const op = fitOn(P.hx + 0.2, P.hy, P.ha, 0);
+    pixLive(RB, (g) => rudiSitVec(g, P), RPAL, op);
     drawHD(RB, px, g0);
-    if (fit !== 'none') {
-      const b = P.br * 0.35,
-        o = (i) => K_SIT[i] - (i % 2 ? P.hy - b : P.hx + 0.2);
-      outfit(px + P.hx + 0.2, g0 + P.hy, P.ha, [0, 1, 2, 3, 4, 5].map(o));
-    }
+    fitFx(px, g0);
     return;
   }
   RA.coat = P_.shield ? 1 : 0;
-  pixLive(RB, (g) => rudiVec(g, RA), RPAL, {});
+  fitK(RA.ha);
+  const op = fitOn(RA.hx + 0.2, RA.hy, RA.ha, 1);
+  pixLive(RB, (g) => rudiVec(g, RA), RPAL, op);
   litDraw(RB, px, g0);
-  if (fit !== 'none') {
-    const k = [];
-    for (let i = 0; i < 6; i += 2) k.push(...rot(-0.2, 0, RA.ha, K_RUN[i], K_RUN[i + 1]));
-    outfit(px + RA.hx + 0.2, g0 + RA.hy, RA.ha, k, 1);
-  }
+  fitFx(px, g0);
   if (thought && x === main) drawThought(px + RA.hx, g0 + RA.hy);
 }
 // thought cloud: two puffs rise from the head, then the cloud pops up with the wish inside.
@@ -766,13 +1226,11 @@ function rudiLie(px, g0, k) {
         [1.3, 2.8],
       ],
     };
-  pixLive(RB, (g) => rudiVec(g, P), RPAL, {});
+  fitK(P.ha);
+  const op = fitOn(P.hx + 0.2, P.hy, P.ha, 2);
+  pixLive(RB, (g) => rudiVec(g, P), RPAL, op);
   drawHD(RB, px, g0);
-  if (fit !== 'none') {
-    const k = [];
-    for (let i = 0; i < 6; i += 2) k.push(...rot(-0.2, 0, P.ha, K_RUN[i], K_RUN[i + 1]));
-    outfit(px + P.hx + 0.2, g0 + P.hy, P.ha, k, 1);
-  }
+  fitFx(px, g0);
 }
 const sb = document.createElement('canvas');
 sb.width = 88;
