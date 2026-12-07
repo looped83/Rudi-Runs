@@ -611,6 +611,16 @@ function outfitPix(od, W2, H2) {
 function fxH(dx, dy, w, h, c) {
   rect(hp(OF.cx + dx * OF.cs - dy * OF.sn), hp(OF.cy + dx * OF.sn + dy * OF.cs), w, h, c);
 }
+// a twinkle at a spot in head space: a white dot, with arms (big) a cross around it
+function fxStar(dx, dy, big) {
+  const X = hp(OF.cx + dx * OF.cs - dy * OF.sn),
+    Y = hp(OF.cy + dx * OF.sn + dy * OF.cs);
+  if (big) {
+    rect(X - 0.5, Y, 1.5, 0.5, '#fff6c4');
+    rect(X, Y - 0.5, 0.5, 1.5, '#fff6c4');
+  }
+  rect(X, Y, 0.5, 0.5, '#fff');
+}
 function fxN(dx, dy, w, h, c) {
   rect(hp(OF.cx + dx), hp(OF.cy + dy), w, h, c);
 }
@@ -670,6 +680,16 @@ const BRILLE = {
   b: '#1a2236',
   W: '#eaf8ff',
   C: '#5fd3ff',
+};
+const KRONE = {
+  Y: '#ffd27a',
+  y: '#fff0b0',
+  O: '#d9a640',
+  o: '#a8782a',
+  v: '#9a1f3a',
+  P: '#fff8e8',
+  R: '#e0303c',
+  B: '#3a8ad8',
 };
 const FITP = {
   muetze(o) {
@@ -796,22 +816,22 @@ const FITP = {
     else ofArt(['W.', '.C'], 2, -4, BRILLE);
   },
   krone() {
-    // crown resting on the head: band with gems, three points topped with pearls
-    ofH(-2.5, -4.5, 5, 1.5, '#ffd27a');
-    ofH(-2.5, -3.5, 5, 0.5, '#d9a640');
-    ofH(-2.5, -4.5, 5, 0.5, '#fff0b0');
-    for (const [kx, ky] of [
-      [-2.5, -5.5],
-      [-0.5, -6.5],
-      [1.5, -5.5],
-    ]) {
-      ofH(kx, ky, 1, -4.5 - ky, '#ffd27a');
-      ofH(kx + 0.25, ky - 0.5, 0.5, 0.5, '#fff0b0');
-    }
-    ofH(-1.5, -5, 3, 0.5, '#ffd27a');
-    ofH(-1.5, -4, 0.5, 0.5, '#5fd3ff');
-    ofH(0, -4, 0.5, 0.5, '#d8343a');
-    ofH(1.5, -4, 0.5, 0.5, '#5fd3ff');
+    // crown: three points with pearls, red velvet between them, a gold band with a light top
+    // and a dark foot, a ruby between two sapphires
+    ofArt(
+      [
+        '.....P.....',
+        '.P...Y...P.',
+        '.Y..yYO..Y.',
+        'yYOvyYOvyYO',
+        'yyyyyyyyyyO',
+        'YBYYYRYYYBO',
+        'OOOOOOOOOOo',
+      ],
+      -5,
+      -13,
+      KRONE,
+    );
   },
   fliege(o) {
     // bow tie on the collar: wings taper to a knot
@@ -929,7 +949,9 @@ const FITU = {
 // after the sprite: sparkles and the note of the headphones
 const FITX = {
   krone() {
-    if (((t * 3) | 0) % 4 === 0) fxH(3, -7, 0.5, 0.5, '#fff');
+    // a small star twinkles by the right point now and then: a dot, then a cross
+    const k = (t % 1.6) / 0.24;
+    if (k < 1) fxStar(3.5, -7.5, k < 0.5 ? 0 : 1);
   },
   kopfhoerer() {
     // a small note drifts up now and then
