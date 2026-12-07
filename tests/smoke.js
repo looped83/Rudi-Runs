@@ -347,6 +347,22 @@ async function run(label, options) {
   );
   check(
     await page.evaluate(() => {
+      const lv = MK.filter((k) => MS[k][1] === 'zone');
+      return (
+        MK.every((k) => ICO[k] || ICO[MS[k][1]]) &&
+        new Set(lv.map(icon)).size === lv.length &&
+        [...document.querySelectorAll('#msL canvas, #ovM canvas')].every((c) =>
+          c
+            .getContext('2d')
+            .getImageData(0, 0, 22, 22)
+            .data.some((v, i) => i % 4 === 3 && v),
+        )
+      );
+    }),
+    'every mission has a picture on its badge and card, each level goal its own place',
+  );
+  check(
+    await page.evaluate(() => {
       const g = mGot,
         d = bestD;
       // the lap (z10) from the ten-level days covers no level beyond the farthest run
@@ -365,6 +381,27 @@ async function run(label, options) {
       return ok;
     }),
     'a level or goal reached marks the missions below it as done, rewarded once',
+  );
+  check(
+    await page.evaluate(() => {
+      const g = mGot,
+        b = best,
+        pts = ['s1500', 's5000', 's10000', 's15000', 's20000'];
+      // a record from before the points missions to 30.000 pays the ones it beats on the next start
+      mGot = ['s1500', 's5000'];
+      best = 21000;
+      const rw = misImply(),
+        ok =
+          pts.every((k) => mGot.includes(k)) &&
+          !mGot.includes('s25000') &&
+          rw === mGot.slice(2).reduce((a, k) => a + misRw(k), 0) &&
+          misImply() === 0;
+      mGot = g;
+      best = b;
+      store.set('rudiMisG', g);
+      return ok;
+    }),
+    'a record marks every points mission up to it as done, rewarded once',
   );
   check(
     await page.evaluate(() => {

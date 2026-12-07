@@ -16,7 +16,7 @@ const MS = {
   p2: ['Sammle 2 Power-ups in einer Runde', 'power', 2],
   c5: ['Erreiche Combo ×5', 'combo', 5],
   r4: ['Spring über 4 Radfahrer oder Skater', 'rider', 4],
-  s1500: ['Mach 1500 Punkte', 'score', 1500],
+  s1500: ['Mach 1.500 Punkte', 'score', 1500],
   // [text, counter in R, target, reward in treats (default 50)]
   t50: ['Sammle 50 Leckerlis in einer Runde', 'treats', 50, 100],
   b5: ['Fang 5 Bälle in einer Runde', 'ball', 5],
@@ -37,7 +37,26 @@ const MS = {
   dj5: ['Mach 5 Doppelsprünge mit der Quietsche-Ente', 'dj', 5, 75],
   cl2: ['Lauf ohne Treffer bis zum Tempelhofer Feld', 'clean', 2, 75],
   cl4: ['Lauf ohne Treffer bis zum Brandenburger Tor', 'clean', 4, 150],
-  s5000: ['Mach 5000 Punkte', 'score', 5000, 150],
+  s5000: ['Mach 5.000 Punkte', 'score', 5000, 150],
+  // more steps (1.23.0): points to 30.000, combo to ×10 and one or two more of every other kind
+  s10000: ['Mach 10.000 Punkte', 'score', 10000, 200],
+  s15000: ['Mach 15.000 Punkte', 'score', 15000, 250],
+  s20000: ['Mach 20.000 Punkte', 'score', 20000, 300],
+  s25000: ['Mach 25.000 Punkte', 'score', 25000, 400],
+  s30000: ['Mach 30.000 Punkte', 'score', 30000, 500],
+  c8: ['Erreiche Combo ×8', 'combo', 8, 75],
+  c10: ['Erreiche Combo ×10', 'combo', 10, 125],
+  t75: ['Sammle 75 Leckerlis in einer Runde', 'treats', 75, 150],
+  t100: ['Sammle 100 Leckerlis in einer Runde', 'treats', 100, 200],
+  b10: ['Fang 10 Bälle in einer Runde', 'ball', 10, 100],
+  so4: ['Klau 4 Socken in einer Runde', 'sock', 4, 200],
+  p4: ['Sammle 4 Power-ups in einer Runde', 'power', 4, 100],
+  sc10: ['Spring über 10 E-Scooter', 'scooter', 10, 100],
+  r8: ['Spring über 8 Radfahrer oder Skater', 'rider', 8, 100],
+  nm15: ['Schaff 15 knappe Sprünge', 'near', 15, 125],
+  pr6: ['Spring über 6 Doppel-Hindernisse', 'pair', 6, 150],
+  dj10: ['Mach 10 Doppelsprünge mit der Quietsche-Ente', 'dj', 10, 125],
+  sm6: ['Räum 6 Hindernisse mit Turbo oder Mantel ab', 'smash', 6, 125],
 };
 // the same missions in short for their cards: [goal in big type, label]. Level goals (z1–z9,
 // lv11–lv14) need none: misShort shows them as LEVEL n with the place below
@@ -61,6 +80,24 @@ const MSH = {
   dj5: ['5×', 'Doppelsprung mit der Ente'],
   cl2: ['Sauber', 'ohne Treffer bis Tempelhof'],
   cl4: ['Sauber', 'ohne Treffer bis Brandenburger Tor'],
+  s10000: ['10.000', 'Punkte in einer Runde'],
+  s15000: ['15.000', 'Punkte in einer Runde'],
+  s20000: ['20.000', 'Punkte in einer Runde'],
+  s25000: ['25.000', 'Punkte in einer Runde'],
+  s30000: ['30.000', 'Punkte in einer Runde'],
+  c8: ['×8', 'Combo erreichen'],
+  c10: ['×10', 'Combo erreichen'],
+  t75: ['75', 'Leckerlis in einer Runde'],
+  t100: ['100', 'Leckerlis in einer Runde'],
+  b10: ['10', 'Bälle fangen'],
+  so4: ['4', 'Socken klauen'],
+  p4: ['4', 'Power-ups in einer Runde'],
+  sc10: ['10×', 'über E-Scooter springen'],
+  r8: ['8×', 'über Rad oder Skater springen'],
+  nm15: ['15×', 'knapp drüber springen'],
+  pr6: ['6×', 'über Doppel-Hindernisse'],
+  dj10: ['10×', 'Doppelsprung mit der Ente'],
+  sm6: ['6×', 'Hindernisse abräumen'],
 };
 const MK = Object.keys(MS);
 // the missions in four areas, each from easy to hard: its kinds in this order, then by goal. The
@@ -93,8 +130,9 @@ const misGot = (a) => [...new Set(Array.isArray(a) ? a : [])].filter((k) => MS[k
 let mGot = misGot(store.get('rudiMisG', []));
 // the medal: every mission done. Once earned it stays, also when missions are added later
 // (rudiMed, md in the save). Progress from before that flag earned it with every mission there
-// was then, all but these four (old)
-const MED0 = ['lv11', 'lv12', 'lv13', 'lv14'];
+// was then: all but these, added since (old): the four levels of the west and every mission
+// from 1.23.0 on, which MS lists last
+const MED0 = ['lv11', 'lv12', 'lv13', 'lv14', ...MK.slice(MK.indexOf('s10000'))];
 const medFrom = (g, old) => MK.every((k) => g.includes(k) || (old && MED0.includes(k)));
 let medal = store.get('rudiMed', null);
 if (typeof medal !== 'boolean') store.set('rudiMed', (medal = medFrom(mGot, medal === null)));
@@ -173,7 +211,7 @@ function treatIcon(c) {
   const g = c.getContext('2d');
   g.imageSmoothingEnabled = false;
   g.setTransform(4, 0, 0, 4, 0, 12);
-  onCanvas(g, 0, () => misItem('treat'));
+  onCanvas(g, 0, () => drawItem({ x: 2, y: -G, k: 'treat', bare: 1 }));
 }
 const FLOCK =
   '<svg viewBox="0 0 7 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h3v1h1v2H5V1H2v2H1V1h1zM0 3h7v5H0z"/><path fill="#23265c" d="M3 5h1v2H3z"/></svg>';
@@ -403,116 +441,11 @@ function hurt(o) {
   return false;
 }
 /* ---------- mission cards (start, pause, game over) ---------- */
-// tiny pixel pictures for missions without a game sprite: rows of palette letters, '.' is clear
-const MPC = {
-  o: '#2a0c10',
-  r: '#ff5a4a',
-  h: '#ffb0a0',
-  w: '#fff3e0',
-  y: '#ffd25f',
-  d: '#7a3a10',
-  f: '#ff7a2e',
-  b: '#3f7fd0',
-  l: '#8ec2ff',
-};
-const MPX = {
-  // a clean run: a shield with a tick, no hit taken
-  shield: [
-    'ooooooooo',
-    'olllbbbbo',
-    'olbbbbwbo',
-    'olbbbwwbo',
-    'olwbwwbbo',
-    'obwwwbbbo',
-    '.obwbbbo.',
-    '..obbbo..',
-    '...obo...',
-    '....o....',
-  ],
-  pin: [
-    '..ooooo..',
-    '.orrrrro.',
-    'orhhrrrro',
-    'orhwwwrro',
-    'orrwwwrro',
-    'orrwwwrro',
-    '.orrrrro.',
-    '..orrro..',
-    '...oro...',
-    '....o....',
-  ],
-  star: [
-    '....d....',
-    '...dyd...',
-    'ddddyyddd',
-    'dyyyyyyyd',
-    '.dyyyyyd.',
-    '..dyyyd..',
-    '.dyydyyd.',
-    '.dyd.dyd.',
-    '.dd...dd.',
-  ],
-  fire: [
-    '...o...',
-    '..oyo..',
-    '.oyyo..',
-    '.oyyyo.',
-    'oyyfyyo',
-    'oyfffyo',
-    'oyfffyo',
-    '.oyffo.',
-    '..ooo..',
-  ],
-};
-function pxArt(k, X, Y) {
-  MPX[k].forEach((r, j) => {
-    for (let i = 0; i < r.length; i++) if (r[i] !== '.') rect(X + i, Y + j, 1, 1, MPC[r[i]]);
-  });
-}
-// the card's picture on an 88 × 88 canvas, per kind: [scale, x offset, y offset, draw]. Items at
-// 8×, obstacles at 3–5× and flat (no lighting); t50 has the golden treat
-const misItem = (k, gold, bare = 1) => drawItem({ x: 2, y: -G, k, bare, gold });
-const MART = {
-  treats: [8, -8, 16, (id) => misItem('treat', id === 't50')],
-  ball: [8, 0, 20, () => misItem('ball')],
-  sock: [8, 4, 8, () => misItem('socke')],
-  smash: [8, 4, 8, () => misItem('zoom')],
-  dj: [8, 0, 8, () => misItem('dbl')],
-  clean: [8, 8, 4, () => pxArt('shield', 0, 0)],
-  power: [5, 16, 22, () => misItem('mag', 0, 0)],
-  zone: [8, 8, 4, () => pxArt('pin', 0, 0)],
-  score: [8, 8, 8, () => pxArt('star', 0, 0)],
-  combo: [8, 16, 8, () => pxArt('fire', 0, 0)],
-  scooter: [4, 10, 0, () => drawHD(SPR.scooter(), 2, 21)],
-  rider: [3, 4, -2, () => drawHD(SPR.rad(2, '#d8343a'), 4, 29)],
-  pair: [4, 4, 0, () => (drawHD(SPR.poller(), 2, 21), drawHD(SPR.tonne(), 9, 21))],
-  // a bollard and Rudi's jump just clear of its top
-  near: [
-    5,
-    12,
-    2,
-    () => {
-      drawHD(SPR.poller(), 4, 17);
-      for (const [a, b] of [
-        [0, 7],
-        [1, 4],
-        [3, 2],
-        [6, 1],
-        [9, 2],
-        [11, 4],
-        [12, 7],
-      ])
-        rect(a, b, 1, 1, '#b6ff5f');
-    },
-  ],
-};
+// the card's picture (js/game/icons.js) on its 22 × 22 canvas; CSS scales it up in pixels
 function misArt(c, id) {
-  const g = c.getContext('2d'),
-    [n, ox, oy, fn] = MART[MS[id][1]];
-  g.clearRect(0, 0, 88, 88);
-  g.imageSmoothingEnabled = false;
-  g.setTransform(n, 0, 0, n, ox, oy);
-  onCanvas(g, 0, () => fn(id));
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, 22, 22);
+  g.drawImage(icon(id), 0, 0);
 }
 // short form for a card: [kicker, goal in big type, label]; a zone goal is LEVEL n as the zone
 // banner counts it (zone index + 1), with the place's name below
@@ -559,7 +492,7 @@ function misCard(id, i, live, cls, s = i) {
     pv +
     ', +' +
     rw +
-    ' Leckerlis</span><canvas width="88" height="88" aria-hidden="true"></canvas><b aria-hidden="true" class="' +
+    ' Leckerlis</span><canvas width="22" height="22" aria-hidden="true"></canvas><b aria-hidden="true" class="' +
     (w.length > 6 ? 'l' : w.length > 4 ? 'm' : '') +
     '">' +
     (kick ? '<span class="k">' + kick + '</span>' : '') +
@@ -662,7 +595,7 @@ function bdgItem(id) {
   return (
     '<li><button type="button" data-m="' +
     id +
-    '"><canvas width="88" height="88" aria-hidden="true"></canvas><b aria-hidden="true">' +
+    '"><canvas width="22" height="22" aria-hidden="true"></canvas><b aria-hidden="true">' +
     (kick ? 'LV ' + (MS[id][2] + 1) : w) +
     '</b><span class="sr"></span></button></li>'
   );

@@ -139,8 +139,10 @@ const SFX = {
   land() {
     noise(0.05, 0.06, 900, null, null, 'lowpass');
   },
+  // each step of the combo a whole tone up, beyond ×5 a semitone, so ×10 stays bearable
   treat(c) {
-    const f = 660 * Math.pow(1.1225, (c || 1) - 1);
+    c = c || 1;
+    const f = 660 * Math.pow(1.1225, Math.min(c, 5) - 1) * Math.pow(1.0595, Math.max(c - 5, 0));
     tone(f, 0.07, 'square', 0.12);
     tone(f * 1.5, 0.11, 'square', 0.1, null, AC.currentTime + 0.06);
   },
