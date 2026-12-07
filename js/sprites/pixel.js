@@ -200,6 +200,7 @@ function pixelize(w, h, ax, ay, pal, fn, opt) {
 }
 // a sprite drawn anew every frame into its canvas c (size and anchor in c.lw, c.lh, c.ax, c.ay),
 // scratch buffers shared per size; opt as pixCore, plus halo = a light rim around the outline
+// and post(pixels, w, h) = a last step on the finished pixels (Rudi's outfit)
 const PXB = {};
 function pixLive(c, fn, pal, opt) {
   c._v = (c._v || 0) + 1;
@@ -240,6 +241,7 @@ function pixLive(c, fn, pal, opt) {
         }
       }
   }
+  if (opt.post) opt.post(od, W2, H2);
   g.putImageData(B.out, 0, 0);
 }
 function hd(key, w, h, ax, ay, pal, fn, opt) {
