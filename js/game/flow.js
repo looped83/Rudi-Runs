@@ -196,18 +196,20 @@ function misBeaten(id) {
   const [, k, n] = MS[id];
   return (k === 'zone' && Math.floor(bestD / ZLEN) >= n) || (k === 'score' && best >= n);
 }
-// missions done in the round give way to new ones. Missions never done come first, even a goal
-// a record already beat, so every badge stays within reach; once all are done, goals beaten
+// missions done in the round give way to new ones, as do missions done before (a better result
+// covered them, misImply) while missions never done are left. Once all are done, goals beaten
 // give way too and new ones are still to reach. Only if none is left does any mission come back
 function rollMissions() {
-  for (let i = 0; i < 3; i++)
-    if (mDone[act[i]] || (misBeaten(act[i]) && mGot.includes(act[i]))) {
-      const free = MK.filter((k) => !act.includes(k)),
-        fresh = free.filter((k) => !mGot.includes(k)),
-        open = free.filter((k) => !misBeaten(k)),
+  for (let i = 0; i < 3; i++) {
+    const id = act[i],
+      free = MK.filter((k) => !act.includes(k)),
+      fresh = free.filter((k) => !mGot.includes(k));
+    if (mDone[id] || (mGot.includes(id) && (fresh.length || misBeaten(id)))) {
+      const open = free.filter((k) => !misBeaten(k)),
         pool = fresh.length ? fresh : open.length ? open : free;
       act[i] = pool[(rnd() * pool.length) | 0];
     }
+  }
   store.set('rudiMis', act);
 }
 function start() {
@@ -271,9 +273,10 @@ function finish(quit) {
     bestD = dist | 0;
     store.set('rudiBestD', bestD);
   }
-  bank += R.treats + mReward;
-  store.set('rudiBank', bank);
+  // missions of the round, then the ones a better result covers (paid once, misImply)
   misBest();
+  bank += R.treats + mReward + misImply();
+  store.set('rudiBank', bank);
   cloudSave();
   renderFits();
   heroMood(rec ? 'joy' : quit ? 'sit' : 'daze');

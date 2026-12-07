@@ -372,8 +372,23 @@ const MPC = {
   y: '#ffd25f',
   d: '#7a3a10',
   f: '#ff7a2e',
+  b: '#3f7fd0',
+  l: '#8ec2ff',
 };
 const MPX = {
+  // a clean run: a shield with a tick, no hit taken
+  shield: [
+    'ooooooooo',
+    'olllbbbbo',
+    'olbbbbwbo',
+    'olbbbwwbo',
+    'olwbwwbbo',
+    'obwwwbbbo',
+    '.obwbbbo.',
+    '..obbbo..',
+    '...obo...',
+    '....o....',
+  ],
   pin: [
     '..ooooo..',
     '.orrrrro.',
@@ -423,7 +438,7 @@ const MART = {
   sock: [8, 4, 8, () => misItem('socke')],
   smash: [8, 4, 8, () => misItem('zoom')],
   dj: [8, 0, 8, () => misItem('dbl')],
-  clean: [8, 4, 12, () => misItem('herz')],
+  clean: [8, 8, 4, () => pxArt('shield', 0, 0)],
   power: [5, 16, 22, () => misItem('mag', 0, 0)],
   zone: [8, 8, 4, () => pxArt('pin', 0, 0)],
   score: [8, 8, 8, () => pxArt('star', 0, 0)],
@@ -564,6 +579,23 @@ function misFlip() {
 }
 const MSTAMP =
   '<svg class="stamp" viewBox="-1 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" width="9" height="9" rx="2" fill="#ffd27a"/><path fill="#2a1606" d="M6 2h1v1H6zM5 3h2v1H5zM0 4h1v1H0zM4 4h2v1H4zM0 5h2v1H0zM3 5h2v1H3zM1 6h3v1H1zM2 7h1v1H2z"/></svg>';
+// missions a better result already covers count as done, active or not, and pay their reward once:
+// a level reached on the farthest run (bestD) or a record (best) beyond the goal, and every
+// mission of the same kind with a lower goal than one done (Level 8 covers Level 2–7, 50 treats
+// cover 30 and 15, clean to Level 5 covers clean to Level 3). Returns the treats to pay
+function misImply() {
+  let rw = 0;
+  for (const id of MK) {
+    const [, k, n] = MS[id];
+    if (mGot.includes(id)) continue;
+    if (misBeaten(id) || mGot.some((g) => MS[g][1] === k && MS[g][2] >= n)) {
+      mGot.push(id);
+      rw += misRw(id);
+    }
+  }
+  if (rw) store.set('rudiMisG', mGot);
+  return rw;
+}
 // after a round: the best value of each mission still open; done ones leave the list
 function misBest() {
   for (const id of act) {
@@ -592,10 +624,10 @@ function renderBadges() {
     const ids = MK.slice().sort(misRank);
     bdg.innerHTML = ids
       .map((id) => {
-        // short enough for a small badge: zone goals and clean runs as LV n
-        const [, k, n] = MS[id],
-          [kick, w] = misShort(id),
-          lb = kick || (k === 'clean' && n < NZ) ? 'LV ' + (n + 1) : w;
+        // short enough for a small badge: zone goals as LV n, clean runs as "Sauber" (the level
+        // is in the details), so they never look like a second level goal
+        const [kick, w] = misShort(id),
+          lb = kick ? 'LV ' + (MS[id][2] + 1) : w;
         return (
           '<li><button type="button" data-m="' +
           id +

@@ -28,6 +28,8 @@ const SAVE = {
   best: 5000,
   bestD: 9000,
   fit: 'muetze',
+  // the missions its record and farthest run cover (misImply), so a restore pays nothing extra
+  mg: ['s1500', 's5000', 'z1', 'z2'],
   nick: 'Rudi',
   pid: '11111111-2222-4333-8444-555555555555',
 };
@@ -334,6 +336,26 @@ async function run(label, options) {
       (await page.locator('#msL button.on').count()) ===
         (await page.evaluate(() => act.filter((k) => !mGot.includes(k)).length)),
     'every mission as a badge in the menu, done ones marked, active ones framed',
+  );
+  check(
+    await page.evaluate(() => {
+      const g = mGot,
+        d = bestD;
+      mGot = ['z7', 't50'];
+      bestD = 2.5 * ZLEN;
+      const rw = misImply(),
+        add = mGot.slice(2),
+        ok =
+          ['z1', 'z2', 'z3', 'z4', 'z5', 'z6', 't15', 't30'].every((k) => mGot.includes(k)) &&
+          !mGot.includes('z8') &&
+          rw === add.reduce((a, k) => a + misRw(k), 0) &&
+          misImply() === 0;
+      mGot = g;
+      bestD = d;
+      store.set('rudiMisG', g);
+      return ok;
+    }),
+    'a level or goal reached marks the missions below it as done, rewarded once',
   );
   check(
     await page.evaluate(() => {

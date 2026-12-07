@@ -7,6 +7,8 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 
 ### Changed
 
+- Missions count what a better result already covers, active or not: the farthest level ever reached marks every level mission up to it as done (Level 8 covers Level 2–7), the record covers the points missions below it, and a harder mission of the same kind covers the easier ones (50 treats cover 30 and 15, 8 near misses cover 3, a clean run to the Brandenburger Tor covers the one to Tempelhof). Each such mission pays its treats once; saves from before get theirs on the next start. Missions done this way leave the three active cards for new ones
+- The two missions "Lauf ohne Treffer bis …" (run without a hit to …) show a blue shield with a tick and the label "Sauber" (clean) instead of a heart with "LV 3" / "LV 5", so they no longer look like a second set of level missions; the level is in the details
 - The line of text over the game in pixel letters like the rest of the game: the hint on the start screen ("Leertaste zum Springen, halten springt höher." / "Tippen zum Springen …", how to jump) and the line in the pause. The second line of the banners during a run (level subtitle, zone effect, missions) is in pixel letters too
 
 ## [1.19.0] – 2026-12-07
