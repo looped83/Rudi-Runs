@@ -1606,6 +1606,28 @@ button.fc:disabled {
     width: 32px;
     height: 32px;
   }
+  /* start, pause and game over have the window's whole height: more air between logo, title,
+     missions and buttons, growing with the height (.screen twice: beats the game-over rules) */
+  .ov,
+  .screen.screen[data-st='over'] .ov {
+    gap: clamp(16px, 3vh, 36px);
+  }
+  .ov .mh {
+    margin-top: clamp(8px, 2vh, 24px);
+  }
+  .ov ul {
+    max-width: 46ch;
+    gap: 12px;
+  }
+  .ov .acts {
+    gap: clamp(14px, 2.4vh, 28px);
+  }
+  .ov .cta {
+    margin-top: clamp(4px, 1.6vh, 20px);
+  }
+  .screen.screen[data-st='over'] #hero {
+    width: clamp(88px, 11vh, 120px);
+  }
   /* three tiles a row: longer names wrap instead of being cut */
   .below .tile b,
   .below .tile > div > span {
