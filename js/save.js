@@ -138,6 +138,9 @@ $('svF').addEventListener('submit', async (e) => {
   store.set('rudiPid', d.pid);
   store.set('rudiCode', c);
   store.set('rudiSaved', null);
+  // runs still waiting were started under this device's old player id: the database would refuse
+  // them under the restored one
+  store.set('rudiLbPend', null);
   location.reload();
 });
 // privacy: deletes everything stored for this player, in the database and on this device (records,
