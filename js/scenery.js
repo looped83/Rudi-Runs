@@ -713,12 +713,20 @@ function drawLife(Z, off) {
         if (!w[2]) continue;
         const sx = c + w[0];
         if (sx < -6 || sx > W) continue;
-        const ph = (t * 0.12 + k * 0.37) % 1,
-          px_ = sx - 1.5 + ph * 7;
-        if (px_ > sx - 1.2 && px_ < sx + 3.7) {
+        // window size: 4×7 unless the zone gives one (w[3], w[4])
+        const ww = w[3] || 4,
+          wh = w[4] || 7,
+          ph = (t * 0.12 + k * 0.37) % 1,
+          px_ = sx - 1.5 + ph * (ww + 3);
+        if (px_ > sx - 1.2 && px_ < sx + ww - 0.3) {
           x.fillStyle = '#7a4a2a';
-          x.fillRect(Math.max(sx, px_), w[1] + 2.5, Math.min(1.5, sx + 4 - px_), 4.5);
-          x.fillRect(Math.max(sx, px_ + 0.25), w[1] + 1.5, Math.min(1, sx + 4 - px_ - 0.25), 1);
+          x.fillRect(Math.max(sx, px_), w[1] + wh - 4.5, Math.min(1.5, sx + ww - px_), 4.5);
+          x.fillRect(
+            Math.max(sx, px_ + 0.25),
+            Math.max(w[1], w[1] + wh - 5.5),
+            Math.min(1, sx + ww - px_ - 0.25),
+            1,
+          );
         }
       }
   if (Z.wins && Z.wins.length)
@@ -727,7 +735,7 @@ function drawLife(Z, off) {
         const w = Z.wins[hsh(900 + k * 5) % Z.wins.length],
           sx = c + w[0];
         if (sx < -6 || sx > W) continue;
-        const sy = w[1] + 7,
+        const sy = w[1] + (w[4] || 7),
           tl = Math.sin(t * 2.2 + k) * 1;
         rect(sx + 0.5, sy - 2.5, 2, 2.5, '#111118');
         rect(sx, sy - 3.5, 1.5, 1.5, '#111118');
@@ -777,8 +785,8 @@ function drawLife(Z, off) {
         const w = Z.wins[hsh(ep * 7 + k) % n],
           sx = c + w[0];
         if (sx < -6 || sx > W) continue;
-        rect(sx, w[1], 4, 7, w[2] ? '#3b3b78' : '#ffd27a');
-        if (!w[2]) rect(sx, w[1], 4, 1, '#f0a84a');
+        rect(sx, w[1], w[3] || 4, w[4] || 7, w[2] ? '#3b3b78' : '#ffd27a');
+        if (!w[2]) rect(sx, w[1], w[3] || 4, 1, '#f0a84a');
       }
       for (let k = 0; k < 3; k++) {
         const w = Z.wins[hsh(1000 + k) % n],
@@ -788,8 +796,8 @@ function drawLife(Z, off) {
         rect(
           sx,
           w[1],
-          4,
-          7,
+          w[3] || 4,
+          w[4] || 7,
           ['#7a9aff', '#5a7adf', '#9ab8ff', '#4a6acf'][hsh(((t * 7) | 0) + k * 13) % 4],
         );
         x.globalAlpha = 1;

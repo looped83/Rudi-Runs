@@ -14,159 +14,487 @@ function zKreuz(port) {
     minH = maxH * 0.55,
     wins = [],
     neon = [],
-    blds = [],
     dyn = [],
     chim = [];
+  // the street front: Gründerzeit houses (some with a bay window or a corner tower), 60s blocks
+  // and bare fire walls, a shop below each house. Drawn once: the details cost nothing per frame
   const mid = layer(480, H, (g) => {
-    const pal = ['#2c2a5e', '#33305f', '#2a3160', '#3a2f5c'];
-    let px = 0;
-    while (px < 480) {
-      let bw = (36 + rnd() * 28) | 0;
-      if (px + bw > 456) bw = 480 - px;
-      const bh = (minH + rnd() * (maxH - minH)) | 0,
-        top = G - bh;
-      g.fillStyle = pal[(rnd() * 4) | 0];
-      g.fillRect(px, top, bw, bh);
-      blds.push([px, top, bw, bh]);
-      if (bw < 24) {
-        px += bw + 1;
-        continue;
-      }
-      if (rnd() < 0.14) {
-        g.fillStyle = '#4e3248';
-        g.fillRect(px, top, bw, bh);
-        g.fillStyle = '#43293e';
-        for (let y = top + 1; y < G; y += 3) {
-          g.fillRect(px, y, bw, 1);
-          for (let xx = px + (((y / 3) | 0) % 2 ? 2 : 0); xx < px + bw; xx += 5)
-            g.fillRect(xx, y - 2, 1, 2);
+    const R = (a, b, w, h, c) => {
+        g.fillStyle = c;
+        g.fillRect(a, b, w, h);
+      },
+      pick = (a) => a[(rnd() * a.length) | 0],
+      // plaster at night: blue-violet, violet, ochre, old rose, sage, grey; the 60s in concrete
+      ALT = ['#2c2a5e', '#3a2f5c', '#463d60', '#483a64', '#3b4064', '#3e3c68'],
+      NEU = ['#353a5e', '#383c62', '#30355a'],
+      LC = ['#ff5f5f', '#ffd25f', '#5fd3ff', '#b6ff5f'],
+      DK = '#1e1d48';
+    // a Herrnhut star on its cord, centred at cx in a window
+    function star(cx, wy, wh) {
+      const sx = hp(cx) - 0.25,
+        sy = wy + Math.min(3.5, wh - 1.75);
+      R(sx, wy, 0.5, sy - wy - 1.5, '#5a3a2a');
+      R(sx - 1.75, sy - 1.75, 4, 4, 'rgba(255,220,140,.3)');
+      R(sx, sy - 1.5, 0.5, 3.5, '#ffeeaa');
+      R(sx - 1.5, sy, 3.5, 0.5, '#ffeeaa');
+      R(sx - 0.5, sy - 0.5, 1.5, 1.5, '#ffeeaa');
+      R(sx, sy, 0.5, 0.5, '#fffbe0');
+      for (const [a, b] of [
+        [-1, -1],
+        [1, -1],
+        [-1, 1],
+        [1, 1],
+      ])
+        R(sx + a, sy + b, 0.5, 0.5, '#ffeeaa');
+    }
+    // a window: glass ww×wh at (wx, wy), its frame, glazing bars, snow on the sill and a glimpse
+    // of the room. Kept in wins as [x, y, lit, w, h]: the lights that go on and off, the TVs and
+    // the cats on the sills use it (drawLife in js/scenery.js)
+    function win(wx, wy, ww, wh, neu) {
+      const lit = rnd() < 0.34,
+        cx = wx + ww / 2,
+        by = wy + wh;
+      let warm = false,
+        st = false;
+      wins.push([wx, wy, lit, ww, wh]);
+      R(wx - 1, wy - 1, ww + 2, wh + 2, '#1a1a3d');
+      if (lit) {
+        const v = rnd();
+        if (v < 0.07) {
+          // TV light, the back of the sofa in front of it
+          R(wx, wy, ww, wh, '#8aa4f0');
+          R(wx, by - 2, ww, 2, '#5a70c0');
+          R(wx, by - 1.5, ww, 1.5, '#2a2450');
+        } else if (v < 0.13) {
+          // a candle arch in a dark room
+          R(wx, wy, ww, wh, '#3e2a4a');
+          R(wx, by - 3.5, ww, 2.5, 'rgba(255,190,110,.25)');
+          R(wx, by - 1, ww, 1, '#2a1a20');
+          [1, 1.5, 2, 1.5, 1].forEach((h, i) => {
+            const c = wx + hp(0.25 + (i * (ww - 1)) / 4);
+            R(c, by - 1 - h, 0.5, h, '#e8dcc0');
+            R(c, by - 1.5 - h, 0.5, 0.5, '#ffd25f');
+          });
+        } else {
+          // warm light, in the 60s blocks often a cold one
+          const cold = neu && v < 0.4,
+            r = rnd();
+          warm = !cold;
+          R(wx, wy, ww, wh, cold ? '#dfe8ff' : '#ffd27a');
+          R(wx, wy, ww, 1, cold ? '#b4c4f0' : '#f0a84a');
+          if (r < 0.24) {
+            R(wx, wy, 1, wh, cold ? '#9aaad8' : '#d9803a');
+            R(wx + ww - 1, wy, 1, wh, cold ? '#9aaad8' : '#d9803a');
+          } else if (r < 0.34) {
+            R(cx - 1, by - 5, 2, 2, '#7a4a2a');
+            R(cx - 2, by - 3, 4, 3, '#7a4a2a');
+          } else if (r < 0.4) {
+            R(wx, by - 2, 2, 2, '#7a4a2a');
+            R(wx, by - 3, 1, 1, '#7a4a2a');
+            R(wx + 2, by - 1, 2, 1, '#7a4a2a');
+          } else if (r < 0.48) {
+            R(cx - 1, wy + 2, 2, 3, '#fff3a0');
+            R(cx - 2, wy + 3, 4, 1, '#fff3a0');
+            R(cx - 1, wy + 1, 1, 1, '#fff3a0');
+          } else if (r < 0.58) {
+            // blinds half down
+            const bb = wy + ((wh / 2) | 0);
+            for (let y = wy + 1; y < bb; y++) R(wx, y, ww, 0.5, 'rgba(150,90,40,.5)');
+            R(wx, bb, ww, 0.5, '#8a5a2a');
+          } else if (r < 0.65) st = true;
+          else if (r < 0.76)
+            for (let i = 0; i < ww; i++)
+              R(
+                wx + i + 0.25,
+                hp(wy + 0.5 + Math.sin((Math.PI * (i + 0.5)) / ww)),
+                0.5,
+                0.5,
+                LC[i % 4],
+              );
         }
-        const mx = px + 4,
-          my = top + 8,
-          mw = bw - 8,
-          mh = Math.min(bh - 24, 48),
-          mc = ['#f07f1d', '#ffd27a', '#2f8f7a', '#d8343a', '#5fd3ff'];
-        for (let i = 0; i < mh; i++)
-          for (let j = 0; j < mw; j += 2) {
-            g.fillStyle = mc[(((i + j * 0.6) / 6) | 0) % 5];
-            g.globalAlpha = 0.55;
-            g.fillRect(mx + j, my + i, 2, 1);
-          }
-        g.globalAlpha = 0.6;
-        g.fillStyle = '#14163a';
-        g.beginPath();
-        g.arc(mx + mw / 2, my + mh * 0.55, Math.min(mw, mh) * 0.28, 0, 7);
-        g.fill();
-        g.fillStyle = '#ffd27a';
-        g.beginPath();
-        g.arc(mx + mw / 2, my + mh * 0.55, Math.min(mw, mh) * 0.12, 0, 7);
-        g.fill();
-        g.globalAlpha = 1;
-        g.fillStyle = '#e8ecff';
-        g.fillRect(px, top - 1, bw, 1);
-        px += bw + 1;
-        continue;
+      } else {
+        R(wx, wy, ww, wh, '#3b3b78');
+        R(wx, wy, 1, 1, '#4f4f94');
+        R(wx + 1, wy + 1, 1, 1, '#4f4f94');
+        R(wx + 0.5, wy + 0.5, 0.5, 0.5, '#6a6ab8');
+        R(wx + 2.5, wy + 3.5, 0.5, 0.5, '#6a6ab8');
+        R(wx + 3, wy + 4, 0.5, 0.5, '#6a6ab8');
+        // a star glowing in a dark room, or a plant on the sill
+        if (rnd() < 0.04) st = true;
+        else if (rnd() < 0.12) {
+          R(wx, by - 2, ww, 2, '#3f7a4a');
+          R(wx + 1, by - 3, 1, 1, '#5aa060');
+        }
       }
-      g.fillStyle = 'rgba(0,0,0,.2)';
-      g.fillRect(px + bw - 2, top, 2, bh);
-      g.fillStyle = '#1e1d48';
-      g.fillRect(px - 1, top - 2, bw + 2, 3);
-      let ch = -1;
-      if (rnd() < 0.6) {
-        ch = (px + 4 + rnd() * (bw - 12)) | 0;
-        g.fillRect(ch, top - 7, 5, 5);
-        chim.push([ch + 2.5, top - 7]);
+      // frame in shadow, glazing bars (a cross with a fanlight, the 60s windows split once),
+      // snow on the sill and its shadow
+      const bc = lit ? 'rgba(140,80,30,.55)' : '#24244e';
+      R(wx, wy, ww, 0.5, 'rgba(0,0,0,.5)');
+      R(wx, wy, 0.5, wh, 'rgba(0,0,0,.5)');
+      if (neu) R(wx + hp(ww * 0.62), wy, 0.5, wh, bc);
+      else {
+        R(wx + ww / 2 - 0.25, wy, 0.5, wh, bc);
+        R(wx, wy + hp(wh * 0.33), ww, 0.5, bc);
+        R(wx, wy, 0.5, 0.5, '#1a1a3d');
+        R(wx + ww - 0.5, wy, 0.5, 0.5, '#1a1a3d');
       }
-      g.fillStyle = 'rgba(255,255,255,.07)';
-      g.fillRect(px, top + 1, bw - 2, 2);
+      if (warm) {
+        R(wx + 0.5, wy + 3, 1, 0.5, 'rgba(255,240,200,.6)');
+        R(wx, by - 1.5, ww, 1.5, 'rgba(200,110,40,.35)');
+      }
+      if (st) star(cx, wy, wh);
+      R(wx - 1, by, ww + 2, 1, 'rgba(232,236,255,.55)');
+      R(wx - 1, by + 0.5, ww + 2, 1, 'rgba(0,0,0,.22)');
+      R(wx - 1, by, ww + 2, 0.5, 'rgba(232,236,255,.9)');
+    }
+    // the stucco over a window: 2 a gable, 1 an arch, 0 a lintel with keystone, -1 none
+    function ped(wx, wy, k, col) {
+      if (k < 0) return;
+      const hl = shade(col, 0.2),
+        sw = k === 2 ? 7 : 6;
+      if (k === 2) {
+        R(wx - 1.5, wy - 2, 7, 0.5, hl);
+        R(wx - 0.5, wy - 2.5, 5, 0.5, hl);
+        R(wx + 0.5, wy - 3, 3, 0.5, hl);
+        R(wx + 1.5, wy - 3.5, 1, 0.5, hl);
+      } else if (k === 1) {
+        R(wx - 1, wy - 2, 6, 0.5, hl);
+        R(wx, wy - 2.5, 4, 0.5, hl);
+      } else {
+        R(wx - 1, wy - 2.5, 6, 1, shade(col, 0.1));
+        R(wx + 1.5, wy - 3, 1, 1.5, hl);
+      }
+      R(wx - (sw - 4) / 2, wy - 1.5, sw, 0.5, 'rgba(0,0,0,.3)');
+    }
+    // a chimney on the roof at y, its smoke rises from the top
+    function chimney(cx, y, w, h) {
+      R(cx, y - h, w, h, DK);
+      R(cx - 0.5, y - h - 0.5, w + 1, 1, DK);
+      R(cx - 0.5, y - h - 1, w + 1, 0.5, SN);
+      chim.push([cx + w / 2, y - h - 1]);
+    }
+    // main cornice with dentils and a frieze, snow on top
+    function cornice(px, bw, top, col) {
+      R(px - 1.5, top - 2, bw + 3, 2, shade(col, -0.4));
+      R(px - 1.5, top - 0.5, bw + 3, 0.5, shade(col, -0.55));
+      for (let i = px + 0.5; i < px + bw; i += 2) R(i, top, 1, 1, 'rgba(0,0,0,.4)');
+      R(px, top + 1, bw, 0.5, 'rgba(0,0,0,.2)');
+      R(px, top + 2, bw, 2, shade(col, 0.05));
+      R(px, top + 2, bw, 0.5, 'rgba(255,255,255,.08)');
+      R(px - 1.5, top - 3, bw + 3, 1, SN);
+      for (let i = 0; i < bw / 3; i++) R((px + rnd() * bw) | 0, top - 2, 1, 1, SN);
+    }
+    // mansard roof: steep slates, a flat top with snow, a dormer over every other window
+    function mansard(px, bw, top, x0, n) {
+      const rf = '#24234a';
+      for (let k = 0; k < 9; k++) {
+        const i = k < 7 ? 1 + k * 0.5 : 4 + (k - 6) * 3;
+        R(px + i, top - 3 - k, bw - 2 * i, 1, rf);
+      }
+      for (let k = 1; k < 7; k += 2)
+        R(px + 1.5 + k * 0.5, top - 2.5 - k, bw - 3 - k, 0.5, 'rgba(255,255,255,.05)');
+      R(px + 4.5, top - 10, 2.5, 0.5, SN);
+      R(px + bw - 7, top - 10, 2.5, 0.5, SN);
+      R(px + 10, top - 12, bw - 20, 1, SN);
+      if (rnd() < 0.7) chimney((px + 9 + rnd() * (bw - 22)) | 0, top - 11, 4, 5);
+      for (let c = 0; c < n; c += n > 4 ? 2 : 1) {
+        const dx = x0 + c * 9 - 0.5;
+        R(dx, top - 9, 5, 6, '#1c1b42');
+        R(dx + 1, top - 7.5, 3, 3, rnd() < 0.4 ? '#ffd27a' : '#3b3b78');
+        R(dx + 2.25, top - 7.5, 0.5, 3, '#1c1b42');
+        R(dx - 0.5, top - 10, 6, 1, '#1a1940');
+        R(dx, top - 10.5, 5, 0.5, SN);
+        R(dx, top - 3.5, 5, 0.5, 'rgba(232,236,255,.6)');
+      }
+    }
+    // flat roof: chimney, aerial, a skylight or a terrace with fairy lights and a little fir
+    function flatRoof(px, bw, top) {
+      if (rnd() < 0.6) chimney((px + 4 + rnd() * (bw - 12)) | 0, top - 3, 5, 5);
       if (rnd() < 0.5) {
         const ax = px + bw - 10;
-        g.fillStyle = '#1e1d48';
-        g.fillRect(ax, top - 12, 1, 10);
-        g.fillRect(ax - 3, top - 10, 7, 1);
-        g.fillRect(ax - 2, top - 7, 5, 1);
+        R(ax, top - 13, 1, 10, DK);
+        R(ax - 3, top - 11, 7, 1, DK);
+        R(ax - 2, top - 8, 5, 1, DK);
       }
       if (rnd() < 0.35) {
+        const tx = (px + 3 + rnd() * (bw - 20)) | 0;
+        for (let r = tx; r <= tx + 14; r += 2) R(r, top - 6, 0.5, 3, '#17173a');
+        R(tx, top - 6, 14.5, 0.5, '#17173a');
+        R(tx, top - 6.5, 14.5, 0.5, SN);
+        for (let k = 0; k < 10; k++) R(tx + k * 1.5, top - 5 + (k % 2) * 0.5, 0.5, 0.5, LC[k % 4]);
+        R(tx + 11, top - 5, 2, 2, '#3a2a2a');
+        R(tx + 10.5, top - 7, 3, 2, '#2f6b55');
+        R(tx + 11, top - 9, 2, 2, '#2f6b55');
+        R(tx + 11.5, top - 10, 1, 1, '#2f6b55');
+        R(tx + 11, top - 9.5, 2, 0.5, SN);
+        R(tx + 10.5, top - 7.5, 1, 0.5, SN);
+      } else if (rnd() < 0.35) {
         const sx = px + 6;
-        g.fillStyle = '#8a8cab';
-        g.fillRect(sx, top - 5, 4, 3);
-        g.fillRect(sx + 1, top - 6, 2, 1);
-        g.fillStyle = '#1e1d48';
-        g.fillRect(sx + 2, top - 2, 1, 1);
+        R(sx, top - 6, 4, 3, '#8a8cab');
+        R(sx + 1, top - 7, 2, 1, '#8a8cab');
+        R(sx + 2, top - 3, 1, 1, DK);
       }
-      g.fillStyle = '#e8ecff';
-      g.fillRect(px - 1, top - 3, bw + 2, 1);
-      for (let i = 0; i < bw / 3; i++) g.fillRect((px + rnd() * bw) | 0, top - 2, 1, 1);
-      if (ch >= 0) g.fillRect(ch, top - 8, 5, 1);
-      const fl = Math.floor((bh - 20) / 13);
+    }
+    // corner tower at one end of the house: its own windows, a dome with lantern and spire
+    function corner(tx, tw, top, fl, col) {
+      const tt = top - 10,
+        cx = tx + tw / 2,
+        wx = tx + (tw - 4) / 2,
+        dc = '#2c4c5a';
+      R(tx, tt, tw, G - 14 - tt, shade(col, 0.08));
+      R(tx, tt, 0.5, G - 14 - tt, shade(col, 0.3));
+      R(tx + tw - 1, tt, 1, G - 14 - tt, 'rgba(0,0,0,.25)');
+      win(wx, tt + 3, 4, 5);
       for (let f = 0; f < fl; f++) {
-        const wy = top + 6 + f * 13,
-          bal = rnd() < 0.25;
-        g.fillStyle = 'rgba(255,255,255,.05)';
-        g.fillRect(px, wy + 10, bw - 2, 1);
-        for (let wx = px + 5; wx <= px + bw - 9; wx += 9) {
-          const lit = rnd() < 0.33;
-          wins.push([wx, wy, lit]);
-          g.fillStyle = '#1a1a3d';
-          g.fillRect(wx - 1, wy - 1, 6, 9);
-          g.fillStyle = lit ? '#ffd27a' : '#3b3b78';
-          g.fillRect(wx, wy, 4, 7);
-          if (lit) {
-            g.fillStyle = '#f0a84a';
-            g.fillRect(wx, wy, 4, 1);
-            const r2 = rnd();
-            if (r2 < 0.3) {
-              g.fillStyle = '#d9803a';
-              g.fillRect(wx, wy, 1, 7);
-              g.fillRect(wx + 3, wy, 1, 7);
-            } else if (r2 < 0.42) {
-              g.fillStyle = '#7a4a2a';
-              g.fillRect(wx + 1, wy + 2, 2, 2);
-              g.fillRect(wx, wy + 4, 4, 3);
-            } else if (r2 < 0.5) {
-              g.fillStyle = '#7a4a2a';
-              g.fillRect(wx, wy + 5, 2, 2);
-              g.fillRect(wx, wy + 4, 1, 1);
-              g.fillRect(wx + 2, wy + 6, 2, 1);
-            } else if (r2 < 0.62) {
-              g.fillStyle = '#fff3a0';
-              g.fillRect(wx + 1, wy + 2, 2, 3);
-              g.fillRect(wx, wy + 3, 4, 1);
-              g.fillRect(wx + 1, wy + 1, 1, 1);
-            }
-          } else {
-            g.fillStyle = '#4f4f94';
-            g.fillRect(wx, wy, 1, 1);
-            g.fillRect(wx + 1, wy + 1, 1, 1);
-          }
-          g.fillStyle = '#1a1a3d';
-          g.fillRect(wx, wy, 1, 1);
-          g.fillRect(wx + 3, wy, 1, 1);
-          g.fillStyle = 'rgba(232,236,255,.55)';
-          g.fillRect(wx - 1, wy + 7, 6, 1);
-          if (rnd() < 0.12) {
-            g.fillStyle = '#3f7a4a';
-            g.fillRect(wx, wy + 5, 4, 2);
-            g.fillStyle = '#5aa060';
-            g.fillRect(wx + 1, wy + 4, 1, 1);
-          }
+        const att = !f && fl >= 4,
+          wy = top + 8 + f * 13 + (att ? 2 : 0);
+        ped(wx, wy, f === fl - 1 && fl > 1 ? 2 : att ? -1 : 0, col);
+        win(wx, wy, 4, att ? 6 : 8);
+      }
+      R(tx - 1, tt - 1.5, tw + 2, 1.5, shade(col, -0.4));
+      for (let k = 0; k < 7; k++) {
+        const w = hp(tw * Math.sqrt(1 - (k / 7) ** 2));
+        R(hp(cx - w / 2), tt - 2.5 - k, w, 1, dc);
+      }
+      R(hp(cx - tw / 4), tt - 7, 0.5, 4, '#3e6a74');
+      R(cx - 1, tt - 11.5, 2, 2.5, dc);
+      R(cx - 0.5, tt - 11, 1, 1, '#ffd27a');
+      R(cx - 1.5, tt - 12, 3, 0.5, dc);
+      R(cx - 0.25, tt - 16, 0.5, 4, '#c9a860');
+      R(cx - 0.5, tt - 16.5, 1, 1, '#c9a860');
+      R(tx - 1, tt - 2, tw + 2, 0.5, SN);
+      R(cx - 2.5, tt - 9, 5, 0.5, SN);
+      R(cx - 1.5, tt - 12.5, 3, 0.5, SN);
+    }
+    // Gründerzeit house: corner quoins, stucco over every window (a gable on the first floor, an
+    // arch above it, small attic windows under the roof), maybe a bay window or a corner tower,
+    // a main cornice and a mansard roof with dormers or a flat roof
+    function altbau(px, bw, bh, tw) {
+      const col = pick(ALT),
+        top = G - bh,
+        tl = tw && rnd() < 0.5,
+        fx = px + (tl ? tw : 0),
+        fw = bw - tw,
+        fl = Math.max(1, ((bh - 36) / 13 + 1) | 0),
+        n = Math.max(1, ((fw - 3) / 9) | 0),
+        x0 = fx + (((fw - n * 9 + 5) / 2) | 0),
+        low = top + 8 + (fl - 1) * 13,
+        erk = !tw && fl >= 3 && n >= 3 && rnd() < 0.5 ? 1 + ((rnd() * (n - 2)) | 0) : -1;
+      R(px, top, bw, bh, col);
+      if (rnd() < 0.6) mansard(fx, fw, top, x0, n);
+      else flatRoof(fx, fw, top);
+      for (let y = top + 4, i = 0; y < G - 16; y += 3, i++) {
+        const q = i % 2 ? 2 : 3;
+        R(fx, y, q, 2.5, shade(col, 0.07));
+        R(fx + fw - q, y, q, 2.5, shade(col, 0.07));
+      }
+      for (let y = low + 11; y < G - 15; y += 2.5) R(px, y, bw, 0.5, 'rgba(0,0,0,.14)');
+      R(px, G - 14, bw, 1, 'rgba(255,255,255,.12)');
+      // bay window over the upper floors: lit side, front, shaded side, a corbel below
+      const ex = x0 + erk * 9 - 3.5,
+        et = top + 17,
+        eb = low + 10;
+      if (erk >= 0) {
+        R(ex, et, 11, eb - et, shade(col, 0.14));
+        R(ex, et, 1.5, eb - et, shade(col, 0.32));
+        R(ex + 9.5, et, 1.5, eb - et, shade(col, -0.3));
+        R(ex + 11, et + 1, 1.5, eb - et, 'rgba(0,0,0,.25)');
+        for (let y = et + 14; y < eb - 2; y += 13) {
+          R(ex, y, 11, 0.5, shade(col, -0.15));
+          R(ex, y + 0.5, 11, 0.5, shade(col, 0.28));
         }
-        if (bal) {
-          g.fillStyle = '#17173a';
-          g.fillRect(px + 3, wy + 8, bw - 6, 1);
-          for (let r = px + 3; r < px + bw - 3; r += 2) g.fillRect(r, wy + 5, 1, 3);
-          g.fillRect(px + 3, wy + 5, bw - 6, 1);
-          g.fillStyle = '#e8ecff';
-          g.fillRect(px + 3, wy + 4, bw - 6, 1);
-          if (rnd() < 0.5) {
-            const lc = ['#ff5f5f', '#ffd25f', '#5fd3ff', '#b6ff5f'];
-            for (let r = px + 4; r < px + bw - 4; r += 3) {
-              g.fillStyle = lc[((r / 3) | 0) % 4];
-              g.fillRect(r, wy + 6 + (((r / 3) | 0) % 2), 1, 1);
-            }
+        for (let k = 0; k < 3; k++)
+          R(ex + 1 + k * 1.5, eb + k, 9 - k * 3, 1, shade(col, -0.1 - k * 0.08));
+      }
+      for (let f = 0; f < fl; f++) {
+        const att = !f && fl >= 4,
+          bel = f === fl - 1 && fl > 1,
+          wy = top + 8 + f * 13 + (att ? 2 : 0);
+        if (bel) {
+          R(fx, wy + 9.5, fw, 0.5, shade(col, 0.2));
+          R(fx, wy + 10, fw, 0.5, 'rgba(0,0,0,.25)');
+        } else R(fx, wy + 10, fw, 1, 'rgba(255,255,255,.05)');
+        for (let c = 0; c < n; c++) {
+          ped(x0 + c * 9, wy, bel ? 2 : f === fl - 2 && fl > 2 ? 1 : att ? -1 : 0, col);
+          win(x0 + c * 9, wy, 4, att ? 6 : 8);
+        }
+        if (erk >= 0 && f) {
+          // narrow windows in the sides of the bay
+          const sl = rnd() < 0.4;
+          R(ex + 0.5, wy + 1, 0.5, 6, sl ? '#e0a858' : '#3b3b78');
+          R(ex + 10, wy + 1, 0.5, 6, sl ? '#a8743a' : '#24244e');
+        }
+        if (erk < 0 && f && !bel && rnd() < 0.2) {
+          // balcony across the front, sometimes with fairy lights
+          const bx0 = fx + 3,
+            bw0 = fw - 6;
+          R(bx0, wy + 9, bw0, 1, '#17173a');
+          for (let r = bx0; r < bx0 + bw0; r += 2) R(r, wy + 6, 1, 3, '#17173a');
+          R(bx0, wy + 6, bw0, 1, '#17173a');
+          R(bx0, wy + 5, bw0, 1, SN);
+          if (rnd() < 0.5)
+            for (let r = bx0 + 1; r < bx0 + bw0 - 1; r += 3)
+              R(r, wy + 7 + (((r / 3) | 0) % 2), 1, 1, LC[((r / 3) | 0) % 4]);
+        }
+      }
+      if (erk >= 0) {
+        // the balcony on top of the bay, in front of the attic window
+        R(ex - 0.5, et - 1, 12, 1, shade(col, -0.35));
+        for (let r = ex; r <= ex + 10.5; r += 1.5) R(r, et - 4, 0.5, 3, '#17173a');
+        R(ex - 0.5, et - 4, 12, 0.5, '#17173a');
+        R(ex - 0.5, et - 4.5, 12, 0.5, SN);
+      }
+      cornice(fx, fw, top, col);
+      if (tw) corner(tl ? px : px + bw - tw, tw, top, fl, col);
+    }
+    // 60s block: concrete panels, wide windows, coloured balcony fronts at both ends, a flat roof
+    // with the lift house, an aerial and satellite dishes
+    function neubau(px, bw, bh) {
+      const col = pick(NEU),
+        top = G - bh,
+        fl = Math.max(1, ((bh - 27) / 11 + 1) | 0),
+        n = Math.max(1, ((bw - 2) / 9) | 0),
+        x0 = px + (((bw - n * 9 + 3) / 2) | 0),
+        pc = pick(['#7a4a3a', '#3f6a5a', '#4a5a8a', '#8a6a3a']),
+        lx = (px + 4 + rnd() * (bw - 18)) | 0,
+        ax = lx > px + bw / 2 ? px + 5 : px + bw - 6;
+      R(px, top, bw, bh, col);
+      for (let c = 2; c < n; c += 2)
+        R(x0 + c * 9 - 2, top + 3, 0.5, G - 17 - top, 'rgba(0,0,0,.2)');
+      for (let f = 0; f < fl; f++) {
+        const wy = top + 5 + f * 11;
+        R(px, wy - 3, bw, 0.5, 'rgba(0,0,0,.28)');
+        R(px, wy - 2.5, bw, 0.5, 'rgba(255,255,255,.05)');
+        for (let c = 0; c < n; c++) {
+          const wx = x0 + c * 9;
+          win(wx, wy, 6, 5, 1);
+          if (n > 2 && (c === 0 || c === n - 1)) {
+            R(wx - 1.5, wy + 3, 9, 3, pc);
+            for (let r = wx - 0.5; r < wx + 7.5; r += 1.5)
+              R(r, wy + 3.5, 0.5, 2.5, shade(pc, -0.18));
+            R(wx - 1.5, wy + 3, 9, 0.5, shade(pc, 0.35));
+            R(wx - 1.5, wy + 6, 9, 0.5, 'rgba(0,0,0,.35)');
+            R(wx - 1.5, wy + 2.5, 9, 0.5, SN);
           }
         }
       }
+      R(px, top, bw, 2, shade(col, -0.25));
+      R(px, top + 2, bw, 1, 'rgba(0,0,0,.3)');
+      R(lx, top - 7, 10, 7, shade(col, -0.2));
+      R(lx + 9, top - 7, 1, 7, 'rgba(0,0,0,.3)');
+      R(lx + 2, top - 5, 2, 4, '#1a1a3d');
+      R(lx, top - 8, 10, 1, SN);
+      R(ax, top - 14, 0.5, 14, DK);
+      R(ax - 2.5, top - 12, 5.5, 0.5, DK);
+      R(ax - 1.5, top - 9.5, 3.5, 0.5, DK);
+      for (let i = 0, k = 1 + ((rnd() * 3) | 0); i < k; i++) {
+        const sx = (px + 3 + rnd() * (bw - 8)) | 0;
+        R(sx, top - 4, 2.5, 3, '#9a9cba');
+        R(sx + 0.5, top - 3.5, 1, 2, '#c9ccd6');
+        R(sx + 2.5, top - 3, 1, 0.5, '#5a5c7a');
+        R(sx + 1, top - 1, 0.5, 1, '#5a5c7a');
+      }
+      R(px - 0.5, top - 0.5, bw + 1, 0.5, '#8a8cab');
+      R(px - 0.5, top - 1.5, bw + 1, 1, SN);
+      for (let i = 0; i < bw / 3; i++) R((px + rnd() * bw) | 0, top - 0.5, 1, 0.5, SN);
+    }
+    // fire wall: bare plaster with the print of the house that once stood next door and a faded
+    // painted ad, or a big mural on bricks; a row of chimneys on top, posters at the bottom
+    function brandwand(px, bw, bh) {
+      const top = G - bh;
+      if (rnd() < 0.5) mural(px, bw, bh, top);
+      else {
+        const col = pick(['#3d3156', '#3a3254', '#43345a']),
+          pt = (G - bh * (0.5 + rnd() * 0.25)) | 0;
+        R(px, top, bw, bh, col);
+        for (let i = 0; i < 7; i++)
+          R(
+            (px + rnd() * (bw - 6)) | 0,
+            (top + 3 + rnd() * (bh - 20)) | 0,
+            (3 + rnd() * 6) | 0,
+            (2 + rnd() * 4) | 0,
+            shade(col, rnd() < 0.5 ? 0.06 : -0.1),
+          );
+        for (let k = 0; k < 8; k++)
+          R(hp(px + (bw * (7 - k)) / 16), pt + k, hp((bw * (k + 1)) / 8), 1, 'rgba(0,0,0,.13)');
+        R(px, pt + 8, bw, G - pt - 8, 'rgba(0,0,0,.13)');
+        let wd = pick(['KOHLEN', 'SEIFE', 'KAFFEE', 'TABAK', 'MÖBEL', 'BIER']);
+        if (txtW(wd, 1) > bw - 8) wd = 'BIER';
+        if (txtW(wd, 1) <= bw - 8) {
+          const sw = txtW(wd, 1) + 4,
+            sx = px + (((bw - sw) / 2) | 0),
+            sy = top + 6;
+          R(sx, sy, sw, 9, 'rgba(200,180,220,.1)');
+          R(sx, sy, sw, 0.5, 'rgba(220,200,235,.2)');
+          R(sx, sy + 8.5, sw, 0.5, 'rgba(220,200,235,.2)');
+          pxText(g, wd, sx + 2, sy + 2, 'rgba(230,215,240,.34)', 1);
+        }
+        R(px, top, bw, 1.5, 'rgba(0,0,0,.32)');
+        R(px, top - 1, bw, 1, SN);
+      }
+      for (let i = 0, k = 2 + ((rnd() * 2) | 0); i < k; i++) {
+        const cx = px + 3 + i * 5;
+        R(cx, top - 5, 4, 5, DK);
+        R(cx - 0.5, top - 5.5, 5, 1, DK);
+        R(cx - 0.5, top - 6, 5, 0.5, SN);
+      }
+      chim.push([px + 5, top - 6]);
+      for (let p = px + 2; p < px + bw - 6; p += 7) {
+        const py = G - 11 + ((rnd() * 2) | 0);
+        R(p, py, 6, 8, pick(['#e9e3d3', '#ffd25f', '#5fd3ff', '#ff5fa2', '#c84a4a', '#b6ff5f']));
+        R(p, py, 6, 8, 'rgba(20,22,58,.35)');
+        R(p + 1, py + 1, 4, 1, '#14163a');
+        R(p + 1, py + 3, 3, 0.5, '#14163a');
+        R(p + 1, py + 4.5, 4, 0.5, '#14163a');
+        R(p, py + 7.5, 6, 0.5, 'rgba(0,0,0,.3)');
+      }
+    }
+    // light from the left, shade on the right, a shadow over the shop
+    function shadeB(px, top, bw, bh) {
+      R(px, top, 0.5, bh, 'rgba(255,255,255,.12)');
+      const gr = g.createLinearGradient(px + bw - 5, 0, px + bw, 0);
+      gr.addColorStop(0, 'rgba(0,0,0,0)');
+      gr.addColorStop(1, 'rgba(0,0,0,.35)');
+      g.fillStyle = gr;
+      g.fillRect(px + bw - 5, top, 5, bh);
+      R(px + 3, G - 13, bw - 6, 1, 'rgba(0,0,0,.35)');
+    }
+    // a mural on bricks: sunset stripes, a dark disc with a yellow sun
+    function mural(px, bw, bh, top) {
+      g.fillStyle = '#4e3248';
+      g.fillRect(px, top, bw, bh);
+      g.fillStyle = '#43293e';
+      for (let y = top + 1; y < G; y += 3) {
+        g.fillRect(px, y, bw, 1);
+        for (let xx = px + (((y / 3) | 0) % 2 ? 2 : 0); xx < px + bw; xx += 5)
+          g.fillRect(xx, y - 2, 1, 2);
+      }
+      const mx = px + 4,
+        my = top + 8,
+        mw = bw - 8,
+        mh = Math.min(bh - 24, 48),
+        mc = ['#f07f1d', '#ffd27a', '#2f8f7a', '#d8343a', '#5fd3ff'];
+      for (let i = 0; i < mh; i++)
+        for (let j = 0; j < mw; j += 2) {
+          g.fillStyle = mc[(((i + j * 0.6) / 6) | 0) % 5];
+          g.globalAlpha = 0.55;
+          g.fillRect(mx + j, my + i, 2, 1);
+        }
+      g.globalAlpha = 0.6;
+      g.fillStyle = '#14163a';
+      g.beginPath();
+      g.arc(mx + mw / 2, my + mh * 0.55, Math.min(mw, mh) * 0.28, 0, 7);
+      g.fill();
+      g.fillStyle = '#ffd27a';
+      g.beginPath();
+      g.arc(mx + mw / 2, my + mh * 0.55, Math.min(mw, mh) * 0.12, 0, 7);
+      g.fill();
+      g.globalAlpha = 1;
+      R(px, top - 1, bw, 1, SN);
+    }
+    // the shop on the ground floor: Späti, Döner, bar, hairdresser, a shop with an awning or a
+    // door with tags and posters
+    function shop(px, bw) {
       const gf = G - 12,
         kind = rnd(),
         sign = (txt, bg, fg, gl, p) => {
@@ -362,7 +690,30 @@ function zKreuz(port) {
           );
         }
       }
+    }
+    let px = 0,
+      prev = '';
+    while (px < 480) {
+      const r = rnd();
+      let ty = r < 0.14 ? 'wand' : r < 0.34 ? 'neu' : r < 0.46 ? 'eck' : 'alt';
+      if (ty === prev && ty !== 'alt') ty = 'alt';
+      let bw =
+        (ty === 'wand' ? 26 + rnd() * 16 : ty === 'eck' ? 48 + rnd() * 14 : 38 + rnd() * 26) | 0;
+      if (px + bw > 456) bw = 480 - px;
+      if (ty === 'eck' && bw < 46) ty = 'alt';
+      const bh =
+        (ty === 'neu'
+          ? maxH * (0.84 + rnd() * 0.16)
+          : minH + rnd() * (maxH - minH) * (ty === 'wand' ? 1 : 0.85)) | 0;
+      if (ty === 'wand') brandwand(px, bw, bh);
+      else {
+        if (ty === 'neu') neubau(px, bw, bh);
+        else altbau(px, bw, bh, ty === 'eck' ? 14 : 0);
+        shop(px, bw);
+      }
+      shadeB(px, G - bh, bw, bh);
       px += bw + 1;
+      prev = ty;
     }
   });
   const near = layer(384, H, (g) => {
@@ -505,62 +856,6 @@ function zKreuz(port) {
       g.fillRect(47, sw + 9, 7, 1);
     }
   });
-  {
-    const g = mid.getContext('2d');
-    g.save();
-    g.setTransform(S, 0, 0, S, 0, 0);
-    for (const [bx_, bt, bw_, bh_] of blds) {
-      if (bw_ < 24) continue;
-      g.fillStyle = 'rgba(0,0,0,.32)';
-      g.fillRect(bx_, bt + 1, bw_, 1.5);
-      g.fillStyle = 'rgba(255,255,255,.12)';
-      g.fillRect(bx_, bt, 0.5, bh_);
-      const gr = g.createLinearGradient(bx_ + bw_ - 5, 0, bx_ + bw_, 0);
-      gr.addColorStop(0, 'rgba(0,0,0,0)');
-      gr.addColorStop(1, 'rgba(0,0,0,.35)');
-      g.fillStyle = gr;
-      g.fillRect(bx_ + bw_ - 5, bt, 5, bh_);
-      for (let wx = bx_ + 5; wx <= bx_ + bw_ - 9; wx += 9) {
-        g.fillStyle = 'rgba(255,255,255,.07)';
-        g.fillRect(wx - 3, bt + 3, 0.5, bh_ - 16);
-        g.fillStyle = 'rgba(0,0,0,.18)';
-        g.fillRect(wx - 2.5, bt + 3, 0.5, bh_ - 16);
-      }
-      for (let y = bt + 16; y < G - 14; y += 13) {
-        g.fillStyle = 'rgba(255,255,255,.1)';
-        g.fillRect(bx_, y, bw_, 0.5);
-        g.fillStyle = 'rgba(0,0,0,.25)';
-        g.fillRect(bx_, y + 0.5, bw_, 0.5);
-      }
-      g.fillStyle = 'rgba(0,0,0,.35)';
-      g.fillRect(bx_ + 3, G - 13, bw_ - 6, 1);
-    }
-    for (const [wx, wy, lit] of wins) {
-      g.fillStyle = 'rgba(0,0,0,.5)';
-      g.fillRect(wx, wy, 4, 0.5);
-      g.fillRect(wx, wy, 0.5, 7);
-      g.fillStyle = 'rgba(0,0,0,.22)';
-      g.fillRect(wx - 1, wy + 7.5, 6, 1);
-      g.fillStyle = lit ? 'rgba(140,80,30,.55)' : '#24244e';
-      g.fillRect(wx + 1.75, wy, 0.5, 7);
-      g.fillRect(wx, wy + 2.5, 4, 0.5);
-      if (lit) {
-        g.fillStyle = 'rgba(255,240,200,.6)';
-        g.fillRect(wx + 0.5, wy + 3, 1, 0.5);
-        g.fillStyle = 'rgba(200,110,40,.35)';
-        g.fillRect(wx, wy + 5.5, 4, 1.5);
-      } else {
-        g.fillStyle = '#6a6ab8';
-        g.fillRect(wx + 0.5, wy + 0.5, 0.5, 0.5);
-        g.fillRect(wx + 1, wy + 1, 0.5, 0.5);
-        g.fillRect(wx + 2.5, wy + 3.5, 0.5, 0.5);
-        g.fillRect(wx + 3, wy + 4, 0.5, 0.5);
-      }
-      g.fillStyle = 'rgba(232,236,255,.9)';
-      g.fillRect(wx - 1, wy + 7, 6, 0.5);
-    }
-    g.restore();
-  }
   return {
     far,
     mid,

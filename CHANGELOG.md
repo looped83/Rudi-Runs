@@ -3,6 +3,20 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.25.0] – 2026-12-08
+
+### Changed
+
+- Kreuzberg's street front is drawn anew. Instead of one box with the same grid of windows, four kinds of houses stand side by side:
+  - Gründerzeit houses with stucco over the windows (a gable on the first floor, an arch above it, small attic windows), quoins, a main cornice with dentils and a frieze, a rusticated base above the shop; some with a bay window and a balcony on top, some with a mansard roof and dormers
+  - Corner houses with a tower and a green dome, lantern and gilded spire
+  - 60s blocks: concrete panels, wide windows, coloured balcony fronts, a lift house, aerials and satellite dishes on the roof
+  - Bare fire walls with the print of the house that once stood next door and a faded painted ad ("KOHLEN", "SEIFE", "KAFFEE" and more), or the big mural, with a row of chimneys on top and posters below
+- The plaster comes in muted night colours (ochre, old rose, sage, grey besides the blue-violet), so the row repeats less
+- More life in the windows: TV light, a candle arch in a dark room, Herrnhut stars, fairy lights, blinds half down; cold light in the 60s blocks. Flat roofs can have a terrace with fairy lights and a little fir
+- The lights going on and off, the TVs, the passers-by behind the windows and the cats on the sills follow each window's size
+- The lowest windows sit higher, so no shop sign covers them
+
 ## [1.24.1] – 2026-12-07
 
 ### Changed
