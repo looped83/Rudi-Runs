@@ -3,6 +3,18 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.28.11] – 2026-12-08
+
+### Fixed
+
+- A player with the same name as yours on the leaderboard is no longer taken for you: your entry is recognised by the number the leaderboard gives it, so the place shown, whom to overtake and whom you overtook are right again. Until your next record the name still decides
+
+### Changed
+
+- The truck at the East Side Gallery reads "CURRYWURST" instead of the name of a real stand
+- The page may only load its own files and talk to the leaderboard (Content-Security-Policy)
+- The automatic checks run fixed versions of their tools, updated once a month
+
 ## [1.28.10] – 2026-12-08
 
 ### Fixed
