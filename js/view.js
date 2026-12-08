@@ -5,6 +5,23 @@
 'use strict';
 /* ---------- WebGL post-processing: bloom, anamorphic streaks, tilt-shift DOF, grading, grain ---------- */
 let GLP = null;
+// glow tint of each zone, in the order of ZN (the smoke test checks there is one per zone)
+const TINT = [
+  [1, 0.35, 0.6],
+  [0.35, 0.5, 1],
+  [0.5, 0.6, 1],
+  [1, 0.6, 0.25],
+  [0.4, 0.55, 1],
+  [0.35, 1, 0.8],
+  [1, 0.3, 0.75],
+  [1, 0.6, 0.3],
+  [0.3, 0.9, 1],
+  [1, 0.4, 0.55],
+  [1, 0.65, 0.3],
+  [0.4, 0.6, 1],
+  [0.7, 1, 0.5],
+  [0.35, 0.9, 0.6],
+];
 function initGL() {
   try {
     const gc = document.createElement('canvas');
@@ -123,22 +140,6 @@ function initGL() {
       }
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
-    const TINT = [
-      [1, 0.35, 0.6],
-      [0.35, 0.5, 1],
-      [0.5, 0.6, 1],
-      [1, 0.6, 0.25],
-      [0.4, 0.55, 1],
-      [0.35, 1, 0.8],
-      [1, 0.3, 0.75],
-      [1, 0.6, 0.3],
-      [0.3, 0.9, 1],
-      [1, 0.4, 0.55],
-      [1, 0.65, 0.3],
-      [0.4, 0.6, 1],
-      [0.7, 1, 0.5],
-      [0.35, 0.9, 0.6],
-    ];
     const TNT = [0, 0, 0];
     // uniforms of the passes that change, updated in place: no new objects per frame
     const BU = { th: 0 },

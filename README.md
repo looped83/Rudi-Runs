@@ -51,7 +51,17 @@ python3 -m http.server 8000   # or: npx serve .
 
 ### Conventions
 
-The scripts are classic scripts loaded with `defer` in a fixed order and share one global scope. Top-level names must be unique, and top-level code may only use names from files loaded earlier. Keep the order in `index.html`. `npm run lint` reads every file's top-level names from `index.html` and checks that each name used is declared somewhere, that no top-level name is declared twice, that no local name hides one of them, and that every file is in strict mode. The order itself is checked only by the smoke test. A new zone needs a file in `js/zones/`, a script tag before `scenery.js` and an entry in the zone list `ZN`.
+The scripts are classic scripts loaded with `defer` in a fixed order and share one global scope. Top-level names must be unique, and top-level code may only use names from files loaded earlier. Keep the order in `index.html`. `npm run lint` reads every file's top-level names from `index.html` and checks that each name used is declared somewhere, that no top-level name is declared twice, that no local name hides one of them, and that every file is in strict mode. The order itself is checked only by the smoke test.
+
+### A new zone
+
+1. A file in `js/zones/` with the zone's drawing function, and its script tag before `scenery.js` in `index.html`.
+2. An entry in the zone list `ZN` (`js/scenery.js`): name, subtitle, drawing function, obstacle mix and short name, plus the optional flags listed above it.
+3. One entry each, in the order of `ZN`, in `TINT` (`js/view.js`), `AMBC`, `MOONC` and `AMB` (`js/sprites/pixel.js`), `GRADE`, `FARY` and `SKYP` (`js/scenery.js`), `REFA` (`js/game/draw.js`) and `SONG` (`js/audio.js`). The smoke test fails if one is missing.
+4. Zones picked by number or drawing function: `z === 1` and `z === 2` in `js/scenery.js`, `zIdx % NZ === 3` (tram) and `zSpree`/`zFeld` (no cars) in `js/game/update.js`. A new zone in the middle shifts these numbers.
+5. In `js/game/hud.js`: a mission "Lauf bis …" (`lv…`) for the new zone, and the new count as the goal of the lap mission `z10`.
+6. The leaderboard keeps the zone number of each entry: in `lbZone` (`js/leaderboard.js`), add a date from which the new count applies, as `ZN10_AT` does for the change from ten zones.
+7. The zone count in the texts: the descriptions in `index.html` and both manifests, this README and the comment at the top of `css/style.css`.
 
 ### Checks
 

@@ -149,6 +149,13 @@ async function run(label, options) {
     (await page.textContent('#ver')) === 'Rudi Runs ' + VERSION,
     `version ${VERSION} shown in the menu`,
   );
+  // per-zone tables beside ZN (README, "A new zone"): one entry for each zone
+  const short = await page.evaluate(() =>
+    Object.entries({ TINT, AMBC, MOONC, AMB, GRADE, FARY, REFA, SKYP, SONG })
+      .filter(([, a]) => a.length !== NZ || a.some((v) => v === undefined))
+      .map(([k]) => k),
+  );
+  check(short.length === 0, `one entry per zone in every zone table ${short.join(' ')}`);
   check(
     (await page.locator('#ovM li canvas').count()) === 3 &&
       (await page.evaluate(() => MK.every((k) => misShort(k)[1] && misShort(k)[2]))),
