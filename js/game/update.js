@@ -1,6 +1,7 @@
 /*
  * Rudi Runs – game state, collisions, spawning and the update step (update, updDying).
  */
+'use strict';
 /* ---------- state ---------- */
 let st = 'start',
   t = 0,

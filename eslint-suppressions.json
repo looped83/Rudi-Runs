@@ -1,0 +1,138 @@
+{
+  "js/audio.js": {
+    "no-shadow": {
+      "count": 2
+    }
+  },
+  "js/core.js": {
+    "no-shadow": {
+      "count": 2
+    }
+  },
+  "js/game/draw.js": {
+    "no-shadow": {
+      "count": 5
+    }
+  },
+  "js/game/flow.js": {
+    "no-shadow": {
+      "count": 1
+    }
+  },
+  "js/game/hud.js": {
+    "no-shadow": {
+      "count": 9
+    },
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "js/game/update.js": {
+    "no-shadow": {
+      "count": 1
+    }
+  },
+  "js/game/world.js": {
+    "no-shadow": {
+      "count": 6
+    }
+  },
+  "js/leaderboard.js": {
+    "no-shadow": {
+      "count": 12
+    }
+  },
+  "js/scenery.js": {
+    "no-shadow": {
+      "count": 9
+    }
+  },
+  "js/sprites/creatures.js": {
+    "no-shadow": {
+      "count": 2
+    }
+  },
+  "js/sprites/obstacles.js": {
+    "no-shadow": {
+      "count": 3
+    }
+  },
+  "js/sprites/pixel.js": {
+    "no-shadow": {
+      "count": 4
+    }
+  },
+  "js/sprites/rudi.js": {
+    "no-shadow": {
+      "count": 12
+    }
+  },
+  "js/ui.js": {
+    "no-shadow": {
+      "count": 1
+    }
+  },
+  "js/view.js": {
+    "no-shadow": {
+      "count": 1
+    }
+  },
+  "js/zones/brandenburger-tor.js": {
+    "no-shadow": {
+      "count": 1
+    }
+  },
+  "js/zones/charlottenburg.js": {
+    "no-shadow": {
+      "count": 1
+    }
+  },
+  "js/zones/funkturm.js": {
+    "no-shadow": {
+      "count": 1
+    }
+  },
+  "js/zones/helpers.js": {
+    "no-shadow": {
+      "count": 7
+    }
+  },
+  "js/zones/kreuzberg.js": {
+    "no-shadow": {
+      "count": 8
+    }
+  },
+  "js/zones/kudamm.js": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "js/zones/olympiastadion.js": {
+    "no-shadow": {
+      "count": 4
+    }
+  },
+  "js/zones/potsdamer-platz.js": {
+    "no-shadow": {
+      "count": 2
+    },
+    "no-unused-expressions": {
+      "count": 1
+    }
+  },
+  "js/zones/spreeufer.js": {
+    "no-shadow": {
+      "count": 1
+    }
+  },
+  "js/zones/tempelhof.js": {
+    "no-shadow": {
+      "count": 1
+    }
+  },
+  "js/zones/teufelsberg.js": {
+    "no-shadow": {
+      "count": 1
+    }
+  }
+}

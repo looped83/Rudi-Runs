@@ -2,6 +2,7 @@
  * Rudi Runs – shared drawing helpers for the zone backgrounds (js/zones/*.js).
  * Loaded before the zone files; js/scenery.js lists all zones in ZN.
  */
+'use strict';
 /* ---------- shared scenery helpers ---------- */
 function haze(g, w) {
   const hz = g.createLinearGradient(0, G - G * 0.25, 0, G);

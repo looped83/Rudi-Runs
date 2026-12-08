@@ -2,6 +2,7 @@
  * Rudi Runs – zone 10/14 (ZN[9]): Kurfürstendamm – Gedächtniskirche and the Europa-Center.
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
+'use strict';
 // the turning star on top of the Europa-Center
 function drawStar(off) {
   nearEach(off, 0.12, 640, [[426]], (sx) => {

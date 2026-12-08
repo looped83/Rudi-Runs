@@ -3,6 +3,7 @@
  * old listening station on the hill, wild boars and owls in the pines.
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
+'use strict';
 // a Grunewald pine: a tall bare trunk and a flat crown high up, snow on top
 function pine(g, p, by, h, dk) {
   g.fillStyle = dk ? '#3a2430' : '#5a3a3a';

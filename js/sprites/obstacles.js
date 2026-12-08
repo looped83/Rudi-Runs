@@ -3,6 +3,7 @@
  * obstacle type (OB) with its hitboxes, spawn and update logic. The animals and people among
  * them are drawn live in creatures.js.
  */
+'use strict';
 /* ---------- HD obstacles ---------- */
 const SNW = '#e8ecff';
 // suitcases at the trade fair: shell and its darker ribs

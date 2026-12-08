@@ -1,6 +1,7 @@
 /*
  * Rudi Runs – ui: input (pointer + keyboard), HUD icons, mobile menu, resize handling and boot.
  */
+'use strict';
 // in a round a touch jumps at once; on the start, pause and game-over screens only a real tap
 // (released in place, not cancelled) counts, so the iOS swipe up to the home screen, which
 // begins as a touch on the game, never starts or resumes a round.

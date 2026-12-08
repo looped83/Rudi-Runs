@@ -4,6 +4,7 @@
  * offline queue for unsent records and the name prompt in the game-over overlay.
  * The publishable key is meant to be public; the database only allows reads + the RPCs.
  */
+'use strict';
 /* ---------- shared leaderboard (Supabase) ---------- */
 const SB = 'https://jdjnncjrrreseqxyvyrp.supabase.co/rest/v1/',
   SBK = 'sb_publishable_q9kQ-4MEhCpaHnJZtimiZw_NQ8ZVIKu',

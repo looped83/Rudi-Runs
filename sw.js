@@ -10,6 +10,7 @@
  * every request is answered from the current release's cache. Cross-origin requests (Supabase)
  * are never touched.
  */
+'use strict';
 const VERSION = '1.28.5';
 const CACHE = 'rudi-' + VERSION;
 // referenced only from the manifests, the CSS and js/ui.js, not from index.html

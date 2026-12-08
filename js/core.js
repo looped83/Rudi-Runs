@@ -10,6 +10,7 @@
  *   G      ground line (y)        DX  Rudi's x position               t     game time in s
  *   st     flow state: start | run | dying | over | pause            scr   #screen element
  */
+'use strict';
 // release version (SemVer); bump together with CHANGELOG.md and VERSION in sw.js (a new worker,
 // so players get the release), the checks compare all three
 const VERSION = '1.28.5';

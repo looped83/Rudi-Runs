@@ -1,6 +1,7 @@
 /*
  * Rudi Runs – missions, outfits and HUD (power-up icons, lives, mission list).
  */
+'use strict';
 /* ---------- missions & outfits ---------- */
 const MS = {
   t15: ['Sammle 15 Leckerlis in einer Runde', 'treats', 15],

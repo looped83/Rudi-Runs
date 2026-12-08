@@ -2,6 +2,7 @@
  * Rudi Runs – sprite pipeline: vector rigs rendered to crisp 2× pixel art (hd/pixelize),
  * per-pixel lighting with generated normal maps and the night tint.
  */
+'use strict';
 /* ---------- HD sprite pipeline: vector rig -> crisp 2x pixel art ---------- */
 const V = {
   el(g, x0, y0, rx, ry, c, r) {

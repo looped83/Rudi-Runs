@@ -51,7 +51,7 @@ python3 -m http.server 8000   # or: npx serve .
 
 ### Conventions
 
-The scripts are classic scripts loaded with `defer` in a fixed order and share one global scope. Top-level names must be unique, and top-level code may only use names from files loaded earlier. Keep the order in `index.html`. A new zone needs a file in `js/zones/`, a script tag before `scenery.js` and an entry in the zone list `ZN`.
+The scripts are classic scripts loaded with `defer` in a fixed order and share one global scope. Top-level names must be unique, and top-level code may only use names from files loaded earlier. Keep the order in `index.html`. `npm run lint` reads every file's top-level names from `index.html` and checks that each name used is declared somewhere, that no top-level name is declared twice, that no local name hides one of them, and that every file is in strict mode. The order itself is checked only by the smoke test. A new zone needs a file in `js/zones/`, a script tag before `scenery.js` and an entry in the zone list `ZN`.
 
 ### Checks
 

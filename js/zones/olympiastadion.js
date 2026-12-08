@@ -3,6 +3,7 @@
  * bell tower on the Maifeld and the gate with its two towers.
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
+'use strict';
 // one of the square stone towers of the stadium gate
 function gateTower(g, tx, w, h, col) {
   g.fillStyle = col;

@@ -1,6 +1,7 @@
 /*
  * Rudi Runs – drawing: background, ground, lights and shadows, items and the frame (draw).
  */
+'use strict';
 /* ---------- draw ---------- */
 // the background in four groups, back to front, each drawn for one zone Z
 // what moves with the far layer (dFar: the crane's hook, the red lights …) is drawn with it,

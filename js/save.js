@@ -4,6 +4,7 @@
  * the code after a reinstall or on another
  * device restores it, together with the player id of the leaderboard (supabase/schema.sql).
  */
+'use strict';
 const CODE_AB = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no I, L, O, 0, 1: easy to copy by hand
 // 31^12 codes: far too many to guess at the 30 wrong tries a minute the database allows
 // (supabase/schema.sql). Never starting with RUDI, so a code typed without "RUDI-" is never cut

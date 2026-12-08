@@ -3,6 +3,7 @@
  * kind of mission (a few goals have their own). The sprite pipeline (pixCore) gives them the
  * game's dark outline and lit edges, so they look like the sprites in the street.
  */
+'use strict';
 // one letter a colour; '.' is clear. Digits are drawn last, without outline or light: strings,
 // chains, sparks and jump arcs
 const ICP = {

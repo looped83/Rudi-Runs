@@ -3,6 +3,7 @@
  * dome, a Christmas market in front and the palace garden.
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
+'use strict';
 // Christmas market hut: wooden walls, a lit counter with goods, a snowy gable roof, fairy lights
 function marketHut(g, hx, w, roof) {
   const ht = G - 15;

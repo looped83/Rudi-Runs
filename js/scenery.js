@@ -3,6 +3,7 @@
  * zone dynamics (trains, trams, river, life in the windows) and the sky. The zones themselves
  * live in js/zones/*.js and load before this file.
  */
+'use strict';
 // n name, s subtitle, b builder, ob obstacle weights, k short name, fx zone effect;
 // mf 'hill' / fg 'grass' for the far hills and the grass in front, noCars: no road traffic in
 // portrait, park: joggers and no pigeons on the pavement, fox: the fox may cross

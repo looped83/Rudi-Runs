@@ -3,6 +3,7 @@
  * and flags in front of the trade fair halls.
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
+'use strict';
 // a modern street lamp: slim pole, one arm, a flat head (light at ly)
 function armLamp(g, p, ly) {
   g.fillStyle = '#1d1c40';

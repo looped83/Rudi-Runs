@@ -2,6 +2,7 @@
  * Rudi Runs – live-animated creatures and passers-by (pigeons, ducks, cyclists …),
  * spring-driven; wraps the matching OB entries with their animation.
  */
+'use strict';
 /* ---------- live-animated creatures (continuous, spring-driven) ---------- */
 // options of the live creatures (constants, so no new object per frame): all have the halo
 const LIVE = { halo: 1 },

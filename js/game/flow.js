@@ -2,6 +2,7 @@
  * Rudi Runs – round flow: main loop (frame cap), idle rendering on the start and game-over
  * screens, start, game over, pause and input.
  */
+'use strict';
 /* ---------- flow ---------- */
 // the game counts as visible while at least half of it is in view; scrolled further away (only
 // where neither the burger menu nor the menu column applies), a round pauses instead of running

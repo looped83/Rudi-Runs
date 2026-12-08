@@ -1,6 +1,7 @@
 /*
  * Rudi Runs – street life: walkers and dogs, charm meter and decorations.
  */
+'use strict';
 const WPAL = [
   '#5a2a3a',
   '#1f3a6a',

@@ -1,6 +1,7 @@
 /*
  * Rudi Runs – Rudi: vector rig, gallop and jump animation, outfits and the live sprite.
  */
+'use strict';
 /* ---------- Rudi ---------- */
 let squashT = 0,
   chompT = 0;
