@@ -262,7 +262,9 @@ function spawnObs() {
     gap = Math.max(0.7, (1 - 0.22 * Math.min(1, tn) - 0.05 * lap()) * (fx.gap || 1)),
     // where the obstacle would be had it come exactly at nextObs: the frame rate decides the rest
     x0 = W + 12 - (dist - nextObs),
-    o = { k, x: x0, fy: 0, gap: 99 };
+    // something with a speed of its own starts further out, so it reaches Rudi when a standing
+    // one would: the spacing below then holds on every screen width, not only on narrow ones
+    o = { k, x: x0 + ((x0 - DX) * (OB[k].sp || 0)) / spd, fy: 0, gap: 99 };
   OB[k].init && OB[k].init(o);
   obs.push(o);
   let extra = 0;
