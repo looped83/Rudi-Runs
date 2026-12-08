@@ -115,9 +115,6 @@
   "js/zones/potsdamer-platz.js": {
     "no-shadow": {
       "count": 2
-    },
-    "no-unused-expressions": {
-      "count": 1
     }
   },
   "js/zones/spreeufer.js": {

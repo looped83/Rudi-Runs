@@ -39,6 +39,8 @@ begin
     'execute'), 'rudi_limit private';
   assert has_function_privilege('anon', 'public.rudi_forget(uuid, text)', 'execute'), 'forget';
   assert to_regprocedure('public.rudi_forget(uuid)') is null, 'old rudi_forget(uuid) gone';
+  assert to_regprocedure('public.rudi_submit(uuid, text, integer, integer, integer)') is null, 'rudi_submit gone';
+  assert to_regclass('public.rudi_scores') is null, 'rudi_scores gone';
   assert (select bool_and(p.prosecdef = (p.proname not in ('rudi_n', 'rudi_limit'))
                           and p.proconfig = array['search_path=""'])
             from pg_proc p where p.pronamespace = 'public'::regnamespace

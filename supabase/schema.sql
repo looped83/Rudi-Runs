@@ -214,33 +214,17 @@ as $$
   select coalesce((select max(score) from public.rudi_runs where player = p_player), 0);
 $$;
 
--- compatibility for app versions up to 1.6.8 (until their service worker updates):
--- rudi_scores as a read-only view and rudi_submit() on top of rudi_run()
-create or replace view public.rudi_scores with (security_invoker = on) as
-  select id, nick, score as best, zone, treats, created_at as updated_at from public.rudi_runs;
-grant select on public.rudi_scores to anon, authenticated;
-
-create or replace function public.rudi_submit(
-  p_player uuid, p_nick text, p_score integer, p_zone integer, p_treats integer
-) returns integer
-language plpgsql
-security definer
-set search_path to ''
-as $$
-begin
-  -- old clients have no start time for their runs: they no longer reach the leaderboard
-  return public.rudi_best(p_player);
-end;
-$$;
+-- the compatibility layer for app versions up to 1.6.8 is gone: those clients no longer reach
+-- the leaderboard anyway (they have no start time for their runs)
+drop function if exists public.rudi_submit(uuid, text, integer, integer, integer);
+drop view if exists public.rudi_scores;
 
 revoke all on function public.rudi_start(uuid, uuid) from public;
 grant execute on function public.rudi_start(uuid, uuid) to anon, authenticated;
 revoke all on function public.rudi_run(uuid, text, integer, integer, integer, uuid) from public;
-revoke all on function public.rudi_submit(uuid, text, integer, integer, integer) from public;
 revoke all on function public.rudi_best(uuid) from public;
 revoke all on function public.rudi_nick(uuid, text) from public;
 grant execute on function public.rudi_run(uuid, text, integer, integer, integer, uuid) to anon, authenticated;
-grant execute on function public.rudi_submit(uuid, text, integer, integer, integer) to anon, authenticated;
 grant execute on function public.rudi_best(uuid) to anon, authenticated;
 grant execute on function public.rudi_nick(uuid, text) to anon, authenticated;
 

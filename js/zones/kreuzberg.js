@@ -971,12 +971,12 @@ function zKreuz(port) {
       if (rnd() < 0.3) g.fillRect(i, 3 + ((rnd() * 3) | 0), 1, 1);
     }
     for (let xx = 0; xx < w; xx += 16) if (rnd() < 0.6) g.fillRect(xx, sy + 1, 1, sh - 2);
-    if (rnd() < 1) {
-      g.fillStyle = '#c9a24a';
-      g.fillRect(40, sy + sh + 3, 3, 3);
-      g.fillStyle = '#e8c870';
-      g.fillRect(40, sy + sh + 3, 3, 1);
-    }
+    // a draw of the seeded random numbers that only keeps the zone looking as it always did
+    rnd();
+    g.fillStyle = '#c9a24a';
+    g.fillRect(40, sy + sh + 3, 3, 3);
+    g.fillStyle = '#e8c870';
+    g.fillRect(40, sy + sh + 3, 3, 1);
     if (port) {
       g.fillStyle = '#8a8cab';
       g.fillRect(0, sw, w, 3);
