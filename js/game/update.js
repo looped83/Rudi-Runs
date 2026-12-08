@@ -260,7 +260,9 @@ function spawnObs() {
     k = pickObs(ent),
     tn = tension(),
     gap = Math.max(0.7, (1 - 0.22 * Math.min(1, tn) - 0.05 * lap()) * (fx.gap || 1)),
-    o = { k, x: W + 12, fy: 0, gap: 99 };
+    // where the obstacle would be had it come exactly at nextObs: the frame rate decides the rest
+    x0 = W + 12 - (dist - nextObs),
+    o = { k, x: x0, fy: 0, gap: 99 };
   OB[k].init && OB[k].init(o);
   obs.push(o);
   let extra = 0;
@@ -269,7 +271,7 @@ function spawnObs() {
     // second obstacle with just enough room to land and jump again (longer on floaty gravity)
     const k2 = pickObs(low),
       off = OB[k].mw + spdN * 0.6 * Math.max(1, 1 / (fx.g || 1)) + 26,
-      o2 = { k: k2, x: W + 12 + off, fy: 0, gap: 99, pair: 1 };
+      o2 = { k: k2, x: x0 + off, fy: 0, gap: 99, pair: 1 };
     OB[k2].init && OB[k2].init(o2);
     obs.push(o2);
     extra = off;
@@ -278,7 +280,7 @@ function spawnObs() {
   if (!extra && !OB[k].fly && !OB[k].sp && rnd() < (fx.row || 0.3))
     for (let i = 0; i < 5; i++)
       items.push({
-        x: W + 12 + OB[k].mw / 2 - 20 + i * 10,
+        x: x0 + OB[k].mw / 2 - 20 + i * 10,
         y: -16 - Math.sin((i / 4) * Math.PI) * 24,
         k: 'treat',
         gold: fx.gold,
@@ -403,13 +405,17 @@ function update(dt) {
   }
   if (dog.air) {
     const gm = zfx().g || 1;
-    let g = 900 * gm;
-    if ((held || botHold) && dog.vy < 0 && holdT < 0.2) {
-      g = 380 * gm;
-      holdT += dt;
+    // exact for constant gravity, the step split where the held jump's low gravity ends, so a
+    // jump is equally high at any frame rate (at most two splits: hold time up, top reached)
+    for (let r = dt, i = 0; r > 0 && i < 3; i++) {
+      const hold = (held || botHold) && dog.vy < 0 && holdT < 0.2,
+        g = (hold ? 380 : 900) * gm,
+        s = hold ? Math.min(r, 0.2 - holdT, -dog.vy / g) : r;
+      dog.h += dog.vy * s + 0.5 * g * s * s;
+      dog.vy += g * s;
+      if (hold) holdT = s === 0.2 - holdT ? 0.2 : holdT + s;
+      r -= s;
     }
-    dog.vy += g * dt;
-    dog.h += dog.vy * dt;
     if (dog.h >= 0) {
       dog.h = 0;
       dog.vy = 0;
