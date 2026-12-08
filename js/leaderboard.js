@@ -45,7 +45,10 @@ let lbBusy = false,
   // when the list was last loaded, and the run of the round that just ended
   lbAt = 0,
   lbLast = '',
-  nick = cleanNick(store.get('rudiNick', ''));
+  nick = cleanNick(store.get('rudiNick', '')),
+  // the player's own entry, as the database last confirmed it (rudi_run keeps it per player);
+  // unknown before the first record since 1.28.11: then found by the name
+  lbId = Number(store.get('rudiLbId', 0)) || 0;
 const uuid = () =>
   crypto.randomUUID
     ? crypto.randomUUID()
@@ -102,7 +105,7 @@ function lbRender(rows) {
 function lbMe() {
   const rows = lbRows || [],
     pl = lbOthers().filter((r) => (Number(r.score) | 0) > best).length + 1,
-    mine = rows.some((r) => (Number(r.score) | 0) === best && nick && cleanNick(r.nick) === nick);
+    mine = rows.some((r) => (Number(r.score) | 0) === best && lbMine(r));
   $('lbMeB').textContent = fmt(best);
   $('lbMeR').textContent = !best
     ? 'Noch keiner – lauf los!'
@@ -147,8 +150,10 @@ function lbStart() {
 // (unknown list: let the database decide; `best` is still the record before the round)
 const lbFits = (sc) =>
   sc > best && (!lbRows || lbRows.length < TOP || sc > (Number(lbRows[TOP - 1].score) | 0));
-// the others on the list: every entry but the player's own (found by the name it follows)
-const lbOthers = () => (lbRows || []).filter((r) => !nick || cleanNick(r.nick) !== nick);
+// the player's own entry: by its id, else by the name it follows (another player may share it)
+const lbMine = (r) => (lbId ? Number(r.id) === lbId : !!nick && cleanNick(r.nick) === nick);
+// the others on the list: every entry but the player's own
+const lbOthers = () => (lbRows || []).filter((r) => !lbMine(r));
 // a list of names: "A", "A und B", "A, B und C"
 const lbNames = (a) => (a.length > 1 ? a.slice(0, -1).join(', ') + ' und ' : '') + a[a.length - 1];
 // below the game-over title: whom to overtake next, the next one above the player's best (this
@@ -227,6 +232,7 @@ async function lbRetry() {
       lbDrop(p.run);
       sent = true;
       lbM.textContent = '';
+      if (res && Number(res.id) > 0) store.set('rudiLbId', (lbId = Number(res.id)));
       if (res && res.rank > 0 && res.rank <= TOP) {
         // the round that just ended: its place lands as a third number beside points and treats,
         // with a fanfare, a happy Rudi and whom it overtook (the overlay covers the banners);

@@ -182,6 +182,8 @@ $('svF').addEventListener('submit', async (e) => {
   // runs still waiting were started under this device's old player id: the database would refuse
   // them under the restored one
   store.set('rudiLbPend', null);
+  // the restored player's entry is found by its name until its next record
+  store.set('rudiLbId', null);
   location.reload();
 });
 // privacy: deletes everything stored for this player, in the database and on this device (records,
@@ -221,6 +223,7 @@ $('prD').addEventListener('click', async () => {
     'Saved',
     'SavedAt',
     'LbPend',
+    'LbId',
     'Open',
   ])
     try {

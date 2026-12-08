@@ -443,6 +443,20 @@ async function run(label, options) {
     (await page.inputValue('#svNI')) === 'Zoë' && (await page.textContent('#ovRk b')) === '#3',
     'name in the menu under "Spielstand", the Top-5 place as a third number',
   );
+  check(
+    await page.evaluate(() => {
+      // the confirmed entry (id 101) is the own one, whatever its name; a namesake is another player
+      const r = lbRows;
+      lbRows = [
+        { id: 50, nick: 'Zoë', score: 99999 },
+        { id: 101, nick: 'Alter Name', score: 3000 },
+      ];
+      const o = lbOthers().map((x) => x.id);
+      lbRows = r;
+      return store.get('rudiLbId', 0) === 101 && o.length === 1 && o[0] === 50;
+    }),
+    'own entry recognised by the id the database confirmed, not by the name',
+  );
   await page.waitForTimeout(1800);
   const sv = saves[saves.length - 1];
   check(
@@ -810,9 +824,9 @@ async function run(label, options) {
   check(
     (await page.textContent('#stK')) === '1.234' &&
       (await page.evaluate(
-        () => PID === '11111111-2222-4333-8444-555555555555' && nick === 'Rudi',
+        () => PID === '11111111-2222-4333-8444-555555555555' && nick === 'Rudi' && !lbId,
       )),
-    'save code restores treats, player id and name',
+    'save code restores treats, player id and name; the old entry id is dropped',
   );
 
   // privacy: "Meine Daten löschen" (dialog confirmed) deletes in the database, then resets the device
