@@ -68,11 +68,11 @@ Both run automatically on every pull request and push to `main`.
 
 [Semantic Versioning](https://semver.org/). The version lives in `js/core.js` (`VERSION`) and is shown at the bottom of the menu.
 
-1. Raise `VERSION`: patch for fixes, minor for new content and features, major for fundamental rework.
+1. Raise `VERSION` in `js/core.js` and in `sw.js`: patch for fixes, minor for new content and features, major for fundamental rework. Players get a release only through the new service worker.
 2. Add a section `## [x.y.z] – YYYY-MM-DD` at the top of `CHANGELOG.md`.
 3. Merge. A workflow creates the GitHub release from the changelog section.
 
-The checks fail if `VERSION` and the newest changelog entry don't match.
+The checks fail if `VERSION`, the one in `sw.js` and the newest changelog entry don't match.
 
 ## Privacy
 
