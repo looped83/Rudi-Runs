@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.28.8] – 2026-12-08
+
+### Changed
+
+- Fewer hitches when the next zone is prepared during a round: its graphics are built in smaller steps, the longest now about half as long. On Safari the steps follow right after a frame instead of interrupting one
+
 ## [1.28.7] – 2026-12-08
 
 ### Fixed
