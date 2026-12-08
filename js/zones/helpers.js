@@ -288,28 +288,31 @@ function lampGlow(g, p, ly) {
   for (let k = 0; k < G - ly - 3; k++)
     g.fillRect((p + 2 - k * 0.3) | 0, ly + 3 + k, ((k * 0.6) | 0) + 4, 1);
 }
-function bareTree(g, p, h) {
+// a bare winter tree with snow on its twigs, its foot at by (the ground unless given); the slim
+// kind on hills has a 2 px trunk sunk into the slope and keeps shorter twigs
+function bareTree(g, p, h, by = G, slim = false) {
   g.fillStyle = '#2a2038';
-  g.fillRect(p, G - h, 3, h);
-  const br = (x0, y0, a, l, d) => {
-    if (d > 3 || l < 3) return;
-    let xx = x0,
-      yy = y0;
-    for (let i = 0; i < l; i++) {
-      xx += Math.cos(a);
-      yy += Math.sin(a);
-      g.fillStyle = '#2a2038';
-      g.fillRect(xx | 0, yy | 0, 1, 1);
-      if (i % 3 === 0 && rnd() < 0.5) {
-        g.fillStyle = SN;
-        g.fillRect(xx | 0, (yy | 0) - 1, 1, 1);
+  g.fillRect(p, by - h, slim ? 2 : 3, slim ? h + 2 : h);
+  const lmin = slim ? 2 : 3,
+    br = (x0, y0, a, l, d) => {
+      if (d > 3 || l < lmin) return;
+      let xx = x0,
+        yy = y0;
+      for (let i = 0; i < l; i++) {
+        xx += Math.cos(a);
+        yy += Math.sin(a);
+        g.fillStyle = '#2a2038';
+        g.fillRect(xx | 0, yy | 0, 1, 1);
+        if (i % 3 === 0 && rnd() < 0.5) {
+          g.fillStyle = SN;
+          g.fillRect(xx | 0, (yy | 0) - 1, 1, 1);
+        }
       }
-    }
-    br(xx, yy, a - 0.5, l * 0.65, d + 1);
-    br(xx, yy, a + 0.45, l * 0.6, d + 1);
-  };
-  br(p + 1, G - h, -Math.PI / 2 - 0.3, h * 0.45, 0);
-  br(p + 1, G - h, -Math.PI / 2 + 0.35, h * 0.4, 0);
+      br(xx, yy, a - 0.5, l * 0.65, d + 1);
+      br(xx, yy, a + 0.45, l * 0.6, d + 1);
+    };
+  br(p + 1, by - h, -Math.PI / 2 - 0.3, h * 0.45, 0);
+  br(p + 1, by - h, -Math.PI / 2 + 0.35, h * 0.4, 0);
 }
 
 function relief(g, x0, top, w, h, cols, rows, ww, wh, lit) {
@@ -521,29 +524,6 @@ function lightTree(g, p, h, dens, col) {
     g.fillStyle = col || (rnd() < 0.85 ? '#fff1c0' : '#ffd27a');
     g.fillRect(lx, ly, 1, 1);
   }
-}
-function hillTree(g, p, by, h) {
-  g.fillStyle = '#2a2038';
-  g.fillRect(p, by - h, 2, h + 2);
-  const br = (x0, y0, a, l, d) => {
-    if (d > 3 || l < 2) return;
-    let xx = x0,
-      yy = y0;
-    for (let i = 0; i < l; i++) {
-      xx += Math.cos(a);
-      yy += Math.sin(a);
-      g.fillStyle = '#2a2038';
-      g.fillRect(xx | 0, yy | 0, 1, 1);
-      if (i % 3 === 0 && rnd() < 0.5) {
-        g.fillStyle = SN;
-        g.fillRect(xx | 0, (yy | 0) - 1, 1, 1);
-      }
-    }
-    br(xx, yy, a - 0.5, l * 0.65, d + 1);
-    br(xx, yy, a + 0.45, l * 0.6, d + 1);
-  };
-  br(p + 1, by - h, -Math.PI / 2 - 0.3, h * 0.45, 0);
-  br(p + 1, by - h, -Math.PI / 2 + 0.35, h * 0.4, 0);
 }
 // portrait mode: the road below the pavement
 function gndRoad(g, w, h, sw, bike) {

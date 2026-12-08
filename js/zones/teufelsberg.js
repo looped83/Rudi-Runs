@@ -123,7 +123,7 @@ function zTeufel(port) {
       pine(g, p, G, h, k % 2);
       if (rnd() < 0.25) dyn.push(['eyes', p - 1, (G - h * (0.45 + rnd() * 0.3)) | 0]);
     }
-    for (const tp of [90, 236, 420]) hillTree(g, tp, G, 16 + rnd() * 8);
+    for (const tp of [90, 236, 420]) bareTree(g, tp, 16 + rnd() * 8, G, true);
     // a feeding rack for the deer and boars
     {
       const fx = 120;

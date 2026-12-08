@@ -165,7 +165,8 @@ function zMauer(port) {
       g.fillRect(sx - 1, sy - fh - 1.6, 20, 0.7);
       dyn.push(['swing', sx + 5, sy - fh + 1, fh - 6]);
     }
-    for (const tp of [70, 130, 180, 300, 330, 420]) hillTree(g, tp, hy(tp) + 2, 14 + rnd() * 10);
+    for (const tp of [70, 130, 180, 300, 330, 420])
+      bareTree(g, tp, 14 + rnd() * 10, hy(tp) + 2, true);
     // fairy lights strung between the trees on the ridge
     for (const [a0, a1] of [
       [130, 180],

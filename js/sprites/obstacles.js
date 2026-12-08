@@ -5,7 +5,6 @@
  */
 'use strict';
 /* ---------- HD obstacles ---------- */
-const SNW = '#e8ecff';
 // suitcases at the trade fair: shell and its darker ribs
 const KOF = [
   ['#2a6ab8', '#1c4a86'],
@@ -27,7 +26,7 @@ function ik(hx, hy, fx, fy, a, b, front) {
 }
 // snow lying on a top edge from x0 to x1 (its upper side at y): a band with soft heaps
 function snowOn(g, x0, x1, y, s) {
-  V.rr(g, x0, y - 0.2, x1 - x0, 0.9, 0.45, SNW);
+  V.rr(g, x0, y - 0.2, x1 - x0, 0.9, 0.45, SN);
   const n = Math.max(1, Math.round((x1 - x0) / 3.5));
   for (let i = 0; i < n; i++)
     V.el(
@@ -36,7 +35,7 @@ function snowOn(g, x0, x1, y, s) {
       y + 0.1,
       0.9 + h2(s, i) * 0.8,
       0.4 + h2(i + 3, s) * 0.5,
-      SNW,
+      SN,
     );
 }
 // a five-pointed star (outer radius r)
@@ -87,10 +86,10 @@ const SPR = {
         V.rr(g, 3.6, -17.1, 3.8, 1.3, 0.5, '#33343f');
         snowOn(g, -0.6, 3.6, -16.2, 1);
         snowOn(g, 7.4, 11.6, -16.2, 2);
-        V.rr(g, 3.8, -17.6, 3.4, 0.7, 0.35, SNW);
-        V.ln(g, [11.2, -15.6, 11.3, -14.4], 0.5, SNW);
+        V.rr(g, 3.8, -17.6, 3.4, 0.7, 0.35, SN);
+        V.ln(g, [11.2, -15.6, 11.3, -14.4], 0.5, SN);
       },
-      { flat: [SNW] },
+      { flat: [SN] },
     ),
   // a Berlin bollard: cast iron in dark green, a white reflective band, snow on its cap
   poller: () =>
@@ -111,9 +110,9 @@ const SPR = {
         V.rr(g, -0.3, -11.8, 5.6, 1.2, 0.4, '#1d3a2e');
         V.el(g, 2.5, -12, 2.6, 1.4, '#2f5a46');
         V.el(g, 2.5, -13.3, 0.9, 0.8, '#2f5a46');
-        V.el(g, 2.4, -12.8, 2.5, 0.8, SNW);
+        V.el(g, 2.4, -12.8, 2.5, 0.8, SN);
       },
-      { flat: [SNW] },
+      { flat: [SN] },
     ),
   // a rental e-scooter on its stand: deck, stem with display and lamp, fender with tail light
   scooter: () =>
@@ -149,7 +148,7 @@ const SPR = {
           V.el(g, w, -1.9, 0.8, 0.8, '#8a8cab');
         }
       },
-      { flat: [SNW] },
+      { flat: [SN] },
     ),
   // two crates of bottles, stacked: handle slots, ribs and grips, one bottle gone
   kiste: () =>
@@ -185,10 +184,10 @@ const SPR = {
           for (let k = 0; k < 4; k++) V.rr(g, 1.8 + k * 2.3, y + 4.8, 1.2, 1.1, 0.2, d);
         }
         V.ln(g, [0.4, -7, 11.6, -7], 0.5, '#1a3d22');
-        V.rr(g, 7.6, -14.6, 1.4, 0.7, 0.3, SNW);
-        V.rr(g, 10.2, -14.6, 1.6, 0.7, 0.3, SNW);
+        V.rr(g, 7.6, -14.6, 1.4, 0.7, 0.3, SN);
+        V.rr(g, 10.2, -14.6, 1.6, 0.7, 0.3, SN);
       },
-      { flat: [SNW] },
+      { flat: [SN] },
     ),
   // a warning beacon: red and white board on a rubber foot, the lamp on top (lit in OB.bake)
   bake: () =>
@@ -224,9 +223,9 @@ const SPR = {
         V.el(g, 3, -22.4, 1.9, 1.5, '#c99a1a');
         V.el(g, 3, -22.6, 1.3, 1, '#ffcc33');
         V.el(g, 2.3, -23, 0.5, 0.4, '#fff6b0');
-        V.rr(g, 0.8, -24.6, 4.4, 0.9, 0.45, SNW);
+        V.rr(g, 0.8, -24.6, 4.4, 0.9, 0.45, SN);
       },
-      { flat: [SNW] },
+      { flat: [SN] },
     ),
   // a park bench in cast iron and wood with snow on it; v 1: a lost mitten, v 2: a paper cup
   bank: (v) =>
@@ -273,7 +272,7 @@ const SPR = {
           V.rr(g, 13.4, -9.1, 2.2, 0.6, 0.3, '#2a2a3a');
         }
       },
-      { flat: [SNW] },
+      { flat: [SN] },
     ),
   // a kettle grill on three legs with a wheel, a sausage and a corn cob on the grate
   grill: () =>
@@ -326,15 +325,15 @@ const SPR = {
           V.po(g, p, '#1f5a3c');
           V.po(g, [5.5, y - 5.4, 5.5 - w, y + 0.3, 5.5 - w * 0.2, y - 0.5], '#2e7a52');
           V.ln(g, [5.5 + w * 0.15, y - 0.4, 5.5 + w * 0.85, y - 0.1], 0.5, '#164430');
-          V.ln(g, [5.5 - w + 0.4, y - 0.1, 5.5 - w * 0.5, y - 2.5], 0.6, SNW);
-          V.ln(g, [5.5 + w * 0.55, y - 2, 5.5 + w * 0.8, y - 0.9], 0.5, SNW);
+          V.ln(g, [5.5 - w + 0.4, y - 0.1, 5.5 - w * 0.5, y - 2.5], 0.6, SN);
+          V.ln(g, [5.5 + w * 0.55, y - 2, 5.5 + w * 0.8, y - 0.9], 0.5, SN);
           if (i < 3) V.el(g, 5.5 + w * (i % 2 ? -0.45 : 0.5), y - 1.6, 0.65, 0.65, BAUM_B[i]);
           if (i < 2) V.el(g, 5.5 - w * (i ? -0.15 : 0.6), y - 3, 0.6, 0.6, BAUM_B[i + 2]);
         });
         star5(g, 5.5, -20.4, 1.6, '#ffd27a');
         V.el(g, 5.2, -20.8, 0.4, 0.4, '#fff6c0');
       },
-      { flat: [SNW] },
+      { flat: [SN] },
     ),
   // a tower of mulled-wine mugs, a star or a heart on each; on top a slice of orange
   becher: () =>
@@ -402,7 +401,7 @@ const SPR = {
         V.rr(g, -0.3, 2.7, 1.4, 1.3, 0.2, '#ffffff');
         g.restore();
       },
-      { flat: [SNW] },
+      { flat: [SN] },
     ),
   // a diamond kite with its spars, tilted a little per frame (f 0…4)
   kite: (c, f) =>
@@ -730,7 +729,7 @@ const OB = {
           -spd * 0.5 + 20 + rnd() * 20,
           -25 - rnd() * 15,
           0.3,
-          SNW,
+          SN,
         );
       }
     },

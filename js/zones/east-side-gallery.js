@@ -127,7 +127,7 @@ function zEsg(port) {
       g.fillRect(ax - 2, at - 1, aw + 4, 1);
       bodyShade(g, ax, at, aw, G - at);
     }
-    for (const tp of [200, 250, 280]) hillTree(g, tp, wt, 18 + rnd() * 10);
+    for (const tp of [200, 250, 280]) bareTree(g, tp, 18 + rnd() * 10, wt, true);
     // the wall with its murals
     const murals = [
       (x0, w) => {

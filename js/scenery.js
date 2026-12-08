@@ -281,7 +281,6 @@ function midFar(z) {
         g.closePath();
         g.fill();
       },
-      SNW = '#e8ecff',
       DW = '#383470',
       lit = () => (rnd() < 0.75 ? '#e0b060' : '#8aa0e0');
     seed = s0 ^ 0x2c7e || 1;
@@ -302,15 +301,15 @@ function midFar(z) {
           rh = man ? 6 : Math.min(10, bw * 0.3);
         if (man) {
           P([px, top, px + 2.5, top - rh, px + bw - 2.5, top - rh, px + bw, top], col);
-          R(px + 2.5, top - rh - 0.5, bw - 5, 0.5, SNW);
+          R(px + 2.5, top - rh - 0.5, bw - 5, 0.5, SN);
           for (let d = px + 5; d < px + bw - 6; d += 7) {
             R(d, top - rh + 1.5, 3, 3.5, col);
             R(d + 1, top - rh + 2.5, 1, 1.5, rnd() < 0.3 ? lit() : DW);
-            R(d, top - rh + 1, 3, 0.5, SNW);
+            R(d, top - rh + 1, 3, 0.5, SN);
           }
         } else {
           P([px - 0.5, top, px + bw / 2, top - rh, px + bw + 0.5, top], col);
-          g.strokeStyle = SNW;
+          g.strokeStyle = SN;
           g.lineWidth = 0.5;
           g.beginPath();
           g.moveTo(px, top - 0.25);
@@ -321,7 +320,7 @@ function midFar(z) {
         for (let i = 0, n = 1 + ((rnd() * 3) | 0); i < n; i++) {
           const cx = px + 3 + ((rnd() * (bw - 8)) | 0);
           R(cx, top - rh - 2, 2, rh + 2, col);
-          R(cx, top - rh - 2.5, 2, 0.5, SNW);
+          R(cx, top - rh - 2.5, 2, 0.5, SN);
         }
         wins(px + 3, px + bw - 2, top + 3, 1.5, 2.5, 4, 4.5, 0.24);
       } else if (k < 0.72) {
@@ -330,7 +329,7 @@ function midFar(z) {
         top = G - ((G * 0.3 + rnd() * G * 0.14) | 0);
         R(px, top, bw, G - top, col);
         R(px + bw * 0.3, top - 4, 6, 4, col);
-        R(px + bw * 0.3, top - 4.5, 6, 0.5, SNW);
+        R(px + bw * 0.3, top - 4.5, 6, 0.5, SN);
         if (rnd() < 0.5) R(px + bw - 6, top - 9, 0.5, 9, col);
         wins(px + 2, px + bw - 2, top + 2.5, 1.5, 1.5, 3, 3.5, 0.2);
         if (rnd() < 0.6) {
@@ -345,7 +344,7 @@ function midFar(z) {
         const iw = (bw * 0.6) | 0,
           ix = px + ((bw - iw) >> 1);
         R(ix, top - 5, iw, 5, col);
-        R(ix, top - 5.5, iw, 0.5, SNW);
+        R(ix, top - 5.5, iw, 0.5, SN);
         R(ix + (iw >> 1), top - 11, 0.5, 6, col);
         R(ix + (iw >> 1) - 0.25, top - 11.5, 1, 1, '#ff4a3a');
         for (let y = top + 3; y < G - 6; y += 3.5) {
@@ -361,14 +360,14 @@ function midFar(z) {
         sh = G - ((G * 0.2) | 0);
         R(px + 9, sh, bw - 9, G - sh, col);
         P([px + 9, sh, px + 11, sh - 7, px + bw - 2, sh - 7, px + bw, sh], col);
-        R(px + 11, sh - 7.5, bw - 13, 0.5, SNW);
+        R(px + 11, sh - 7.5, bw - 13, 0.5, SN);
         for (let wx = px + 13; wx < px + bw - 3; wx += 5)
           R(wx, sh + 4, 1.5, 5, rnd() < 0.5 ? '#b08850' : DW);
         R(px, top, 10, G - top, col);
         P([px - 0.5, top, px + 5, top - 18, px + 10.5, top], col);
         R(px + 4.75, top - 22, 0.5, 4, col);
         R(px + 3.75, top - 21, 2.5, 0.5, col);
-        R(px - 0.5, top - 0.5, 11, 0.5, SNW);
+        R(px - 0.5, top - 0.5, 11, 0.5, SN);
         R(px + 3, top + 4, 4, 4, '#e0b060');
         R(px + 4.75, top + 4.5, 0.5, 1.5, col);
         R(px + 3.5, top + 11, 1, 3.5, DW);
@@ -377,7 +376,7 @@ function midFar(z) {
       R(px, top, 0.5, G - top, 'rgba(255,255,255,.06)');
       sh = sh || top;
       R(px + bw - 2, sh, 2, G - sh, 'rgba(0,0,0,.12)');
-      if (k < 0.92) R(px, top - 0.5, bw, 0.5, SNW);
+      if (k < 0.92) R(px, top - 0.5, bw, 0.5, SN);
       px += bw + 2 + ((rnd() * 6) | 0);
     }
     seed = s1;
