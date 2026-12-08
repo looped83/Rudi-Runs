@@ -118,7 +118,16 @@ async function mockNetwork(page, posts, saves = [], calls = {}) {
         return route.fulfill({ status: 200, headers: CORS, body: JSON.stringify(sv.p_data) });
       }
       if (url.pathname.endsWith('rudi_load')) {
-        const ok = req.postDataJSON().p_code === 'ABCD2345';
+        const code = req.postDataJSON().p_code;
+        // two codes stand for the database's throttle and a lost connection
+        if (code === 'FAST2345')
+          return route.fulfill({
+            status: 400,
+            headers: CORS,
+            body: JSON.stringify({ message: 'too_fast' }),
+          });
+        if (code === 'GONE2345') return route.abort('internetdisconnected');
+        const ok = code === 'ABCD2345';
         return route.fulfill({
           status: 200,
           headers: CORS,
@@ -816,6 +825,32 @@ async function run(label, options) {
   check(
     !(await calm()) && (await page.isChecked('input[name=calm][value="0"]')),
     'calm setting is kept',
+  );
+
+  // a code that cannot be loaded says why, and nothing is changed
+  const tryCode = (c) =>
+    page.evaluate(async (v) => {
+      const m = document.getElementById('svM');
+      document.getElementById('svI').value = v;
+      document.getElementById('svF').requestSubmit();
+      for (let i = 0; i < 50 && /^(Lädt …)?$/.test(m.textContent); i++)
+        await new Promise((f) => setTimeout(f, 20));
+      return m.textContent;
+    }, c);
+  const codeErrors = {
+    'RUDI-ABC': 'Der Code hat die Form',
+    [await page.evaluate(() => saveCode)]: 'Das ist schon dein Code.',
+    'RUDI-WXYZ-2345': 'Diesen Code gibt es nicht.',
+    'RUDI-FAST-2345': 'Gerade zu viele Versuche',
+    'RUDI-GONE-2345': 'Gerade keine Verbindung',
+  };
+  const wrong = [],
+    pid0 = await page.evaluate(() => PID);
+  for (const [c, msg] of Object.entries(codeErrors))
+    if (!(await tryCode(c)).startsWith(msg)) wrong.push(c);
+  check(
+    wrong.length === 0 && (await page.evaluate((p) => PID === p, pid0)),
+    `restore errors: wrong form, own code, unknown, throttled, offline ${wrong.join(', ')}`,
   );
 
   // restore from a code (dialog confirmed), then the page reloads with the saved progress
