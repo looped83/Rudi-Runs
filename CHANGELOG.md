@@ -3,6 +3,16 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.28.9] – 2026-12-08
+
+### Fixed
+
+- A round is no longer lost when the page reloads or the app is closed in the middle of it (iOS can reload the app after a while in the background, an update reloads it too). The next start books it as if it had been ended with "Runde beenden": treats, missions, record and the leaderboard, and says so below the start button ("Deine letzte Runde ist gebucht: …")
+
+### Changed
+
+- Small pixel text is at least 9 pixels high: badge names and tabs, key hints, the missions' small lines, "Überspringen" and the version. The badges in the menu fit as many to a row as their names allow
+
 ## [1.28.8] – 2026-12-08
 
 ### Changed
