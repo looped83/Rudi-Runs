@@ -330,7 +330,7 @@ async function run(label, options) {
   await page.waitForTimeout(1800);
   const sv = saves[saves.length - 1];
   check(
-    !!sv && /^[A-Z2-9]{8}$/.test(sv.p_code) && sv.p_data.nick === 'Zoë' && sv.p_data.best > 0,
+    !!sv && /^[A-Z2-9]{12}$/.test(sv.p_code) && sv.p_data.nick === 'Zoë' && sv.p_data.best > 0,
     'progress is backed up under the save code',
   );
   check(
@@ -534,8 +534,10 @@ async function run(label, options) {
     'progress another device reached is taken over from the database, never lowered',
   );
   check(
-    (await page.textContent('#svC')) === 'RUDI-' + sv.p_code.slice(0, 4) + '-' + sv.p_code.slice(4),
-    'save code is shown in the menu',
+    /^[A-Z2-9]{12}$/.test(sv.p_code) &&
+      !sv.p_code.startsWith('RUDI') &&
+      (await page.textContent('#svC')) === 'RUDI-' + sv.p_code.match(/.{4}/g).join('-'),
+    'new 12-character save code is shown in the menu',
   );
 
   if (mobile) {
@@ -683,7 +685,9 @@ async function run(label, options) {
   await page.waitForLoadState('load');
   await page.waitForTimeout(800);
   check(
-    (calls.rudi_forget || []).some((c) => c.p_player === '11111111-2222-4333-8444-555555555555') &&
+    (calls.rudi_forget || []).some(
+      (c) => c.p_player === '11111111-2222-4333-8444-555555555555' && c.p_code === 'ABCD2345',
+    ) &&
       (await page.textContent('#stK')) === '0' &&
       (await page.evaluate(
         () => PID !== '11111111-2222-4333-8444-555555555555' && !nick && calm === 1,

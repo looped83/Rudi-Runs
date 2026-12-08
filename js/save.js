@@ -1,18 +1,24 @@
 /*
  * Rudi Runs – cloud save: progress (treats, records, outfit, missions, name) is backed up in
- * Supabase under a private 8-character code. Entering the code after a reinstall or on another
+ * Supabase under a private 12-character code (8 until December 2026; those stay valid). Entering
+ * the code after a reinstall or on another
  * device restores it, together with the player id of the leaderboard (supabase/schema.sql).
  */
 const CODE_AB = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no I, L, O, 0, 1: easy to copy by hand
+// 31^12 codes: far too many to guess at the 30 wrong tries a minute the database allows
+// (supabase/schema.sql). Never starting with RUDI, so a code typed without "RUDI-" is never cut
+const CODE_RE = /^[A-Z2-9]{8}(?:[A-Z2-9]{4})?$/;
 let saveCode = String(store.get('rudiCode', '') || '');
-if (!/^[A-Z2-9]{8}$/.test(saveCode)) {
-  saveCode = '';
-  while (saveCode.length < 8)
-    for (const b of crypto.getRandomValues(new Uint8Array(16)))
-      if (b < 248 && saveCode.length < 8) saveCode += CODE_AB[b % 31];
+if (!CODE_RE.test(saveCode)) {
+  do {
+    saveCode = '';
+    while (saveCode.length < 12)
+      for (const b of crypto.getRandomValues(new Uint8Array(16)))
+        if (b < 248 && saveCode.length < 12) saveCode += CODE_AB[b % 31];
+  } while (saveCode.startsWith('RUDI'));
   store.set('rudiCode', saveCode);
 }
-const fmtCode = (c) => 'RUDI-' + c.slice(0, 4) + '-' + c.slice(4);
+const fmtCode = (c) => 'RUDI-' + c.match(/.{4}/g).join('-');
 const svM = $('svM');
 $('svC').textContent = fmtCode(saveCode);
 
@@ -89,18 +95,25 @@ $('svCp').addEventListener('click', async () => {
 });
 $('svF').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const c = $('svI')
+  let c = $('svI')
     .value.toUpperCase()
-    .replace(/[^A-Z0-9]/g, '')
-    .replace(/^RUDI/, '');
-  if (!/^[A-Z2-9]{8}$/.test(c)) return (svM.textContent = 'Der Code hat die Form RUDI-XXXX-XXXX.');
+    .replace(/[^A-Z0-9]/g, '');
+  // the "RUDI" in front belongs to the format, not to the code
+  if (c.length === 12 || c.length === 16) c = c.replace(/^RUDI/, '');
+  if (!CODE_RE.test(c))
+    return (svM.textContent =
+      'Der Code hat die Form RUDI-XXXX-XXXX-XXXX (ältere: RUDI-XXXX-XXXX).');
   if (c === saveCode) return (svM.textContent = 'Das ist schon dein Code.');
   svM.textContent = 'Lädt …';
   let d;
   try {
     d = await sbFetch('rpc/rudi_load', { p_code: c });
   } catch (er) {
-    return (svM.textContent = 'Gerade keine Verbindung – versuch es gleich nochmal.');
+    // the database refuses codes for a minute when too many wrong ones came in (guessing)
+    return (svM.textContent =
+      er.message === 'too_fast'
+        ? 'Gerade zu viele Versuche – bitte in einer Minute nochmal.'
+        : 'Gerade keine Verbindung – versuch es gleich nochmal.');
   }
   if (!d || !/^[0-9a-f-]{36}$/.test(d.pid)) return (svM.textContent = 'Diesen Code gibt es nicht.');
   const n = Math.max(bank, Number(d.bank) | 0);
@@ -139,9 +152,13 @@ $('prD').addEventListener('click', async () => {
   clearTimeout(saveT);
   prM.textContent = 'Wird gelöscht …';
   try {
-    await sbFetch('rpc/rudi_forget', { p_player: PID });
+    // with a cloud save, the database also asks for its code
+    await sbFetch('rpc/rudi_forget', { p_player: PID, p_code: saveCode });
   } catch (e) {
-    return (prM.textContent = 'Gerade keine Verbindung – versuch es gleich nochmal.');
+    return (prM.textContent =
+      e.message === 'forbidden'
+        ? 'Löschen ging nicht: Dein Spielstand ist unter einem anderen Code gesichert.'
+        : 'Gerade keine Verbindung – versuch es gleich nochmal.');
   }
   for (const k of [
     'Bank',

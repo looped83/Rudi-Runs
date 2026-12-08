@@ -2465,12 +2465,14 @@ button.lnk:active {
   gap: 8px;
   margin: 0 0 8px;
 }
+/* the code on one line: RUDI-XXXX-XXXX-XXXX (19 letters) fits a 320 px phone at 4.2vw */
 .svc b {
   font:
-    400 14px/1.4 'Press Start 2P',
+    400 min(14px, 4.2vw) / 1.4 'Press Start 2P',
     monospace;
   color: var(--win);
   letter-spacing: 1px;
+  white-space: nowrap;
 }
 /* fields like the name prompt after a round: pixel type, 16 px so iOS does not zoom in */
 .svf input {
@@ -2484,7 +2486,7 @@ button.lnk:active {
   background: #07081c;
   color: var(--win);
   caret-color: var(--win);
-  width: min(252px, 100%);
+  width: min(340px, 100%);
   text-transform: uppercase;
 }
 .svf input::placeholder {

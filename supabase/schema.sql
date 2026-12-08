@@ -16,9 +16,11 @@
 --   * Every round first registers its run id with rudi_start(), which notes the server time. rudi_run()
 --     only takes runs it knows and checks zone, treats and score against the time that has passed:
 --     a forged score needs as long as a real run would, it can no longer be sent in a second.
---   * rudi_forget() deletes a player's entries, start times and cloud save (menu "Datenschutz").
+--   * rudi_forget() deletes a player's entries, start times and cloud save (menu "Datenschutz"); with a
+--     cloud save it also needs its code, so a player id alone cannot wipe someone's progress.
 --   * The project is shared with other apps, so nobody may fill the database: new start times and
---     new cloud saves are capped per hour for everyone (rudi_limit), cloud saves also in total.
+--     new cloud saves are capped per hour for everyone (rudi_limit), cloud saves also in total, and
+--     unknown save codes are refused after 30 a minute, so codes cannot be guessed.
 
 create table if not exists public.rudi_runs (
   id         bigint generated always as identity primary key,
@@ -236,7 +238,8 @@ grant execute on function public.rudi_best(uuid) to anon, authenticated;
 grant execute on function public.rudi_nick(uuid, text) to anon, authenticated;
 
 -- ---------- cloud save: progress backed up under a private code (js/save.js) ----------
--- The browser makes a random 8-character code and saves its progress under it. Entering that code
+-- The browser makes a random 12-character code (8 until December 2026, still valid) and saves its
+-- progress under it. Entering that code
 -- on a new install restores the progress and the player id. Only a SHA-256 hash of the code is
 -- stored; nobody can read the table directly, only the two functions below.
 create table if not exists public.rudi_saves (
@@ -277,7 +280,7 @@ declare
   v_old jsonb;
   v_data jsonb := p_data;
 begin
-  if p_player is null or coalesce(p_code, '') !~ '^[A-Z2-9]{8}$'
+  if p_player is null or coalesce(p_code, '') !~ '^([A-Z2-9]{8}|[A-Z2-9]{12})$'
      or jsonb_typeof(p_data) is distinct from 'object' or pg_column_size(p_data) > 4096 then
     raise exception 'invalid';
   end if;
@@ -315,17 +318,27 @@ begin
 end;
 $$;
 
--- the saved progress for a code (null if unknown), with the player id under "pid"
+-- the saved progress for a code (null if unknown), with the player id under "pid". Against guessing:
+-- after 30 unknown codes in a minute (everyone together) every code is refused with 'too_fast' until
+-- the minute is over, a right one too (else a guess would still tell)
 create or replace function public.rudi_load(p_code text)
 returns jsonb
-language sql
-stable
+language plpgsql
 security definer
 set search_path to ''
 as $$
-  select data || jsonb_build_object('pid', player)
+declare
+  v jsonb;
+begin
+  if not public.rudi_limit('load', 30, interval '1 minute', false) then
+    raise exception 'too_fast';
+  end if;
+  select data || jsonb_build_object('pid', player) into v
     from public.rudi_saves
     where code_hash = extensions.digest(upper(coalesce(p_code, '')), 'sha256');
+  if v is null then perform public.rudi_limit('load', 30, interval '1 minute'); end if;
+  return v;
+end;
 $$;
 
 revoke all on function public.rudi_n(jsonb) from public, anon, authenticated;
@@ -336,8 +349,10 @@ grant execute on function public.rudi_load(text) to anon, authenticated;
 
 -- ---------- privacy ----------
 -- delete everything stored for a player: leaderboard entries, start times and the cloud save.
--- The player id is never readable by others, so knowing it proves who asks
-create or replace function public.rudi_forget(p_player uuid)
+-- The player id is never readable by others, so knowing it proves who asks; but a right save code
+-- also gives it (rudi_load), so with a cloud save the code must match too ('forbidden' otherwise)
+drop function if exists public.rudi_forget(uuid);
+create or replace function public.rudi_forget(p_player uuid, p_code text)
 returns integer
 language plpgsql
 security definer
@@ -347,6 +362,10 @@ declare
   v_n integer;
 begin
   if p_player is null then raise exception 'invalid'; end if;
+  if exists (select 1 from public.rudi_saves where player = p_player
+             and code_hash <> extensions.digest(upper(coalesce(p_code, '')), 'sha256')) then
+    raise exception 'forbidden';
+  end if;
   delete from public.rudi_runs where player = p_player;
   get diagnostics v_n = row_count;
   delete from public.rudi_starts where player = p_player;
@@ -355,5 +374,5 @@ begin
 end;
 $$;
 
-revoke all on function public.rudi_forget(uuid) from public;
-grant execute on function public.rudi_forget(uuid) to anon, authenticated;
+revoke all on function public.rudi_forget(uuid, text) from public;
+grant execute on function public.rudi_forget(uuid, text) to anon, authenticated;
