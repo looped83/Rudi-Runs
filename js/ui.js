@@ -39,6 +39,11 @@ addEventListener('pointerup', up);
 addEventListener('pointercancel', up);
 addEventListener('keydown', (e) => {
   if (e.target && e.target.tagName === 'INPUT') return;
+  // outside a round, Space on a focused button or link does what it says there (copy, outfit,
+  // sound …) instead of starting a run; in a round it still jumps, even with the focus left on
+  // the pause button. Other keys (M, P, Escape) keep working everywhere
+  if (e.code === 'Space' && st !== 'run' && e.target.closest?.('button, a, select, textarea'))
+    return;
   if (isMo()) {
     if (e.code === 'Escape') menuSet(false);
     return;

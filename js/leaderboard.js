@@ -30,13 +30,14 @@ async function sbFetch(path, body) {
   }
 }
 // names as shown and sent: allowed characters only, single spaces, and a capital first letter
-// (also for names from the list and saves made before that rule)
+// (also for names from the list and saves made before that rule). Same result as the filter in
+// supabase/schema.sql: letters and plain digits (no ² or ½), cut to 14 and then trimmed
 const cleanNick = (v) => {
   const s = String(v || '')
-    .replace(/[^\p{L}\p{N} .\-_]/gu, '')
+    .replace(/[^\p{L}\p{Nd} .\-_]/gu, '')
     .replace(/\s+/g, ' ')
     .trim();
-  return (s.charAt(0).toUpperCase() + s.slice(1)).slice(0, 14);
+  return (s.charAt(0).toUpperCase() + s.slice(1)).slice(0, 14).trimEnd();
 };
 let lbBusy = false,
   lbRows = null,

@@ -3,6 +3,20 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.28.3] – 2026-12-08
+
+### Fixed
+
+- Space on a focused button or link outside a round (an outfit, a badge, "Kopieren", sound) no longer starts a run: the button does what it says. In a round Space still jumps, even with the focus left on the pause button
+- A swipe in the menu that starts on one of the square buttons ("Kopieren", "Speichern", "Laden", "Meine Daten löschen") scrolls again; buttons no longer block scrolling, only the game itself does
+- Names are cleaned the same way as on the leaderboard: a name cut to 14 letters no longer ends in a space (the own entry was then shown as "reicht für Platz" instead of "Platz"), and number signs such as ² or ½, which the leaderboard drops, are dropped right away
+- On older browsers without rounded rectangles (Safari before 16, e.g. iOS 15), drawing Rudi's collar no longer fails
+- The name field suggests "z. B. Bello" instead of "z. B. Rudi-Fan", a name the leaderboard refuses
+
+### Changed
+
+- The line under the start logo and the preview image for shared links say "Von Kreuzberg bis zum Teufelsberg" (from Kreuzberg to the Teufelsberg, the last of the 14 zones) instead of "bis zum Ku'damm"
+
 ## [1.28.2] – 2026-12-08
 
 ### Changed

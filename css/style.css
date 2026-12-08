@@ -21,7 +21,7 @@
 }
 /* VOICE: verspielt, warm, Berliner Winterabend
    IDEA: ein kleiner Arcade-Automat vorm Späti
-   PICTURE: das Spielfeld – Rudi rennt durch vier Berliner Kieze: U1, Spree, Tempelhofer Feld, Alex
+   PICTURE: das Spielfeld – Rudi rennt durch 14 Berliner Zonen, von Kreuzberg bis zum Teufelsberg
    COLOUR and TYPE: Nachtblau, BSR-Orange, Fensterlicht-Gelb; Press Start 2P + DM Sans
    LAYOUT: kleiner Titel, Automat mit Spielfeld (hochkant oder quer), drei Knöpfe, Outfits darunter */
 :root {
@@ -923,7 +923,9 @@ button {
   border-radius: 12px;
   color: var(--bg);
   background: var(--win);
-  touch-action: none;
+  /* no double-tap zoom, but a swipe that starts on a button still scrolls the menu; in the game
+     the touch-action: none of .screen around it still holds, as for .ib and .cta */
+  touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
   cursor: pointer;

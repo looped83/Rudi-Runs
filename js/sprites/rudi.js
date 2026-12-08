@@ -202,7 +202,8 @@ function collar(g, shape, line, F, P) {
       g.save();
       g.translate(P.hx, P.hy);
       g.rotate(P.ha);
-      g.roundRect(x0, y0, w, h, r);
+      if (g.roundRect) g.roundRect(x0, y0, w, h, r);
+      else g.rect(x0, y0, w, h);
       g.restore();
       g.clip('evenodd');
     }
