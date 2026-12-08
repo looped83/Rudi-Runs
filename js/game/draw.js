@@ -31,7 +31,7 @@ function bgNear(Z, off) {
   tileB(Z.nearB, off * 0.6);
   Z.dNear && Z.dNear(off);
 }
-const bgFG = (Z, off) => tile(Z.fg, off * 1.45, 0),
+const bgFG = (Z, off) => tile(Z.fg, off * 1.45, H - FGH),
   nbMid = (Z, off) => tile(Z.midB, off * 0.35, 0),
   nbNear = (Z, off) => tile(Z.nearB, off * 0.6, 0);
 // the lamps' glow on the street; side -1 / 1: only zone A's lamps left of the seam s / zone B's

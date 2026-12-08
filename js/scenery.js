@@ -205,6 +205,16 @@ const GRADE = [
   '#7ac890',
 ];
 const FARY = [1, 0.78, 0.86, 1, 1, 1, 1, 0.9, 1, 1, 1, 1, 1, 0.86];
+// the bottom h px of a layer, pixel for pixel
+function bottomBand(c, h) {
+  const o = document.createElement('canvas');
+  o.width = c.width;
+  o.height = Math.min(c.height, h * S);
+  o.getContext('2d').drawImage(c, 0, o.height - c.height);
+  o.lw = c.lw;
+  o.lh = o.height / S;
+  return o;
+}
 function blurLayer(c, f, keep) {
   const w = c.width,
     h = c.height,
@@ -373,6 +383,9 @@ function midFar(z) {
     seed = s1;
   });
 }
+// the blurred foreground at the bottom edge: its shapes reach about 23 px up, so after the blur
+// only the bottom FGH px are kept (with room for the blur), drawn at H - FGH (js/game/draw.js)
+const FGH = 40;
 function foreG(z) {
   return layer(512, H, (g) => {
     const base = H + 2,
@@ -460,7 +473,7 @@ function* zoneSteps(z) {
   yield;
   if (Z.mf) Z.mf = blurLayer(Z.mf, 2, 0.35);
   yield;
-  Z.fg = blurLayer(Z.fg, 3.5, 0);
+  Z.fg = bottomBand(blurLayer(Z.fg, 3.5, 0), FGH);
   const tw = Z.gnd.width,
     gw = document.createElement('canvas');
   gw.width = tw * Math.ceil((W * S * 2) / tw + 2);
