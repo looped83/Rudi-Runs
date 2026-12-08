@@ -135,7 +135,9 @@ begin
   if v_nick = '' or v_nick = 'Rudi-Fan' then raise exception 'no_name'; end if;
   -- plausible: score = distance / 10 + bonus (js/game/update.js). Per zone (4000 distance) a run
   -- earns at most 400 distance points + about 420 for near misses and smashed obstacles, and
-  -- meets at most about 170 treats worth up to 1000 each (sock 100 x combo 5 x zoom 2).
+  -- meets at most about 170 treats. One is worth 25 (sock 100, ball 50) x combo (up to 10), x 2
+  -- in the zoomies and x 2 when golden, so up to 4000; 1000 a treat bounds the average, far above
+  -- real runs (Top 5 of December 2026: at most about 165 points a treat, distance included).
   if v_treats > (v_zone + 1) * 250 or p_score > (v_zone + 1) * 1000 + v_treats * 1000 then
     raise exception 'implausible';
   end if;
