@@ -2,6 +2,11 @@
 <html lang="de">
   <head>
     <meta charset="utf-8" />
+    <!-- only own files plus the Supabase leaderboard; inline styles stay allowed for two HUD bits in hud.js -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jdjnncjrrreseqxyvyrp.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
+    />
     <meta
       name="viewport"
       content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-visual"

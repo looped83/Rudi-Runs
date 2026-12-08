@@ -58,6 +58,17 @@ async function traceEnd(context, crashed) {
     )
     .catch(() => {});
 }
+// every Content-Security-Policy violation of a context's pages, across reloads
+async function cspWatch(context) {
+  const hits = [];
+  await context.exposeFunction('cspHit', (v) => hits.push(v));
+  await context.addInitScript(() =>
+    addEventListener('securitypolicyviolation', (e) =>
+      window.cspHit(`${e.violatedDirective} ${e.blockedURI || 'inline'}`),
+    ),
+  );
+  return hits;
+}
 
 // release version: js/core.js and the newest CHANGELOG.md entry must match
 const VERSION = fs
@@ -125,6 +136,7 @@ async function run(label, options) {
   const browser = await chromium.launch();
   const context = await browser.newContext({ ...options, serviceWorkers: 'block' });
   await trace(context, label);
+  const csp = await cspWatch(context);
   const page = await context.newPage();
   const errors = [];
   const external = [];
@@ -138,6 +150,18 @@ async function run(label, options) {
   });
   await mockNetwork(page, posts, saves, calls);
   await page.goto(`${HOST}/index.html`);
+  // the policy is in force: an injected inline script is refused and reported
+  await page.evaluate(() => {
+    const s = document.createElement('script');
+    s.textContent = 'window.cspT = 1';
+    document.head.append(s);
+  });
+  await page.waitForTimeout(150);
+  check(
+    csp.length === 1 && !(await page.evaluate(() => window.cspT)),
+    'Content-Security-Policy blocks inline scripts',
+  );
+  csp.length = 0;
   await page.waitForTimeout(800);
 
   const state = () => page.evaluate(() => document.getElementById('screen').dataset.st || 'start');
@@ -822,6 +846,7 @@ async function run(label, options) {
   check(external.length === 0, `no third-party requests ${external.join(', ')}`);
   check(missing.length === 0, `all files found ${missing.join(', ')}`);
   check(errors.length === 0, `no JavaScript errors ${errors.join(' | ')}`);
+  check(csp.length === 0, `no CSP violations ${csp.join(' | ')}`);
   await traceEnd(context);
   await browser.close();
 }
@@ -833,6 +858,7 @@ async function offline() {
   const browser = await chromium.launch();
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   await trace(context, 'offline');
+  const csp = await cspWatch(context);
   const errors = [];
   let online = true;
   await context.route('**/*', (route) => {
@@ -899,6 +925,7 @@ async function offline() {
     'a round cut off by a reload is booked at the next start',
   );
   check(errors.length === 0, `no JavaScript errors ${errors.join(' | ')}`);
+  check(csp.length === 0, `no CSP violations ${csp.join(' | ')}`);
   await traceEnd(context);
   await browser.close();
 }
@@ -925,9 +952,11 @@ async function swUpdate() {
   check(RELEASE['index.html'].includes('js/added.js'), 'test release adds a script');
   const browser = await chromium.launch();
   const errors = [];
+  const csp = [];
   for (const broken of [false, true]) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     await trace(context, broken ? 'update broken' : 'update');
+    csp.push(await cspWatch(context));
     let mode = 'old';
     await context.route('**/*', (route) => {
       const url = new URL(route.request().url());
@@ -993,6 +1022,7 @@ async function swUpdate() {
     await context.close();
   }
   check(errors.length === 0, `no JavaScript errors ${errors.join(' | ')}`);
+  check(csp.flat().length === 0, `no CSP violations ${csp.flat().join(' | ')}`);
   await browser.close();
 }
 
