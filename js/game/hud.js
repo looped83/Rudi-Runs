@@ -189,8 +189,11 @@ function fitThumb(c, f) {
   g.setTransform(2, 0, 0, 2, 0, 0);
   g.clearRect(0, 0, 32, 30);
   fit = f;
-  onCanvas(g, THUMB_T, () => rudi(7, 29, 'sit'));
-  fit = of;
+  try {
+    onCanvas(g, THUMB_T, () => rudi(7, 29, 'sit'));
+  } finally {
+    fit = of;
+  }
 }
 // touch devices have the burger menu, and so do desktop windows too narrow for the menu column
 // (see CSS); on touch, sound, music and pause move out of the HUD
