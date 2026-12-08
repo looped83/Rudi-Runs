@@ -3,6 +3,22 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.29.0] – 2026-12-08
+
+### Changed
+
+- Every power-up is drawn anew, outlined and lit like the treats, at the same size and with the same hitbox as before:
+  - The dog coat ("Hundemantel") is Rudi's own: red check with dark and light stripes, a gold hem, the cream fleece at the neck and a gold D-ring for the leash
+  - The heart is glossy, in shade at its lower right, and beats twice in a row about once a second
+  - The Turbo bolt is bevelled, with a lit edge and a glowing core; now and then it flashes and sparks jump off it
+  - The Fleischwurst is bent to a horseshoe, a magnet after all: grained skin with a sheen on top, the aluminium clips on its ends as the poles
+  - The rubber duck ("Quietsche-Ente") has a curl on its head, a wing, a darker belly, an eye with a glint and a blush, and it rocks
+  - The dog whistle ("Hundepfeife") is silver, with a darker mouthpiece, the chamber's rim and rivet, the sound slot, a gold ring and a red cord; sound rises from it in small arcs
+- The glass around a power-up is a round bubble instead of a square frame: tinted glass, denser towards the rim, the rim lit from the top left, a crescent of light in front of the item and light gathered at the bottom right. A glint runs round inside the glass and now and then a star twinkles on it
+- The menu's power-up list shows the new pictures
+- In the calm picture the heart, the bolt and the duck keep still and the bubble does not twinkle
+- The bubble and the frames are built in quiet moments after the start, so a power-up's first appearance costs no time in the round
+
 ## [1.28.14] – 2026-12-08
 
 ### Fixed
