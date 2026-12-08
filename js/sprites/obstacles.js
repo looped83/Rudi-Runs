@@ -1,46 +1,10 @@
 /*
- * Rudi Runs – obstacles: palettes, static HD sprites (SPR) and obstacle types (OB)
- * with hitboxes, spawn and update logic.
+ * Rudi Runs – obstacles: the things on the street as cached HD sprites (SPR), and every
+ * obstacle type (OB) with its hitboxes, spawn and update logic. The animals and people among
+ * them are drawn live in creatures.js.
  */
 /* ---------- HD obstacles ---------- */
-const SNW = '#e8ecff',
-  OK_ = '#24150c';
-const PTONNE = ['#f07f1d', '#c25e0c', '#33343f', '#111111', '#8a8cab', '#ffffff', SNW];
-const PPOLL = ['#2f5a46', '#c9ccd6', SNW, '#1d3a2e'];
-const PSCOOT = ['#20222e', '#3a3d4e', '#3cc28a', '#111111', '#8a8cab', '#ffffff', SNW];
-const PKISTE = ['#e8c02c', '#2f8f4a', '#1a3d22', '#8a6d10', '#5a3a1a', '#d8d4c4', '#4fb06a'];
-const PBAKE = ['#1a1a1a', '#e9e3d3', '#d8343a', '#c99a1a', '#ffcc33'];
-const PBANK = ['#6a4a3a', '#4a3020', '#2a2a3a', SNW];
-const PGRILL = ['#20222e', '#3a3d4e', '#8a8cab', '#c98a5a'];
-const PBAUM = ['#1f5a3c', '#2a6a48', '#8a4a22', '#ffd27a', SNW, '#5a2a12'];
-const PBECH = ['#c84a4a', '#f2ede4', '#8a2a2a'];
-const PTAUBE = [
-  '#8b8fa3',
-  '#9aa0b6',
-  '#6fa58f',
-  '#a07fc0',
-  '#e8b177',
-  '#e25b3b',
-  '#6b6f85',
-  '#4b4f63',
-  '#d88a8a',
-];
-const PKRAHE = ['#1c1c28', '#2a2a3e', '#4a4a55', '#ffe066', '#3a3a50'];
-const PENTE = [
-  '#8a7a5a',
-  '#6a5a42',
-  '#7a4a3a',
-  '#2f6b55',
-  '#4fa080',
-  '#ffffff',
-  '#ffb02e',
-  '#2a2a2a',
-  '#ff8a2e',
-  '#111111',
-];
-const PKATZE = ['#2b2b3a', '#3c3c50', '#ffe066', '#111111', '#ff7a8a', '#4a4a62'];
-const PHASE = ['#9a8a7a', '#b8a898', '#7a6a5a', '#e8b0b0', '#ffffff', '#111111'];
-const PSAU = ['#4a3a32', '#2e2420', '#3a2c26', '#5a463c', '#c89080', '#f4f0e8', '#ffcf6a'];
+const SNW = '#e8ecff';
 // suitcases at the trade fair: shell and its darker ribs
 const KOF = [
   ['#2a6ab8', '#1c4a86'],
@@ -48,7 +12,7 @@ const KOF = [
   ['#2f8f7a', '#1e6252'],
   ['#e8c02c', '#a8861a'],
 ];
-const SKIN = '#e8b177';
+// two-bone leg: the knee between hip and foot (bone lengths a, b), bent forward or back
 function ik(hx, hy, fx, fy, a, b, front) {
   const dx = fx - hx,
     dy = fy - hy;
@@ -60,7 +24,41 @@ function ik(hx, hy, fx, fy, a, b, front) {
     k2 = [hx + Math.cos(ang + al) * a, hy + Math.sin(ang + al) * a];
   return front ? (k1[0] < k2[0] ? k1 : k2) : k1[0] > k2[0] ? k1 : k2;
 }
+// snow lying on a top edge from x0 to x1 (its upper side at y): a band with soft heaps
+function snowOn(g, x0, x1, y, s) {
+  V.rr(g, x0, y - 0.2, x1 - x0, 0.9, 0.45, SNW);
+  const n = Math.max(1, Math.round((x1 - x0) / 3.5));
+  for (let i = 0; i < n; i++)
+    V.el(
+      g,
+      x0 + ((i + 0.5) * (x1 - x0)) / n + (h2(i, s) - 0.5),
+      y + 0.1,
+      0.9 + h2(s, i) * 0.8,
+      0.4 + h2(i + 3, s) * 0.5,
+      SNW,
+    );
+}
+// a five-pointed star (outer radius r)
+function star5(g, cx, cy, r, c) {
+  const p = [];
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5,
+      q = i % 2 ? r * 0.45 : r;
+    p.push(cx + Math.cos(a) * q, cy + Math.sin(a) * q);
+  }
+  V.po(g, p, c);
+}
+// warm light added on top (warning lights, embers, fairy lights): the glow sprite, s wide
+function glowAt(cx, cy, s, a) {
+  x.globalCompositeOperation = 'lighter';
+  x.globalAlpha = a;
+  x.drawImage(glow, cx - s / 2, cy - s / 2, s, s);
+  x.globalAlpha = 1;
+  x.globalCompositeOperation = 'source-over';
+}
+// the sprites take their palette from their own drawing (hd without a palette)
 const SPR = {
+  // a 240-litre wheelie bin: lid with snow, a label, the lifting comb, ribs and wheels
   tonne: () =>
     hd(
       'tonne',
@@ -68,21 +66,32 @@ const SPR = {
       22,
       3,
       19,
-      PTONNE,
+      null,
       (g) => {
-        V.po(g, [0, -13, 11, -13, 10.4, -1, 0.6, -1], '#f07f1d');
-        for (const r of [2.6, 5.5, 8.4]) V.ln(g, [r, -11.6, r, -2.4], 0.8, '#c25e0c');
-        V.rr(g, 3.4, -7.4, 4.2, 1.4, 0.3, '#ffffff');
-        V.rr(g, -1, -16.4, 13, 3.4, 1.1, '#33343f');
-        V.rr(g, 4, -17.4, 3, 1.2, 0.4, '#33343f');
-        V.rr(g, -1, -17.2, 13, 1.2, 0.6, SNW);
         for (const w of [1.6, 9.4]) {
-          V.el(g, w, -0.9, 1.4, 1.4, '#111111');
-          V.el(g, w, -0.9, 0.5, 0.5, '#8a8cab');
+          V.el(g, w, -1, 1.5, 1.5, '#111111');
+          V.el(g, w, -1, 0.6, 0.6, '#8a8cab');
         }
+        V.po(g, [0.2, -13, 10.8, -13, 10.2, -1.6, 0.8, -1.6], '#f07f1d');
+        V.po(g, [8.7, -13, 10.8, -13, 10.2, -1.6, 8.5, -1.6], '#c25e0c');
+        V.po(g, [0.2, -13, 1.7, -13, 2, -1.6, 0.8, -1.6], '#ff9a3c');
+        V.rr(g, 0.2, -13.2, 10.6, 1.4, 0.3, '#c25e0c');
+        V.rr(g, 3.1, -11, 4.8, 2.6, 0.3, '#ffffff');
+        V.ln(g, [3.9, -10.1, 7.1, -10.1], 0.5, '#8a8cab');
+        V.ln(g, [3.9, -9.2, 6.1, -9.2], 0.5, '#8a8cab');
+        V.rr(g, 0.8, -7.2, 9.4, 1.3, 0.3, '#33343f');
+        for (const r of [2.6, 4.4, 6.2, 8]) V.ln(g, [r, -5.2, r, -2.6], 0.6, '#c25e0c');
+        V.rr(g, -0.8, -16.2, 12.6, 3.2, 1, '#33343f');
+        V.rr(g, -0.8, -13.9, 12.6, 0.9, 0.3, '#22232c');
+        V.rr(g, 3.6, -17.1, 3.8, 1.3, 0.5, '#33343f');
+        snowOn(g, -0.6, 3.6, -16.2, 1);
+        snowOn(g, 7.4, 11.6, -16.2, 2);
+        V.rr(g, 3.8, -17.6, 3.4, 0.7, 0.35, SNW);
+        V.ln(g, [11.2, -15.6, 11.3, -14.4], 0.5, SNW);
       },
-      { flat: [6] },
+      { flat: [SNW] },
     ),
+  // a Berlin bollard: cast iron in dark green, a white reflective band, snow on its cap
   poller: () =>
     hd(
       'poller',
@@ -90,16 +99,22 @@ const SPR = {
       19,
       2.5,
       16.5,
-      PPOLL,
+      null,
       (g) => {
-        V.rr(g, 0, -12, 5, 12, 1.4, '#2f5a46');
-        V.el(g, 2.5, -12.4, 3.2, 1.5, '#2f5a46');
-        V.rr(g, 0, -9.4, 5, 1.6, 0.2, '#c9ccd6');
-        V.ln(g, [1.2, -11.2, 1.2, -1.4], 0.5, '#1d3a2e');
-        V.el(g, 2.5, -13.4, 2.8, 0.8, SNW);
+        V.rr(g, -0.6, -1.6, 6.2, 1.6, 0.4, '#1d3a2e');
+        V.rr(g, 0, -11, 5, 9.6, 0.6, '#2f5a46');
+        V.rr(g, 0.5, -10.6, 1, 9, 0.4, '#4a7a62');
+        V.rr(g, 3.7, -10.6, 0.9, 9, 0.4, '#1d3a2e');
+        V.rr(g, 0, -8.4, 5, 1.5, 0.2, '#e8ecf4');
+        V.rr(g, 3.7, -8.4, 1.3, 1.5, 0.2, '#b8bccc');
+        V.rr(g, -0.3, -11.8, 5.6, 1.2, 0.4, '#1d3a2e');
+        V.el(g, 2.5, -12, 2.6, 1.4, '#2f5a46');
+        V.el(g, 2.5, -13.3, 0.9, 0.8, '#2f5a46');
+        V.el(g, 2.4, -12.8, 2.5, 0.8, SNW);
       },
-      { flat: [2] },
+      { flat: [SNW] },
     ),
+  // a rental e-scooter on its stand: deck, stem with display and lamp, fender with tail light
   scooter: () =>
     hd(
       'scooter',
@@ -107,447 +122,385 @@ const SPR = {
       25,
       3,
       22.5,
-      PSCOOT,
+      null,
       (g) => {
-        V.rr(g, 0, -5.2, 17, 2.2, 0.8, '#20222e');
-        V.rr(g, 1.2, -5.2, 11.6, 0.8, 0.3, '#3cc28a');
-        V.ln(g, [15.2, -4.6, 14.6, -19.2], 1.6, '#3a3d4e');
-        V.ln(g, [11.4, -19.8, 18.6, -19.8], 1.4, '#20222e');
-        V.ln(g, [11.4, -19.8, 12.6, -19.8], 1.5, '#3cc28a');
-        V.ln(g, [17.6, -19.8, 18.6, -19.8], 1.5, '#3cc28a');
-        V.rr(g, 15.6, -16.6, 1.2, 1, 0.3, '#ffffff');
-        V.ln(g, [6, -3, 5, -0.4], 0.6, '#8a8cab');
-        for (const w of [1.8, 15]) {
-          V.el(g, w, -1.8, 1.8, 1.8, '#111111');
-          V.el(g, w, -1.8, 0.7, 0.7, '#8a8cab');
+        V.ln(g, [6.6, -3.8, 5.2, -0.3], 0.6, '#8a8cab');
+        V.ln(g, [15.4, -2, 15.6, -5.6], 1, '#3a3d4e');
+        V.ln(g, [15.6, -5.4, 14.8, -19], 1.6, '#3a3d4e');
+        V.ln(g, [15.1, -6.2, 14.5, -18.4], 0.5, '#5a5d72');
+        V.rr(g, 14, -13.4, 1.4, 1.8, 0.2, '#ffffff');
+        V.rr(g, 14.4, -12.9, 0.6, 0.6, 0, '#20222e');
+        V.ln(g, [11.6, -19.6, 18.4, -19.6], 1.2, '#20222e');
+        V.ln(g, [11.6, -19.6, 12.6, -19.6], 1.3, '#3cc28a');
+        V.ln(g, [17.4, -19.6, 18.4, -19.6], 1.3, '#3cc28a');
+        V.ln(g, [17.2, -19, 18.2, -18.2], 0.5, '#8a8cab');
+        V.rr(g, 13.6, -20.8, 2.6, 1.1, 0.4, '#20222e');
+        V.rr(g, 14, -20.6, 1.8, 0.6, 0.2, '#1f6a4c');
+        V.rr(g, 15.4, -17.6, 1.6, 1.2, 0.5, '#fff6c0');
+        V.qc(g, -0.4, -2.4, -0.2, -4.4, 2.8, -4.4, 0.9, '#20222e');
+        V.el(g, -0.4, -3, 0.5, 0.6, '#ff4a3a');
+        V.rr(g, 0.6, -5.4, 14.4, 2.2, 0.8, '#20222e');
+        V.rr(g, 1.4, -5.6, 12.8, 0.7, 0.3, '#3a3d4e');
+        V.ln(g, [1.8, -4, 12.6, -4], 0.6, '#3cc28a');
+        snowOn(g, 1.6, 13, -5.8, 3);
+        for (const w of [1.8, 15.4]) {
+          V.el(g, w, -1.9, 1.9, 1.9, '#111111');
+          V.el(g, w, -1.9, 0.8, 0.8, '#8a8cab');
         }
-        V.rr(g, 0, -5.8, 17, 0.8, 0.4, SNW);
       },
-      { flat: [6] },
+      { flat: [SNW] },
     ),
+  // two crates of bottles, stacked: handle slots, ribs and grips, one bottle gone
   kiste: () =>
-    hd('kiste', 16, 22, 2, 20, PKISTE, (g) => {
-      for (let i = 0; i < 4; i++) {
-        V.rr(g, 1 + i * 3, -17.4, 2, 3.6, 0.6, '#5a3a1a');
-        V.rr(g, 1.2 + i * 3, -17.6, 1.6, 0.8, 0.3, '#d8d4c4');
-      }
-      V.rr(g, 0, -14, 12, 7, 0.6, '#2f8f4a');
-      V.rr(g, 0, -7, 12, 7, 0.6, '#e8c02c');
-      V.rr(g, 3, -12.4, 6, 1.2, 0.5, '#1a3d22');
-      V.rr(g, 3, -5.4, 6, 1.2, 0.5, '#8a6d10');
-      V.rr(g, 0.6, -9.4, 10.8, 0.8, 0.2, '#4fb06a');
-    }),
-  bake: () =>
-    hd('bake', 16, 28, 5, 26, PBAKE, (g) => {
-      V.rr(g, -2, -2.2, 10, 2.2, 0.6, '#1a1a1a');
-      g.save();
-      g.beginPath();
-      g.rect(0, -19, 6, 17);
-      g.clip();
-      g.fillStyle = '#e9e3d3';
-      g.fillRect(0, -19, 6, 17);
-      g.fillStyle = '#d8343a';
-      for (let k = -4; k < 6; k++) {
-        g.save();
-        g.translate(3, -10.5 + k * 4);
-        g.rotate(-0.5);
-        g.fillRect(-5, -1, 10, 2);
-        g.restore();
-      }
-      g.restore();
-      V.rr(g, 1, -22.6, 4, 3.4, 1.2, '#c99a1a');
-      V.rr(g, 1.8, -22, 2.4, 2, 0.8, '#ffcc33');
-    }),
-  bank: () =>
     hd(
-      'bank',
+      'kiste',
+      16,
+      22,
+      2,
+      20,
+      null,
+      (g) => {
+        for (const [i, c] of [
+          [0, '#5a3a1a'],
+          [1, '#5a3a1a'],
+          [3, '#2f6a3a'],
+          [4, '#5a3a1a'],
+        ]) {
+          const bx = 0.9 + i * 2.2;
+          V.rr(g, bx, -16, 1.8, 2.4, 0.7, c);
+          V.rr(g, bx + 0.4, -17.4, 1, 1.8, 0.3, c);
+          V.rr(g, bx + 0.3, -17.9, 1.2, 0.7, 0.3, '#d8d4c4');
+        }
+        for (const [y, c, d, l] of [
+          [-14, '#2f8f4a', '#1a5a2c', '#4fb06a'],
+          [-7, '#e8c02c', '#8a6d10', '#ffd84a'],
+        ]) {
+          V.rr(g, 0, y, 12, 7, 0.6, c);
+          V.rr(g, 0, y, 1.2, 7, 0.4, d);
+          V.rr(g, 10.8, y, 1.2, 7, 0.4, d);
+          V.rr(g, 0, y, 12, 0.8, 0.3, l);
+          V.rr(g, 3.4, y + 1.4, 5.2, 1.3, 0.6, d);
+          V.ln(g, [1.6, y + 4, 10.4, y + 4], 0.5, d);
+          for (let k = 0; k < 4; k++) V.rr(g, 1.8 + k * 2.3, y + 4.8, 1.2, 1.1, 0.2, d);
+        }
+        V.ln(g, [0.4, -7, 11.6, -7], 0.5, '#1a3d22');
+        V.rr(g, 7.6, -14.6, 1.4, 0.7, 0.3, SNW);
+        V.rr(g, 10.2, -14.6, 1.6, 0.7, 0.3, SNW);
+      },
+      { flat: [SNW] },
+    ),
+  // a warning beacon: red and white board on a rubber foot, the lamp on top (lit in OB.bake)
+  bake: () =>
+    hd(
+      'bake',
+      16,
+      28,
+      5,
+      26,
+      null,
+      (g) => {
+        V.po(g, [-2.4, 0, 8.4, 0, 7.2, -1.9, -1.2, -1.9], '#1a1a1a');
+        V.ln(g, [-0.8, -1.8, 6.8, -1.8], 0.5, '#3a3a3a');
+        V.rr(g, 2.2, -3.4, 1.6, 1.8, 0.2, '#3a3a3a');
+        g.save();
+        g.beginPath();
+        g.rect(0, -19.4, 6, 16.4);
+        g.clip();
+        g.fillStyle = '#e9e3d3';
+        g.fillRect(0, -19.4, 6, 16.4);
+        g.fillStyle = '#d8343a';
+        for (let k = -4; k < 6; k++) {
+          g.save();
+          g.translate(3, -10.8 + k * 4.2);
+          g.rotate(-0.55);
+          g.fillRect(-6, -1.05, 12, 2.1);
+          g.restore();
+        }
+        g.restore();
+        V.ln(g, [5.6, -19.2, 5.6, -3.2], 0.5, '#9a9488');
+        V.rr(g, 2.4, -21.2, 1.2, 2, 0.2, '#3a3a3a');
+        V.rr(g, 0.5, -24, 5, 3.2, 1.2, '#1a1a1a');
+        V.el(g, 3, -22.4, 1.9, 1.5, '#c99a1a');
+        V.el(g, 3, -22.6, 1.3, 1, '#ffcc33');
+        V.el(g, 2.3, -23, 0.5, 0.4, '#fff6b0');
+        V.rr(g, 0.8, -24.6, 4.4, 0.9, 0.45, SNW);
+      },
+      { flat: [SNW] },
+    ),
+  // a park bench in cast iron and wood with snow on it; v 1: a lost mitten, v 2: a paper cup
+  bank: (v) =>
+    hd(
+      'bank' + v,
       23,
       16,
       2.5,
       13.5,
-      PBANK,
+      null,
       (g) => {
-        V.ln(g, [1.5, -10, 1.5, 0], 1, '#2a2a3a');
-        V.ln(g, [16.5, -10, 16.5, 0], 1, '#2a2a3a');
-        V.ln(g, [1.5, -5, 1, 0], 1, '#2a2a3a');
-        for (const y of [-11.4, -9.2]) V.rr(g, 0, y, 18, 1.6, 0.4, '#6a4a3a');
-        V.rr(g, 0, -6.6, 18, 2, 0.4, '#6a4a3a');
-        V.rr(g, 0, -12.2, 18, 0.9, 0.4, SNW);
-        V.rr(g, 0, -7.4, 18, 0.9, 0.4, SNW);
+        const ir = '#24382e',
+          wd = '#7a5238',
+          wD = '#553624',
+          end = (f) => {
+            for (const s of [0, 1]) {
+              const m = (q) => (s ? 18 - q : q),
+                p = (l) => l.map((q, i) => (i % 2 ? q : m(q)));
+              f(p);
+            }
+          };
+        end((p) => V.ln(g, p([1.4, -12.2, 1.8, -5.4]), 0.8, ir));
+        for (const y of [-11.8, -9.8]) {
+          V.rr(g, 0, y, 18, 1.5, 0.4, wd);
+          V.ln(g, [0.6, y + 1.3, 17.4, y + 1.3], 0.5, wD);
+        }
+        V.rr(g, 0, -6.6, 18, 1.4, 0.4, wd);
+        V.rr(g, 0.3, -5.3, 17.4, 0.8, 0.3, wD);
+        end((p) => {
+          V.ln(g, p([1.8, -5.6, 2.2, -0.4]), 0.8, ir);
+          V.ln(g, p([1.2, -0.3, 3.2, -0.3]), 0.6, ir);
+          V.qc(g, ...p([1.4, -9.4, 3, -9.4, 3, -6.4]), 0.7, ir);
+        });
+        snowOn(g, 0.4, v === 1 ? 11.6 : 17.6, -11.8, 4);
+        snowOn(g, 0.6, v === 2 ? 12.4 : 17.4, -6.6, 5);
+        if (v === 1) {
+          V.rr(g, 12.4, -12.6, 1.8, 2.8, 0.8, '#c8343a');
+          V.el(g, 14.3, -11, 0.6, 0.9, '#c8343a');
+          V.rr(g, 12.2, -12.9, 2.2, 0.8, 0.3, '#f2ede4');
+        }
+        if (v === 2) {
+          V.po(g, [13.6, -8.6, 15.4, -8.6, 15.1, -6.6, 13.9, -6.6], '#f2ede4');
+          V.rr(g, 13.6, -8.2, 1.8, 0.9, 0.2, '#8a5a3a');
+          V.rr(g, 13.4, -9.1, 2.2, 0.6, 0.3, '#2a2a3a');
+        }
       },
-      { flat: [3] },
+      { flat: [SNW] },
     ),
+  // a kettle grill on three legs with a wheel, a sausage and a corn cob on the grate
   grill: () =>
-    hd('grill', 16, 17, 2, 14, PGRILL, (g) => {
-      V.ln(g, [2, -5, 1, 0], 0.8, '#3a3d4e');
-      V.ln(g, [10, -5, 11, 0], 0.8, '#3a3d4e');
-      V.ln(g, [6, -5, 6, 0], 0.8, '#3a3d4e');
-      g.fillStyle = '#20222e';
+    hd('grill', 16, 17, 2, 14, null, (g) => {
+      const st = '#3a3d4e',
+        bk = '#20222e';
+      V.ln(g, [6, -5.4, 6, -0.6], 0.7, '#2a2c3a');
+      V.ln(g, [2.6, -6, 0.8, -0.4], 0.8, st);
+      V.ln(g, [9.4, -6, 11, -0.6], 0.8, st);
+      V.el(g, 11, -0.9, 0.9, 0.9, '#111111');
+      V.el(g, 11, -0.9, 0.35, 0.35, '#8a8cab');
+      g.fillStyle = bk;
       g.beginPath();
       g.ellipse(6, -9.4, 6, 4.4, 0, 0, Math.PI);
       g.fill();
-      V.ln(g, [0, -9.6, 12, -9.6], 0.7, '#8a8cab');
-      V.el(g, 4, -7.6, 1.4, 0.6, '#3a3d4e');
+      V.el(g, 3.4, -7.8, 1.6, 0.8, st, 0.5);
+      V.el(g, 6, -5.6, 1, 0.4, '#8a8cab');
+      V.rr(g, 11.4, -9.2, 1.8, 0.9, 0.4, '#8a5a3a');
+      V.rr(g, 0.4, -10.3, 11.2, 0.8, 0.3, '#6a1a12');
+      V.ln(g, [-0.2, -9.6, 12.2, -9.6], 0.8, '#8a8cab');
+      V.rr(g, 1.4, -11.1, 3.6, 1.2, 0.6, '#b0603a');
+      V.ln(g, [2.4, -10.9, 2.2, -10.1], 0.5, '#6a3018');
+      V.ln(g, [3.8, -10.9, 3.6, -10.1], 0.5, '#6a3018');
+      V.rr(g, 7.4, -11.3, 3.4, 1.4, 0.7, '#ffcc33');
+      V.ln(g, [8.2, -10.6, 10.2, -10.6], 0.5, '#d89a1a');
+      V.po(g, [10.6, -11.2, 11.8, -11.8, 11.6, -10.4], '#6a9a3a');
     }),
+  // a little Christmas tree in a wooden tub: tiers with drooping tips, baubles and a star
   baum: () =>
     hd(
       'baum',
       15,
-      23,
+      24,
       2,
-      21,
-      PBAUM,
-      (g) => {
-        V.rr(g, 2.8, -3.4, 5.4, 3.4, 0.6, '#8a4a22');
-        V.rr(g, 2.6, -3.6, 5.8, 0.9, 0.3, '#5a2a12');
-        for (const [y, w] of [
-          [-5, 5.6],
-          [-8.6, 4.4],
-          [-12, 3.2],
-          [-15, 2],
-        ]) {
-          V.po(g, [5.5 - w, y, 5.5 + w, y, 5.5, y - 5], '#1f5a3c');
-          V.po(g, [5.5, y - 5, 5.5 + w, y, 5.5 + w * 0.3, y], '#2a6a48');
-          V.ln(g, [5.5 - w + 0.4, y - 0.2, 5.5 - w * 0.4, y - 0.2], 0.6, SNW);
-        }
-        V.po(g, [5.5, -20.4, 6.3, -18.8, 4.7, -18.8], '#ffd27a');
-        V.po(g, [5.5, -17.6, 6.3, -19.2, 4.7, -19.2], '#ffd27a');
-      },
-      { flat: [4] },
-    ),
-  becher: () =>
-    hd('becher', 10, 17, 2, 14, PBECH, (g) => {
-      for (let i = 0; i < 4; i++) {
-        const y = -3 * (i + 1);
-        V.rr(g, 0, y, 6, 3, 0.6, i % 2 ? '#f2ede4' : '#c84a4a');
-        V.ci(g, 6.4, y + 1.5, 0.9, 0.6, i % 2 ? '#f2ede4' : '#c84a4a');
-        V.rr(g, 0.8, y + 1, 4.4, 0.6, 0.2, i % 2 ? '#c84a4a' : '#f2ede4');
-      }
-    }),
-  taube: (f) =>
-    hd(
-      'taube' + f,
-      20,
-      13,
-      6,
       22,
-      PTAUBE,
+      null,
       (g) => {
-        V.po(g, [7.4, -17.2, 11.6, -16.4, 11.4, -14.8, 7.4, -15.4], '#6b6f85');
-        V.el(g, 4, -16, 4.6, 2.6, '#8b8fa3', -0.12);
-        V.el(g, 4.6, -14.6, 3.4, 1.2, '#9aa0b6');
-        V.el(g, -0.4, -17.8, 1.9, 1.8, '#9aa0b6');
-        V.el(g, 0.9, -16.6, 1.4, 1.3, '#6fa58f');
-        V.el(g, 1.4, -15.9, 0.8, 0.7, '#a07fc0');
-        V.po(g, [-2.2, -18.2, -3.8, -17.6, -2.2, -17.2], '#e8b177');
-        V.el(g, -1, -18.4, 0.55, 0.55, '#e25b3b');
-        g.save();
-        g.translate(2.6, -16.4);
-        g.rotate([-1.1, -0.4, 0.55, -0.4][f]);
-        V.el(g, 2.6, 0, 3.6, 1.5, '#6b6f85');
-        V.ln(g, [1.4, -0.5, 4.6, -0.4], 0.45, '#4b4f63');
-        V.ln(g, [1.6, 0.5, 5, 0.5], 0.45, '#4b4f63');
-        g.restore();
-        V.ln(g, [3.4, -13.6, 3.6, -12.6], 0.5, '#d88a8a');
-        V.ln(g, [5, -13.6, 5.2, -12.6], 0.5, '#d88a8a');
+        V.rr(g, 4.9, -5.8, 1.2, 2, 0.2, '#5a2a12');
+        V.po(g, [2.2, -3.8, 8.8, -3.8, 8.2, 0, 2.8, 0], '#8a4a22');
+        for (const sx of [4.2, 6.6])
+          V.ln(g, [sx, -3.4, sx + (sx < 5.5 ? 0.2 : -0.2), -0.4], 0.5, '#6a3618');
+        V.ln(g, [2.4, -2.8, 8.6, -2.8], 0.5, '#33343f');
+        V.ln(g, [2.7, -0.9, 8.3, -0.9], 0.5, '#33343f');
+        V.rr(g, 1.9, -4.4, 7.2, 0.9, 0.4, '#a05a2a');
+        BAUM_T.forEach(([y, w], i) => {
+          const p = [5.5, y - 5.4, 5.5 + w, y + 0.3],
+            n = 5;
+          for (let k = 1; k < n; k++) p.push(5.5 + w - (k * 2 * w) / n, y + (k % 2 ? -0.7 : 0.2));
+          p.push(5.5 - w, y + 0.3);
+          V.po(g, p, '#1f5a3c');
+          V.po(g, [5.5, y - 5.4, 5.5 - w, y + 0.3, 5.5 - w * 0.2, y - 0.5], '#2e7a52');
+          V.ln(g, [5.5 + w * 0.15, y - 0.4, 5.5 + w * 0.85, y - 0.1], 0.5, '#164430');
+          V.ln(g, [5.5 - w + 0.4, y - 0.1, 5.5 - w * 0.5, y - 2.5], 0.6, SNW);
+          V.ln(g, [5.5 + w * 0.55, y - 2, 5.5 + w * 0.8, y - 0.9], 0.5, SNW);
+          if (i < 3) V.el(g, 5.5 + w * (i % 2 ? -0.45 : 0.5), y - 1.6, 0.65, 0.65, BAUM_B[i]);
+          if (i < 2) V.el(g, 5.5 - w * (i ? -0.15 : 0.6), y - 3, 0.6, 0.6, BAUM_B[i + 2]);
+        });
+        star5(g, 5.5, -20.4, 1.6, '#ffd27a');
+        V.el(g, 5.2, -20.8, 0.4, 0.4, '#fff6c0');
       },
-      { ol: [30, 30, 40] },
+      { flat: [SNW] },
     ),
-  krahe: (f) =>
-    hd(
-      'krahe' + f,
-      20,
-      13,
-      6,
-      15,
-      PKRAHE,
-      (g) => {
-        V.po(g, [7.6, -8.8, 11.4, -9, 11.6, -6.6, 7.6, -7], '#1c1c28');
-        V.el(g, 4, -7.6, 4.6, 2.2, '#1c1c28', -0.06);
-        V.el(g, -0.4, -8.6, 1.9, 1.8, '#1c1c28');
-        V.po(g, [-2, -9.2, -4.4, -8.4, -2, -7.8], '#4a4a55');
-        V.el(g, -0.8, -9.2, 0.45, 0.45, '#ffe066');
-        g.save();
-        g.translate(2.6, -8);
-        g.rotate([-1.2, -0.45, 0.6, -0.45][f]);
-        V.el(g, 2.8, 0, 3.8, 1.4, '#2a2a3e');
-        for (let k = 0; k < 3; k++)
-          V.ln(g, [5.4 + k * 0.6, -0.3, 6.6 + k * 0.6, 0.6], 0.4, '#3a3a50');
-        g.restore();
-      },
-      { ol: [60, 58, 86] },
-    ),
-  ente: (f) =>
-    hd('ente' + f, 18, 15, 5, 12, PENTE, (g) => {
-      const fl = f >= 4,
-        w = f % 2,
-        hb = (f >> 1) & 1;
-      if (fl) {
-        g.save();
-        g.translate(4, -5);
-        g.rotate(f % 2 ? -1 : 0.5);
-        V.el(g, 1.5, 0, 3.4, 1.3, '#6a5a42');
-        g.restore();
-      }
-      V.el(g, 4.6, -3.6 - w * 0.4, 4.3, 2.5, '#8a7a5a');
-      V.el(g, 5.4, -4.6 - w * 0.4, 3, 1.3, '#6a5a42');
-      V.el(g, 1.8, -3.3 - w * 0.4, 1.9, 1.9, '#7a4a3a');
-      V.po(g, [8.2, -4.6, 10, -6, 9.4, -3.6], '#2a2a2a');
-      const hx = 0.6 - hb * 0.8,
-        hy = -6.6 - w * 0.4;
-      V.el(g, hx, hy, 1.8, 1.7, '#2f6b55');
-      V.el(g, hx - 0.4, hy - 0.6, 0.7, 0.5, '#4fa080');
-      V.ln(g, [hx + 0.4, hy + 1.6, hx + 1.8, hy + 1.3], 0.6, '#ffffff');
-      V.po(g, [hx - 1.5, hy - 0.2, hx - 3.5, hy + 0.4, hx - 1.5, hy + 0.8], '#ffb02e');
-      V.el(g, hx - 0.6, hy - 0.4, 0.4, 0.4, '#111111');
-      if (!fl) {
-        V.ln(g, [3.4 - w, -1.2, 3 - w, 0], 0.6, '#ff8a2e');
-        V.ln(g, [5.6 + w, -1.2, 6 + w, 0], 0.6, '#ff8a2e');
-      }
-    }),
-  katze: (f, bl, run) =>
-    hd('katze' + f + bl + run, 17, 16, 4, 14, PKATZE, (g) => {
-      if (run) {
-        const r = f % 2;
-        V.qc(g, 8.6, -4.8, 11, -5.6, 12.4, -6.6, 1.1, '#2b2b3a');
-        V.el(g, 4.8, -4.6, 4.6, 2.2, '#2b2b3a');
-        V.el(g, 0, -6, 2.4, 2.1, '#2b2b3a');
-        V.po(g, [-1.8, -7.4, -1.2, -9.2, -0.2, -7.8], '#2b2b3a');
-        V.po(g, [0.4, -7.8, 1.2, -9.4, 1.8, -7.4], '#2b2b3a');
-        V.ln(g, [2, -3, r ? -0.6 : 3, -0.2], 1, '#2b2b3a');
-        V.ln(g, [7.6, -3, r ? 10 : 6.2, -0.2], 1, '#2b2b3a');
-        V.el(g, -0.8, -6.4, 0.5, 0.4, '#ffe066');
-        return;
-      }
-      const sw = [0, 0.6, 1, 0.6, 0, -0.6][f];
-      V.qc(g, 7.2, -1.4, 10 + sw, -4, 8.6 + sw * 1.6, -9.6, 1.2, '#2b2b3a');
-      V.el(g, 4.8, -3.4, 3.8, 3.4, '#2b2b3a');
-      V.el(g, 2.8, -4.6, 2.3, 3.4, '#2b2b3a');
-      V.el(g, 2.2, -8.4, 2.6, 2.3, '#2b2b3a');
-      V.po(g, [0.2, -9.6, 0.4, -12, f === 3 ? 2 : 1.8, -10.4], '#2b2b3a');
-      V.po(g, [2.6, -10.6, 3.8, -12.2, 4.4, -9.6], '#2b2b3a');
-      V.po(g, [1, -10, 0.8, -11.2, 1.4, -10.4], '#ff7a8a');
-      if (bl) {
-        V.ln(g, [0.6, -8.6, 1.6, -8.6], 0.45, '#111111');
-        V.ln(g, [2.6, -8.6, 3.6, -8.6], 0.45, '#111111');
-      } else {
-        V.el(g, 1.1, -8.6, 0.6, 0.6, '#ffe066');
-        V.el(g, 3.1, -8.6, 0.6, 0.6, '#ffe066');
-        V.ln(g, [1.1, -9, 1.1, -8.2], 0.3, '#111111');
-        V.ln(g, [3.1, -9, 3.1, -8.2], 0.3, '#111111');
-      }
-      V.el(g, 2.1, -7.4, 0.4, 0.3, '#ff7a8a');
-      V.el(g, 1.6, -0.6, 1.2, 0.7, '#3c3c50');
-      V.el(g, 4.4, -0.6, 1.2, 0.7, '#3c3c50');
-      V.ln(g, [5.4, -5, 7, -2.6], 0.5, '#4a4a62');
-    }),
-  kaninchen: (f) =>
-    hd('hase' + f, 15, 16, 3, 13, PHASE, (g) => {
-      const sq = [1, 0, -1][f];
-      V.el(g, 4.4, -3.6 + sq * 0.5, 3.6 + sq * 0.6, 2.4 - sq * 0.5, '#9a8a7a');
-      V.el(g, 4.6, -2.6 + sq * 0.5, 2.6, 1.2, '#b8a898');
-      V.el(g, 8.2, -3.8 + sq * 0.5, 1, 1, '#ffffff');
-      V.el(g, 1, -6 + sq, 1.9, 1.7, '#9a8a7a');
-      const ea = sq > 0 ? 0.8 : sq < 0 ? -0.2 : 0.3;
-      g.save();
-      g.translate(1.2, -7.4 + sq);
-      g.rotate(ea);
-      V.el(g, 0.4, -2.2, 0.7, 2.2, '#9a8a7a');
-      V.el(g, 0.4, -2, 0.3, 1.4, '#e8b0b0');
-      g.restore();
-      g.save();
-      g.translate(2.2, -7.2 + sq);
-      g.rotate(ea + 0.3);
-      V.el(g, 0.4, -2.2, 0.7, 2.2, '#7a6a5a');
-      g.restore();
-      V.el(g, 0.4, -6.4 + sq, 0.45, 0.45, '#111111');
-      V.el(g, -0.7, -5.6 + sq, 0.4, 0.3, '#e8b0b0');
-      if (sq < 0) {
-        V.ln(g, [6, -2, 8.4, -0.4], 0.9, '#9a8a7a');
-        V.ln(g, [2.4, -2, 1, -0.2], 0.8, '#9a8a7a');
-      } else {
-        V.el(g, 6.4, -0.6, 1.6, 0.6, '#9a8a7a');
-        V.el(g, 2.2, -0.6, 1, 0.6, '#9a8a7a');
-      }
-    }),
-  rad: (f, c) =>
-    hd(
-      'rad' + f + c,
-      26,
-      29,
-      4,
-      25.5,
-      [
-        '#111111',
-        '#2a2a2a',
-        '#8a8cab',
-        '#c9ccd6',
-        SKIN,
-        '#3a3d4e',
-        '#2a2a50',
-        c,
-        '#fff6c0',
-        '#ff4a3a',
-        '#c84a4a',
-      ],
-      (g) => {
-        const a = (f / 8) * Math.PI * 2;
-        for (const w of [3.6, 14]) {
-          V.ci(g, w, -4.2, 3.6, 1, '#111111');
-          for (let k = 0; k < 3; k++) {
-            const s = a * 0.7 + (k * Math.PI) / 3;
-            V.ln(
-              g,
-              [
-                w + Math.cos(s) * 3,
-                -4.2 + Math.sin(s) * 3,
-                w - Math.cos(s) * 3,
-                -4.2 - Math.sin(s) * 3,
-              ],
-              0.35,
-              '#8a8cab',
-            );
-          }
-          V.el(g, w, -4.2, 0.6, 0.6, '#c9ccd6');
+  // a tower of mulled-wine mugs, a star or a heart on each; on top a slice of orange
+  becher: () =>
+    hd('becher', 10, 17, 2, 14, null, (g) => {
+      for (let i = 0; i < 4; i++) {
+        const y = -3 * (i + 1),
+          red = i % 2 === 0,
+          c = red ? '#c84a4a' : '#f2ede4',
+          d = red ? '#8a2a2a' : '#c8beb0';
+        V.ci(g, 6.3, y + 1.5, 0.95, 0.7, c);
+        V.rr(g, 0, y + 0.1, 6, 2.9, 0.8, c);
+        V.ln(g, [0.6, y + 2.7, 5.4, y + 2.7], 0.5, d);
+        V.ln(g, [0.4, y + 0.35, 5.6, y + 0.35], 0.5, red ? '#e06a6a' : '#ffffff');
+        if (red) star5(g, 2.8, y + 1.5, 0.9, '#f2ede4');
+        else {
+          V.el(g, 2.5, y + 1.2, 0.5, 0.5, '#c84a4a');
+          V.el(g, 3.3, y + 1.2, 0.5, 0.5, '#c84a4a');
+          V.po(g, [2, y + 1.4, 3.8, y + 1.4, 2.9, y + 2.4], '#c84a4a');
         }
-        V.ln(g, [14, -4.2, 9, -4.8, 5.4, -10, 3.6, -4.2], 0.9, '#c84a4a');
-        V.ln(g, [9, -4.8, 11.2, -10.6, 5.4, -10], 0.9, '#c84a4a');
-        V.ln(g, [5.4, -10, 4.6, -11.8, 3.2, -12], 0.8, '#2a2a2a');
-        V.ln(g, [10.4, -11.4, 12.4, -11.4], 1, '#2a2a2a');
-        const hip = [11, -12.4],
-          p1 = [9 + Math.cos(a) * 2, -4.8 + Math.sin(a) * 2],
-          p2 = [9 - Math.cos(a) * 2, -4.8 - Math.sin(a) * 2],
-          k2 = ik(hip[0], hip[1], p2[0], p2[1], 4.4, 4.6, 1),
-          k1 = ik(hip[0], hip[1], p1[0], p1[1], 4.4, 4.6, 1);
-        V.ln(g, [hip[0], hip[1], k2[0], k2[1], p2[0], p2[1]], 1.6, '#3a3d4e');
-        V.ln(g, [p2[0] - 0.8, p2[1], p2[0] + 0.8, p2[1]], 0.8, '#111111');
-        V.el(g, 9.2, -15.4, 2.4, 3.6, c, 0.55);
-        V.ln(g, [8, -17, 5.6, -14, 4.6, -11.8], 1.1, c);
-        V.el(g, 6.8, -19.6, 2, 2.1, SKIN);
-        V.el(g, 7.2, -20.6, 2.4, 1.5, '#3a3d4e');
-        V.el(g, 5.6, -19.4, 0.35, 0.35, '#111111');
-        V.ln(g, [hip[0], hip[1], k1[0], k1[1], p1[0], p1[1]], 1.7, '#2a2a50');
-        V.ln(g, [p1[0] - 0.8, p1[1], p1[0] + 0.8, p1[1]], 0.8, '#111111');
-        V.el(g, 2.8, -9, 0.7, 0.6, '#fff6c0');
-        V.el(g, 16.2, -8.6, 0.6, 0.5, '#ff4a3a');
-      },
-    ),
-  skater: (f, c) =>
-    hd(
-      'sk' + f + c,
-      20,
-      28,
-      5,
-      24.5,
-      ['#c84a4a', '#ffffff', c, '#2a2a50', '#c98a5a', '#ffd25f', '#ff5f5f', '#111111', '#8a2a2a'],
-      (g) => {
-        const ph = f / 8,
-          kick = ph < 0.4,
-          ka = Math.sin((ph / 0.4) * Math.PI),
-          cr = kick ? 0.8 : 0;
-        V.rr(g, -0.6, -2.8, 11.2, 1.1, 0.5, '#c84a4a');
-        V.el(g, 1.2, -1.1, 0.8, 0.8, '#ffffff');
-        V.el(g, 8.8, -1.1, 0.8, 0.8, '#ffffff');
-        V.ln(g, [4.4, -10 + cr, 3.6, -6 + cr * 0.5, 3.4, -3], 1.7, '#2a2a50');
-        if (kick)
-          V.ln(
-            g,
-            [5.6, -10 + cr, 6.6 + ka * 2, -6, 7.6 + ka * 3, -1.2 + (1 - ka) * -1.4],
-            1.7,
-            '#2a2a50',
-          );
-        else V.ln(g, [5.6, -10, 6.2, -6, 6.6, -3], 1.7, '#2a2a50');
-        V.rr(g, 2.4, -17 + cr, 5.6, 7.6, 1.6, c);
-        const sw = Math.sin(ph * Math.PI * 2) * 1.6;
-        V.ln(g, [3, -15.6 + cr, 0, -13.8 + cr + sw], 1.1, c);
-        V.ln(g, [7.4, -15.6 + cr, 10.4, -13.8 + cr - sw], 1.1, c);
-        V.el(g, 5, -19.8 + cr, 2.1, 2.2, '#c98a5a');
-        V.el(g, 5.2, -21 + cr, 2.3, 1.4, '#ffd25f');
-        V.el(g, 5.8, -22.4 + cr, 0.8, 0.8, '#ff5f5f');
-        V.el(g, 3.6, -19.8 + cr, 0.35, 0.35, '#111111');
-      },
-    ),
-  // wild boar of the Grunewald, galloping towards Rudi (f: 4 frames)
-  wildschwein: (f) =>
-    hd('sau' + f, 24, 16, 5, 14, PSAU, (g) => {
-      const b = [0, -0.6, 0, 0.4][f],
-        s = [1, 0.3, -1, -0.3][f];
-      V.ln(g, [3.2, -3.4 + b, 3.2 - s * 1.4, -0.2], 1.3, '#2e2420');
-      V.ln(g, [10.4, -3.6 + b, 10.4 + s * 1.4, -0.2], 1.3, '#2e2420');
-      V.el(g, 7.6, -6 + b, 6.4, 3.6, '#4a3a32');
-      V.el(g, 8.4, -4.2 + b, 4.6, 1.3, '#5a463c');
-      V.el(g, 8, -8.6 + b, 5.4, 1.5, '#2e2420');
-      for (let i = 0; i < 5; i++)
-        V.ln(g, [4 + i * 2, -9.6 + b, 4.6 + i * 2, -10.8 + b], 0.5, '#2e2420');
-      V.ln(g, [4.6, -3.4 + b, 4.6 + s * 1.2, -0.2], 1.3, '#3a2c26');
-      V.ln(g, [11.8, -3.6 + b, 11.8 - s * 1.2, -0.2], 1.3, '#3a2c26');
-      V.el(g, 2.2, -6.2 + b, 3, 2.9, '#4a3a32');
-      V.po(g, [0.8, -7.8 + b, -2.6, -4.8 + b, -2.4, -3.2 + b, 1.6, -3.8 + b], '#5a463c');
-      V.el(g, -2.6, -4 + b, 0.7, 0.9, '#c89080');
-      V.ln(g, [-1.2, -3.6 + b, -1.9, -5.4 + b], 0.55, '#f4f0e8');
-      V.po(g, [2.4, -8.4 + b, 3.6, -10.8 + b, 4.6, -8.2 + b], '#2e2420');
-      V.el(g, 0.9, -6.9 + b, 0.5, 0.5, '#ffcf6a');
-      V.ln(g, [13.8, -7 + b, 15, -5.8 + b + s * 0.5], 0.55, '#2e2420');
+      }
+      V.el(g, 4.7, -12.4, 1.1, 1.1, '#ff9a2e');
+      V.el(g, 4.7, -12.4, 0.6, 0.6, '#ffd27a');
     }),
-  // a wheeled suitcase with its handle pulled out (k: colour)
-  koffer: (k) =>
+  // a hard-shell suitcase on four wheels, handle pulled out; its tag swings (k: colour, f: frame)
+  koffer: (k, f) =>
     hd(
-      'koffer' + k,
+      'koffer' + k + f,
       14,
       24,
       2,
       21,
-      [KOF[k][0], KOF[k][1], '#3a3d4e', '#8a8cab', '#111111', '#ffd25f', SNW],
+      null,
       (g) => {
-        const [c, d] = KOF[k];
-        V.ln(g, [3, -13, 3, -18.6], 0.8, '#8a8cab');
-        V.ln(g, [7, -13, 7, -18.6], 0.8, '#8a8cab');
-        V.rr(g, 2.2, -19.8, 5.6, 1.5, 0.6, '#3a3d4e');
-        V.rr(g, 0, -13.6, 10, 12.6, 1.6, c);
-        for (const rx of [2.5, 5, 7.5]) V.ln(g, [rx, -12, rx, -2.6], 0.7, d);
-        V.rr(g, 0.3, -14.3, 9.4, 1, 0.5, SNW);
-        V.rr(g, 8.4, -10.2, 2.2, 2.8, 0.4, '#ffd25f');
-        V.ln(g, [8.8, -10.2, 8, -11.8], 0.35, '#3a3d4e');
-        V.el(g, 1.8, -0.6, 1.1, 1.1, '#111111');
-        V.el(g, 8.2, -0.6, 1.1, 1.1, '#111111');
+        const [c, d] = KOF[k],
+          dk = '#3a3d4e';
+        V.ln(g, [2.8, -13.4, 2.8, -18.6], 0.8, '#8a8cab');
+        V.ln(g, [7.2, -13.4, 7.2, -18.6], 0.8, '#8a8cab');
+        V.rr(g, 2, -19.9, 6, 1.6, 0.7, dk);
+        for (const wx of [1.6, 8.4]) {
+          V.rr(g, wx - 1, -2.2, 2, 1.2, 0.3, dk);
+          V.el(g, wx, -0.75, 0.8, 0.75, '#111111');
+        }
+        V.rr(g, 0, -13.6, 10, 12, 1.6, c);
+        for (const rx of [2.5, 5, 7.5]) V.ln(g, [rx, -12.2, rx, -3], 0.7, d);
+        for (const [cx, cy] of [
+          [-0.2, -13.8],
+          [8.6, -13.8],
+          [-0.2, -3.2],
+          [8.6, -3.2],
+        ])
+          V.rr(g, cx, cy, 1.6, 1.6, 0.6, dk);
+        V.rr(g, 3.7, -14.6, 2.6, 1, 0.4, dk);
+        V.el(g, 3.7, -9.6, 1.2, 1.2, '#f2f2f2');
+        V.el(g, 3.7, -9.6, 0.55, 0.55, d);
+        V.rr(g, 5.4, -6, 2.8, 1.7, 0.3, '#f2f2f2');
+        V.ln(g, [5.9, -5.2, 7.7, -5.2], 0.5, dk);
+        snowOn(g, 0.6, 2.4, -13.6, k);
+        snowOn(g, 7.6, 9.4, -13.6, k + 2);
+        V.rr(g, 9.6, -10.8, 0.9, 2.6, 0.4, dk);
+        g.save();
+        g.translate(10.4, -10.4);
+        g.rotate(Math.sin((f / 6) * Math.PI * 2) * 0.32);
+        V.ln(g, [0, 0, 0.1, 2.2], 0.5, dk);
+        V.rr(g, -0.7, 2, 2.2, 3, 0.4, '#ffd25f');
+        V.rr(g, -0.3, 2.7, 1.4, 1.3, 0.2, '#ffffff');
+        g.restore();
       },
+      { flat: [SNW] },
     ),
-  tourist: (f, c) =>
+  // a diamond kite with its spars, tilted a little per frame (f 0…4)
+  kite: (c, f) =>
+    hd('kite' + c + f, 14, 13, 2, 1, null, (g) => {
+      g.translate(5, 4.5);
+      g.rotate((f - 2) * 0.1);
+      g.translate(-5, -4.5);
+      V.po(g, [5, 0, 10, 3.4, 5, 9.2, 0, 3.4], c);
+      V.po(g, [5, 0, 10, 3.4, 5, 3.4], '#ffd25f');
+      V.po(g, [5, 3.4, 5, 9.2, 0, 3.4], '#ffd25f');
+      V.ln(g, [5, 0.3, 5, 9], 0.6, '#14163a');
+      V.ln(g, [0.4, 3.4, 9.6, 3.4], 0.6, '#14163a');
+      V.el(g, 5, 3.4, 0.5, 0.5, '#ffffff');
+    }),
+  // a wild boar of the Grunewald in full gallop towards Rudi (f: 8 frames): a heavy front with
+  // a bristly crest, the long snout with tusks, slim legs on hooves, the tail up
+  wildschwein: (f) =>
     hd(
-      'to' + f + c,
-      28,
-      34,
-      15,
-      31,
-      ['#2a2a50', c, '#f2f2f2', SKIN, '#d8343a', '#111111', '#9ad0ff', '#8a8cab'],
+      'sau' + f,
+      24,
+      16,
+      5,
+      14,
+      null,
       (g) => {
-        const sw = Math.sin((f / 4) * Math.PI * 2) * 1.4,
-          st_ = (f % 2) * 0.6;
-        V.ln(g, [2, -8, 2, -0.6], 1.7, '#2a2a50');
-        V.ln(g, [4.6, -8, 4.8, -0.6 + st_], 1.7, '#2a2a50');
-        V.rr(g, -0.4, -16.4, 7.8, 9, 2, c);
-        V.rr(g, 0.6, -16.6, 5.6, 1.4, 0.6, '#f2f2f2');
-        V.el(g, 3.4, -19.2, 2.6, 2.7, SKIN);
-        V.el(g, 3.4, -21, 2.8, 1.7, '#d8343a');
-        V.el(g, 3.4, -23, 1, 1, '#f2f2f2');
-        V.el(g, 1.8, -19.4, 0.4, 0.4, '#111111');
-        V.ln(g, [1.8, -17.8, 3, -17.6], 0.45, '#d8343a');
-        V.ln(g, [0.4, -15.4, -1.4, -17], 1.1, c);
-        V.ln(g, [-1.4, -17, -10.4, -26 + sw], 0.5, '#8a8cab');
-        V.rr(g, -12.2, -28 + sw, 2.6, 3.8, 0.5, '#111111');
-        V.rr(g, -11.8, -27.4 + sw, 1.8, 2.6, 0.3, '#9ad0ff');
+        const a = (f / 8) * Math.PI * 2,
+          b = -Math.max(0, Math.sin(a)) * 0.7,
+          hb = Math.sin(a + 0.6) * 0.35,
+          leg = (hx, ph, fore, c) => {
+            const p = a + ph * Math.PI * 2,
+              hy = -4.4 + b,
+              fx = hx - Math.sin(p) * 2.4,
+              fy = -Math.max(0, Math.cos(p)) * 1.8,
+              k = ik(hx, hy, fx, fy, 2.4, 2.6, !fore);
+            V.ln(g, [hx, hy, k[0], k[1], fx, fy], 1.2, c);
+            V.ln(g, [fx - 0.3, fy - 0.1, fx + 0.3, fy - 0.1], 0.8, '#1a1412');
+          };
+        leg(11.6, 0, 0, '#2e2420');
+        leg(3.6, 0.55, 1, '#2e2420');
+        V.qc(g, 13.6, -7.6 + b, 15.4, -9 + b + Math.sin(a) * 0.8, 15.6, -7.2 + b, 0.6, '#2e2420');
+        V.el(g, 15.6, -7 + b, 0.5, 0.7, '#2e2420');
+        V.el(g, 8, -6.2 + b, 6.2, 3.4, '#5a463c', -0.05);
+        V.el(g, 12.2, -6.4 + b, 2.6, 2.8, '#46362e');
+        V.el(g, 4.2, -7 + b, 4, 3.6, '#5a463c');
+        V.el(g, 8.6, -4.2 + b, 4.6, 1, '#46362e');
+        const crest = [1.6, -9.4 + b];
+        for (let i = 0; i <= 8; i++)
+          crest.push(2.4 + i * 1.1, -10.6 + b + (i % 2) * 0.8 + Math.max(0, i - 4) * 0.3);
+        crest.push(11.6, -8.6 + b, 2.6, -8.4 + b);
+        V.po(g, crest, '#2e2420');
+        V.ln(g, [4, -9.4 + b, 9, -9.2 + b], 0.5, '#7a6252');
+        const hy = b + hb;
+        V.po(
+          g,
+          [3.8, -9.8 + hy, 0.6, -8.6 + hy, -2.6, -5.6 + hy, -3.2, -3.6 + hy, -0.4, -3 + hy, 3, -4],
+          '#5a463c',
+        );
+        V.ln(g, [-2.6, -3.5 + hy, 1.6, -3.6 + hy], 0.6, '#46362e');
+        V.el(g, -3.1, -4.6 + hy, 0.6, 0.9, '#c89080');
+        V.el(g, -3.2, -4.4 + hy, 0.25, 0.3, '#2e2420');
+        V.qc(g, -1.5, -3.8 + hy, -2.4, -4.6 + hy, -1.9, -5.4 + hy, 0.5, '#f4f0e8');
+        V.po(g, [2.2, -9 + hy, 2.8, -11.2 + hy, 4.2, -8.8 + hy], '#2e2420');
+        V.el(g, 0.7, -7.2 + hy, 0.45, 0.4, '#ffcf6a');
+        leg(10.4, 0.3, 0, '#46362e');
+        leg(2.4, 0.8, 1, '#46362e');
       },
+      { fur: ['#5a463c', '#46362e'] },
     ),
 };
+// the tree's tiers (base, half width) and its baubles; the fairy lights along its garlands
+const BAUM_T = [
+    [-4.6, 5.8],
+    [-8.2, 4.7],
+    [-11.6, 3.6],
+    [-14.8, 2.5],
+  ],
+  BAUM_B = ['#d8343a', '#ffd27a', '#c8c8e0', '#d8343a'],
+  BAUM_L = BAUM_T.slice(0, 3).flatMap(([y, w]) =>
+    [0.12, 0.34, 0.56, 0.78, 0.96].map((f) => [
+      5.5 - w * 0.8 + f * w * 1.5,
+      y - 2.2 - f * 1.2 + Math.sin(f * Math.PI) * 0.9,
+    ]),
+  );
+// warm white and gold, the colours of the fairy lights
+const BAUM_C = ['#fff3c0', '#ffc24a'];
+/* ---------- obstacle types: hitboxes [x, y, w, h] from the anchor on the street, flags and
+   drawing. fly: in the air, sp: own speed towards Rudi, min: from this distance on,
+   tum: turns per second when knocked away (things tumble, creatures flee) ---------- */
 const OB = {
   tonne: {
     box: [[0, -16, 11, 16]],
+    tum: 5,
     draw(X, Y) {
       drawOb(SPR.tonne(), X, Y);
     },
   },
   poller: {
     box: [[0, -13, 5, 13]],
+    tum: 9,
     draw(X, Y) {
       drawOb(SPR.poller(), X, Y);
     },
@@ -557,27 +510,42 @@ const OB = {
       [0, -5, 17, 5],
       [13, -20, 4, 15],
     ],
-    draw(X, Y) {
+    tum: 6,
+    init(o) {
+      o.ph = rnd() * 6;
+    },
+    // the display breathes in green while the scooter waits for a rider
+    draw(X, Y, o) {
       drawOb(SPR.scooter(), X, Y);
+      x.globalAlpha = calm ? 0.7 : 0.45 + 0.35 * Math.sin(t * 2.4 + o.ph);
+      rect(X + 14, Y - 20.6, 1.5, 0.5, '#8dffc8');
+      x.globalAlpha = 1;
     },
   },
   bake: {
     box: [[0, -22, 6, 22]],
     min: 300,
-    draw(X, Y) {
+    tum: 7,
+    init(o) {
+      o.ph = rnd();
+    },
+    // the warning light flashes once a second and fades; in the calm picture it glows steadily
+    draw(X, Y, o) {
       drawOb(SPR.bake(), X, Y);
-      if (((t * 3) | 0) % 2) {
-        rect(X + 2, Y - 21.5, 2, 1.5, '#fff6b0');
-        x.globalCompositeOperation = 'lighter';
-        x.globalAlpha = 0.6;
-        x.drawImage(glow, X - 9, Y - 33, 24, 24);
-        x.globalAlpha = 1;
-        x.globalCompositeOperation = 'source-over';
-      }
+      const ph = (t + o.ph) % 1,
+        a = calm ? 0.5 : Math.max(0, 1 - ph * 4);
+      if (a < 0.03) return;
+      x.globalAlpha = a;
+      rect(X + 1.5, Y - 23.5, 3, 2, '#fff6b0');
+      rect(X + 2, Y - 24, 2, 3, '#fff6b0');
+      x.globalAlpha = 1;
+      glowAt(X + 3, Y - 22.6, 30, a * 0.75);
+      glowAt(X + 3, Y - 12, 14, a * 0.2);
     },
   },
   kiste: {
     box: [[0, -16, 12, 16]],
+    tum: 5,
     draw(X, Y) {
       drawOb(SPR.kiste(), X, Y);
     },
@@ -586,24 +554,9 @@ const OB = {
     box: [[-2, -10, 12, 6]],
     fly: 1,
     sp: 30,
-    init(o) {
-      o.ph = rnd() * 4;
-    },
-    draw(X, Y, o) {
-      drawOb(SPR.taube(((t * 14 + o.ph) | 0) % 4), X, Y + 9);
-    },
   },
   katze: {
     box: [[0, -10, 9, 10]],
-    init(o) {
-      o.ph = rnd() * 6;
-    },
-    draw(X, Y, o) {
-      if (o.flee) return drawOb(SPR.katze(((t * 14) | 0) % 2, 0, 1), X, Y);
-      const f = ((t * 3 + o.ph) | 0) % 6,
-        bl = (t * 0.9 + o.ph) % 4 < 0.14 ? 1 : 0;
-      drawOb(SPR.katze(f, bl, 0), X, Y);
-    },
   },
   rad: {
     box: [[1, -20, 16, 20]],
@@ -612,33 +565,19 @@ const OB = {
     init(o) {
       o.c = ['#d8343a', '#2f8f7a', '#5fd3ff', '#ffd25f'][(rnd() * 4) | 0];
     },
-    draw(X, Y, o) {
-      x.fillStyle = 'rgba(255,240,190,.13)';
-      x.beginPath();
-      x.moveTo(X + 2, Y - 9);
-      x.lineTo(X - 30, Y - 14);
-      x.lineTo(X - 30, Y - 2);
-      x.fill();
-      drawOb(SPR.rad(((t * 14) | 0) % 8, o.c), X, Y);
-    },
   },
   ente: {
     box: [[0, -8, 8, 8]],
     sp: 12,
-    draw(X, Y, o) {
-      drawOb(
-        SPR.ente(
-          o.flee ? 4 + (((t * 16) | 0) % 2) : (((t * 6) | 0) % 2) + ((((t * 3) | 0) % 2) << 1),
-        ),
-        X,
-        Y,
-      );
-    },
   },
   bank: {
     box: [[0, -11, 18, 11]],
-    draw(X, Y) {
-      drawOb(SPR.bank(), X, Y);
+    tum: 3.5,
+    init(o) {
+      o.v = (rnd() * 3) | 0;
+    },
+    draw(X, Y, o) {
+      drawOb(SPR.bank(o.v), X, Y);
     },
   },
   drachen: {
@@ -648,33 +587,35 @@ const OB = {
       o.ph = rnd() * 6;
       o.c = ['#ff5f5f', '#5fd3ff', '#b6ff5f'][(rnd() * 3) | 0];
     },
+    // the wind comes from the flyer, off to the upper right: the line sags a little, the kite
+    // rocks and the tail with its bows streams away to the left
     draw(X, Y, o) {
-      const ky = Y - 10 + Math.sin(t * 4 + o.ph) * 1.5;
-      x.strokeStyle = 'rgba(232,236,255,.35)';
+      const ky = Y - 10 + Math.sin(t * 2.6 + o.ph) * 1.5,
+        f = Math.round(2 + Math.sin(t * 1.7 + o.ph) * 2);
+      x.strokeStyle = 'rgba(232,236,255,.38)';
       x.lineWidth = 0.5;
       x.beginPath();
-      x.moveTo(X + 4, ky + 7);
-      x.lineTo(X + 60, Y - 70);
+      x.moveTo(X + 4, ky + 4);
+      x.quadraticCurveTo(X + 38, Y - 34, X + 70, Y - 76);
       x.stroke();
-      drawOb(
-        hd('kite' + o.c, 14, 13, 2, 1, [o.c, '#ffd25f', '#14163a', '#ffffff'], (g) => {
-          V.po(g, [5, 0, 10, 4, 5, 9, 0, 4], o.c);
-          V.po(g, [5, 0, 10, 4, 5, 4], '#ffd25f');
-          V.po(g, [5, 4, 5, 9, 0, 4], '#ffd25f');
-          V.ln(g, [5, 0, 5, 9], 0.5, '#14163a');
-          V.ln(g, [0, 4, 10, 4], 0.5, '#14163a');
-        }),
-        X - 1,
-        ky,
-      );
-      for (let k = 0; k < 6; k++)
-        rect(
-          hp(X + 4.5 + k * 1.6),
-          hp(ky + 9.5 + k * 1.2 + Math.sin(t * 8 + k)),
-          1,
-          1,
-          k % 2 ? o.c : '#fff',
-        );
+      x.strokeStyle = 'rgba(232,236,255,.55)';
+      x.beginPath();
+      x.moveTo(X + 4, ky + 9);
+      const tl = [];
+      for (let k = 1; k <= 7; k++) {
+        const px = X + 4 - k * 1.7,
+          py = ky + 8.6 + k * 0.25 + Math.sin(t * 7 + o.ph - k * 0.9) * (0.3 + k * 0.2);
+        x.lineTo(px, py);
+        tl.push(px, py);
+      }
+      x.stroke();
+      drawOb(SPR.kite(o.c, f), X - 1, ky);
+      for (let k = 0; k < tl.length; k += 4) {
+        const c = k % 8 ? '#ffd25f' : o.c;
+        rect(hp(tl[k] - 0.5), hp(tl[k + 1] - 0.5), 0.5, 1, c);
+        rect(hp(tl[k] + 0.5), hp(tl[k + 1] - 0.5), 0.5, 1, c);
+        rect(hp(tl[k]), hp(tl[k + 1]), 0.5, 0.5, c);
+      }
     },
   },
   skater: {
@@ -685,58 +626,60 @@ const OB = {
       o.c = ['#a07fc0', '#2f8f7a', '#d8343a'][(rnd() * 3) | 0];
       o.ph = rnd();
     },
-    draw(X, Y, o) {
-      drawOb(SPR.skater((((t * 1.4 + o.ph) % 1) * 8) | 0, o.c), X, Y);
-    },
   },
   kaninchen: {
     box: [[0, -10, 7, 10]],
-    init(o) {
-      o.ph = rnd() * 6;
-    },
     upd(o) {
       if (!o.flee) o.fy = -Math.abs(Math.sin(t * 6 + o.ph)) * 7;
-    },
-    draw(X, Y, o) {
-      drawOb(SPR.kaninchen(o.fy > -1.5 ? 0 : o.fy < -5 ? 2 : 1), X, Y);
     },
   },
   grill: {
     box: [[0, -11, 12, 11]],
+    tum: 6,
+    // smoke and now and then a spark rise from it
     upd(o, dt) {
       if ((o.sm = (o.sm || 0) - dt) < 0) {
         o.sm = 0.15;
         parts.push({
           x: o.x + 4 + rnd() * 4,
-          y: -12,
+          y: o.fy - 12,
           vx: spd * 0.5 + rnd() * 6,
           vy: -14 - rnd() * 8,
           life: 0.9,
-          c: '#9a9cbc',
+          c: rnd() < 0.5 ? '#9a9cbc' : '#7a7c9a',
           g: -20,
         });
+        if (rnd() < 0.25)
+          parts.push({
+            x: o.x + 5 + rnd() * 2,
+            y: o.fy - 11,
+            vx: spd * 0.5 + (rnd() - 0.5) * 16,
+            vy: -30 - rnd() * 20,
+            life: 0.5,
+            c: rnd() < 0.5 ? '#ffb02e' : '#ff6a2e',
+            g: 10,
+          });
       }
     },
+    // embers glow between the food, the light flickers over the grate
     draw(X, Y) {
       drawOb(SPR.grill(), X, Y);
-      for (let i = 0; i < 10; i++)
-        rect(
-          X + 1 + i,
-          Y - 10.5 - ((i + ((t * 8) | 0)) % 3 === 0 ? 0.5 : 0),
-          0.5,
-          0.5,
-          ((t * 8 + i) | 0) % 2 ? '#ff6a2e' : '#ffb02e',
-        );
-      rect(X + 3, Y - 11, 3, 0.5, '#c98a5a');
+      for (let i = 0; i < 6; i++) {
+        const e = [0.6, 5.2, 5.8, 6.4, 7, 11.2][i];
+        rect(X + e, Y - 10.5, 0.5, 0.5, ((t * 8 + i * 1.7) | 0) % 3 ? '#ff6a2e' : '#ffcc5a');
+      }
+      glowAt(
+        X + 6,
+        Y - 11,
+        22,
+        0.28 + (calm ? 0 : Math.sin(t * 13) * 0.05 + Math.sin(t * 7) * 0.04),
+      );
     },
   },
   krahe: {
     box: [[-1, -10, 11, 6]],
     fly: 1,
     sp: 30,
-    draw(X, Y) {
-      drawOb(SPR.krahe(((t * 12) | 0) % 4), X, Y);
-    },
   },
   tourist: {
     box: [[0, -22, 7, 22]],
@@ -744,66 +687,90 @@ const OB = {
       o.c = ['#5fd3ff', '#ffd25f', '#b6ff5f', '#ff5fa2'][(rnd() * 4) | 0];
       o.ph = rnd() * 4;
     },
-    draw(X, Y, o) {
-      const f = (((t * 2 + o.ph) * 2) | 0) % 4;
-      drawOb(SPR.tourist(f, o.c), X, Y);
-      if ((t + o.ph) % 2.4 < 0.12) {
-        x.globalCompositeOperation = 'lighter';
-        x.globalAlpha = 0.8;
-        x.drawImage(glow, X - 26, Y - 42, 32, 32);
-        x.globalAlpha = 1;
-        x.globalCompositeOperation = 'source-over';
-      }
-    },
   },
   baum: {
     box: [[1, -16, 9, 16]],
+    tum: 4,
+    // the fairy lights chase along the garlands, the star shimmers; steady in the calm picture
     draw(X, Y) {
       drawOb(SPR.baum(), X, Y);
-      const L = [
-        [3.5, -6],
-        [7, -7],
-        [5, -9.5],
-        [3.5, -11],
-        [6.5, -12.5],
-        [5, -15],
-        [2, -6.5],
-        [8.5, -5.5],
-      ];
-      L.forEach(([a, b], i) => {
-        if ((((t * 4) | 0) + i) % 3)
-          rect(X + a, Y + b, 0.5, 0.5, ['#ff5f5f', '#ffd25f', '#5fd3ff', '#ffffff'][i % 4]);
+      BAUM_L.forEach(([a, b], i) => {
+        const on = calm ? 1 : 0.5 + 0.5 * Math.sin(t * 4 - i * 0.9);
+        x.globalAlpha = 0.35 + on * 0.65;
+        rect(hp(X + a), hp(Y + b), 0.5, 0.5, BAUM_C[i % 2]);
       });
+      x.globalAlpha = 1;
+      glowAt(X + 5.5, Y - 20.4, 14, calm ? 0.4 : 0.32 + Math.sin(t * 2.2) * 0.12);
     },
   },
   wildschwein: {
     box: [[-1, -10, 15, 10]],
     sp: 45,
-    draw(X, Y, o) {
-      drawOb(SPR.wildschwein(o.flee ? 0 : ((t * 12) | 0) % 4), X, Y);
+    // its breath steams in the cold, its hooves throw up snow
+    upd(o, dt) {
+      if ((o.br = (o.br || 0) - dt) < 0) {
+        o.br = 0.55;
+        for (let i = 0; i < 2; i++)
+          parts.push({
+            x: o.x - 4 - i,
+            y: o.fy - 4.5 + i * 0.5,
+            vx: -spd * 0.5 - 18 - rnd() * 8,
+            vy: -4 - rnd() * 4,
+            life: 0.45,
+            c: '#c8cce0',
+            g: -6,
+          });
+      }
+      if (!o.flee && (o.sn = (o.sn || 0) - dt) < 0) {
+        o.sn = 0.12;
+        parts.push({
+          x: o.x + 10 + rnd() * 3,
+          y: o.fy - 0.5,
+          vx: -spd * 0.5 + 20 + rnd() * 20,
+          vy: -25 - rnd() * 15,
+          life: 0.3,
+          c: SNW,
+        });
+      }
+    },
+    draw(X, Y) {
+      drawOb(SPR.wildschwein(((t * 16) | 0) % 8), X, Y);
     },
   },
   koffer: {
     box: [[0, -14, 10, 14]],
+    tum: 5,
     init(o) {
       o.c = (rnd() * KOF.length) | 0;
+      o.ph = rnd() * 6;
     },
     draw(X, Y, o) {
-      drawOb(SPR.koffer(o.c), X, Y);
+      drawOb(SPR.koffer(o.c, calm ? 0 : ((t * 5 + o.ph) | 0) % 6), X, Y);
     },
   },
   becher: {
     box: [[0, -12, 6, 12]],
+    tum: 8,
+    // steam curls up from the hot wine
     draw(X, Y) {
       drawOb(SPR.becher(), X, Y);
-      x.globalAlpha = 0.45;
       for (let k = 0; k < 3; k++) {
-        const a = (t * 0.8 + k / 3) % 1;
-        rect(X + 1.5 + k + Math.sin(t * 3 + k) * 0.5, Y - 13 - a * 5, 0.5, 1, '#fff');
+        const a = (t * 0.7 + k / 3) % 1;
+        x.globalAlpha = 0.55 * (1 - a) * Math.min(1, a * 5);
+        rect(
+          hp(X + 1.6 + k * 1.3 + Math.sin(a * 6 + k * 2) * 0.8),
+          hp(Y - 12.6 - a * 6),
+          0.5,
+          1,
+          '#eef0ff',
+        );
       }
       x.globalAlpha = 1;
     },
   },
 };
 
-for (const k in OB) OB[k].mw = Math.max(...OB[k].box.map((b) => b[0] + b[2]));
+for (const k in OB) {
+  OB[k].mw = Math.max(...OB[k].box.map((b) => b[0] + b[2]));
+  OB[k].mh = -Math.min(...OB[k].box.map((b) => b[1]));
+}

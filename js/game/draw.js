@@ -679,7 +679,24 @@ function draw() {
     }
   if (!demo && bestD >= 300 && st !== 'start') drawFlag(DX + 24 + bestD - dist);
   for (const b of items) drawItem(b);
-  for (const o of obs) OB[o.k].draw(hp(o.x), hp(G + o.fy), o);
+  for (const o of obs) {
+    const ob = OB[o.k],
+      X = hp(o.x),
+      Y = hp(G + o.fy);
+    if (!o.rot) {
+      ob.draw(X, Y, o);
+      continue;
+    }
+    // tumbling about its middle
+    const cx = X + ob.mw / 2,
+      cy = Y - ob.mh / 2;
+    x.save();
+    x.translate(cx, cy);
+    x.rotate(o.rot);
+    x.translate(-cx, -cy);
+    ob.draw(X, Y, o);
+    x.restore();
+  }
   for (const p of parts) {
     x.globalAlpha = Math.max(0, Math.min(1, p.life * 2.5));
     const z = p.life > 0.25 ? 1 : 0.5;
