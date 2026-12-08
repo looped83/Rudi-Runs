@@ -262,15 +262,35 @@ function appIcons() {
 appIcons();
 darkMQ.addEventListener('change', appIcons);
 // offline play and instant repeat visits; only on https (GitHub Pages), never on a local dev server.
-// The worker reports a new release once it has fetched it; a reload then starts it.
+// A new release waits in its own worker until all its files are loaded (sw.js); then the button
+// offers it, and a tap lets it take over and reloads. Without a tap it starts with the next visit
+const updBtn = $('upd');
+let updGo = false;
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-  navigator.serviceWorker.addEventListener('message', (e) => {
-    if (e.data?.update) $('upd').hidden = false;
-  });
+  const sw = navigator.serviceWorker,
+    offer = (reg) => reg.waiting && sw.controller && (updBtn.hidden = false);
+  addEventListener('load', () =>
+    sw
+      .register('sw.js')
+      .then((reg) => {
+        offer(reg);
+        reg.addEventListener('updatefound', () => {
+          const w = reg.installing;
+          w?.addEventListener('statechange', () => w.state === 'installed' && offer(reg));
+        });
+      })
+      .catch(() => {}),
+  );
+  // also fires when the very first worker takes over: reload only after a tap on the button
+  sw.addEventListener('controllerchange', () => updGo && location.reload());
 }
-$('upd').addEventListener('pointerdown', (e) => e.stopPropagation());
-$('upd').addEventListener('click', () => location.reload());
+updBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+updBtn.addEventListener('click', async () => {
+  const w = (await navigator.serviceWorker?.getRegistration())?.waiting;
+  if (!w) return location.reload();
+  updGo = true;
+  w.postMessage('skipWaiting');
+});
 $('ver').textContent = 'Rudi Runs ' + VERSION;
 // missions a better result already covers count as done, also for saves from before (and a
 // restored one); then done and beaten goals are swapped at once
