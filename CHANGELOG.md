@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.28.1] – 2026-12-08
+
+### Fixed
+
+- The hook and load of the crane in the background hung in front of the row of houses before it, though the crane stands behind them. Everything that moves with the far skyline (the crane's hook, the red lights on cranes and towers, the star on the Europa-Center, the searchlights behind the Brandenburg Gate) is now drawn behind that row and in the same haze; the Ferris wheel at the Alex stays in front of it
+
 ## [1.28.0] – 2026-12-08
 
 ### Changed

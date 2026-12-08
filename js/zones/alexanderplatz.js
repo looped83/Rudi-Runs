@@ -270,7 +270,7 @@ function zAlex(port) {
     blinks: bl,
     lamps: [50, 242],
     lampY: G - 47,
-    dFar: drawWheel,
+    dBack: drawWheel,
     dNear: drawTram,
     road: true,
     ppl: 0,

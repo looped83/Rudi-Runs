@@ -3,19 +3,22 @@
  */
 /* ---------- draw ---------- */
 // the background in four groups, back to front, each drawn for one zone Z
+// what moves with the far layer (dFar: the crane's hook, the red lights …) is drawn with it,
+// behind the row of houses (mf); dBack stands between that row and the street front
 function bgBack(Z, off) {
   tile(Z.far, off * 0.12, 0);
   tileB(Z.farB, off * 0.12);
-  if (Z.mf) {
-    diBand(fogL);
-    tile(Z.mf, off * 0.22, 0);
-  }
   if (((t * 1.5) | 0) % 2) {
     const o = -((off * 0.12) % 640);
     for (const b of [o, o + 640])
       for (const [px, py] of Z.blinks) rect((b + px) | 0, py | 0, 1, 2, '#ff4a3a');
   }
   Z.dFar && Z.dFar(off);
+  if (Z.mf) {
+    diBand(fogL);
+    tile(Z.mf, off * 0.22, 0);
+  }
+  Z.dBack && Z.dBack(off);
 }
 function bgMid(Z, off) {
   tile(Z.mid, off * 0.35, 0);
