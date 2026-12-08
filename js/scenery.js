@@ -432,9 +432,10 @@ function* zoneSteps(z) {
     fy = (G * FARY[z]) | 0;
   yield;
   Z.mf = midFar(z);
+  yield;
   Z.fg = foreG(z);
   yield;
-  texturize(
+  yield* texturize(
     Z.far,
     fy,
     ((Z.far.lw * fy) / 14) | 0,
@@ -443,11 +444,11 @@ function* zoneSteps(z) {
     1,
   );
   yield;
-  texturize(Z.mid, G, ((Z.mid.lw * G) / 3) | 0, ['#000', '#fff'], 0.08, 1);
+  yield* texturize(Z.mid, G, ((Z.mid.lw * G) / 3) | 0, ['#000', '#fff'], 0.08, 1);
   yield;
-  texturize(Z.near, G, ((Z.near.lw * G) / 6) | 0, ['#000', '#fff'], 0.07, 1);
+  yield* texturize(Z.near, G, ((Z.near.lw * G) / 6) | 0, ['#000', '#fff'], 0.07, 1);
   yield;
-  texturize(Z.gnd, Z.gnd.lh, Z.gnd.lw * Z.gnd.lh, ['#000', '#fff', '#2a2c48'], 0.12);
+  yield* texturize(Z.gnd, Z.gnd.lh, Z.gnd.lw * Z.gnd.lh, ['#000', '#fff', '#2a2c48'], 0.12);
   yield;
   Z.farB = bloom(Z.far);
   yield;
@@ -456,6 +457,7 @@ function* zoneSteps(z) {
   Z.nearB = bloom(Z.near);
   yield;
   Z.far = blurLayer(Z.far, 2.6, 0.25);
+  yield;
   if (Z.mf) Z.mf = blurLayer(Z.mf, 2, 0.35);
   yield;
   Z.fg = blurLayer(Z.fg, 3.5, 0);
@@ -494,17 +496,27 @@ function zone(z) {
   }
   return ZC[z];
 }
-// prebuilds zone z in the background, one step per idle moment (at the latest after 300 ms),
-// so a zone change never waits for it; layout changes cancel it (build)
+// prebuilds zone z in the background, so a zone change never waits for it; layout changes cancel
+// it (build). Steps run in idle moments (at the latest after 300 ms), as many as the idle time
+// allows and at least 3 ms worth; without idle callbacks (Safari) 3 ms worth right after each
+// frame, so they have the rest of the frame to themselves
 function zonePre(z) {
   if (ZC[z] || (zPre && zPre.z === z)) return;
   const j = (zPre = zoneJob(z)),
     idle = (f) =>
-      window.requestIdleCallback ? requestIdleCallback(f, { timeout: 300 }) : setTimeout(f, 30),
-    tick = () => {
+      window.requestIdleCallback
+        ? requestIdleCallback(f, { timeout: 300 })
+        : requestAnimationFrame(() => setTimeout(f, 0)),
+    tick = (dl) => {
       if (zPre !== j) return;
-      if (zoneStep(j)) zPre = null;
-      else idle(tick);
+      const t0 = performance.now();
+      do
+        if (zoneStep(j)) {
+          zPre = null;
+          return;
+        }
+      while (performance.now() - t0 < 3 || (dl && !dl.didTimeout && dl.timeRemaining() > 3));
+      idle(tick);
     };
   idle(tick);
 }
