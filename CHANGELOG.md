@@ -8,6 +8,7 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 ### Changed
 
 - The banner at the start of a level, which says where Rudi is now, is much bigger on every screen: the zone name grows with the width of the game (up to about twice its old size on desktop), the "LEVEL x/14" line and the subtitle grow with it, and on phones in landscape the height of the screen caps it so it stays clear of the street
+- Desktop windows narrower than 1100 px no longer show the game in a frame with the menu below it: the game fills the window, as on phones, and the menu opens from the burger button next to pause, sound and music. From 1100 px on, the menu stays the column on the right. The game keeps the same 320 px view ahead as before
 
 ## [1.28.1] – 2026-12-08
 

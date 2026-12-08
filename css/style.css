@@ -1227,7 +1227,7 @@ button.fc:disabled {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
-/* wide windows with the menu below the game: 14 to a row, larger pictures */
+/* wide burger menus (tablets): 14 to a row, larger pictures */
 @media (min-width: 900px) {
   .bdg {
     grid-template-columns: repeat(14, minmax(0, 1fr));
@@ -1491,7 +1491,8 @@ button.fc:disabled {
 #tMenu {
   display: none;
 }
-@media (pointer: coarse) {
+/* burger menu: touch devices and desktop windows too narrow for the menu column beside the game */
+@media (pointer: coarse), (max-width: 1099px) {
   #tMenu {
     display: block;
     position: relative;
@@ -1611,9 +1612,10 @@ button.fc:disabled {
 #mMore[aria-expanded='false'] .cl {
   display: none;
 }
-/* touch devices: the game always fills the whole screen, in both orientations (no frame, no
-   margins); layout() adapts the logical size to the screen's aspect ratio */
-@media (pointer: coarse) {
+/* touch devices and narrow desktop windows: the game always fills the whole screen, in both
+   orientations (no frame, no margins); layout() adapts the logical size to the screen's aspect
+   ratio. Every window has either this or the menu column, never the menu below the game */
+@media (pointer: coarse), (max-width: 1099px) {
   main {
     padding: 0;
   }
@@ -1636,9 +1638,22 @@ button.fc:disabled {
     box-shadow: none;
   }
 }
+/* narrow desktop windows: burger menu like on touch devices, but pause, sound and music stay in
+   the HUD and the keys are known; --gmin: the same 320 px view ahead as the menu column layout */
+@media (hover: hover) and (pointer: fine) and (max-width: 1099px) {
+  :root {
+    --hudT: 8px;
+  }
+  .keys {
+    display: none;
+  }
+  .screen {
+    --gmin: 320;
+  }
+}
 /* wide desktops: the game fills the window left of the menu, which stands as a column on the
    right: leaderboard, outfits and missions; the gear swaps them for the rest (.ex).
-   --gmin: the game keeps the framed game's 320 px view ahead (see layout()) */
+   --gmin: the game keeps at least 320 px view ahead (see layout()) */
 @media (hover: hover) and (pointer: fine) and (min-width: 1100px) {
   :root {
     --sb: 400px;

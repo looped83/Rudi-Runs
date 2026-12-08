@@ -117,9 +117,12 @@ async function run(label, options) {
 
   const state = () => page.evaluate(() => document.getElementById('screen').dataset.st || 'start');
   const mobile = !!options.isMobile;
-  // wide desktops: the menu is a fixed column beside the game instead of below it
+  // narrow desktops (< 1100 px): the game fills the window and the menu opens from the burger,
+  // as on touch devices; wide desktops: the menu is a fixed column beside the game
+  const narrow = !mobile && (await page.isVisible('#tMenu'));
+  const burger = mobile || narrow;
   const wide =
-    !mobile &&
+    !burger &&
     (await page.evaluate(() => getComputedStyle(document.getElementById('menu')).position)) ===
       'fixed';
 
@@ -130,7 +133,7 @@ async function run(label, options) {
   );
   check(
     (await page.locator('#fits [data-f]').count()) === 12 &&
-      (await page.isVisible('#fits [data-f="flieger"]')) === !mobile,
+      (await page.isVisible('#fits [data-f="flieger"]')) === !burger,
     'twelve outfits, the aviator cap among them',
   );
   check(
@@ -148,7 +151,7 @@ async function run(label, options) {
   );
   check(
     (await page.textContent('#lbMeB')) === '0' &&
-      (await page.isVisible('#ovS')) === (!mobile && !wide),
+      (await page.isVisible('#ovS')) === (!burger && !wide),
     'own record above the Top 5; record and treats on the start screen only beside no menu',
   );
   check(
@@ -253,7 +256,7 @@ async function run(label, options) {
   check((await state()) === 'run', 'play icon resumes');
 
   // desktop: scrolled down to the menu below the game, the round pauses instead of running unseen
-  if (!mobile && !wide) {
+  if (!burger && !wide) {
     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
     await page
       .waitForFunction(() => document.getElementById('screen').dataset.st === 'pause', null, {
@@ -340,7 +343,7 @@ async function run(label, options) {
         (await page.evaluate(() => mGot.length + '/' + MK.length)),
     'missions done are kept, backed up and counted on the cards',
   );
-  if (!mobile)
+  if (!burger)
     check(
       (await page.locator('#msL button').count()) === (await page.evaluate(() => MK.length)),
       'desktop: mission badges drawn without a menu to open',
@@ -559,6 +562,30 @@ async function run(label, options) {
     );
     const h = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
     check(h <= 2, `page fits the screen (overflow ${h}px)`);
+  } else if (narrow) {
+    const fit = await page.evaluate(() => {
+      const r = document.getElementById('screen').getBoundingClientRect();
+      return Math.max(r.left, r.top, innerWidth - r.right, innerHeight - r.bottom) < 1 && W >= 320;
+    });
+    check(fit, 'narrow desktop: game fills the window, 320 px view ahead, no menu below it');
+    check(
+      (await page.isVisible('#tS')) && (await page.isVisible('#tM')),
+      'narrow desktop: sound and music stay in the HUD beside the burger',
+    );
+    await page.click('#tMenu');
+    await page.waitForTimeout(350);
+    check(
+      (await page.evaluate(() => document.body.classList.contains('mo'))) &&
+        (await page.isVisible('.board')),
+      'narrow desktop: the burger opens the menu',
+    );
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.waitForTimeout(350);
+    check(
+      !(await page.evaluate(() => document.body.classList.contains('mo'))) &&
+        !(await page.evaluate(() => document.querySelector('.cab').inert)),
+      'widened to the menu column, the open burger menu closes',
+    );
   } else {
     check(!(await page.isVisible('#tMenu')), 'no burger menu on desktop');
   }

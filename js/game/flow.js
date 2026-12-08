@@ -3,8 +3,9 @@
  * screens, start, game over, pause and input.
  */
 /* ---------- flow ---------- */
-// the game counts as visible while at least half of it is in view; scrolled further away (the
-// menu below it on desktop), a round pauses instead of running on unseen
+// the game counts as visible while at least half of it is in view; scrolled further away (only
+// where neither the burger menu nor the menu column applies), a round pauses instead of running
+// on unseen
 let scrVis = true;
 if (window.IntersectionObserver)
   new IntersectionObserver(

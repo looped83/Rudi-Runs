@@ -153,6 +153,10 @@ mMore.addEventListener('click', () => {
   menuEl.scrollTop = 0;
 });
 tMenu.addEventListener('click', () => menuSet(true));
+// the window grows wide enough for the menu column: the open burger menu closes
+BURGER.addEventListener('change', () => {
+  if (!BURGER.matches && isMo()) menuSet(false);
+});
 $('mClose').addEventListener('click', () => menuSet(false));
 $('tP').addEventListener('click', () => {
   if (st === 'run') pause();
