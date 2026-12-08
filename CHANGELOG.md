@@ -3,6 +3,19 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.28.2] – 2026-12-08
+
+### Changed
+
+- The banner at the start of a level, which says where Rudi is now, is much bigger on every screen: the zone name grows with the width of the game (up to about twice its old size on desktop), the "LEVEL x/14" line and the subtitle grow with it, and on phones in landscape the height of the screen caps it so it stays clear of the street
+- Desktop windows narrower than 1100 px no longer show the game in a frame with the menu below it: the game fills the window, as on phones, and the menu opens from the burger button next to pause, sound and music. From 1100 px on, the menu stays the column on the right. The game keeps the same 320 px view ahead as before
+
+## [1.28.1] – 2026-12-08
+
+### Fixed
+
+- The hook and load of the crane in the background hung in front of the row of houses before it, though the crane stands behind them. Everything that moves with the far skyline (the crane's hook, the red lights on cranes and towers, the star on the Europa-Center, the searchlights behind the Brandenburg Gate) is now drawn behind that row and in the same haze; the Ferris wheel at the Alex stays in front of it
+
 ## [1.28.0] – 2026-12-08
 
 ### Changed

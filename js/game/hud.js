@@ -191,8 +191,10 @@ function fitThumb(c, f) {
   onCanvas(g, THUMB_T, () => rudi(7, 29, 'sit'));
   fit = of;
 }
-// touch devices have the burger menu (see CSS)
-const TOUCH = matchMedia('(pointer: coarse)');
+// touch devices have the burger menu, and so do desktop windows too narrow for the menu column
+// (see CSS); on touch, sound, music and pause move out of the HUD
+const TOUCH = matchMedia('(pointer: coarse)'),
+  BURGER = matchMedia('(pointer: coarse), (max-width: 1099px)');
 // outfits unlocked that the player has seen in the menu; one more shows a dot on the burger
 const fitsOpen = () => FITS.filter(fitOk).length;
 let fitSeen = +store.get('rudiFitSeen', -1),
@@ -279,7 +281,7 @@ function renderFits() {
   $('stP').style.transform = 'scaleX(' + pc / 100 + ')';
   // desktops have no burger: the menu is always on the page, so new outfits count as seen and
   // the mission badges are kept current
-  if (TOUCH.matches) fitDot();
+  if (BURGER.matches) fitDot();
   else {
     store.set('rudiFitSeen', (fitSeen = fitsOpen()));
     renderBadges();
