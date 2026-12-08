@@ -104,9 +104,17 @@
   <body>
     <main>
       <h1 class="sr">Rudi Runs</h1>
+      <!-- read out by screen readers when a round ends (js/game/flow.js) -->
+      <p class="sr" id="ovA" aria-live="polite"></p>
       <div class="cab">
         <div class="screen" id="screen" data-st="start">
-          <canvas id="c" width="320" height="180"></canvas>
+          <canvas
+            id="c"
+            width="320"
+            height="180"
+            role="img"
+            aria-label="Spielfeld: Rudi läuft durch Berlin"
+          ></canvas>
           <div class="hud">
             <div class="l"><span id="sc">0</span><span id="cb"></span><span id="pw"></span></div>
             <span id="zp" aria-hidden="true"
@@ -162,7 +170,8 @@
                   </svg>
                 </button>
               </div>
-              <span id="hi">REKORD 0</span><span id="lv" aria-label="Leben"></span>
+              <span id="hi">REKORD 0</span
+              ><span id="lv" role="img" aria-label="Leben: 3 von 3"></span>
             </div>
           </div>
           <div class="zb" id="zb">

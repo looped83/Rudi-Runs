@@ -413,6 +413,11 @@ async function run(label, options) {
     timeout: 90000,
   });
   check(await page.isVisible('#nf'), 'name prompt appears after first record');
+  check(
+    /^\S.* [\d.]+ Punkte, [\d.]+ Leckerlis\.$/.test(await page.textContent('#ovA')) &&
+      (await page.getAttribute('#lv', 'aria-label')) === 'Leben: 0 von 3',
+    'screen readers hear the result and the lives left',
+  );
   await page.fill('#nfI', 'zoë');
   await page.click('#nf button[type=submit]');
   await page.waitForTimeout(600);

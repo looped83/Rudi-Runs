@@ -410,6 +410,7 @@ let lives = 3;
 function renderLives(hit) {
   const lv = $('lv');
   lv.innerHTML = [0, 1, 2].map((i) => HEART(i < lives)).join('');
+  lv.setAttribute('aria-label', 'Leben: ' + lives + ' von 3');
   if (hit) {
     lv.classList.remove('hit');
     void lv.offsetWidth;

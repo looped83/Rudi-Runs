@@ -240,6 +240,7 @@ function start() {
   zone(0);
   zpName();
   sfx('start');
+  ovA.textContent = '';
   const Z = ZN[0];
   run(true, () => banner(Z.n, Z.s, 1));
 }
@@ -329,6 +330,8 @@ function finish(quit) {
   $('ovGS').textContent = fmt(score);
   $('ovGT').textContent = fmt(R.treats);
   $('ovG').classList.toggle('rec', rec);
+  ovA.textContent =
+    ovT.textContent + ' ' + fmt(score) + ' Punkte, ' + fmt(R.treats) + ' Leckerlis.';
   renderMis();
   rollMissions();
   mDone = {};
