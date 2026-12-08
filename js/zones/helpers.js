@@ -10,19 +10,89 @@ function haze(g, w) {
   g.fillStyle = hz;
   g.fillRect(0, G - G * 0.25, w, G * 0.25);
 }
+// the far city between 0 and w on base, front buildings h0…h1 high, in col: a hazy row behind
+// (taller, half transparent), then blocks with roof boxes and aerials, setbacks, gables, now
+// and then a slim tower with a red light or a church spire; rows of faint windows, a touch of
+// snow on the roofs. Uses the random sequence of its own and leaves it as the old row did, so
+// what a zone draws after it stays the same
 function skyline(g, w, base, h0, h1, col) {
-  let px = 0;
-  while (px < w) {
-    const bw = (12 + rnd() * 26) | 0,
-      bh = (h0 + rnd() * (h1 - h0)) | 0;
-    g.fillStyle = col;
-    g.fillRect(px, base - bh, bw, bh);
-    if (rnd() < 0.3) g.fillRect(px + 3, base - bh - 6, 1, 6);
-    g.fillStyle = '#57509a';
-    for (let i = 0; i < 4; i++)
-      g.fillRect((px + 2 + rnd() * (bw - 4)) | 0, (base - bh + 3 + rnd() * (bh - 5)) | 0, 1, 1);
+  const s0 = seed;
+  for (let px = 0; px < w;) {
+    const bw = (12 + rnd() * 26) | 0;
+    for (let k = 0; k < 10; k++) rnd();
     px += bw;
   }
+  const s1 = seed,
+    R = (a, b, ww, hh, c) => {
+      g.fillStyle = c;
+      g.fillRect(a, b, ww, hh);
+    };
+  seed = s0 ^ 0x5bd1 || 1;
+  g.globalAlpha = 0.5;
+  for (let px = -4; px < w;) {
+    const bw = (14 + rnd() * 28) | 0,
+      bh = (h0 * 1.1 + rnd() * (h1 * 1.15 - h0 * 1.1)) | 0;
+    R(px, base - bh, bw, bh, col);
+    if (rnd() < 0.35) R(px + 2 + ((rnd() * (bw - 6)) | 0), base - bh - 3, 3, 3, col);
+    px += bw;
+  }
+  g.globalAlpha = 1;
+  for (let px = 0; px < w;) {
+    const k = rnd(),
+      tall = k > 0.9,
+      bw = tall ? (8 + rnd() * 5) | 0 : (10 + rnd() * 24) | 0,
+      bh = (tall ? h1 * (1.1 + rnd() * 0.35) : h0 + rnd() * (h1 - h0)) | 0,
+      top = base - bh;
+    R(px, top, bw, bh, col);
+    if (tall) {
+      // a slim tower: a crown, an aerial with a red light
+      R(px + 1, top - 2, bw - 2, 2, col);
+      R(px + (bw >> 1), top - 8, 1, 6, col);
+      R(px + (bw >> 1), top - 9, 1, 1, '#ff4a3a');
+    } else if (k < 0.15) {
+      // a gable
+      g.fillStyle = col;
+      g.beginPath();
+      g.moveTo(px, top);
+      g.lineTo(px + bw / 2, top - Math.min(9, bw * 0.4));
+      g.lineTo(px + bw, top);
+      g.fill();
+    } else if (k < 0.33) {
+      // a setback: a narrower storey or two on top
+      const iw = (bw * (0.45 + rnd() * 0.25)) | 0,
+        ih = (4 + rnd() * 6) | 0;
+      R(px + ((bw - iw) >> 1), top - ih, iw, ih, col);
+      R(px + ((bw - iw) >> 1), top - ih - 0.5, iw, 0.5, 'rgba(232,236,255,.35)');
+    } else if (k < 0.37 && bw > 12) {
+      // a church spire
+      const cx = px + (bw >> 1);
+      R(cx - 2, top - 10, 4, 10, col);
+      g.fillStyle = col;
+      g.beginPath();
+      g.moveTo(cx - 2.5, top - 10);
+      g.lineTo(cx, top - 22);
+      g.lineTo(cx + 2.5, top - 10);
+      g.fill();
+      R(cx - 0.5, top - 7, 1, 1, '#ffd27a');
+    } else {
+      // roof boxes, chimneys, an aerial
+      for (let i = 0, n = 1 + ((rnd() * 3) | 0); i < n; i++) {
+        const bx = px + 1 + ((rnd() * (bw - 4)) | 0),
+          ch = rnd() < 0.5;
+        R(bx, top - (ch ? 3 : 2), ch ? 1.5 : 3, ch ? 3 : 2, col);
+      }
+      if (rnd() < 0.35) R(px + 3, top - 6, 1, 6, col);
+    }
+    if (k < 0.15 || !tall) R(px, top - 0.5, bw, 0.5, 'rgba(232,236,255,.35)');
+    // windows: a few rows of faint ones, some lit
+    for (let y = top + 3; y < base - 3; y += 3)
+      for (let xx = px + 2; xx < px + bw - 2; xx += 3) {
+        const q = rnd();
+        if (q < 0.16) R(xx, y, 1, 1, q < 0.035 ? '#ffd27a' : '#57509a');
+      }
+    px += bw;
+  }
+  seed = s1;
 }
 // the Fernsehturm, th high with its foot on base: a shaft that flares at the foot and tapers up
 // to the sphere at two thirds of the height (moonlight on its left, the ring of lit windows a little

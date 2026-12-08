@@ -229,6 +229,11 @@ function blurLayer(c, f, keep) {
   o.lh = c.lh;
   return o;
 }
+// the row of houses behind the street (parallax 0.22, blurred a little later): Gründerzeit houses
+// with gables or mansards, dormers and chimneys, 60s slabs with a lit stairwell and a lift house,
+// office blocks with a setback and a red light, now and then a church tower with a lit clock;
+// windows in floors, some lit warm or in TV blue; snow on the roofs. Draws with a random sequence
+// of its own and leaves it as the old row did, so the foreground stays as it was
 function midFar(z) {
   if (z === 1) return null;
   const hill = z === 2 || ZN[z].mf === 'hill',
@@ -243,28 +248,128 @@ function midFar(z) {
       }
       return;
     }
-    let px = 0;
-    while (px < 560) {
+    const s0 = seed;
+    for (let px = 0; px < 560;) {
       const bw = (16 + rnd() * 30) | 0,
-        bh = (G * 0.22 + rnd() * G * 0.22) | 0,
-        top = G - bh;
-      g.fillStyle = col;
-      g.fillRect(px, top, bw, bh);
-      g.fillStyle = 'rgba(255,255,255,.06)';
-      g.fillRect(px, top, 0.5, bh);
-      if (rnd() < 0.4) {
-        g.fillStyle = col;
-        g.fillRect(px + 3, top - 4, 4, 4);
-      }
+        top = G - ((G * 0.22 + rnd() * G * 0.22) | 0);
+      rnd();
       for (let y = top + 3; y < G - 6; y += 3.5)
-        for (let xx = px + 2; xx < px + bw - 2; xx += 3) {
-          g.fillStyle = rnd() < 0.22 ? (rnd() < 0.7 ? '#e0b060' : '#8aa0e0') : '#383470';
-          g.fillRect(xx, y, 1.5, 1.5);
-        }
-      g.fillStyle = '#e8ecff';
-      g.fillRect(px, top - 0.5, bw, 0.5);
+        for (let xx = px + 2; xx < px + bw - 2; xx += 3) if (rnd() < 0.22) rnd();
       px += bw + 2 + ((rnd() * 6) | 0);
     }
+    const s1 = seed,
+      R = (a, b, w, h, c) => {
+        g.fillStyle = c;
+        g.fillRect(a, b, w, h);
+      },
+      P = (p, c) => {
+        g.fillStyle = c;
+        g.beginPath();
+        g.moveTo(p[0], p[1]);
+        for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]);
+        g.closePath();
+        g.fill();
+      },
+      SNW = '#e8ecff',
+      DW = '#383470',
+      lit = () => (rnd() < 0.75 ? '#e0b060' : '#8aa0e0');
+    seed = s0 ^ 0x2c7e || 1;
+    // windows in floors from y0 down to the ground floor: w × h, every dx and dy, lit by chance
+    const wins = (x0, x1, y0, ww, wh, dx, dy, pl) => {
+      for (let y = y0; y < G - 6; y += dy)
+        for (let xx = x0; xx + ww <= x1; xx += dx) R(xx, y, ww, wh, rnd() < pl ? lit() : DW);
+    };
+    for (let px = 0; px < 560;) {
+      const k = rnd();
+      let bw, top, sh;
+      if (k < 0.42) {
+        // Gründerzeit: five or six floors, a gable roof or a mansard with dormers, chimneys
+        bw = (24 + rnd() * 18) | 0;
+        top = G - ((G * 0.22 + rnd() * G * 0.1) | 0);
+        R(px, top, bw, G - top, col);
+        const man = rnd() < 0.5,
+          rh = man ? 6 : Math.min(10, bw * 0.3);
+        if (man) {
+          P([px, top, px + 2.5, top - rh, px + bw - 2.5, top - rh, px + bw, top], col);
+          R(px + 2.5, top - rh - 0.5, bw - 5, 0.5, SNW);
+          for (let d = px + 5; d < px + bw - 6; d += 7) {
+            R(d, top - rh + 1.5, 3, 3.5, col);
+            R(d + 1, top - rh + 2.5, 1, 1.5, rnd() < 0.3 ? lit() : DW);
+            R(d, top - rh + 1, 3, 0.5, SNW);
+          }
+        } else {
+          P([px - 0.5, top, px + bw / 2, top - rh, px + bw + 0.5, top], col);
+          g.strokeStyle = SNW;
+          g.lineWidth = 0.5;
+          g.beginPath();
+          g.moveTo(px, top - 0.25);
+          g.lineTo(px + bw / 2, top - rh - 0.25);
+          g.lineTo(px + bw, top - 0.25);
+          g.stroke();
+        }
+        for (let i = 0, n = 1 + ((rnd() * 3) | 0); i < n; i++) {
+          const cx = px + 3 + ((rnd() * (bw - 8)) | 0);
+          R(cx, top - rh - 2, 2, rh + 2, col);
+          R(cx, top - rh - 2.5, 2, 0.5, SNW);
+        }
+        wins(px + 3, px + bw - 2, top + 3, 1.5, 2.5, 4, 4.5, 0.24);
+      } else if (k < 0.72) {
+        // 60s slab: a tight grid, one stairwell lit from top to bottom, the lift house on top
+        bw = (28 + rnd() * 20) | 0;
+        top = G - ((G * 0.3 + rnd() * G * 0.14) | 0);
+        R(px, top, bw, G - top, col);
+        R(px + bw * 0.3, top - 4, 6, 4, col);
+        R(px + bw * 0.3, top - 4.5, 6, 0.5, SNW);
+        if (rnd() < 0.5) R(px + bw - 6, top - 9, 0.5, 9, col);
+        wins(px + 2, px + bw - 2, top + 2.5, 1.5, 1.5, 3, 3.5, 0.2);
+        if (rnd() < 0.6) {
+          const sx = px + 2 + 3 * ((1 + rnd() * ((bw - 6) / 3 - 1)) | 0);
+          for (let y = top + 2.5; y < G - 6; y += 3.5) R(sx, y, 1.5, 1.5, '#c8a060');
+        }
+      } else if (k < 0.92) {
+        // office block: window bands, a setback storey, a red light on top
+        bw = (18 + rnd() * 14) | 0;
+        top = G - ((G * 0.34 + rnd() * G * 0.14) | 0);
+        R(px, top, bw, G - top, col);
+        const iw = (bw * 0.6) | 0,
+          ix = px + ((bw - iw) >> 1);
+        R(ix, top - 5, iw, 5, col);
+        R(ix, top - 5.5, iw, 0.5, SNW);
+        R(ix + (iw >> 1), top - 11, 0.5, 6, col);
+        R(ix + (iw >> 1) - 0.25, top - 11.5, 1, 1, '#ff4a3a');
+        for (let y = top + 3; y < G - 6; y += 3.5) {
+          R(px + 1.5, y, bw - 3, 1, DW);
+          for (let xx = px + 2; xx < px + bw - 3; xx += 2)
+            if (rnd() < 0.18) R(xx, y, 1.5, 1, rnd() < 0.5 ? '#c8d8ff' : '#e0b060');
+        }
+      } else {
+        // a church: the nave with its tall windows and a steep roof, the tower at its end
+        // with the belfry, a clock lit warm and the spire with its cross
+        bw = 30;
+        top = G - ((G * 0.36 + rnd() * G * 0.06) | 0);
+        sh = G - ((G * 0.2) | 0);
+        R(px + 9, sh, bw - 9, G - sh, col);
+        P([px + 9, sh, px + 11, sh - 7, px + bw - 2, sh - 7, px + bw, sh], col);
+        R(px + 11, sh - 7.5, bw - 13, 0.5, SNW);
+        for (let wx = px + 13; wx < px + bw - 3; wx += 5)
+          R(wx, sh + 4, 1.5, 5, rnd() < 0.5 ? '#b08850' : DW);
+        R(px, top, 10, G - top, col);
+        P([px - 0.5, top, px + 5, top - 18, px + 10.5, top], col);
+        R(px + 4.75, top - 22, 0.5, 4, col);
+        R(px + 3.75, top - 21, 2.5, 0.5, col);
+        R(px - 0.5, top - 0.5, 11, 0.5, SNW);
+        R(px + 3, top + 4, 4, 4, '#e0b060');
+        R(px + 4.75, top + 4.5, 0.5, 1.5, col);
+        R(px + 3.5, top + 11, 1, 3.5, DW);
+        R(px + 5.5, top + 11, 1, 3.5, DW);
+      }
+      R(px, top, 0.5, G - top, 'rgba(255,255,255,.06)');
+      sh = sh || top;
+      R(px + bw - 2, sh, 2, G - sh, 'rgba(0,0,0,.12)');
+      if (k < 0.92) R(px, top - 0.5, bw, 0.5, SNW);
+      px += bw + 2 + ((rnd() * 6) | 0);
+    }
+    seed = s1;
   });
 }
 function foreG(z) {
@@ -911,10 +1016,149 @@ function skyOf(z) {
   }
   return SKYC[z];
 }
+// a '#rrggbb' colour mixed towards b by k (0…1), as [r, g, b]
+function mixRGB(a, b, k) {
+  const p = rgbOf(a),
+    q = rgbOf(b);
+  return [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k, p[2] + (q[2] - p[2]) * k];
+}
+// where the moon stands on the screen (the sky, its light shafts and the clouds' silver lining)
+const moonXY = () => [W - 52, Math.max(30, G * 0.18) | 0];
+// the moon's seas (centre and radii in units of the radius) and its five tones, light to dark
+const MARE = [
+  [-0.35, -0.38, 0.3, 0.26],
+  [0.2, -0.4, 0.19, 0.17],
+  [0.32, -0.04, 0.22, 0.2],
+  [-0.58, 0.08, 0.24, 0.42],
+  [-0.15, 0.36, 0.2, 0.15],
+  [0.64, -0.24, 0.1, 0.09],
+  [0.52, 0.26, 0.12, 0.14],
+];
+const MTONE = ['#fff6e0', '#ffe9c4', '#f2dbb0', '#e2c794', '#cdb07e'];
+// the moon of radius r at (mx, my), cell by cell on the half-pixel grid: the seas, Tycho with
+// its rays and Copernicus as bright spots, darker towards the rim and on the right. A crescent
+// (cr) shows the rest of its disc only faintly, in the earth's light
+function drawMoon(g, mx, my, r, cr) {
+  const ox = 4 / r,
+    oy = -2 / r,
+    orr = ((r - 1) / r) ** 2;
+  for (let j = -r; j < r; j += 0.5) {
+    let run = 0,
+      rc = null,
+      rx = 0;
+    for (let i = -r; i <= r + 0.5; i += 0.5) {
+      const u = (i + 0.25) / r,
+        v = (j + 0.25) / r,
+        d2 = u * u + v * v;
+      let c = null;
+      if (d2 <= 1 && i < r) {
+        const dc = cr ? (u - ox) ** 2 + (v - oy) ** 2 - orr : 1;
+        if (dc < 0) c = 'rgba(190,196,236,.08)';
+        else {
+          let b = 0.97 - 0.3 * (1 - Math.sqrt(1 - d2)) - (u > 0.8 ? 0.12 : 0);
+          if (cr && dc < 0.12) b -= 0.18;
+          for (const [a, e, ra, rb] of MARE) {
+            const q = ((u - a) / ra) ** 2 + ((v - e) / rb) ** 2;
+            if (q < 1) b -= q < 0.6 ? 0.22 : 0.12;
+          }
+          const tu = u + 0.12,
+            tv = v - 0.7,
+            td = tu * tu + tv * tv;
+          if (td < 0.006) b += 0.35;
+          else if (td < 0.5) {
+            const an = Math.atan2(tv, tu),
+              ray = Math.abs(Math.sin(an * 3.5));
+            if (ray < 0.12) b += 0.1;
+          }
+          if ((u + 0.3) ** 2 + (v + 0.05) ** 2 < 0.004) b += 0.25;
+          c = MTONE[b > 0.9 ? 0 : b > 0.78 ? 1 : b > 0.66 ? 2 : b > 0.54 ? 3 : 4];
+        }
+      }
+      if (c !== rc) {
+        if (rc && run) {
+          g.fillStyle = rc;
+          g.fillRect(mx + rx, my + j, run, 0.5);
+        }
+        rc = c;
+        rx = i;
+        run = 0;
+      }
+      run += 0.5;
+    }
+  }
+}
+// a cloud of index i (bigger with i) in the colours of a sky: puffs on a flat base, lit by the
+// moon from above (rim), warm from the city below, darker in the core; with a second sprite that
+// holds only its brightened edge, shown as it passes the moon (the silver lining). In logical
+// px; the pixels are set directly, one device pixel at a time
+function cloudSprite(i, P) {
+  const w = (30 + i * 13 + rnd() * 8) | 0,
+    h = Math.max(9, (w * 0.4) | 0),
+    yb = h - 1.5,
+    rmax = (yb - 0.5) / 1.6,
+    n = 3 + ((w / 12) | 0),
+    pf = [];
+  // a row of domes, the biggest in the middle, each kept inside the sprite; small lumps on top
+  for (let k = 0; k < n; k++) {
+    const f = k / (n - 1),
+      pr = Math.min(rmax, h * 0.42 * (0.5 + 0.5 * Math.sin(Math.PI * f)) + rnd() * 1.2),
+      a = Math.min(w - pr - 0.5, Math.max(pr + 0.5, 2 + f * (w - 4) + (rnd() - 0.5) * 3));
+    pf.push([a, yb - pr * 0.6, pr]);
+    if (f > 0.2 && f < 0.8 && rnd() < 0.7) {
+      const q = pr * (0.35 + rnd() * 0.15);
+      pf.push([a + (rnd() - 0.5) * pr, Math.max(q + 0.5, yb - pr * 1.25), q]);
+    }
+  }
+  const W2 = w * S,
+    H2 = h * S,
+    cv = [document.createElement('canvas'), document.createElement('canvas')],
+    id = cv.map(() => new ImageData(W2, H2)),
+    inC = (u, v) => {
+      if (v > yb || v < 0) return false;
+      for (const [a, b, r] of pf) if ((u - a) ** 2 + (v - b) ** 2 <= r * r) return true;
+      return false;
+    },
+    put = (d, o, c, al) => {
+      d[o] = c[0];
+      d[o + 1] = c[1];
+      d[o + 2] = c[2];
+      d[o + 3] = al;
+    };
+  for (let Y = 0; Y < H2; Y++)
+    for (let X = 0; X < W2; X++) {
+      const u = (X + 0.5) / S,
+        v = (Y + 0.5) / S;
+      if (!inC(u, v)) continue;
+      const o = (Y * W2 + X) * 4,
+        up1 = !inC(u, v - 0.5),
+        up2 = up1 || !inC(u, v - 1),
+        up4 = up2 || !inC(u - 0.5, v - 1.5) || !inC(u, v - 2),
+        dith = (X + Y) & 1;
+      let c = P.body;
+      if (up1 || (up2 && dith)) c = P.rim;
+      else if (v > yb - 1) c = P.under;
+      else if (v > h * 0.58 + (dith ? 0.5 : 0)) c = P.core;
+      put(id[0].data, o, c, 228);
+      if (up4) put(id[1].data, o, P.lit, up2 ? 235 : 120);
+    }
+  cv.forEach((c, k) => {
+    c.width = W2;
+    c.height = H2;
+    c.getContext('2d').putImageData(id[k], 0, 0);
+    c.lw = w;
+    c.lh = h;
+  });
+  if (!P.sun) cv[0].rim = cv[1];
+  return cv[0];
+}
+// the sky of a zone (p: SKYP entry; null for Kreuzberg's dusk): its gradient, the stars in three
+// shades with a sparkle on the brightest, the moon with its glow and a faint ring, or the sun;
+// its four clouds go with it (sky.cl), and so do its stars for the twinkle (sky.st)
 function mkSky(p) {
   const c = p ? p.c : ['#161842', '#3f3474', '#b95a7c', '#f2a25a'],
-    m = p ? p.m : 'moon';
-  return layer(W, H, (g) => {
+    m = p ? p.m : 'moon',
+    st = [];
+  const sk = layer(W, H, (g) => {
     const gr = g.createLinearGradient(0, 0, 0, G);
     gr.addColorStop(0, c[0]);
     gr.addColorStop(0.5, c[1]);
@@ -935,20 +1179,26 @@ function mkSky(p) {
           g.fillRect(xx, by - 10 + Math.sin(xx * 0.03 + i * 2) * 6, 4, 20);
       }
     }
-    g.fillStyle = '#fff';
-    const st = [];
+    const [mx, my] = moonXY(),
+      r = m === 'big' ? 13 : 9;
     for (let i = 0; i < ((W * G) / 500) * (p ? p.st : 1); i++) {
       const sx = ((rnd() * W * 2) | 0) / 2,
         sy = ((rnd() * G * (m === 'sun' ? 0.6 : 1)) | 0) / 2,
-        a = 0.25 + rnd() * 0.7;
+        a = 0.25 + rnd() * 0.7,
+        k = rnd();
+      if (m !== 'sun' && (sx - mx) ** 2 + (sy - my) ** 2 < r * r * 5) continue;
       st.push([sx | 0, sy | 0]);
       g.globalAlpha = a;
-      g.fillRect(sx, sy, a > 0.6 ? 1 : 0.5, a > 0.6 ? 1 : 0.5);
+      g.fillStyle = k < 0.15 ? '#cfe0ff' : k < 0.28 ? '#ffe6c0' : '#fff';
+      const big = a > 0.6;
+      g.fillRect(sx, sy, big ? 1 : 0.5, big ? 1 : 0.5);
+      if (a > 0.88 && k > 0.6) {
+        g.globalAlpha = a * 0.35;
+        g.fillRect(sx - 1, sy + 0.25, 3, 0.5);
+        g.fillRect(sx + 0.25, sy - 1, 0.5, 3);
+      }
     }
-    if (!p) stars = st;
     g.globalAlpha = 1;
-    const mx = W - 52,
-      my = Math.max(30, G * 0.18) | 0;
     if (m === 'sun') {
       const sy = (G * 0.55) | 0,
         rg = g.createRadialGradient(mx, sy, 6, mx, sy, 60);
@@ -964,44 +1214,56 @@ function mkSky(p) {
       for (let k = 0; k < 4; k++) g.fillRect(mx - 14, sy + 3 + k * 3, 28, 1);
       return;
     }
-    const r = m === 'big' ? 13 : 9,
-      rg = g.createRadialGradient(mx, my, 4, mx, my, r * 3.4);
-    rg.addColorStop(0, 'rgba(255,233,196,' + (m === 'big' ? 0.45 : 0.35) + ')');
+    // the glow: a wide soft one and a brighter core, then a faint ring in the frosty air
+    const R = r * 3.4,
+      rg = g.createRadialGradient(mx, my, r * 0.8, mx, my, R);
+    rg.addColorStop(0, 'rgba(255,233,196,' + (m === 'big' ? 0.42 : 0.32) + ')');
+    rg.addColorStop(0.35, 'rgba(255,233,196,' + (m === 'big' ? 0.14 : 0.1) + ')');
     rg.addColorStop(1, 'rgba(255,233,196,0)');
     g.fillStyle = rg;
-    g.fillRect(mx - r * 3.4, my - r * 3.4, r * 6.8, r * 6.8);
-    if (m === 'crescent') {
-      const mc = document.createElement('canvas'),
-        mg = mc.getContext('2d');
-      mc.width = mc.height = r * 2 + 2;
-      mg.fillStyle = '#ffe9c4';
-      mg.beginPath();
-      mg.arc(r + 1, r + 1, r, 0, 7);
-      mg.fill();
-      mg.globalCompositeOperation = 'destination-out';
-      mg.beginPath();
-      mg.arc(r + 5, r - 1, r - 1, 0, 7);
-      mg.fill();
-      g.drawImage(mc, mx - r - 1, my - r - 1);
-      return;
-    }
-    g.fillStyle = '#ffe9c4';
+    g.fillRect(mx - R, my - R, R * 2, R * 2);
+    g.lineWidth = 1.5;
+    g.strokeStyle = 'rgba(255,233,196,.05)';
     g.beginPath();
-    g.arc(mx, my, r, 0, 7);
-    g.fill();
-    const k = r / 9;
-    g.fillStyle = '#e9cf9f';
-    g.fillRect(mx - 3 * k, my - 2 * k, 3 * k, 3 * k);
-    g.fillRect(mx + 3 * k, my + 3 * k, 2 * k, 2 * k);
-    g.fillRect(mx - k, my + 5 * k, 2 * k, k);
-    g.fillStyle = '#d8bc8a';
-    g.fillRect(mx - 2.5 * k, my - 1.5 * k, 1.5 * k, 1.5 * k);
-    g.fillRect(mx + 4 * k, my - 5 * k, 1.5 * k, 1.5 * k);
-    g.fillRect(mx - 6 * k, my + 2 * k, k, k);
-    g.fillStyle = '#fff6e0';
-    g.fillRect(mx - 6 * k, my - 4 * k, 2, 0.5);
-    g.fillRect(mx - 7 * k, my - 3 * k, 0.5, 3);
+    g.arc(mx, my, r * 3.6, 0, 7);
+    g.stroke();
+    g.strokeStyle = 'rgba(255,170,150,.035)';
+    g.beginPath();
+    g.arc(mx, my, r * 3.6 - 1.5, 0, 7);
+    g.stroke();
+    drawMoon(g, mx, my, r, m === 'crescent');
   });
+  if (!p) stars = st;
+  sk.st = st;
+  // the clouds take the sky's colours: the body between its upper and lower tone, moonlight on
+  // top, the warm glow of the horizon (the city) below
+  const body = mixRGB(c[1], c[2], 0.28),
+    bh = '#' + body.map((v) => (v | 0).toString(16).padStart(2, '0')).join(''),
+    P = {
+      body,
+      rim: mixRGB(bh, m === 'sun' ? '#ffd08a' : '#ffe9c4', 0.42),
+      under: mixRGB(bh, c[3], 0.4),
+      core: mixRGB(bh, c[0], 0.3),
+      lit: m === 'sun' ? [255, 208, 138] : [255, 242, 214],
+      sun: m === 'sun',
+    };
+  sk.cl = [0, 1, 2, 3].map((i) => cloudSprite(i, P));
+  return sk;
+}
+// a cloud sprite at (X, Y) with alpha a; passing the moon, its edge lights up
+function cloudAt(sp, X, Y, a) {
+  if (a <= 0) return;
+  x.globalAlpha = a;
+  di(sp, X, Y);
+  if (sp.rim) {
+    const [mx, my] = moonXY(),
+      k = 1 - Math.hypot(X + sp.lw / 2 - mx, Y + sp.lh / 2 - my) / (sp.lw * 0.5 + 30);
+    if (k > 0) {
+      x.globalAlpha = a * Math.min(1, k * 1.6);
+      di(sp.rim, X, Y);
+    }
+  }
+  x.globalAlpha = 1;
 }
 function build() {
   seed = 7;
@@ -1013,20 +1275,18 @@ function build() {
   bx.imageSmoothingEnabled = false;
   SKYC = [];
   sky = mkSky(null);
-  cloud = layer(40, 11, (g) => {
-    g.fillStyle = 'rgba(98,80,150,.75)';
-    g.fillRect(6, 4, 30, 6);
-    g.fillRect(12, 1, 14, 4);
-    g.fillRect(2, 7, 36, 3);
-    g.fillStyle = 'rgba(190,120,160,.55)';
-    g.fillRect(12, 1, 14, 1);
-    g.fillRect(6, 4, 6, 1);
-    g.fillRect(26, 4, 10, 1);
+  // the clouds: three far ones, small, slow and faint, high up; three near ones lower down
+  clouds = [0, 1, 2, 3, 4, 5].map((i) => {
+    const far = i < 3;
+    return {
+      k: far ? i % 2 : 2 + (i % 2),
+      x: (i * (W + 100)) / 6 + rnd() * 40,
+      y: far ? 4 + rnd() * G * 0.14 : G * 0.1 + rnd() * G * 0.2,
+      p: far ? 0.03 : 0.06,
+      v: far ? 1.5 : 3.2,
+      a: far ? 0.6 : 0.9,
+    };
   });
-  clouds = [0, 1, 2, 3].map((i) => ({
-    x: (i * (W + 60)) / 4 + rnd() * 30,
-    y: 8 + rnd() * G * 0.3,
-  }));
   glow = layer(64, 64, (g) => {
     const rg = g.createRadialGradient(32, 32, 0, 32, 32, 32);
     rg.addColorStop(0, 'rgba(255,196,120,.6)');
@@ -1062,8 +1322,7 @@ function build() {
     g.fill();
   });
   mrays = layer(W, H, (g) => {
-    const mx = W - 52,
-      my = Math.max(30, G * 0.18);
+    const [mx, my] = moonXY();
     g.translate(mx, my);
     for (let i = 0; i < 5; i++) {
       g.save();

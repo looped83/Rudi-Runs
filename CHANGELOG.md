@@ -3,6 +3,16 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.27.0] – 2026-12-08
+
+### Changed
+
+- The moon is drawn anew, pixel by pixel: its seas, the bright crater Tycho with its rays and Copernicus, darker towards the rim and on its right side. The crescent shows the rest of its disc faintly, in the earth's light. Its glow is softer, with a faint ring around it in the frosty air
+- The stars come in three shades (white, cold blue, warm), the brightest with a small sparkle; none stand right next to the moon any more
+- The clouds are proper heaps now instead of flat strips: puffs on a flat base, lit by the moon from above, warm from the city below, darker in the middle. Their colours follow each level's sky, and as a cloud drifts past the moon its edge lights up silver. During a level change the clouds fade over with the sky
+- The row of houses behind the street front is drawn anew: Gründerzeit houses with gables or mansards, dormers and chimneys, 60s slabs with a lit stairwell and a lift house, office blocks with a setback storey and a red light, now and then a church with its nave and a tower with a lit clock; windows in floors, snow on the roofs
+- The far skyline has more shapes: a hazy row further back, gables, setbacks, slim towers with a red light, church spires, roof boxes and aerials
+
 ## [1.26.1] – 2026-12-08
 
 ### Changed
