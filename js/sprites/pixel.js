@@ -166,8 +166,35 @@ function pixCore(d, w, h, pal, opt, out, op, ix) {
       }
     }
 }
-// a sprite drawn once and cached (hd): its own canvas of twice the size, anchor at ax, ay
+// the colours a vector drawing uses, in the order it sets them: the palette of a sprite drawn
+// without one (run once on a scratch context, so palette and drawing never disagree)
+const PALG = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext(
+  '2d',
+);
+function palOf(fn) {
+  const used = [];
+  PALG.save();
+  fn(
+    new Proxy(PALG, {
+      get: (g, k) => (typeof g[k] === 'function' ? g[k].bind(g) : g[k]),
+      set(g, k, v) {
+        if ((k === 'fillStyle' || k === 'strokeStyle') && !used.includes(v)) used.push(v);
+        g[k] = v;
+        return true;
+      },
+    }),
+  );
+  PALG.restore();
+  return used;
+}
+// a sprite drawn once and cached (hd): its own canvas of twice the size, anchor at ax, ay.
+// Without a palette it takes the drawing's own colours; flat and fur may then name colours
 function pixelize(w, h, ax, ay, pal, fn, opt) {
+  if (!pal) {
+    pal = palOf(fn);
+    const ix = (l) => l && l.map((c) => (typeof c === 'string' ? pal.indexOf(c) : c));
+    opt = { ...opt, flat: ix(opt.flat), fur: ix(opt.fur) };
+  }
   const W2 = w * 2,
     H2 = h * 2,
     n = W2 * H2,

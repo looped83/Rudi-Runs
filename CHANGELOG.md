@@ -3,6 +3,34 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.28.0] – 2026-12-08
+
+### Changed
+
+- Every obstacle is drawn anew, with the same hitboxes as before:
+  - The wheelie bin has a lid with a handle, a label, the lifting comb, ribs and snow on top; the bollard is cast iron with a white reflective band and a rounded cap of snow
+  - The e-scooter stands on its stand, with a fender and red tail light, a lamp and a display that breathes in green while it waits for a rider
+  - The crates have handle slots, ribs and grips, with bottles in brown and green on top and one gone
+  - The warning beacon flashes once a second and fades out like a real warning light, and lights the board below it
+  - The park bench is cast iron and wood under snow; now and then someone left a red mitten or a paper cup on it
+  - The kettle grill holds a sausage and a corn cob, the embers glow between them, the light flickers and now and then a spark flies up with the smoke
+  - The Christmas tree stands in a wooden tub, its branches droop, it has baubles and snow; fairy lights chase along its garlands and the star shimmers
+  - The mulled-wine mugs carry a star or a heart, an orange slice sits on top, the steam curls up and fades
+  - The suitcase has corner guards, stickers and four wheels, and its luggage tag swings
+  - The kite rocks in the wind, its line sags a little, and its tail with the bows streams away from the flyer, as the wind blows, instead of towards them
+  - The wild boar gallops in eight steps instead of four: a heavy front with a bristly crest, the long snout with tusks, slim legs, the tail up. Its breath steams in the cold, its hooves throw up snow
+  - The crow is a hooded crow, the crow of Berlin: grey with a black head, wings and tail. Gliding, it spreads its finger feathers
+  - The pigeon has wing bars, the shimmer on its neck and a tail with a dark band; the duck is a mallard drake with a chestnut breast, the blue speculum, a curled tail feather and webbed feet; the rabbit's ears are dark at the tips; the black cat has a white bib and whiskers
+  - The cyclist wears a helmet, the bike has mudguards, a pannier and reflectors turning in the spokes; the skater's board has trucks and the sneakers white soles; the tourist carries a backpack and a scarf
+- Things knocked away (a bin, a bench, a suitcase …) tumble as they fly; heavy ones turn slower. Animals run or fly off
+- The sprites take their palette from their own drawing, so no colour can go missing; the people of one colour share one palette
+
+### Fixed
+
+- The flying pigeon was drawn about 9 pixels above its hitbox; it now flies where it can be hit
+- A duck knocked away walked through the air; now it flies off flapping
+- In the calm picture the warning beacon, the tourist's flash, the fairy lights and the suitcase tag no longer blink or swing
+
 ## [1.27.0] – 2026-12-08
 
 ### Changed

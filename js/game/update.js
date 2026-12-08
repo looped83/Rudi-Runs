@@ -303,6 +303,7 @@ function updDying(dt) {
     if (o.flee) {
       o.x += o.fvx * dt;
       o.fy += o.fvy * dt;
+      if (OB[o.k].tum) o.rot = (o.rot || 0) + OB[o.k].tum * dt;
     }
   }
   for (const b of items) b.x -= spd * dt;
@@ -473,6 +474,8 @@ function update(dt) {
       o.x += o.fvx * dt;
       o.fy += o.fvy * dt;
       if (o.spin) o.fvy += 300 * dt;
+      // things knocked away tumble (creatures run or fly off)
+      if (OB[o.k].tum) o.rot = (o.rot || 0) + OB[o.k].tum * dt;
     }
     OB[o.k].upd && OB[o.k].upd(o, dt);
   }
