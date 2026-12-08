@@ -17,6 +17,8 @@
 --     only takes runs it knows and checks zone, treats and score against the time that has passed:
 --     a forged score needs as long as a real run would, it can no longer be sent in a second.
 --   * rudi_forget() deletes a player's entries, start times and cloud save (menu "Datenschutz").
+--   * The project is shared with other apps, so nobody may fill the database: new start times and
+--     new cloud saves are capped per hour for everyone (rudi_limit), cloud saves also in total.
 
 create table if not exists public.rudi_runs (
   id         bigint generated always as identity primary key,
@@ -53,7 +55,42 @@ create index if not exists rudi_starts_age_idx on public.rudi_starts (started_at
 alter table public.rudi_starts enable row level security;
 revoke all on public.rudi_starts from anon, authenticated;
 
--- a round begins: note the server time for its run id (a second call keeps the first time)
+-- limits for everyone together, one row per kind ('start', 'save', 'load'): at most p_max in a
+-- window of p_win from the first one. Counts this call (p_count) and says whether it may go on.
+-- Only the functions here use it; nobody can call it or read the table
+create table if not exists public.rudi_limits (
+  k     text        primary key,
+  since timestamptz not null,
+  n     integer     not null
+);
+alter table public.rudi_limits enable row level security;
+revoke all on public.rudi_limits from anon, authenticated;
+
+create or replace function public.rudi_limit(
+  p_k text, p_max integer, p_win interval, p_count boolean default true
+) returns boolean
+language plpgsql
+set search_path to ''
+as $$
+declare
+  v_n integer;
+begin
+  if not p_count then
+    select n into v_n from public.rudi_limits where k = p_k and since > now() - p_win;
+    return coalesce(v_n, 0) < p_max;
+  end if;
+  insert into public.rudi_limits as l (k, since, n) values (p_k, now(), 1)
+    on conflict (k) do update
+      set since = case when l.since <= now() - p_win then now() else l.since end,
+          n     = case when l.since <= now() - p_win then 1 else l.n + 1 end
+    returning n into v_n;
+  return v_n <= p_max;
+end;
+$$;
+revoke all on function public.rudi_limit(text, integer, interval, boolean) from public, anon, authenticated;
+
+-- a round begins: note the server time for its run id (a second call keeps the first time).
+-- At most 1200 a hour for everyone (about 20 MB in 7 days): 'busy' beyond that
 create or replace function public.rudi_start(p_player uuid, p_run uuid)
 returns boolean
 language plpgsql
@@ -62,6 +99,7 @@ set search_path to ''
 as $$
 begin
   if p_player is null or p_run is null then raise exception 'invalid'; end if;
+  if not public.rudi_limit('start', 1200, interval '1 hour') then raise exception 'busy'; end if;
   delete from public.rudi_starts where started_at < now() - interval '7 days';
   insert into public.rudi_starts (run, player) values (p_run, p_player) on conflict (run) do nothing;
   return true;
@@ -268,6 +306,9 @@ begin
     if pg_column_size(v_data) > 4096 then v_data := p_data; end if;
     update public.rudi_saves set data = v_data, updated_at = now() where player = p_player;
   else
+    -- a new save: at most 60 a hour for everyone and 20000 in all (about 80 MB)
+    if (select count(*) from public.rudi_saves) >= 20000 then raise exception 'full'; end if;
+    if not public.rudi_limit('save', 60, interval '1 hour') then raise exception 'busy'; end if;
     insert into public.rudi_saves (player, code_hash, data) values (p_player, v_hash, p_data);
   end if;
   return v_data;
