@@ -48,6 +48,11 @@ const LOGGED = (fs
   .readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8')
   .match(/^## \[([^\]]+)\]/m) || [])[1];
 check(VERSION === LOGGED, `version ${VERSION} matches CHANGELOG.md (${LOGGED})`);
+// a release reaches players only through a new service worker, so sw.js carries the version too
+const SW_VERSION = (fs
+  .readFileSync(path.join(ROOT, 'sw.js'), 'utf8')
+  .match(/const VERSION = '([^']+)'/) || [])[1];
+check(VERSION === SW_VERSION, `version ${VERSION} matches sw.js (${SW_VERSION})`);
 
 async function mockNetwork(page, posts, saves = [], calls = {}) {
   await page.route('**/*', (route) => {
@@ -759,12 +764,104 @@ async function offline() {
   await browser.close();
 }
 
+// Update: a release that adds a script. It is offered only once every file of it is loaded, a
+// tap on "Neue Version laden" starts it, and it then plays offline with all its files. A release
+// whose files cannot all be loaded is never offered, and the old one keeps working offline.
+// The browser's own update check for sw.js bypasses Playwright's routing, so the test starts the
+// new worker by registering sw.js under a new URL; everything after that is the real flow.
+async function swUpdate() {
+  console.log('\n— Update (service worker)');
+  const NEXT = VERSION + '-next',
+    read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8'),
+    bump = (s) => s.replace(`const VERSION = '${VERSION}'`, `const VERSION = '${NEXT}'`),
+    RELEASE = {
+      'sw.js': bump(read('sw.js')),
+      'js/core.js': bump(read('js/core.js')),
+      'index.html': read('index.html').replace(
+        '<script src="js/ui.js" defer></script>',
+        '<script src="js/added.js" defer></script><script src="js/ui.js" defer></script>',
+      ),
+      'js/added.js': 'window.addedFile = true;',
+    };
+  check(RELEASE['index.html'].includes('js/added.js'), 'test release adds a script');
+  const browser = await chromium.launch();
+  const errors = [];
+  for (const broken of [false, true]) {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    let mode = 'old';
+    await context.route('**/*', (route) => {
+      const url = new URL(route.request().url());
+      if (mode === 'offline' || url.origin !== HOST) return route.abort('internetdisconnected');
+      const f = url.pathname.slice(1) || 'index.html';
+      if (mode === 'new' && f in RELEASE)
+        return broken && f === 'js/added.js'
+          ? route.fulfill({ status: 404, body: '' })
+          : route.fulfill({
+              body: RELEASE[f],
+              contentType: f.endsWith('.html') ? 'text/html' : 'text/javascript',
+            });
+      const file = path.join(ROOT, f);
+      return fs.existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404 });
+    });
+    const page = await context.newPage();
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(`${HOST}/`);
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    mode = 'new';
+    await page.evaluate(() => navigator.serviceWorker.register('sw.js?next').catch(() => {}));
+    const offered = await page.waitForSelector('#upd:not([hidden])', { timeout: 6000 }).then(
+      () => true,
+      () => false,
+    );
+    if (broken) {
+      check(!offered, 'release with a missing file is not offered');
+      mode = 'offline';
+      await page.reload();
+      await page.waitForTimeout(800);
+      check(
+        (await page.evaluate(() => VERSION)) === VERSION &&
+          (await page.evaluate(() => typeof draw === 'function')),
+        'old release still plays offline',
+      );
+    } else {
+      check(offered, 'new release offered once loaded');
+      check((await page.evaluate(() => VERSION)) === VERSION, 'old release runs until the tap');
+      await Promise.all([page.waitForNavigation(), page.click('#upd')]);
+      check(
+        (await page.evaluate(() => VERSION)) === NEXT &&
+          (await page.evaluate(() => window.addedFile === true)),
+        'tap starts the new release with its new file',
+      );
+      check(
+        (
+          await page.evaluate(async () =>
+            (await caches.keys()).filter((k) => k.startsWith('rudi-')),
+          )
+        ).length === 1,
+        'old cache removed',
+      );
+      mode = 'offline';
+      await page.reload();
+      await page.waitForTimeout(800);
+      check(
+        (await page.evaluate(() => VERSION)) === NEXT &&
+          (await page.evaluate(() => window.addedFile === true && typeof draw === 'function')),
+        'new release plays offline with its new file',
+      );
+    }
+    await context.close();
+  }
+  check(errors.length === 0, `no JavaScript errors ${errors.join(' | ')}`);
+  await browser.close();
+}
+
 (async () => {
   await run('Desktop 1280×800', { viewport: { width: 1280, height: 800 } });
   await run('Desktop 1024×768', { viewport: { width: 1024, height: 768 } });
   await run('iPhone 13', { ...devices['iPhone 13'] });
   await run('Pixel 7 landscape', { ...devices['Pixel 7 landscape'] });
   await offline();
+  await swUpdate();
   console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
   process.exit(failures ? 1 : 0);
 })();
