@@ -3,6 +3,16 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.28.5] – 2026-12-08
+
+### Changed
+
+- New save codes have 12 characters (RUDI-XXXX-XXXX-XXXX), far too many to guess; codes with 8 characters stay valid. The code stays on one line in the menu, also on small phones
+- Loading a save code: after many wrong codes in a short time, the leaderboard asks for a minute's patience ("Gerade zu viele Versuche – bitte in einer Minute nochmal.")
+- "Meine Daten löschen" also sends the save code, which the leaderboard now asks for once a save exists, so nobody can delete someone else's progress with the player id alone
+- The leaderboard keeps how long each entered run took, to set its limits by real runs later
+- The leaderboard caps new rounds and new saves per hour and saves in total, so nobody can fill the database
+
 ## [1.28.4] – 2026-12-08
 
 ### Fixed
