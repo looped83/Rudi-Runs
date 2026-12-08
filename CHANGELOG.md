@@ -3,6 +3,15 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.28.13] – 2026-12-08
+
+### Changed
+
+- Smoother on weaker phones: the game creates far less garbage per frame (about half), so the browser pauses less often to clean up
+- The blurred foreground keeps only the strip that is visible: 3 MB less memory per zone
+- Passers-by are drawn ahead in quiet moments instead of during the first frames of a zone
+- The start screen's timer stops during a round and while the game rests in the background
+
 ## [1.28.12] – 2026-12-08
 
 ### Fixed
