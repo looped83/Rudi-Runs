@@ -209,6 +209,45 @@ async function run(label, options) {
     'the medal outfit unlocks with every mission done',
   );
 
+  // obstacle spacing on this screen width: 25 courses of 1.3 laps (seeds 1–25) at the speed of a
+  // round, each obstacle's arrival at Rudi from its start and its own speed. Everything one jump
+  // apart must be ≥ 0.65 s apart (designed: about 0.7 s), also with fast ones on wide screens
+  const gaps = await page.evaluate(() => {
+    const s0 = seed,
+      step = 1 / 120;
+    let min = 9,
+      at = '';
+    for (let s = 1; s <= 25; s++) {
+      seed = s;
+      reset();
+      const arr = [];
+      let tm = 0;
+      while (dist < 14 * ZLEN * 1.3) {
+        spd = spdN = Math.min(maxSpd * (1 + 0.07 * lap()), 120 + dist / 140);
+        dist += spd * step;
+        tm += step;
+        zIdx = Math.floor(dist / ZLEN);
+        if (dist < nextObs) continue;
+        spawnObs();
+        for (const o of obs) arr.push([tm + (o.x - DX) / (spd + (OB[o.k].sp || 0)), o.k]);
+        obs.length = items.length = 0;
+      }
+      arr.sort((a, b) => a[0] - b[0]);
+      for (let i = 1; i < arr.length; i++)
+        if (arr[i][0] - arr[i - 1][0] < min) {
+          min = arr[i][0] - arr[i - 1][0];
+          at = `seed ${s}: ${arr[i - 1][1]} → ${arr[i][1]}`;
+        }
+    }
+    seed = s0;
+    reset();
+    return { min: +min.toFixed(2), at, W };
+  });
+  check(
+    gaps.min >= 0.65,
+    `obstacles at least 0.65 s apart at width ${gaps.W} (${gaps.min} s, ${gaps.at})`,
+  );
+
   // start a round and let Rudi run into the first obstacle
   if (mobile) {
     const ev = (type, y) =>
