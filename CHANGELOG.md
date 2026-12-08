@@ -3,6 +3,14 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.28.4] – 2026-12-08
+
+### Fixed
+
+- A new release no longer leaves the game broken offline or mixes files of two versions. Each release is now loaded whole into a cache of its own before it is offered; if a single file fails, the old release stays as it was. "Neue Version laden" appears once everything is there, and a tap starts it; otherwise it starts with the next visit. Before, every file updated on its own, so a release that added a file (like the four zones of 1.19.0) could fail to start offline, and a dropped connection or an early reload could mix old and new scripts. The switch to this way of updating asks for "Neue Version laden" twice, once
+- The game no longer clears the offline data of other sites under looped83.github.io when it updates
+- Links to other pages of the site are no longer answered with the game, and a failed load of the page itself is never kept for offline play
+
 ## [1.28.3] – 2026-12-08
 
 ### Fixed
