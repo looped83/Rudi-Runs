@@ -501,24 +501,40 @@ const DYN = {
     x.fillRect(sx + 2, y, 1, 1);
   },
 };
-function drawTrain() {
-  if (tr.x > W) return;
-  const ty = G - 55;
-  for (let c = 0; c < 3; c++) {
-    const cx = (tr.x + c * 44) | 0;
-    rect(cx - 1, ty - 2, 44, 12, '#1a1206');
-    rect(cx, ty, 42, 9, '#f2c200');
-    rect(cx + 1, ty - 1, 40, 1, '#c99d00');
-    rect(cx, ty + 7, 42, 2, '#8a6a00');
-    rect(cx + 1, ty - 2, 40, 1, SN);
-    for (let i = 0; i < 5; i++) rect(cx + 3 + i * 8, ty + 2, 5, 3, '#fff3c4');
-    rect(cx + 20, ty + 2, 3, 5, '#d8a800');
-    rect(cx + 4, ty + 9, 6, 1, '#111');
-    rect(cx + 32, ty + 9, 6, 1, '#111');
+// the U1 train on the Kreuzberg viaduct: its picture (made with the zone) moved by tr.x, wheels
+// on the rail; the headlight shines ahead, now and then the third rail sparks under a bogie
+// (not in the calm picture)
+function drawTrain(img, beam) {
+  if (tr.x > W || tr.x < -140) return;
+  const X = hp(tr.x) - 2,
+    Y = G - 66.5;
+  x.globalCompositeOperation = 'lighter';
+  x.globalAlpha = 0.8;
+  di(beam, X - 33.5, Y + 5.5);
+  x.globalAlpha = 0.5;
+  x.drawImage(glow, X - 3, Y + 6, 10, 10);
+  x.globalAlpha = 1;
+  x.globalCompositeOperation = 'source-over';
+  di(img, X, Y);
+  const f = (t * 16) | 0,
+    h = hsh(f) % 48;
+  if (h < 6 && !calm) {
+    const sx = X + 2 + (h >> 1) * 44 + (h & 1 ? 35 : 9),
+      sy = Y + 16;
+    x.globalCompositeOperation = 'lighter';
+    x.globalAlpha = 0.7;
+    x.drawImage(glow, sx - 5, sy - 5, 10, 10);
+    x.globalAlpha = 1;
+    x.globalCompositeOperation = 'source-over';
+    for (let i = 0; i < 4; i++)
+      rect(
+        sx + ((hsh(f + i * 3) % 7) - 3) * 0.5,
+        sy - 1 + (hsh(f + i * 5) % 4) * 0.5,
+        0.5,
+        0.5,
+        '#cfe8ff',
+      );
   }
-  const fx = tr.x | 0;
-  rect(fx, ty + 2, 2, 4, '#9ad0ff');
-  rect(fx, ty + 6, 1, 1, '#fff');
 }
 let tram = { x: 500 },
   spark = null;

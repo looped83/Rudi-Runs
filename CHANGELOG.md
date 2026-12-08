@@ -16,6 +16,8 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 - More life in the windows: TV light, a candle arch in a dark room, Herrnhut stars, fairy lights, blinds half down; cold light in the 60s blocks. Flat roofs can have a terrace with fairy lights and a little fir
 - The lights going on and off, the TVs, the passers-by behind the windows and the cats on the sills follow each window's size
 - The lowest windows sit higher, so no shop sign covers them
+- The U1 viaduct is drawn anew: a track with sleepers and the third rail on top, a riveted lattice girder whose lower edge arches between the columns, cast-iron columns with a capital, a fluted shaft and a stone base, a railing in front of the train
+- The U1 train runs on the rail: three cars with doors, lit windows and passengers, a cab at each end, the green "U1" sign at the front, a headlight shining ahead and a red tail light. Now and then the third rail sparks under a bogie (not in the calm picture). The train is drawn once with the level and then only moved, which costs less per frame than before
 
 ## [1.24.1] – 2026-12-07
 

@@ -742,36 +742,78 @@ function zKreuz(port) {
         g.fillRect((p + 10 + Math.cos(a) * r * 13) | 0, (ty + Math.sin(a) * r * 11) | 0, 2, 2);
       }
     }
-    g.fillStyle = '#2c2a55';
-    g.fillRect(0, dy, 384, 3);
-    g.fillRect(0, dy + 9, 384, 2);
+    // the U1 viaduct: track with the third rail on top, a riveted lattice girder whose lower
+    // edge arches between the cast-iron columns (every 96, under the lamps' gaps)
+    const R = (a, b, w, h, c) => {
+        g.fillStyle = c;
+        g.fillRect(a, b, w, h);
+      },
+      VC = '#2c2a55',
+      VL = '#4b4880',
+      VM = '#38356a';
+    R(0, dy - 3, 384, 2, '#1c1b3a');
+    for (let i = 0; i < 384; i += 4) R(i + 0.5, dy - 3, 2.5, 1.5, '#34324f');
+    R(0, dy - 4, 384, 1, '#5a5c7a');
+    R(0, dy - 4.5, 384, 0.5, '#b8bad8');
+    R(0, dy - 2, 384, 0.5, '#5a587e');
+    for (let i = 2; i < 384; i += 8) R(i, dy - 2, 0.5, 1, '#5a587e');
+    R(0, dy - 1, 384, 4, VC);
+    R(0, dy - 1, 384, 1, VL);
+    R(0, dy + 9, 384, 2, VC);
+    for (let i = 0; i < 384; i += 2) {
+      R(i + 0.5, dy + 1.5, 0.5, 0.5, VM);
+      R(i + 1.5, dy + 10, 0.5, 0.5, VM);
+    }
     for (let i = 0; i < 384; i += 6)
       for (let k = 0; k < 6; k++) {
-        g.fillRect(i + k, dy + 3 + k, 1, 1);
-        g.fillRect(i + 5 - k, dy + 3 + k, 1, 1);
+        R(i + k, dy + 3 + k, 1, 1, VC);
+        R(i + 5 - k, dy + 3 + k, 1, 1, VC);
+        R(i + k, dy + 3 + k, 0.5, 0.5, VM);
       }
-    g.fillStyle = '#4b4880';
-    g.fillRect(0, dy - 1, 384, 1);
-    g.fillStyle = '#3d3a70';
-    for (let i = 2; i < 384; i += 8) g.fillRect(i, dy + 1, 1, 1);
-    for (let p = 20; p < 384; p += 96) {
-      g.fillStyle = '#2c2a55';
-      g.fillRect(p, dy + 11, 4, G - dy - 11);
-      g.fillRect(p - 2, dy + 11, 8, 2);
-      g.fillRect(p - 1, G - 2, 6, 2);
-      g.fillStyle = '#423f7a';
-      g.fillRect(p, dy + 13, 1, G - dy - 15);
+    for (let i = 0; i < 384; i += 12) R(i, dy + 3, 1, 6, VC);
+    for (let i = 0; i < 384; i++) {
+      const m = (i + 0.5 - 68 + 96) % 96,
+        u = Math.min(m, 96 - m) / 48,
+        d = hp(6 * u * u * u);
+      if (d <= 0) continue;
+      R(i, dy + 11, 1, d, VC);
+      R(i, dy + 10.5 + d, 1, 0.5, '#4f4a80');
+      if (d > 1.5) R(i, dy + 9 + d, 1, 0.5, VM);
     }
-    g.fillStyle = 'rgba(232,236,255,.8)';
-    for (let i = 0; i < 384; i += 1) if (rnd() < 0.7) g.fillRect(i, dy - 2, 1, 1);
+    for (let p = 20; p < 384; p += 96) {
+      // column: abacus and a flaring capital with volutes, a fluted shaft with a ring, a stone base
+      const cx = p + 2,
+        ct = dy + 16,
+        st = ct + 5;
+      R(cx - 5, ct, 10, 1, VM);
+      R(cx - 5, ct, 10, 0.5, VL);
+      for (let k = 1; k < 5; k++) R(cx - 4.5 + k * 0.5, ct + k, 9 - k, 1, VC);
+      R(cx - 4, ct + 1.5, 0.5, 0.5, VL);
+      R(cx + 3.5, ct + 1.5, 0.5, 0.5, VL);
+      R(cx - 2, st, 4, G - st, VC);
+      R(cx - 2, st, 1, G - st, '#423f7a');
+      R(cx - 0.25, st, 0.5, G - st, VM);
+      R(cx + 1.5, st, 0.5, G - st, '#221f48');
+      R(cx - 2.5, G - 12, 5, 1.5, VM);
+      R(cx - 2.5, G - 12, 5, 0.5, VL);
+      R(cx - 3, G - 6, 6, 2, VC);
+      R(cx - 4, G - 4, 8, 4, '#3a3760');
+      R(cx - 4, G - 4, 8, 0.5, '#55528a');
+      R(cx + 2, G - 4, 2, 4, 'rgba(0,0,0,.25)');
+      R(cx - 4, G - 4.5, 8, 0.5, SN);
+    }
+    for (let i = 0; i < 384; i++) {
+      if (rnd() < 0.6) R(i, dy - 1.5, 1, 0.5, 'rgba(232,236,255,.8)');
+      if (rnd() < 0.15) R(i, dy - 3, 0.5, 0.5, SN);
+    }
     {
       const p = 116;
       g.fillStyle = '#1f5bb5';
-      g.fillRect(p - 2, dy + 18, 8, 8);
+      g.fillRect(p - 2, dy + 23, 8, 8);
       g.fillStyle = '#fff';
-      g.fillRect(p - 1, dy + 19, 1, 5);
-      g.fillRect(p + 4, dy + 19, 1, 5);
-      g.fillRect(p, dy + 24, 4, 1);
+      g.fillRect(p - 1, dy + 24, 1, 5);
+      g.fillRect(p + 4, dy + 24, 1, 5);
+      g.fillRect(p, dy + 29, 4, 1);
     }
     for (const p of [138, 330]) {
       const lt = G - 30;
@@ -802,6 +844,103 @@ function zKreuz(port) {
       g.fillStyle = '#ffe2a0';
       g.fillRect(p, ly + 1, 4, 2);
     }
+  });
+  // the railing along the viaduct, drawn in front of the train (dNear)
+  const rail = layer(384, 7, (g) => {
+    g.fillStyle = '#2c2a55';
+    for (let i = 0; i < 384; i += 4) g.fillRect(i, 1, 0.5, 5);
+    g.fillRect(0, 1, 384, 0.5);
+    g.fillRect(0, 3.5, 384, 0.5);
+    g.fillStyle = '#4b4880';
+    g.fillRect(0, 0.5, 384, 0.5);
+    g.fillStyle = SN;
+    for (let i = 0; i < 384; i++) if (rnd() < 0.5) g.fillRect(i, 0, 1, 0.5);
+  });
+  // the U1 train: three small-profile cars with doors, lit windows and passengers, a cab at
+  // each end, the green U1 sign; drawn once here, drawTrain (js/scenery.js) moves it
+  const train = layer(136, 18, (g) => {
+    const R = (a, b, w, h, c) => {
+        g.fillStyle = c;
+        g.fillRect(a, b, w, h);
+      },
+      ty = 4,
+      PC = ['#4a3a3a', '#3a3048', '#5a4030', '#2e3a4a'];
+    for (let c = 0; c < 3; c++) {
+      const cx = 2 + c * 44,
+        segs = [
+          [1.5, 10.5],
+          [15.5, 28.5],
+          [33.5, 40.5],
+        ];
+      if (!c) segs.shift();
+      if (c === 2) segs[segs.length - 1][1] = 37;
+      R(cx - 0.5, ty - 1.5, 43, 12, '#1a1206');
+      R(cx, ty, 42, 9, '#f2c200');
+      R(cx + 1, ty - 1, 40, 1, '#c99d00');
+      R(cx + 1, ty - 1.5, 40, 0.5, SN);
+      R(cx, ty, 42, 0.5, '#ffe066');
+      R(cx + 1, ty + 1.5, 40, 4, '#2a2238');
+      for (const [a, b] of segs) {
+        R(cx + a, ty + 2, b - a, 3, '#fff3c4');
+        for (let q = a + 0.5; q < b - 1; q += 1.5)
+          if (rnd() < 0.45) {
+            const up = rnd() < 0.35,
+              pc = PC[(rnd() * 4) | 0];
+            R(cx + q, ty + (up ? 2.5 : 3.5), 1, 1, pc);
+            R(cx + q - 0.25, ty + (up ? 3.5 : 4.5), 1.5, up ? 1.5 : 0.5, pc);
+          }
+        for (let w = a + 3.5; w < b - 0.5; w += 3.5) R(cx + w, ty + 2, 0.5, 3, '#c9a860');
+      }
+      for (const d of [11, 29]) {
+        R(cx + d, ty + 0.5, 4, 8.5, '#e0b000');
+        R(cx + d + 0.5, ty + 2, 1.25, 3.5, '#fff3c4');
+        R(cx + d + 2.25, ty + 2, 1.25, 3.5, '#fff3c4');
+        R(cx + d + 1.75, ty + 0.5, 0.5, 8.5, '#a88400');
+        R(cx + d, ty + 0.5, 0.5, 8.5, '#b89000');
+        R(cx + d + 3.5, ty + 0.5, 0.5, 8.5, '#b89000');
+      }
+      R(cx, ty + 7, 42, 2, '#d8a800');
+      R(cx, ty + 7, 42, 0.5, '#a88400');
+      R(cx + 1, ty + 9, 40, 1, '#2a1e0a');
+      for (const b of [4, 30]) {
+        R(cx + b, ty + 9.5, 8, 1.5, '#1a1206');
+        for (const w of [b + 1, b + 5]) {
+          R(cx + w, ty + 10, 2, 2, '#111');
+          R(cx + w + 0.5, ty + 9.5, 1, 3, '#111');
+          R(cx + w + 0.75, ty + 10.75, 0.5, 0.5, '#6a6a7a');
+        }
+      }
+      if (c < 2) R(cx + 42, ty + 1, 2, 7, '#2a1e0a');
+      if (!c || c === 2) {
+        // cab: windscreen with the driver (front) or dark (back), lights below
+        const wx = c ? cx + 37.5 : cx + 0.5;
+        R(wx, ty + 1.5, 4, 4, '#1e2a44');
+        R(wx + 0.5, ty + 2, 3, 0.5, '#6a8ac0');
+        if (!c) {
+          R(cx + 2.5, ty + 3, 1, 1, PC[0]);
+          R(cx + 2.25, ty + 4, 1.5, 1.5, PC[0]);
+          R(cx + 0.5, ty + 0.5, 4, 1, '#1a1206');
+          for (let i = 0; i < 4; i += 1) R(cx + 1 + i, ty + 0.75, 0.5, 0.5, '#ff9a2e');
+          R(cx + 5, ty + 2, 4.5, 3, '#7dad4c');
+          pxText(g, 'U1', cx + 5.5, ty + 2.25, '#ffffff', 0.5);
+          R(cx + 0.5, ty + 6.5, 1, 1, '#fff8e0');
+        } else R(cx + 40.5, ty + 6.5, 1, 1, '#ff4a3a');
+        g.clearRect(c ? cx + 41.5 : cx - 0.5, ty - 1.5, 1, 1);
+      }
+    }
+  });
+  // the headlight's beam ahead of the train, added as light
+  const beam = layer(36, 10, (g) => {
+    const gr = g.createLinearGradient(36, 0, 0, 0);
+    gr.addColorStop(0, 'rgba(255,240,200,.45)');
+    gr.addColorStop(1, 'rgba(255,240,200,0)');
+    g.fillStyle = gr;
+    g.beginPath();
+    g.moveTo(36, 4);
+    g.lineTo(0, 0);
+    g.lineTo(0, 10);
+    g.lineTo(36, 6);
+    g.fill();
   });
   const gnd = layer(64, H - G, (g, w, h) => {
     const sw = port ? 30 : h;
@@ -864,7 +1003,10 @@ function zKreuz(port) {
     blinks: bl,
     lamps: [68, 164, 260, 356],
     lampY: G - 40,
-    dNear: drawTrain,
+    dNear: (off) => {
+      drawTrain(train, beam);
+      tile(rail, off * 0.6, G - 52);
+    },
     road: true,
     wins,
     neon,
