@@ -19,6 +19,8 @@ A pixel-art endless runner through Berlin. Rudi the dog runs through 14 zones, f
 
 Plain HTML, CSS and JavaScript: no framework, no runtime dependencies, no build step. Rendering runs on a 2D canvas with optional WebGL post-processing and a 2D fallback. A service worker makes the game playable offline. The leaderboard and backup use Supabase.
 
+Runs on Safari and iOS 16, Chrome and Edge 105 and Firefox 112 or newer. Those versions are set by the banner text sized in container units (`cqw`) and the menu that makes the game behind it `inert`. Older browsers miss only details: `:has()` (one layout rule, Firefox 121), `lvh` (an iOS fix) and `roundRect` (rounded corners, checked before use).
+
 ## Run locally
 
 The page needs a simple web server, because `file://` blocks the network requests:
