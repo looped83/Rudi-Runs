@@ -17,14 +17,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install Playwright
+          cache: npm
+      # the exact versions from package-lock.json
+      - name: Install tools
         run: |
-          npm install --no-save --no-audit --no-fund playwright@1.63.0 prettier@3
+          npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
-      - name: Formatting (Prettier)
-        run: npx prettier --check "js/**/*.js" sw.js "css/*.css" index.html "*.webmanifest"
+      - name: Formatting and lint (Prettier, ESLint)
+        run: npm run lint
       - name: Smoke test (desktop + iPhone, Supabase mocked)
-        run: node tests/smoke.js
+        run: npm test
 
   database:
     # supabase/schema.sql on a fresh Postgres 17 (as live): grants, limits and every function

@@ -55,15 +55,17 @@ The scripts are classic scripts loaded with `defer` in a fixed order and share o
 
 ### Checks
 
+The tools for the checks are pinned in `package.json` (the game itself loads none of them):
+
 ```bash
-npm install --no-save playwright prettier@3
+npm ci
 npx playwright install chromium
-npx prettier --check "js/**/*.js" sw.js "css/*.css" index.html   # formatting
-node tests/smoke.js                                               # desktop, phone, offline, updates
-supabase/tests/run.sh                                             # database, on a throwaway Postgres (PG* variables)
+npm run lint      # formatting (Prettier) and code (ESLint); npm run format fixes the formatting
+npm test          # smoke test: desktop, phone, offline, updates
+npm run test:db   # database, on a throwaway Postgres (PG* variables)
 ```
 
-All three run automatically on every pull request and push to `main`.
+All three run automatically on every pull request and push to `main`. ESLint fails only on new problems: the places from before it are listed in `eslint-suppressions.json`. After fixing some of them, `npx eslint --prune-suppressions` removes them from the list.
 
 ### Versioning and releases
 
