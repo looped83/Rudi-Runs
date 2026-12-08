@@ -27,6 +27,15 @@ jobs:
         run: npm run lint
       - name: Smoke test (desktop + iPhone, Supabase mocked)
         run: npm test
+      # the parts that failed, as Playwright traces: npx playwright show-trace <file>.zip
+      - name: Traces of failed parts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-traces
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
 
   database:
     # supabase/schema.sql on a fresh Postgres 17 (as live): grants, limits and every function

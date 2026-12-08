@@ -1,6 +1,6 @@
 // Smoke test: loads the game in Chromium (desktop + phone), plays a round until game over,
 // enters a name, checks pause/sound/menu and the leaderboard. Supabase is mocked, nothing is sent.
-// Run locally: npm install --no-save playwright && npx playwright install chromium && node tests/smoke.js
+// Run locally: npm ci && npx playwright install chromium && npm test
 const fs = require('fs');
 const path = require('path');
 const missing = [];
@@ -39,6 +39,25 @@ const check = (ok, label) => {
   console.log(`${ok ? '✓' : '✗'} ${label}`);
   if (!ok) failures++;
 };
+// a trace of each browser context (screens, DOM, network), kept only for a part with a failed
+// check or an error: test-results/<part>.zip, opened with npx playwright show-trace
+const traces = new Map();
+async function trace(context, name) {
+  await context.tracing.start({ screenshots: true, snapshots: true });
+  traces.set(context, { name, f0: failures });
+}
+async function traceEnd(context, crashed) {
+  const t = traces.get(context);
+  if (!t) return;
+  traces.delete(context);
+  const file = path.join(ROOT, 'test-results', t.name.replace(/[^\w]+/g, '-') + '.zip');
+  await context.tracing
+    .stop(crashed || failures > t.f0 ? { path: file } : undefined)
+    .then(
+      () => (crashed || failures > t.f0) && console.log(`  trace: ${path.relative(ROOT, file)}`),
+    )
+    .catch(() => {});
+}
 
 // release version: js/core.js and the newest CHANGELOG.md entry must match
 const VERSION = fs
@@ -105,6 +124,7 @@ async function run(label, options) {
   console.log(`\n— ${label}`);
   const browser = await chromium.launch();
   const context = await browser.newContext({ ...options, serviceWorkers: 'block' });
+  await trace(context, label);
   const page = await context.newPage();
   const errors = [];
   const external = [];
@@ -149,6 +169,32 @@ async function run(label, options) {
     (await page.textContent('#ver')) === 'Rudi Runs ' + VERSION,
     `version ${VERSION} shown in the menu`,
   );
+  // pure logic with its edge cases, on the game's own functions (names, codes, missions, medal)
+  const logic = await page.evaluate(() => {
+    const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b),
+      cases = {
+        'name: spaces, letters of any script': eq(cleanNick('  zoë   юля '), 'Zoë юля'),
+        'name: no ² ½ or markup': eq(cleanNick('A²b½<i>c</i>'), 'Abici'),
+        'name: cut to 14, no space at the end': eq(cleanNick('abcdefghijklm nop'), 'Abcdefghijklm'),
+        'name: allowed signs kept': eq(cleanNick('rudi-fan_1.'), 'Rudi-fan_1.'),
+        'name: empty': eq(cleanNick(null), ''),
+        'names in a sentence': eq(
+          [lbNames(['A']), lbNames(['A', 'B']), lbNames(['A', 'B', 'C'])],
+          ['A', 'A und B', 'A, B und C'],
+        ),
+        'save code: 8 and 12 characters': CODE_RE.test('ABCD2345') && CODE_RE.test('ABCD2345EFGH'),
+        'save code: no 0, 1 or other lengths': !['ABCD0123', 'ABCD2345EF', 'abcd2345'].some((c) =>
+          CODE_RE.test(c),
+        ),
+        'save code shown in groups of four': fmtCode('ABCD2345EFGH') === 'RUDI-ABCD-2345-EFGH',
+        'missions done: no doubles, unknown ones dropped': eq(misGot([MK[0], MK[0], 'nope']), [
+          MK[0],
+        ]),
+        'medal: every mission': medFrom(MK, false) && !medFrom(MK.slice(1), false),
+      };
+    return Object.keys(cases).filter((k) => !cases[k]);
+  });
+  check(logic.length === 0, `names, codes and missions: edge cases ${logic.join(' | ')}`);
   // per-zone tables beside ZN (README, "A new zone"): one entry for each zone
   const short = await page.evaluate(() =>
     Object.entries({ TINT, AMBC, MOONC, AMB, GRADE, FARY, REFA, SKYP, SONG })
@@ -753,6 +799,7 @@ async function run(label, options) {
   check(external.length === 0, `no third-party requests ${external.join(', ')}`);
   check(missing.length === 0, `all files found ${missing.join(', ')}`);
   check(errors.length === 0, `no JavaScript errors ${errors.join(' | ')}`);
+  await traceEnd(context);
   await browser.close();
 }
 
@@ -762,6 +809,7 @@ async function offline() {
   console.log('\n— Offline (service worker)');
   const browser = await chromium.launch();
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await trace(context, 'offline');
   const errors = [];
   let online = true;
   await context.route('**/*', (route) => {
@@ -828,6 +876,7 @@ async function offline() {
     'a round cut off by a reload is booked at the next start',
   );
   check(errors.length === 0, `no JavaScript errors ${errors.join(' | ')}`);
+  await traceEnd(context);
   await browser.close();
 }
 
@@ -855,6 +904,7 @@ async function swUpdate() {
   const errors = [];
   for (const broken of [false, true]) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await trace(context, broken ? 'update broken' : 'update');
     let mode = 'old';
     await context.route('**/*', (route) => {
       const url = new URL(route.request().url());
@@ -916,6 +966,7 @@ async function swUpdate() {
         'new release plays offline with its new file',
       );
     }
+    await traceEnd(context);
     await context.close();
   }
   check(errors.length === 0, `no JavaScript errors ${errors.join(' | ')}`);
@@ -923,6 +974,12 @@ async function swUpdate() {
 }
 
 (async () => {
+  // an error that stops the test keeps the traces of the parts it cut short
+  process.on('unhandledRejection', async (e) => {
+    console.error(e);
+    for (const c of traces.keys()) await traceEnd(c, true);
+    process.exit(1);
+  });
   await run('Desktop 1280×800', { viewport: { width: 1280, height: 800 } });
   await run('Desktop 1024×768', { viewport: { width: 1024, height: 768 } });
   await run('iPhone 13', { ...devices['iPhone 13'] });

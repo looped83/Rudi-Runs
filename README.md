@@ -75,7 +75,7 @@ npm test          # smoke test: desktop, phone, offline, updates
 npm run test:db   # database, on a throwaway Postgres (PG* variables)
 ```
 
-All three run automatically on every pull request and push to `main`. ESLint fails only on new problems: the places from before it are listed in `eslint-suppressions.json`. After fixing some of them, `npx eslint --prune-suppressions` removes them from the list.
+All three run automatically on every pull request and push to `main`. When a part of the smoke test fails, its Playwright trace lands in `test-results/` (in CI: the artifact `smoke-traces`); `npx playwright show-trace test-results/<part>.zip` replays it. ESLint fails only on new problems: the places from before it are listed in `eslint-suppressions.json`. After fixing some of them, `npx eslint --prune-suppressions` removes them from the list.
 
 ### Versioning and releases
 
