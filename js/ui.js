@@ -322,6 +322,7 @@ $('ver').textContent = 'Rudi Runs ' + VERSION;
 menuRudi();
 renderFits();
 puIcons();
+puPre();
 rollMissions();
 renderMis();
 sndUI();
