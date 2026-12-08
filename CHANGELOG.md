@@ -3,6 +3,17 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.28.12] – 2026-12-08
+
+### Fixed
+
+- Screen readers name the playing field, read the lives as "Leben: 2 von 3" and announce the result when a round ends ("Neuer Rekord! 3.190 Punkte, 42 Leckerlis.")
+
+### Changed
+
+- The installed app keeps a fixed identity, also if its start address ever changes
+- The README names the oldest supported browsers (Safari and iOS 16, Chrome and Edge 105, Firefox 112), and AUDIT.md describes the current state
+
 ## [1.28.11] – 2026-12-08
 
 ### Fixed
