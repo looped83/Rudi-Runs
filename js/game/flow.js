@@ -238,6 +238,7 @@ function start() {
   }
   step = 0;
   zone(0);
+  walkPre(0);
   zpName();
   sfx('start');
   ovA.textContent = '';

@@ -286,6 +286,25 @@ function dogVec(g, w, p, hand) {
     );
   }
 }
+// the poses of zone zi's passers-by, pixelated in the background once its graphics are ready
+// (zonePre), so a zone change builds none of them while it runs; a new set (mkWalkers) stops it
+let wPre = null;
+function walkPre(zi) {
+  if (!ZC[zi % NZ] || (wPre && WSC.get(zi) === wPre)) return;
+  const ws = (wPre = walkSet(zi));
+  let i = 0;
+  const tick = (dl) => {
+    const t0 = performance.now();
+    for (; i < ws.length * WFR; i++) {
+      if (wPre !== ws || WSC.get(zi) !== ws) return;
+      if (!idleMore(t0, dl)) return onIdle(tick);
+      const w = ws[(i / WFR) | 0],
+        k = i % WFR;
+      w.fr[k] = w.fr[k] || walkFrame(w, k / WFR);
+    }
+  };
+  onIdle(tick);
+}
 // one of the WFR poses of a walker, pixelated once and kept with it (11–16 KB)
 function walkFrame(w, p) {
   return pixelize(

@@ -509,17 +509,20 @@ function zone(z) {
   }
   return ZC[z];
 }
+// background work: in idle moments (at the latest after 300 ms), as much as the idle time allows
+// and at least 3 ms worth (idleMore); without idle callbacks (Safari) 3 ms worth right after each
+// frame, so it has the rest of the frame to itself
+const onIdle = (f) =>
+    window.requestIdleCallback
+      ? requestIdleCallback(f, { timeout: 300 })
+      : requestAnimationFrame(() => setTimeout(f, 0)),
+  idleMore = (t0, dl) =>
+    performance.now() - t0 < 3 || (dl && !dl.didTimeout && dl.timeRemaining() > 3);
 // prebuilds zone z in the background, so a zone change never waits for it; layout changes cancel
-// it (build). Steps run in idle moments (at the latest after 300 ms), as many as the idle time
-// allows and at least 3 ms worth; without idle callbacks (Safari) 3 ms worth right after each
-// frame, so they have the rest of the frame to themselves
+// it (build)
 function zonePre(z) {
   if (ZC[z] || (zPre && zPre.z === z)) return;
   const j = (zPre = zoneJob(z)),
-    idle = (f) =>
-      window.requestIdleCallback
-        ? requestIdleCallback(f, { timeout: 300 })
-        : requestAnimationFrame(() => setTimeout(f, 0)),
     tick = (dl) => {
       if (zPre !== j) return;
       const t0 = performance.now();
@@ -528,10 +531,10 @@ function zonePre(z) {
           zPre = null;
           return;
         }
-      while (performance.now() - t0 < 3 || (dl && !dl.didTimeout && dl.timeRemaining() > 3));
-      idle(tick);
+      while (idleMore(t0, dl));
+      onIdle(tick);
     };
-  idle(tick);
+  onIdle(tick);
 }
 function tileB(img, off) {
   x.globalCompositeOperation = 'lighter';

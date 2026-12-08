@@ -361,7 +361,10 @@ function update(dt) {
     check('clean');
   }
   // the next zone is built in small steps in the background, ready long before it starts
-  if (dist > zIdx * ZLEN + ZLEN * 0.45) zonePre((zIdx + 1) % NZ);
+  if (dist > zIdx * ZLEN + ZLEN * 0.45) {
+    zonePre((zIdx + 1) % NZ);
+    walkPre(zIdx + 1);
+  }
   for (const k of TIMED) P_[k] = Math.max(0, P_[k] - dt);
   shake = Math.max(0, shake - dt * 14);
   flash = Math.max(0, flash - dt * 1.6);
