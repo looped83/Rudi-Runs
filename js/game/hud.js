@@ -1,6 +1,7 @@
 /*
  * Rudi Runs – missions, outfits and HUD (power-up icons, lives, mission list).
  */
+'use strict';
 /* ---------- missions & outfits ---------- */
 const MS = {
   t15: ['Sammle 15 Leckerlis in einer Runde', 'treats', 15],
@@ -188,8 +189,11 @@ function fitThumb(c, f) {
   g.setTransform(2, 0, 0, 2, 0, 0);
   g.clearRect(0, 0, 32, 30);
   fit = f;
-  onCanvas(g, THUMB_T, () => rudi(7, 29, 'sit'));
-  fit = of;
+  try {
+    onCanvas(g, THUMB_T, () => rudi(7, 29, 'sit'));
+  } finally {
+    fit = of;
+  }
 }
 // touch devices have the burger menu, and so do desktop windows too narrow for the menu column
 // (see CSS); on touch, sound, music and pause move out of the HUD
@@ -406,6 +410,7 @@ let lives = 3;
 function renderLives(hit) {
   const lv = $('lv');
   lv.innerHTML = [0, 1, 2].map((i) => HEART(i < lives)).join('');
+  lv.setAttribute('aria-label', 'Leben: ' + lives + ' von 3');
   if (hit) {
     lv.classList.remove('hit');
     void lv.offsetWidth;
@@ -441,14 +446,14 @@ function hurt(o) {
     '#ff6a7a',
   );
   for (let i = 0; i < 10; i++)
-    parts.push({
-      x: DX + 14,
-      y: dog.h - 10,
-      vx: spd * 0.5 + Math.cos(i * 0.63) * 55,
-      vy: Math.sin(i * 0.63) * 55 - 20,
-      life: 0.45,
-      c: i % 2 ? '#ff4a5a' : '#fff',
-    });
+    part(
+      DX + 14,
+      dog.h - 10,
+      spd * 0.5 + Math.cos(i * 0.63) * 55,
+      Math.sin(i * 0.63) * 55 - 20,
+      0.45,
+      i % 2 ? '#ff4a5a' : '#fff',
+    );
   return false;
 }
 /* ---------- mission cards (start, pause, game over) ---------- */

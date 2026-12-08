@@ -19,6 +19,8 @@ A pixel-art endless runner through Berlin. Rudi the dog runs through 14 zones, f
 
 Plain HTML, CSS and JavaScript: no framework, no runtime dependencies, no build step. Rendering runs on a 2D canvas with optional WebGL post-processing and a 2D fallback. A service worker makes the game playable offline. The leaderboard and backup use Supabase.
 
+Runs on Safari and iOS 16, Chrome and Edge 105 and Firefox 112 or newer. Those versions are set by the banner text sized in container units (`cqw`) and the menu that makes the game behind it `inert`. Older browsers miss only details: `:has()` (one layout rule, Firefox 121), `lvh` (an iOS fix) and `roundRect` (rounded corners, checked before use).
+
 ## Run locally
 
 The page needs a simple web server, because `file://` blocks the network requests:
@@ -46,33 +48,48 @@ python3 -m http.server 8000   # or: npx serve .
 | `js/leaderboard.js`, `js/save.js` | Leaderboard and progress backup |
 | `js/ui.js` | Input, settings, menu, start |
 | `sw.js` | Service worker for offline play |
-| `supabase/` | Database schema |
+| `supabase/` | Database schema (mirrors the live database) and its tests |
 | `tests/smoke.js` | End-to-end smoke test, network mocked |
 
 ### Conventions
 
-The scripts are classic scripts loaded with `defer` in a fixed order and share one global scope. Top-level names must be unique, and top-level code may only use names from files loaded earlier. Keep the order in `index.html`. A new zone needs a file in `js/zones/`, a script tag before `scenery.js` and an entry in the zone list `ZN`.
+The scripts are classic scripts loaded with `defer` in a fixed order and share one global scope. Top-level names must be unique, and top-level code may only use names from files loaded earlier. Keep the order in `index.html`. `npm run lint` reads every file's top-level names from `index.html` and checks that each name used is declared somewhere, that no top-level name is declared twice, that no local name hides one of them, and that every file is in strict mode. The order itself is checked only by the smoke test.
+
+### A new zone
+
+1. A file in `js/zones/` with the zone's drawing function, and its script tag before `scenery.js` in `index.html`.
+2. An entry in the zone list `ZN` (`js/scenery.js`): name, subtitle, drawing function, obstacle mix and short name, plus the optional flags listed above it.
+3. One entry each, in the order of `ZN`, in `TINT` (`js/view.js`), `AMBC`, `MOONC` and `AMB` (`js/sprites/pixel.js`), `GRADE`, `FARY` and `SKYP` (`js/scenery.js`), `REFA` (`js/game/draw.js`) and `SONG` (`js/audio.js`). The smoke test fails if one is missing.
+4. Zones picked by number or drawing function: `z === 1` and `z === 2` in `js/scenery.js`, `zIdx % NZ === 3` (tram) and `zSpree`/`zFeld` (no cars) in `js/game/update.js`. A new zone in the middle shifts these numbers.
+5. In `js/game/hud.js`: a mission "Lauf bis …" (`lv…`) for the new zone, and the new count as the goal of the lap mission `z10`.
+6. The leaderboard keeps the zone number of each entry: in `lbZone` (`js/leaderboard.js`), add a date from which the new count applies, as `ZN10_AT` does for the change from ten zones.
+7. The zone count in the texts: the descriptions in `index.html` and both manifests, this README and the comment at the top of `css/style.css`.
 
 ### Checks
 
+The tools for the checks are pinned in `package.json` (the game itself loads none of them):
+
 ```bash
-npm install --no-save playwright prettier@3
+npm ci
 npx playwright install chromium
-npx prettier --check "js/**/*.js" sw.js "css/*.css" index.html   # formatting
-node tests/smoke.js                                               # desktop, phone, offline
+npm run lint      # formatting (Prettier) and code (ESLint); npm run format fixes the formatting
+npm test          # smoke test: desktop, phone, offline, updates
+npm run test:db   # database, on a throwaway Postgres (PG* variables)
 ```
 
-Both run automatically on every pull request and push to `main`.
+All three run automatically on every pull request and push to `main`. When a part of the smoke test fails, its Playwright trace lands in `test-results/` (in CI: the artifact `smoke-traces`); `npx playwright show-trace test-results/<part>.zip` replays it. ESLint fails only on new problems: the places from before it are listed in `eslint-suppressions.json`. After fixing some of them, `npx eslint --prune-suppressions` removes them from the list.
+
+The workflows pin each action to a commit, with its version as a comment. Dependabot opens a pull request once a month for newer actions and npm tools.
 
 ### Versioning and releases
 
 [Semantic Versioning](https://semver.org/). The version lives in `js/core.js` (`VERSION`) and is shown at the bottom of the menu.
 
-1. Raise `VERSION`: patch for fixes, minor for new content and features, major for fundamental rework.
+1. Raise `VERSION` in `js/core.js` and in `sw.js`: patch for fixes, minor for new content and features, major for fundamental rework. Players get a release only through the new service worker.
 2. Add a section `## [x.y.z] – YYYY-MM-DD` at the top of `CHANGELOG.md`.
 3. Merge. A workflow creates the GitHub release from the changelog section.
 
-The checks fail if `VERSION` and the newest changelog entry don't match.
+The checks fail if `VERSION`, the one in `sw.js` and the newest changelog entry don't match.
 
 ## Privacy
 

@@ -10,8 +10,10 @@
  *   G      ground line (y)        DX  Rudi's x position               t     game time in s
  *   st     flow state: start | run | dying | over | pause            scr   #screen element
  */
-// release version (SemVer); bump together with CHANGELOG.md, the checks compare both
-const VERSION = '1.28.2';
+'use strict';
+// release version (SemVer); bump together with CHANGELOG.md and VERSION in sw.js (a new worker,
+// so players get the release), the checks compare all three
+const VERSION = '1.28.14';
 const $ = (id) => document.getElementById(id);
 // numbers as Germans read them: 12.345 (one formatter, the HUD score changes many times a second)
 const NF = new Intl.NumberFormat('de-DE'),
@@ -42,6 +44,7 @@ const sc = $('sc'),
   hi = $('hi'),
   ov = $('ov'),
   ovT = $('ovT'),
+  ovA = $('ovA'),
   ovP = $('ovP'),
   ovM = $('ovM'),
   ovC = $('ovC'),
@@ -181,16 +184,26 @@ function rgbOf(c) {
 // fine grain on a layer: n dots of half a game pixel (one device pixel, S = 2) in the given
 // colours, only where the layer is drawn (like 'source-atop'). With `snow`, the pixels right
 // below snow then get a soft blue shade. Works on the pixels directly: one readback per layer
-// instead of thousands of tiny fillRect calls.
-function texturize(c, y1, n, cols, a, snow) {
+// instead of thousands of tiny fillRect calls. A generator: it pauses (yield) after each band of
+// rows it reads or writes and after each share of the dots, so a zone built in the background
+// never holds up a frame for long.
+const TEX_STEP = 30000, // dots per share
+  TEX_BAND = 250000; // pixels per band read or written
+function* texturize(c, y1, n, cols, a, snow) {
   const g = c.getContext('2d'),
     w = c.width,
     h = c.height,
-    id = g.getImageData(0, 0, w, h),
+    id = g.createImageData(w, h),
     d = id.data,
+    band = Math.max(1, (TEX_BAND / w) | 0),
     rgb = cols.map(rgbOf),
     al = Math.round(a * 255) / 255;
+  for (let y = 0; y < h; y += band) {
+    d.set(g.getImageData(0, y, w, Math.min(band, h - y)).data, y * w * 4);
+    yield;
+  }
   for (let i = 0; i < n; i++) {
+    if (i && !(i % TEX_STEP)) yield;
     // x before y: the same random sequence as ever, so the scenery looks the same
     const px = (rnd() * c.lw * 2) | 0,
       o = (((rnd() * y1 * 2) | 0) * w + px) * 4;
@@ -201,7 +214,8 @@ function texturize(c, y1, n, cols, a, snow) {
     d[o + 2] = s[2] * al + d[o + 2] * (1 - al);
   }
   if (snow)
-    for (let y = h - 2; y >= 0; y--)
+    for (let y = h - 2; y >= 0; y--) {
+      if (!(y % 64)) yield;
       for (let xx = 0; xx < w; xx++) {
         const i = (y * w + xx) * 4;
         if (d[i + 3] > 200 && d[i] > 215 && d[i + 1] > 220 && d[i + 2] > 240) {
@@ -213,7 +227,11 @@ function texturize(c, y1, n, cols, a, snow) {
           }
         }
       }
-  g.putImageData(id, 0, 0);
+    }
+  for (let y = 0; y < h; y += band) {
+    yield;
+    g.putImageData(id, 0, 0, 0, y, w, Math.min(band, h - y));
+  }
 }
 function tile(img, off, y) {
   const w = img.lw || img.width,

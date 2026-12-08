@@ -1,6 +1,6 @@
 // Smoke test: loads the game in Chromium (desktop + phone), plays a round until game over,
 // enters a name, checks pause/sound/menu and the leaderboard. Supabase is mocked, nothing is sent.
-// Run locally: npm install --no-save playwright && npx playwright install chromium && node tests/smoke.js
+// Run locally: npm ci && npx playwright install chromium && npm test
 const fs = require('fs');
 const path = require('path');
 const missing = [];
@@ -39,6 +39,36 @@ const check = (ok, label) => {
   console.log(`${ok ? '✓' : '✗'} ${label}`);
   if (!ok) failures++;
 };
+// a trace of each browser context (screens, DOM, network), kept only for a part with a failed
+// check or an error: test-results/<part>.zip, opened with npx playwright show-trace
+const traces = new Map();
+async function trace(context, name) {
+  await context.tracing.start({ screenshots: true, snapshots: true });
+  traces.set(context, { name, f0: failures });
+}
+async function traceEnd(context, crashed) {
+  const t = traces.get(context);
+  if (!t) return;
+  traces.delete(context);
+  const file = path.join(ROOT, 'test-results', t.name.replace(/[^\w]+/g, '-') + '.zip');
+  await context.tracing
+    .stop(crashed || failures > t.f0 ? { path: file } : undefined)
+    .then(
+      () => (crashed || failures > t.f0) && console.log(`  trace: ${path.relative(ROOT, file)}`),
+    )
+    .catch(() => {});
+}
+// every Content-Security-Policy violation of a context's pages, across reloads
+async function cspWatch(context) {
+  const hits = [];
+  await context.exposeFunction('cspHit', (v) => hits.push(v));
+  await context.addInitScript(() =>
+    addEventListener('securitypolicyviolation', (e) =>
+      window.cspHit(`${e.violatedDirective} ${e.blockedURI || 'inline'}`),
+    ),
+  );
+  return hits;
+}
 
 // release version: js/core.js and the newest CHANGELOG.md entry must match
 const VERSION = fs
@@ -48,6 +78,11 @@ const LOGGED = (fs
   .readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8')
   .match(/^## \[([^\]]+)\]/m) || [])[1];
 check(VERSION === LOGGED, `version ${VERSION} matches CHANGELOG.md (${LOGGED})`);
+// a release reaches players only through a new service worker, so sw.js carries the version too
+const SW_VERSION = (fs
+  .readFileSync(path.join(ROOT, 'sw.js'), 'utf8')
+  .match(/const VERSION = '([^']+)'/) || [])[1];
+check(VERSION === SW_VERSION, `version ${VERSION} matches sw.js (${SW_VERSION})`);
 
 async function mockNetwork(page, posts, saves = [], calls = {}) {
   await page.route('**/*', (route) => {
@@ -83,7 +118,16 @@ async function mockNetwork(page, posts, saves = [], calls = {}) {
         return route.fulfill({ status: 200, headers: CORS, body: JSON.stringify(sv.p_data) });
       }
       if (url.pathname.endsWith('rudi_load')) {
-        const ok = req.postDataJSON().p_code === 'ABCD2345';
+        const code = req.postDataJSON().p_code;
+        // two codes stand for the database's throttle and a lost connection
+        if (code === 'FAST2345')
+          return route.fulfill({
+            status: 400,
+            headers: CORS,
+            body: JSON.stringify({ message: 'too_fast' }),
+          });
+        if (code === 'GONE2345') return route.abort('internetdisconnected');
+        const ok = code === 'ABCD2345';
         return route.fulfill({
           status: 200,
           headers: CORS,
@@ -100,6 +144,8 @@ async function run(label, options) {
   console.log(`\n— ${label}`);
   const browser = await chromium.launch();
   const context = await browser.newContext({ ...options, serviceWorkers: 'block' });
+  await trace(context, label);
+  const csp = await cspWatch(context);
   const page = await context.newPage();
   const errors = [];
   const external = [];
@@ -113,6 +159,18 @@ async function run(label, options) {
   });
   await mockNetwork(page, posts, saves, calls);
   await page.goto(`${HOST}/index.html`);
+  // the policy is in force: an injected inline script is refused and reported
+  await page.evaluate(() => {
+    const s = document.createElement('script');
+    s.textContent = 'window.cspT = 1';
+    document.head.append(s);
+  });
+  await page.waitForTimeout(150);
+  check(
+    csp.length === 1 && !(await page.evaluate(() => window.cspT)),
+    'Content-Security-Policy blocks inline scripts',
+  );
+  csp.length = 0;
   await page.waitForTimeout(800);
 
   const state = () => page.evaluate(() => document.getElementById('screen').dataset.st || 'start');
@@ -144,6 +202,39 @@ async function run(label, options) {
     (await page.textContent('#ver')) === 'Rudi Runs ' + VERSION,
     `version ${VERSION} shown in the menu`,
   );
+  // pure logic with its edge cases, on the game's own functions (names, codes, missions, medal)
+  const logic = await page.evaluate(() => {
+    const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b),
+      cases = {
+        'name: spaces, letters of any script': eq(cleanNick('  zoë   юля '), 'Zoë юля'),
+        'name: no ² ½ or markup': eq(cleanNick('A²b½<i>c</i>'), 'Abici'),
+        'name: cut to 14, no space at the end': eq(cleanNick('abcdefghijklm nop'), 'Abcdefghijklm'),
+        'name: allowed signs kept': eq(cleanNick('rudi-fan_1.'), 'Rudi-fan_1.'),
+        'name: empty': eq(cleanNick(null), ''),
+        'names in a sentence': eq(
+          [lbNames(['A']), lbNames(['A', 'B']), lbNames(['A', 'B', 'C'])],
+          ['A', 'A und B', 'A, B und C'],
+        ),
+        'save code: 8 and 12 characters': CODE_RE.test('ABCD2345') && CODE_RE.test('ABCD2345EFGH'),
+        'save code: no 0, 1 or other lengths': !['ABCD0123', 'ABCD2345EF', 'abcd2345'].some((c) =>
+          CODE_RE.test(c),
+        ),
+        'save code shown in groups of four': fmtCode('ABCD2345EFGH') === 'RUDI-ABCD-2345-EFGH',
+        'missions done: no doubles, unknown ones dropped': eq(misGot([MK[0], MK[0], 'nope']), [
+          MK[0],
+        ]),
+        'medal: every mission': medFrom(MK, false) && !medFrom(MK.slice(1), false),
+      };
+    return Object.keys(cases).filter((k) => !cases[k]);
+  });
+  check(logic.length === 0, `names, codes and missions: edge cases ${logic.join(' | ')}`);
+  // per-zone tables beside ZN (README, "A new zone"): one entry for each zone
+  const short = await page.evaluate(() =>
+    Object.entries({ TINT, AMBC, MOONC, AMB, GRADE, FARY, REFA, SKYP, SONG })
+      .filter(([, a]) => a.length !== NZ || a.some((v) => v === undefined))
+      .map(([k]) => k),
+  );
+  check(short.length === 0, `one entry per zone in every zone table ${short.join(' ')}`);
   check(
     (await page.locator('#ovM li canvas').count()) === 3 &&
       (await page.evaluate(() => MK.every((k) => misShort(k)[1] && misShort(k)[2]))),
@@ -197,6 +288,64 @@ async function run(label, options) {
     'the medal outfit unlocks with every mission done',
   );
 
+  // obstacle spacing on this screen width: 25 courses of 1.3 laps (seeds 1–25) at the speed of a
+  // round, each obstacle's arrival at Rudi from its start and its own speed. Everything one jump
+  // apart must be ≥ 0.65 s apart (designed: about 0.7 s), also with fast ones on wide screens
+  const gaps = await page.evaluate(() => {
+    const s0 = seed,
+      step = 1 / 120;
+    let min = 9,
+      at = '';
+    for (let s = 1; s <= 25; s++) {
+      seed = s;
+      reset();
+      const arr = [];
+      let tm = 0;
+      while (dist < 14 * ZLEN * 1.3) {
+        spd = spdN = Math.min(maxSpd * (1 + 0.07 * lap()), 120 + dist / 140);
+        dist += spd * step;
+        tm += step;
+        zIdx = Math.floor(dist / ZLEN);
+        if (dist < nextObs) continue;
+        spawnObs();
+        for (const o of obs) arr.push([tm + (o.x - DX) / (spd + (OB[o.k].sp || 0)), o.k]);
+        obs.length = items.length = 0;
+      }
+      arr.sort((a, b) => a[0] - b[0]);
+      for (let i = 1; i < arr.length; i++)
+        if (arr[i][0] - arr[i - 1][0] < min) {
+          min = arr[i][0] - arr[i - 1][0];
+          at = `seed ${s}: ${arr[i - 1][1]} → ${arr[i][1]}`;
+        }
+    }
+    seed = s0;
+    reset();
+    return { min: +min.toFixed(2), at, W };
+  });
+  check(
+    gaps.min >= 0.65,
+    `obstacles at least 0.65 s apart at width ${gaps.W} (${gaps.min} s, ${gaps.at})`,
+  );
+
+  // a new round keeps nothing of the last one's scenery or of Rudi's motion
+  const left = await page.evaluate(() => {
+    flock = { x: 10, y: 10 };
+    gpig = { x: 10, n: 3, fly: 0, ph: 0 };
+    spark = { x: 10, y: 10, i: 1 };
+    friendT = 1;
+    tram.x = -50;
+    carT = 0.1;
+    holdT = shake = flash = 0.5;
+    RA.ph = 0.7;
+    RA.l[2][1] = 2;
+    reset();
+    return [
+      flock || gpig || spark ? 'scenery' : '',
+      friendT || holdT || shake || flash || carT !== 2 || tram.x !== 500 ? 'timers' : '',
+      JSON.stringify(RA) !== JSON.stringify(RA0) ? 'pose' : '',
+    ].filter(Boolean);
+  });
+  check(left.length === 0, `reset leaves nothing of the last round ${left.join(' ')}`);
   // start a round and let Rudi run into the first obstacle
   if (mobile) {
     const ev = (type, y) =>
@@ -227,9 +376,21 @@ async function run(label, options) {
     })
     .catch(() => {});
   check((await state()) === 'run', 'round starts');
+  await page.waitForTimeout(250);
+  const idleOff = await page.evaluate(() => idleI === 0);
 
   await page.click('#tP');
   check((await state()) === 'pause', 'pause icon pauses');
+  // the overlay's timer: off in a round and at rest, back with the overlay and with input
+  const idleBack = await page.evaluate(() => idleI !== 0);
+  await page.evaluate(() => (actT -= 61000));
+  await page.waitForTimeout(250);
+  const idleRest = await page.evaluate(() => idleI === 0);
+  await page.evaluate(() => stir());
+  check(
+    idleOff && idleBack && idleRest && (await page.evaluate(() => idleI !== 0)),
+    'overlay timer stops in a round and at rest, starts again with the overlay and input',
+  );
   // "Runde beenden" shows in the pause only; a short tap says to hold it, the round goes on
   await page.click('#ovE');
   await page.waitForTimeout(150);
@@ -292,6 +453,11 @@ async function run(label, options) {
     timeout: 90000,
   });
   check(await page.isVisible('#nf'), 'name prompt appears after first record');
+  check(
+    /^\S.* [\d.]+ Punkte, [\d.]+ Leckerlis\.$/.test(await page.textContent('#ovA')) &&
+      (await page.getAttribute('#lv', 'aria-label')) === 'Leben: 0 von 3',
+    'screen readers hear the result and the lives left',
+  );
   await page.fill('#nfI', 'zoë');
   await page.click('#nf button[type=submit]');
   await page.waitForTimeout(600);
@@ -322,10 +488,24 @@ async function run(label, options) {
     (await page.inputValue('#svNI')) === 'Zoë' && (await page.textContent('#ovRk b')) === '#3',
     'name in the menu under "Spielstand", the Top-5 place as a third number',
   );
+  check(
+    await page.evaluate(() => {
+      // the confirmed entry (id 101) is the own one, whatever its name; a namesake is another player
+      const r = lbRows;
+      lbRows = [
+        { id: 50, nick: 'Zoë', score: 99999 },
+        { id: 101, nick: 'Alter Name', score: 3000 },
+      ];
+      const o = lbOthers().map((x) => x.id);
+      lbRows = r;
+      return store.get('rudiLbId', 0) === 101 && o.length === 1 && o[0] === 50;
+    }),
+    'own entry recognised by the id the database confirmed, not by the name',
+  );
   await page.waitForTimeout(1800);
   const sv = saves[saves.length - 1];
   check(
-    !!sv && /^[A-Z2-9]{8}$/.test(sv.p_code) && sv.p_data.nick === 'Zoë' && sv.p_data.best > 0,
+    !!sv && /^[A-Z2-9]{12}$/.test(sv.p_code) && sv.p_data.nick === 'Zoë' && sv.p_data.best > 0,
     'progress is backed up under the save code',
   );
   check(
@@ -529,8 +709,33 @@ async function run(label, options) {
     'progress another device reached is taken over from the database, never lowered',
   );
   check(
-    (await page.textContent('#svC')) === 'RUDI-' + sv.p_code.slice(0, 4) + '-' + sv.p_code.slice(4),
-    'save code is shown in the menu',
+    /^[A-Z2-9]{12}$/.test(sv.p_code) &&
+      !sv.p_code.startsWith('RUDI') &&
+      (await page.textContent('#svC')) === 'RUDI-' + sv.p_code.match(/.{4}/g).join('-'),
+    'new 12-character save code is shown in the menu',
+  );
+  check(
+    (await page.textContent('#svS')).startsWith('Zuletzt gesichert: heute, '),
+    'the menu says when the progress was last saved',
+  );
+  check(
+    await page.evaluate(async () => {
+      // the database turns the save away (too many new saves this hour): said, and tried again
+      const f = sbFetch;
+      sbFetch = () => Promise.reject(new Error('busy'));
+      bank++;
+      cloudSave(0);
+      await new Promise((r) => setTimeout(r, 50));
+      sbFetch = f;
+      const t = $('svS').textContent;
+      cloudSave(0);
+      await new Promise((r) => setTimeout(r, 300));
+      return (
+        t.startsWith('Nicht gesichert: gerade viel los') &&
+        $('svS').textContent.startsWith('Zuletzt gesichert: heute, ')
+      );
+    }),
+    'a save turned away is shown and tried again',
   );
 
   if (mobile) {
@@ -653,6 +858,32 @@ async function run(label, options) {
     'calm setting is kept',
   );
 
+  // a code that cannot be loaded says why, and nothing is changed
+  const tryCode = (c) =>
+    page.evaluate(async (v) => {
+      const m = document.getElementById('svM');
+      document.getElementById('svI').value = v;
+      document.getElementById('svF').requestSubmit();
+      for (let i = 0; i < 50 && /^(Lädt …)?$/.test(m.textContent); i++)
+        await new Promise((f) => setTimeout(f, 20));
+      return m.textContent;
+    }, c);
+  const codeErrors = {
+    'RUDI-ABC': 'Der Code hat die Form',
+    [await page.evaluate(() => saveCode)]: 'Das ist schon dein Code.',
+    'RUDI-WXYZ-2345': 'Diesen Code gibt es nicht.',
+    'RUDI-FAST-2345': 'Gerade zu viele Versuche',
+    'RUDI-GONE-2345': 'Gerade keine Verbindung',
+  };
+  const wrong = [],
+    pid0 = await page.evaluate(() => PID);
+  for (const [c, msg] of Object.entries(codeErrors))
+    if (!(await tryCode(c)).startsWith(msg)) wrong.push(c);
+  check(
+    wrong.length === 0 && (await page.evaluate((p) => PID === p, pid0)),
+    `restore errors: wrong form, own code, unknown, throttled, offline ${wrong.join(', ')}`,
+  );
+
   // restore from a code (dialog confirmed), then the page reloads with the saved progress
   page.once('dialog', (d) => d.accept());
   await page.evaluate(() => {
@@ -664,9 +895,9 @@ async function run(label, options) {
   check(
     (await page.textContent('#stK')) === '1.234' &&
       (await page.evaluate(
-        () => PID === '11111111-2222-4333-8444-555555555555' && nick === 'Rudi',
+        () => PID === '11111111-2222-4333-8444-555555555555' && nick === 'Rudi' && !lbId,
       )),
-    'save code restores treats, player id and name',
+    'save code restores treats, player id and name; the old entry id is dropped',
   );
 
   // privacy: "Meine Daten löschen" (dialog confirmed) deletes in the database, then resets the device
@@ -678,7 +909,9 @@ async function run(label, options) {
   await page.waitForLoadState('load');
   await page.waitForTimeout(800);
   check(
-    (calls.rudi_forget || []).some((c) => c.p_player === '11111111-2222-4333-8444-555555555555') &&
+    (calls.rudi_forget || []).some(
+      (c) => c.p_player === '11111111-2222-4333-8444-555555555555' && c.p_code === 'ABCD2345',
+    ) &&
       (await page.textContent('#stK')) === '0' &&
       (await page.evaluate(
         () => PID !== '11111111-2222-4333-8444-555555555555' && !nick && calm === 1,
@@ -698,6 +931,8 @@ async function run(label, options) {
   check(external.length === 0, `no third-party requests ${external.join(', ')}`);
   check(missing.length === 0, `all files found ${missing.join(', ')}`);
   check(errors.length === 0, `no JavaScript errors ${errors.join(' | ')}`);
+  check(csp.length === 0, `no CSP violations ${csp.join(' | ')}`);
+  await traceEnd(context);
   await browser.close();
 }
 
@@ -707,6 +942,8 @@ async function offline() {
   console.log('\n— Offline (service worker)');
   const browser = await chromium.launch();
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await trace(context, 'offline');
+  const csp = await cspWatch(context);
   const errors = [];
   let online = true;
   await context.route('**/*', (route) => {
@@ -755,16 +992,138 @@ async function offline() {
       !(await page.isVisible('#ovE')),
     'holding "Runde beenden" in the pause ends the round',
   );
+  // a round the page does not come back to (here: a reload) is booked at the next start
+  await page.waitForTimeout(600);
+  await page.evaluate(() => document.getElementById('ovC').click());
+  await page.waitForTimeout(400);
+  const bank0 = await page.evaluate(() => {
+    if (st !== 'run') return -1;
+    R.treats = 7;
+    return bank;
+  });
+  await page.reload();
+  await page.waitForTimeout(800);
+  check(
+    (await page.evaluate(() => bank)) === bank0 + 7 &&
+      (await page.evaluate(() => store.get('rudiOpen', 0))) === null &&
+      (await page.textContent('#ovP')).startsWith('Deine letzte Runde ist gebucht'),
+    'a round cut off by a reload is booked at the next start',
+  );
   check(errors.length === 0, `no JavaScript errors ${errors.join(' | ')}`);
+  check(csp.length === 0, `no CSP violations ${csp.join(' | ')}`);
+  await traceEnd(context);
+  await browser.close();
+}
+
+// Update: a release that adds a script. It is offered only once every file of it is loaded, a
+// tap on "Neue Version laden" starts it, and it then plays offline with all its files. A release
+// whose files cannot all be loaded is never offered, and the old one keeps working offline.
+// The browser's own update check for sw.js bypasses Playwright's routing, so the test starts the
+// new worker by registering sw.js under a new URL; everything after that is the real flow.
+async function swUpdate() {
+  console.log('\n— Update (service worker)');
+  const NEXT = VERSION + '-next',
+    read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8'),
+    bump = (s) => s.replace(`const VERSION = '${VERSION}'`, `const VERSION = '${NEXT}'`),
+    RELEASE = {
+      'sw.js': bump(read('sw.js')),
+      'js/core.js': bump(read('js/core.js')),
+      'index.html': read('index.html').replace(
+        '<script src="js/ui.js" defer></script>',
+        '<script src="js/added.js" defer></script><script src="js/ui.js" defer></script>',
+      ),
+      'js/added.js': 'window.addedFile = true;',
+    };
+  check(RELEASE['index.html'].includes('js/added.js'), 'test release adds a script');
+  const browser = await chromium.launch();
+  const errors = [];
+  const csp = [];
+  for (const broken of [false, true]) {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await trace(context, broken ? 'update broken' : 'update');
+    csp.push(await cspWatch(context));
+    let mode = 'old';
+    await context.route('**/*', (route) => {
+      const url = new URL(route.request().url());
+      if (mode === 'offline' || url.origin !== HOST) return route.abort('internetdisconnected');
+      const f = url.pathname.slice(1) || 'index.html';
+      if (mode === 'new' && f in RELEASE)
+        return broken && f === 'js/added.js'
+          ? route.fulfill({ status: 404, body: '' })
+          : route.fulfill({
+              body: RELEASE[f],
+              contentType: f.endsWith('.html') ? 'text/html' : 'text/javascript',
+            });
+      const file = path.join(ROOT, f);
+      return fs.existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404 });
+    });
+    const page = await context.newPage();
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(`${HOST}/`);
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    mode = 'new';
+    await page.evaluate(() => navigator.serviceWorker.register('sw.js?next').catch(() => {}));
+    const offered = await page.waitForSelector('#upd:not([hidden])', { timeout: 6000 }).then(
+      () => true,
+      () => false,
+    );
+    if (broken) {
+      check(!offered, 'release with a missing file is not offered');
+      mode = 'offline';
+      await page.reload();
+      await page.waitForTimeout(800);
+      check(
+        (await page.evaluate(() => VERSION)) === VERSION &&
+          (await page.evaluate(() => typeof draw === 'function')),
+        'old release still plays offline',
+      );
+    } else {
+      check(offered, 'new release offered once loaded');
+      check((await page.evaluate(() => VERSION)) === VERSION, 'old release runs until the tap');
+      await Promise.all([page.waitForNavigation(), page.click('#upd')]);
+      check(
+        (await page.evaluate(() => VERSION)) === NEXT &&
+          (await page.evaluate(() => window.addedFile === true)),
+        'tap starts the new release with its new file',
+      );
+      check(
+        (
+          await page.evaluate(async () =>
+            (await caches.keys()).filter((k) => k.startsWith('rudi-')),
+          )
+        ).length === 1,
+        'old cache removed',
+      );
+      mode = 'offline';
+      await page.reload();
+      await page.waitForTimeout(800);
+      check(
+        (await page.evaluate(() => VERSION)) === NEXT &&
+          (await page.evaluate(() => window.addedFile === true && typeof draw === 'function')),
+        'new release plays offline with its new file',
+      );
+    }
+    await traceEnd(context);
+    await context.close();
+  }
+  check(errors.length === 0, `no JavaScript errors ${errors.join(' | ')}`);
+  check(csp.flat().length === 0, `no CSP violations ${csp.flat().join(' | ')}`);
   await browser.close();
 }
 
 (async () => {
+  // an error that stops the test keeps the traces of the parts it cut short
+  process.on('unhandledRejection', async (e) => {
+    console.error(e);
+    for (const c of traces.keys()) await traceEnd(c, true);
+    process.exit(1);
+  });
   await run('Desktop 1280×800', { viewport: { width: 1280, height: 800 } });
   await run('Desktop 1024×768', { viewport: { width: 1024, height: 768 } });
   await run('iPhone 13', { ...devices['iPhone 13'] });
   await run('Pixel 7 landscape', { ...devices['Pixel 7 landscape'] });
   await offline();
+  await swUpdate();
   console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
   process.exit(failures ? 1 : 0);
 })();

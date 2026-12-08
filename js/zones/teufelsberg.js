@@ -3,6 +3,7 @@
  * old listening station on the hill, wild boars and owls in the pines.
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
+'use strict';
 // a Grunewald pine: a tall bare trunk and a flat crown high up, snow on top
 function pine(g, p, by, h, dk) {
   g.fillStyle = dk ? '#3a2430' : '#5a3a3a';
@@ -122,7 +123,7 @@ function zTeufel(port) {
       pine(g, p, G, h, k % 2);
       if (rnd() < 0.25) dyn.push(['eyes', p - 1, (G - h * (0.45 + rnd() * 0.3)) | 0]);
     }
-    for (const tp of [90, 236, 420]) hillTree(g, tp, G, 16 + rnd() * 8);
+    for (const tp of [90, 236, 420]) bareTree(g, tp, 16 + rnd() * 8, G, true);
     // a feeding rack for the deer and boars
     {
       const fx = 120;

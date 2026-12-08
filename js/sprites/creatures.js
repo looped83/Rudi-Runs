@@ -2,6 +2,7 @@
  * Rudi Runs – live-animated creatures and passers-by (pigeons, ducks, cyclists …),
  * spring-driven; wraps the matching OB entries with their animation.
  */
+'use strict';
 /* ---------- live-animated creatures (continuous, spring-driven) ---------- */
 // options of the live creatures (constants, so no new object per frame): all have the halo
 const LIVE = { halo: 1 },
@@ -17,7 +18,7 @@ const PTAUBE = [
     '#6fa58f',
     '#a07fc0',
     '#3a3a46',
-    SNW,
+    SN,
     '#e25b3b',
     '#d88a8a',
   ],
@@ -31,7 +32,7 @@ const PTAUBE = [
     '#6a5a42',
     '#3a5ab8',
     '#2a2a2a',
-    SNW,
+    SN,
     '#2f6b55',
     '#4fa080',
     '#ffffff',
@@ -140,7 +141,7 @@ const LV = {
           V.el(g, 1.6, -6.8, 1, 0.9, '#a07fc0');
           V.el(g, -0.4 + hb, -8.8, 1.8, 1.7, '#8b8fa3');
           V.po(g, [-2 + hb, -9.3, -3.8 + hb, -8.6, -2 + hb, -8.2], '#3a3a46');
-          V.el(g, -2.1 + hb, -9.1, 0.45, 0.35, SNW);
+          V.el(g, -2.1 + hb, -9.1, 0.45, 0.35, SN);
           V.el(g, -0.8 + hb, -9.3, 0.55, 0.55, '#e25b3b');
           V.ln(g, [3.4, -4.9, 4.2, -4.4], 0.5, '#d88a8a');
           V.ln(g, [5, -4.9, 5.8, -4.4], 0.5, '#d88a8a');
@@ -233,7 +234,7 @@ const LV = {
         g.translate(-4.6, 0);
         V.el(g, 4.6, -3.8, 4.3, 2.5, '#a8a49a');
         V.el(g, 8.4, -4.4, 1.6, 1.7, '#2a2a2a');
-        V.po(g, [9.2, -5, 10.6, -5.6 + Math.sin(ph * 2) * 0.3, 10, -3.6], SNW);
+        V.po(g, [9.2, -5, 10.6, -5.6 + Math.sin(ph * 2) * 0.3, 10, -3.6], SN);
         V.ci(g, 8.6, -6.7, 0.55, 0.45, '#2a2a2a');
         V.el(g, 5.4, -4.9, 3, 1.3, '#8a7a62');
         V.ln(g, [5, -4.3, 7.4, -4.5], 0.6, '#3a5ab8');

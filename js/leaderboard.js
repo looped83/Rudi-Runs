@@ -4,6 +4,7 @@
  * offline queue for unsent records and the name prompt in the game-over overlay.
  * The publishable key is meant to be public; the database only allows reads + the RPCs.
  */
+'use strict';
 /* ---------- shared leaderboard (Supabase) ---------- */
 const SB = 'https://jdjnncjrrreseqxyvyrp.supabase.co/rest/v1/',
   SBK = 'sb_publishable_q9kQ-4MEhCpaHnJZtimiZw_NQ8ZVIKu',
@@ -30,20 +31,24 @@ async function sbFetch(path, body) {
   }
 }
 // names as shown and sent: allowed characters only, single spaces, and a capital first letter
-// (also for names from the list and saves made before that rule)
+// (also for names from the list and saves made before that rule). Same result as the filter in
+// supabase/schema.sql: letters and plain digits (no ² or ½), cut to 14 and then trimmed
 const cleanNick = (v) => {
   const s = String(v || '')
-    .replace(/[^\p{L}\p{N} .\-_]/gu, '')
+    .replace(/[^\p{L}\p{Nd} .\-_]/gu, '')
     .replace(/\s+/g, ' ')
     .trim();
-  return (s.charAt(0).toUpperCase() + s.slice(1)).slice(0, 14);
+  return (s.charAt(0).toUpperCase() + s.slice(1)).slice(0, 14).trimEnd();
 };
 let lbBusy = false,
   lbRows = null,
   // when the list was last loaded, and the run of the round that just ended
   lbAt = 0,
   lbLast = '',
-  nick = cleanNick(store.get('rudiNick', ''));
+  nick = cleanNick(store.get('rudiNick', '')),
+  // the player's own entry, as the database last confirmed it (rudi_run keeps it per player);
+  // unknown before the first record since 1.28.11: then found by the name
+  lbId = Number(store.get('rudiLbId', 0)) || 0;
 const uuid = () =>
   crypto.randomUUID
     ? crypto.randomUUID()
@@ -100,7 +105,7 @@ function lbRender(rows) {
 function lbMe() {
   const rows = lbRows || [],
     pl = lbOthers().filter((r) => (Number(r.score) | 0) > best).length + 1,
-    mine = rows.some((r) => (Number(r.score) | 0) === best && nick && cleanNick(r.nick) === nick);
+    mine = rows.some((r) => (Number(r.score) | 0) === best && lbMine(r));
   $('lbMeB').textContent = fmt(best);
   $('lbMeR').textContent = !best
     ? 'Noch keiner – lauf los!'
@@ -145,8 +150,10 @@ function lbStart() {
 // (unknown list: let the database decide; `best` is still the record before the round)
 const lbFits = (sc) =>
   sc > best && (!lbRows || lbRows.length < TOP || sc > (Number(lbRows[TOP - 1].score) | 0));
-// the others on the list: every entry but the player's own (found by the name it follows)
-const lbOthers = () => (lbRows || []).filter((r) => !nick || cleanNick(r.nick) !== nick);
+// the player's own entry: by its id, else by the name it follows (another player may share it)
+const lbMine = (r) => (lbId ? Number(r.id) === lbId : !!nick && cleanNick(r.nick) === nick);
+// the others on the list: every entry but the player's own
+const lbOthers = () => (lbRows || []).filter((r) => !lbMine(r));
 // a list of names: "A", "A und B", "A, B und C"
 const lbNames = (a) => (a.length > 1 ? a.slice(0, -1).join(', ') + ' und ' : '') + a[a.length - 1];
 // below the game-over title: whom to overtake next, the next one above the player's best (this
@@ -173,18 +180,22 @@ const lbCall = (p) =>
     p_treats: p.treats,
     p_run: p.run,
   });
-/* runs not sent yet (no name, offline) wait in rudiLbPend, best first, at most 5 */
+/* runs not sent yet (no name, offline) wait in rudiLbPend, best first, at most 5; the database
+   forgets a start after 7 days (supabase/schema.sql), so older ones are dropped without a word */
+const LB_KEEP = 6.5 * 864e5;
 function lbPend() {
   const p = store.get('rudiLbPend', null);
   if (!p) return [];
-  // up to 1.6.8 a single object without run id
-  return (Array.isArray(p) ? p : [p]).map((q) => ({ ...q, run: q.run || uuid() }));
+  // up to 1.6.8 a single object without run id; up to 1.28.9 without the time it was queued
+  return (Array.isArray(p) ? p : [p])
+    .map((q) => ({ ...q, run: q.run || uuid(), at: q.at || Date.now() }))
+    .filter((q) => Date.now() - q.at < LB_KEEP);
 }
 function lbQueue(sc, zone, treats) {
   if (!lbFits(sc) || runOK === false) return '';
   const q = lbPend(),
     run = runId;
-  q.push({ sc, zone, treats, run });
+  q.push({ sc, zone, treats, run, at: Date.now() });
   q.sort((a, b) => b.sc - a.sc);
   store.set('rudiLbPend', q.slice(0, 5));
   return run;
@@ -221,6 +232,7 @@ async function lbRetry() {
       lbDrop(p.run);
       sent = true;
       lbM.textContent = '';
+      if (res && Number(res.id) > 0) store.set('rudiLbId', (lbId = Number(res.id)));
       if (res && res.rank > 0 && res.rank <= TOP) {
         // the round that just ended: its place lands as a third number beside points and treats,
         // with a fanfare, a happy Rudi and whom it overtook (the overlay covers the banners);

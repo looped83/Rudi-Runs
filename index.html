@@ -2,6 +2,11 @@
 <html lang="de">
   <head>
     <meta charset="utf-8" />
+    <!-- only own files plus the Supabase leaderboard; inline styles stay allowed for two HUD bits in hud.js -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://jdjnncjrrreseqxyvyrp.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
+    />
     <meta
       name="viewport"
       content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-visual"
@@ -38,7 +43,7 @@
     <meta property="og:url" content="https://looped83.github.io/Rudi-Runs/" />
     <meta
       property="og:image"
-      content="https://looped83.github.io/Rudi-Runs/og-image.jpg?v=1.18.1"
+      content="https://looped83.github.io/Rudi-Runs/og-image.jpg?v=1.28.3"
     />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -99,9 +104,17 @@
   <body>
     <main>
       <h1 class="sr">Rudi Runs</h1>
+      <!-- read out by screen readers when a round ends (js/game/flow.js) -->
+      <p class="sr" id="ovA" aria-live="polite"></p>
       <div class="cab">
         <div class="screen" id="screen" data-st="start">
-          <canvas id="c" width="320" height="180"></canvas>
+          <canvas
+            id="c"
+            width="320"
+            height="180"
+            role="img"
+            aria-label="Spielfeld: Rudi läuft durch Berlin"
+          ></canvas>
           <div class="hud">
             <div class="l"><span id="sc">0</span><span id="cb"></span><span id="pw"></span></div>
             <span id="zp" aria-hidden="true"
@@ -157,7 +170,8 @@
                   </svg>
                 </button>
               </div>
-              <span id="hi">REKORD 0</span><span id="lv" aria-label="Leben"></span>
+              <span id="hi">REKORD 0</span
+              ><span id="lv" role="img" aria-label="Leben: 3 von 3"></span>
             </div>
           </div>
           <div class="zb" id="zb">
@@ -175,7 +189,7 @@
                   ><span aria-hidden="true">RUNS</span>
                 </h2>
               </div>
-              <p class="tag">Von Kreuzberg bis zum Ku'damm</p>
+              <p class="tag">Von Kreuzberg bis zum Teufelsberg</p>
             </div>
             <div class="res" id="ovG">
               <span><b id="ovGS">0</b><small>Punkte</small></span
@@ -201,7 +215,7 @@
                 <input
                   id="nfI"
                   maxlength="14"
-                  placeholder="z. B. Rudi-Fan"
+                  placeholder="z. B. Bello"
                   enterkeyhint="done"
                 /><button type="submit" class="cta">Eintragen</button>
               </div>
@@ -432,11 +446,12 @@
           <div class="svc">
             <b id="svC"></b><button type="button" class="chip" id="svCp">Kopieren</button>
           </div>
+          <p id="svS" role="status"></p>
           <form class="svf" id="svF" autocomplete="off">
             <input
               id="svI"
-              maxlength="16"
-              placeholder="RUDI-XXXX-XXXX"
+              maxlength="24"
+              placeholder="RUDI-XXXX-XXXX-XXXX"
               autocapitalize="characters"
               spellcheck="false"
               aria-label="Spielstand-Code eingeben"

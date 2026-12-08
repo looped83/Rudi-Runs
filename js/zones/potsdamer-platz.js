@@ -2,6 +2,7 @@
  * Rudi Runs – zone 9/14 (ZN[8]): Potsdamer Platz – glass towers and the traffic-light tower.
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
+'use strict';
 function zPots(port) {
   const bl = [],
     wins = [],
@@ -122,7 +123,8 @@ function zPots(port) {
           const lit = rnd() < 0.45;
           g.fillStyle = lit ? (rnd() < 0.6 ? '#bcd4ff' : '#ffd27a') : '#2e3a6a';
           g.fillRect(xx, y, 3, 3.5);
-          if (lit && rnd() < 0.2) wins.length;
+          // keeps the seeded random numbers, and so the zone's look, as they always were
+          if (lit) rnd();
         }
       g.fillStyle = 'rgba(255,255,255,.1)';
       for (let y = st0 + 2; y < G; y += 5) g.fillRect(sx, y, sw, 0.5);

@@ -2,6 +2,7 @@
   "name": "Rudi Runs",
   "short_name": "Rudi Runs",
   "description": "Spring mit Rudi durch 14 Berliner Zonen – von Kreuzberg bis zum Teufelsberg.",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

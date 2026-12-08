@@ -1,6 +1,7 @@
 /*
  * Rudi Runs – ui: input (pointer + keyboard), HUD icons, mobile menu, resize handling and boot.
  */
+'use strict';
 // in a round a touch jumps at once; on the start, pause and game-over screens only a real tap
 // (released in place, not cancelled) counts, so the iOS swipe up to the home screen, which
 // begins as a touch on the game, never starts or resumes a round.
@@ -39,6 +40,11 @@ addEventListener('pointerup', up);
 addEventListener('pointercancel', up);
 addEventListener('keydown', (e) => {
   if (e.target && e.target.tagName === 'INPUT') return;
+  // outside a round, Space on a focused button or link does what it says there (copy, outfit,
+  // sound …) instead of starting a run; in a round it still jumps, even with the focus left on
+  // the pause button. Other keys (M, P, Escape) keep working everywhere
+  if (e.code === 'Space' && st !== 'run' && e.target.closest?.('button, a, select, textarea'))
+    return;
   if (isMo()) {
     if (e.code === 'Escape') menuSet(false);
     return;
@@ -109,6 +115,7 @@ const menuEl = $('menu'),
   cabEl = document.querySelector('.cab');
 function menuSet(o) {
   document.body.classList.toggle('mo', o);
+  if (!o) idleOn();
   tMenu.setAttribute('aria-expanded', o);
   cabEl.inert = o;
   if (o) {
@@ -184,6 +191,7 @@ $('fits').addEventListener('click', (e) => {
 });
 const sleep = () => {
   pause();
+  keepOpen();
   audioOff();
   glOff();
 };
@@ -257,16 +265,54 @@ function appIcons() {
 appIcons();
 darkMQ.addEventListener('change', appIcons);
 // offline play and instant repeat visits; only on https (GitHub Pages), never on a local dev server.
-// The worker reports a new release once it has fetched it; a reload then starts it.
+// A new release waits in its own worker until all its files are loaded (sw.js); then the button
+// offers it, and a tap lets it take over and reloads. Without a tap it starts with the next visit
+const updBtn = $('upd');
+let updGo = false;
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-  navigator.serviceWorker.addEventListener('message', (e) => {
-    if (e.data?.update) $('upd').hidden = false;
-  });
+  const sw = navigator.serviceWorker,
+    offer = (reg) => reg.waiting && sw.controller && (updBtn.hidden = false);
+  addEventListener('load', () =>
+    sw
+      .register('sw.js')
+      .then((reg) => {
+        offer(reg);
+        reg.addEventListener('updatefound', () => {
+          const w = reg.installing;
+          w?.addEventListener('statechange', () => w.state === 'installed' && offer(reg));
+        });
+      })
+      .catch(() => {}),
+  );
+  // also fires when the very first worker takes over: reload only after a tap on the button
+  sw.addEventListener('controllerchange', () => updGo && location.reload());
 }
-$('upd').addEventListener('pointerdown', (e) => e.stopPropagation());
-$('upd').addEventListener('click', () => location.reload());
+updBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+updBtn.addEventListener('click', async () => {
+  const w = (await navigator.serviceWorker?.getRegistration())?.waiting;
+  if (!w) return location.reload();
+  updGo = true;
+  w.postMessage('skipWaiting');
+});
 $('ver').textContent = 'Rudi Runs ' + VERSION;
+// a round cut off by a reload or by the system closing the app is booked as if it had been ended
+// with "Runde beenden": leaderboard (its run id is known to the database), record, missions, treats
+{
+  const o = store.get('rudiOpen', null);
+  if (o && o.R) {
+    const d0 = dist;
+    ({ score, dist, R, mReward, mDone, run: runId, ok: runOK } = o);
+    lbQueue(score, R.zone | 0, R.treats | 0);
+    lbRetry();
+    book();
+    rollMissions();
+    ovP.textContent = `Deine letzte Runde ist gebucht: ${fmt(score)} Punkte, ${fmt(R.treats | 0)} Leckerlis.`;
+    score = 0;
+    dist = d0;
+    mReward = 0;
+    mDone = {};
+  }
+}
 // missions a better result already covers count as done, also for saves from before (and a
 // restored one); then done and beaten goals are swapped at once
 {

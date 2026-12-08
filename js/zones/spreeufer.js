@@ -2,6 +2,7 @@
  * Rudi Runs – zone 2/14 (ZN[1]): Spreeufer – Oberbaumbrücke and the frozen Spree.
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
+'use strict';
 function zSpree(port) {
   const B = G - 34;
   let bl = [];

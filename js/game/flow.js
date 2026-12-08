@@ -2,6 +2,7 @@
  * Rudi Runs – round flow: main loop (frame cap), idle rendering on the start and game-over
  * screens, start, game over, pause and input.
  */
+'use strict';
 /* ---------- flow ---------- */
 // the game counts as visible while at least half of it is in view; scrolled further away (only
 // where neither the burger menu nor the menu column applies), a round pauses instead of running
@@ -12,6 +13,7 @@ if (window.IntersectionObserver)
     (e) => {
       scrVis = e[0].intersectionRatio >= 0.5;
       if (!scrVis) pause();
+      else idleOn();
     },
     { threshold: 0.5 },
   ).observe(scr);
@@ -19,9 +21,13 @@ if (window.IntersectionObserver)
 // and the overlay's Rudi keep their last picture instead of drawing on for a screen nobody
 // watches. The next input brings them back where they stopped
 const REST = 60000;
-let actT = performance.now();
+let actT = performance.now(),
+  idleI = 0;
 const resting = () => performance.now() - actT > REST,
-  stir = () => (actT = performance.now());
+  stir = () => {
+    actT = performance.now();
+    idleOn();
+  };
 for (const ev of ['pointerdown', 'keydown'])
   addEventListener(ev, stir, { capture: true, passive: true });
 /* attract mode: behind the start screen Rudi runs through Kreuzberg by himself. Runs at ~30 fps,
@@ -112,15 +118,27 @@ function demoLoop(ts) {
   }
   draw();
 }
-setInterval(() => {
+/* the overlay's 10 steps a second (Rudi beside the title, the attract run's start, the calm and
+   game-over pictures). It ends itself while there is nothing to do: in a round, at rest, in the
+   background, behind the menu or scrolled away. Input (stir, also on return to the page), the
+   overlay coming back, the menu closing and the game scrolling back into view start it again */
+function idleOn() {
+  if (!idleI) idleI = setInterval(idleTick, 100);
+}
+function idleTick() {
+  // not before the first layout (js/ui.js), which a slow first load can delay
+  if (!W) return;
   if (
     ov.hidden ||
     document.hidden ||
     !scrVis ||
     document.body.classList.contains('mo') ||
     resting()
-  )
+  ) {
+    clearInterval(idleI);
+    idleI = 0;
     return;
+  }
   ht += 0.1;
   hero();
   if (st === 'start') {
@@ -139,7 +157,8 @@ setInterval(() => {
     t += 0.1;
     draw();
   }
-}, 100);
+}
+idleOn();
 // frame rate setting: 60 caps at 60 frames per second (every other frame at 120 Hz, 2 of 3 at
 // 90 Hz), 120 renders every frame the display offers. `due` is the ideal time of the last frame;
 // it never runs ahead of the real one, so a display slightly faster than 60 Hz drops nothing
@@ -235,8 +254,10 @@ function start() {
   }
   step = 0;
   zone(0);
+  walkPre(0);
   zpName();
   sfx('start');
+  ovA.textContent = '';
   const Z = ZN[0];
   run(true, () => banner(Z.n, Z.s, 1));
 }
@@ -253,29 +274,20 @@ function over() {
   shake = 6;
   flash = 0.35;
   for (let i = 0; i < 14; i++)
-    parts.push({
-      x: DX + 18,
-      y: dog.h - 10,
-      vx: spd * 0.5 + Math.cos(i * 0.45) * 70,
-      vy: Math.sin(i * 0.45) * 70 - 30,
-      life: 0.6,
-      c: i % 2 ? '#ffd27a' : '#fff',
-    });
+    part(
+      DX + 18,
+      dog.h - 10,
+      spd * 0.5 + Math.cos(i * 0.45) * 70,
+      Math.sin(i * 0.45) * 70 - 30,
+      0.6,
+      i % 2 ? '#ffd27a' : '#fff',
+    );
 }
 // quit: the player ended the round in the pause. It counts like any other round, without the
 // stumble and its words
-function finish(quit) {
-  stir();
-  ovDone();
-  st = scr.dataset.st = 'over';
-  cancelAnimationFrame(raf);
-  draw();
-  audioIdle();
-  const rec = score > best;
-  // a Top-5 run without a name waits locally: never sent as an anonymous entry
-  pend = !nick && lbFits(score) && runOK !== false;
-  lbSubmit(score, R.zone | 0, R.treats | 0);
-  if (rec) {
+// books the round (after its leaderboard entry is queued): record, distance, missions, treats
+function book() {
+  if (score > best) {
     best = score;
     store.set('rudiBest', best);
     hi.textContent = 'REKORD ' + fmt(best);
@@ -290,7 +302,35 @@ function finish(quit) {
   misBest();
   bank += R.treats + mReward + misImply();
   store.set('rudiBank', bank);
+  store.set('rudiOpen', null);
   cloudSave();
+}
+// a round the page may not come back to (app in the background, reload, closed tab): kept until
+// it ends, and booked at the next start if it never does (js/ui.js)
+function keepOpen() {
+  if (st === 'run' || st === 'pause' || st === 'dying')
+    store.set('rudiOpen', {
+      score,
+      dist: dist | 0,
+      R,
+      mReward,
+      mDone,
+      run: runId,
+      ok: runOK,
+    });
+}
+function finish(quit) {
+  stir();
+  ovDone();
+  st = scr.dataset.st = 'over';
+  cancelAnimationFrame(raf);
+  draw();
+  audioIdle();
+  const rec = score > best;
+  // a Top-5 run without a name waits locally: never sent as an anonymous entry
+  pend = !nick && lbFits(score) && runOK !== false;
+  lbSubmit(score, R.zone | 0, R.treats | 0);
+  book();
   renderFits();
   heroMood(rec ? 'joy' : quit ? 'sit' : 'daze');
   ovT.textContent = rec
@@ -307,12 +347,15 @@ function finish(quit) {
   $('ovGS').textContent = fmt(score);
   $('ovGT').textContent = fmt(R.treats);
   $('ovG').classList.toggle('rec', rec);
+  ovA.textContent =
+    ovT.textContent + ' ' + fmt(score) + ' Punkte, ' + fmt(R.treats) + ' Leckerlis.';
   renderMis();
   rollMissions();
   mDone = {};
   misFlip();
   ovC.textContent = 'Nochmal laufen';
   ov.hidden = false;
+  idleOn();
   lock = performance.now() + 500;
   if (pend) nfShow();
   else nfDone();
@@ -332,6 +375,7 @@ function pause() {
   renderMis();
   ovC.textContent = 'Weiterspielen';
   ov.hidden = false;
+  idleOn();
 }
 function quit() {
   if (st === 'pause') finish(true);

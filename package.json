@@ -1,0 +1,19 @@
+{
+  "name": "rudi-runs",
+  "private": true,
+  "description": "Rudi Runs: pixel endless runner through Berlin. No build step; these are the tools for the checks only.",
+  "license": "MIT",
+  "scripts": {
+    "format": "prettier --write \"js/**/*.js\" sw.js tests/*.js \"css/*.css\" index.html \"*.webmanifest\" eslint.config.js",
+    "lint": "prettier --check \"js/**/*.js\" sw.js tests/*.js \"css/*.css\" index.html \"*.webmanifest\" eslint.config.js && eslint",
+    "test": "node tests/smoke.js",
+    "test:db": "supabase/tests/run.sh"
+  },
+  "devDependencies": {
+    "eslint": "10.16.0",
+    "espree": "11.2.0",
+    "globals": "17.15.0",
+    "playwright": "1.63.0",
+    "prettier": "3.10.2"
+  }
+}

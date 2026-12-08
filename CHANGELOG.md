@@ -3,6 +3,125 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.28.14] – 2026-12-08
+
+### Fixed
+
+- A new round no longer shows leftovers of the last one for a moment: the pigeon flock, the guinea pigs, the tram's sparks, the screen shake, or Rudi's last pose
+
+### Changed
+
+- The wild boar and the cyclist stretch a leg fully where it just cannot reach (before: a slight bend)
+- Code cleanup without visible changes: the drawing and the game logic of a frame are split into named steps (which the browser also optimizes earlier), shared helpers for lamps, trees and the snow colour, dead code removed
+- The leaderboard database no longer keeps the old interface for app versions up to 1.6.8
+
+## [1.28.13] – 2026-12-08
+
+### Changed
+
+- Smoother on weaker phones: the game creates far less garbage per frame (about half), so the browser pauses less often to clean up
+- The blurred foreground keeps only the strip that is visible: 3 MB less memory per zone
+- Passers-by are drawn ahead in quiet moments instead of during the first frames of a zone
+- The start screen's timer stops during a round and while the game rests in the background
+
+## [1.28.12] – 2026-12-08
+
+### Fixed
+
+- Screen readers name the playing field, read the lives as "Leben: 2 von 3" and announce the result when a round ends ("Neuer Rekord! 3.190 Punkte, 42 Leckerlis.")
+
+### Changed
+
+- The installed app keeps a fixed identity, also if its start address ever changes
+- The README names the oldest supported browsers (Safari and iOS 16, Chrome and Edge 105, Firefox 112), and AUDIT.md describes the current state
+
+## [1.28.11] – 2026-12-08
+
+### Fixed
+
+- A player with the same name as yours on the leaderboard is no longer taken for you: your entry is recognised by the number the leaderboard gives it, so the place shown, whom to overtake and whom you overtook are right again. Until your next record the name still decides
+
+### Changed
+
+- The truck at the East Side Gallery reads "CURRYWURST" instead of the name of a real stand
+- The page may only load its own files and talk to the leaderboard (Content-Security-Policy)
+- The automatic checks run fixed versions of their tools, updated once a month
+
+## [1.28.10] – 2026-12-08
+
+### Fixed
+
+- The menu says below the save code when the progress was last saved ("Zuletzt gesichert: heute, 14:32."), or why it was not; a save the leaderboard turns away for a moment is tried again
+- Runs that waited for a name for more than a week, or that were started before loading a save code, are dropped quietly instead of being reported as not accepted
+- The first sound of a round (the start jingle) no longer goes missing on Safari
+- No errors on a slow first visit before the game has its size
+- Turning the phone or resizing the window no longer adds graphics memory each time; where the glow effects cannot be built, the game stays with the plain picture instead of trying again on every return
+
+## [1.28.9] – 2026-12-08
+
+### Fixed
+
+- A round is no longer lost when the page reloads or the app is closed in the middle of it (iOS can reload the app after a while in the background, an update reloads it too). The next start books it as if it had been ended with "Runde beenden": treats, missions, record and the leaderboard, and says so below the start button ("Deine letzte Runde ist gebucht: …")
+
+### Changed
+
+- Small pixel text is at least 9 pixels high: badge names and tabs, key hints, the missions' small lines, "Überspringen" and the version. The badges in the menu fit as many to a row as their names allow
+
+## [1.28.8] – 2026-12-08
+
+### Changed
+
+- Fewer hitches when the next zone is prepared during a round: its graphics are built in smaller steps, the longest now about half as long. On Safari the steps follow right after a frame instead of interrupting one
+
+## [1.28.7] – 2026-12-08
+
+### Fixed
+
+- Bikes, skaters, boars, pigeons, crows and ducks no longer catch up with the obstacle before them on wide screens. They come in at their own speed from the edge, and the wider the screen, the more they gained: on a phone in landscape two obstacles could reach Rudi almost at once. They now start further out and arrive with the same spacing as everything else, on every screen
+- A jump is equally high at every frame rate. A short tap jumped up to 4 pixels lower on a slow device than at 120 Hz
+
+## [1.28.6] – 2026-12-08
+
+No change in the game: checks for the code behind it.
+
+### Changed
+
+- Every script runs in strict mode, and a new code check (ESLint) catches names used but declared nowhere, names declared twice and local names hiding a game-wide one, as soon as a change adds one
+- The tools for the checks are pinned in `package.json`; the checks run the same way locally and on GitHub (`npm run lint`, `npm test`, `npm run test:db`)
+- The smoke test checks that every table kept per zone has one entry for each zone, and the README lists everything a new zone needs
+
+## [1.28.5] – 2026-12-08
+
+### Changed
+
+- New save codes have 12 characters (RUDI-XXXX-XXXX-XXXX), far too many to guess; codes with 8 characters stay valid. The code stays on one line in the menu, also on small phones
+- Loading a save code: after many wrong codes in a short time, the leaderboard asks for a minute's patience ("Gerade zu viele Versuche – bitte in einer Minute nochmal.")
+- "Meine Daten löschen" also sends the save code, which the leaderboard now asks for once a save exists, so nobody can delete someone else's progress with the player id alone
+- The leaderboard keeps how long each entered run took, to set its limits by real runs later
+- The leaderboard caps new rounds and new saves per hour and saves in total, so nobody can fill the database
+
+## [1.28.4] – 2026-12-08
+
+### Fixed
+
+- A new release no longer leaves the game broken offline or mixes files of two versions. Each release is now loaded whole into a cache of its own before it is offered; if a single file fails, the old release stays as it was. "Neue Version laden" appears once everything is there, and a tap starts it; otherwise it starts with the next visit. Before, every file updated on its own, so a release that added a file (like the four zones of 1.19.0) could fail to start offline, and a dropped connection or an early reload could mix old and new scripts. The switch to this way of updating asks for "Neue Version laden" twice, once
+- The game no longer clears the offline data of other sites under looped83.github.io when it updates
+- Links to other pages of the site are no longer answered with the game, and a failed load of the page itself is never kept for offline play
+
+## [1.28.3] – 2026-12-08
+
+### Fixed
+
+- Space on a focused button or link outside a round (an outfit, a badge, "Kopieren", sound) no longer starts a run: the button does what it says. In a round Space still jumps, even with the focus left on the pause button
+- A swipe in the menu that starts on one of the square buttons ("Kopieren", "Speichern", "Laden", "Meine Daten löschen") scrolls again; buttons no longer block scrolling, only the game itself does
+- Names are cleaned the same way as on the leaderboard: a name cut to 14 letters no longer ends in a space (the own entry was then shown as "reicht für Platz" instead of "Platz"), and number signs such as ² or ½, which the leaderboard drops, are dropped right away
+- On older browsers without rounded rectangles (Safari before 16, e.g. iOS 15), drawing Rudi's collar no longer fails
+- The name field suggests "z. B. Bello" instead of "z. B. Rudi-Fan", a name the leaderboard refuses
+
+### Changed
+
+- The line under the start logo and the preview image for shared links say "Von Kreuzberg bis zum Teufelsberg" (from Kreuzberg to the Teufelsberg, the last of the 14 zones) instead of "bis zum Ku'damm"
+
 ## [1.28.2] – 2026-12-08
 
 ### Changed

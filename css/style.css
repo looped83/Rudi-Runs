@@ -21,7 +21,7 @@
 }
 /* VOICE: verspielt, warm, Berliner Winterabend
    IDEA: ein kleiner Arcade-Automat vorm Späti
-   PICTURE: das Spielfeld – Rudi rennt durch vier Berliner Kieze: U1, Spree, Tempelhofer Feld, Alex
+   PICTURE: das Spielfeld – Rudi rennt durch 14 Berliner Zonen, von Kreuzberg bis zum Teufelsberg
    COLOUR and TYPE: Nachtblau, BSR-Orange, Fensterlicht-Gelb; Press Start 2P + DM Sans
    LAYOUT: kleiner Titel, Automat mit Spielfeld (hochkant oder quer), drei Knöpfe, Outfits darunter */
 :root {
@@ -613,7 +613,7 @@ main {
 /* missions done so far: 12/30 */
 .ov .mh small {
   font:
-    400 8px/1 'Press Start 2P',
+    400 9px/1 'Press Start 2P',
     monospace;
   color: var(--win);
 }
@@ -663,7 +663,7 @@ main {
 /* small kicker in front of a zone goal: LEVEL 5 */
 .ov li b .k {
   margin-right: 4px;
-  font-size: 8px;
+  font-size: 9px;
   vertical-align: 3px;
   color: var(--mut2);
 }
@@ -799,7 +799,7 @@ main {
   padding: 3px 4px 2px;
   border-radius: 4px;
   font:
-    400 7px/1 'Press Start 2P',
+    400 9px/1 'Press Start 2P',
     monospace;
   color: var(--panel);
   background: var(--win);
@@ -845,7 +845,7 @@ main {
 #zbK {
   display: block;
   font:
-    400 8px/1.6 'Press Start 2P',
+    400 9px/1.6 'Press Start 2P',
     monospace;
   letter-spacing: 0.2em;
   color: var(--mut2);
@@ -923,7 +923,9 @@ button {
   border-radius: 12px;
   color: var(--bg);
   background: var(--win);
-  touch-action: none;
+  /* no double-tap zoom, but a swipe that starts on a button still scrolls the menu; in the game
+     the touch-action: none of .screen around it still holds, as for .ib and .cta */
+  touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
   cursor: pointer;
@@ -999,7 +1001,7 @@ kbd.w {
 .keys kbd {
   height: 24px;
   min-width: 24px;
-  font-size: 8px;
+  font-size: 9px;
   margin-right: 8px;
   box-shadow:
     inset 0 -3px 0 var(--panel),
@@ -1182,7 +1184,7 @@ button.fc:disabled {
 .seg.bdt span {
   min-width: 0;
   padding: 8px 0;
-  font-size: 8px;
+  font-size: 9px;
   line-height: 1;
 }
 .bdt b {
@@ -1197,7 +1199,7 @@ button.fc:disabled {
 /* the smallest phones: the tab names in a size that still fits four in a row */
 @media (max-width: 359px) {
   .seg.bdt span {
-    font-size: 7px;
+    font-size: 9px;
   }
 }
 /* only the chosen area's badges */
@@ -1209,28 +1211,14 @@ button.fc:disabled {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  /* as many to a row as fit the longest label, "Sauber" or "15.000" (six letters at 9 px and
+     the border: 58 px): seven on a wide phone, six or five on smaller ones */
+  grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
   gap: 4px;
 }
-/* small phones (320–360 px): fewer to a row where a badge would be narrower than its longest
-   label, "Sauber" or "15.000" (six letters at 7 px and the border: 44 px each, 4 px between) */
-#msL {
-  container-type: inline-size;
-}
-@container (width < 332px) {
-  .bdg {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-}
-@container (width < 284px) {
-  .bdg {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-}
-/* wide burger menus (tablets): 14 to a row, larger pictures */
+/* wide burger menus (tablets): larger gaps */
 @media (min-width: 900px) {
   .bdg {
-    grid-template-columns: repeat(14, minmax(0, 1fr));
     gap: 6px;
   }
 }
@@ -1258,7 +1246,7 @@ button.fc:disabled {
 }
 .bdg b {
   font:
-    400 7px/1 'Press Start 2P',
+    400 9px/1 'Press Start 2P',
     monospace;
   white-space: nowrap;
 }
@@ -1272,7 +1260,7 @@ button.fc:disabled {
     height: 40px;
   }
   .bdg b {
-    font-size: 8px;
+    font-size: 9px;
   }
 }
 .bdg button.on {
@@ -1722,9 +1710,7 @@ button.fc:disabled {
   .tiles.six {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  /* six to a row in the narrow side column, so labels like "Sauber" or "LV 12" fit the badge */
   .bdg {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 6px;
   }
   .bdg canvas {
@@ -1732,7 +1718,7 @@ button.fc:disabled {
     height: 32px;
   }
   .bdg b {
-    font-size: 7px;
+    font-size: 9px;
   }
   /* start, pause and game over have the window's whole height: more air between logo, title,
      missions and buttons, growing with the height (.screen twice: beats the game-over rules) */
@@ -1759,7 +1745,7 @@ button.fc:disabled {
   /* keys in "So spielst du": small enough for a third of the column */
   .below .ico kbd {
     height: 28px;
-    font-size: 8px;
+    font-size: 9px;
   }
   .below .ico kbd.w {
     min-width: 0;
@@ -1868,7 +1854,7 @@ button.fc:disabled {
   .ov li em {
     margin: 2px 0 0;
     padding: 0;
-    font-size: 8px;
+    font-size: 9px;
     border: 0;
     background: none;
   }
@@ -2080,7 +2066,7 @@ button.fc:disabled {
 }
 .nf button.lnk {
   font:
-    400 8px/1 'Press Start 2P',
+    400 9px/1 'Press Start 2P',
     monospace;
 }
 /* new release ready (sw.js): reload offer in the overlay */
@@ -2166,7 +2152,7 @@ button.fc:disabled {
 }
 .res small {
   font:
-    400 8px/1 'Press Start 2P',
+    400 9px/1 'Press Start 2P',
     monospace;
   letter-spacing: 0.1em;
   color: var(--mut2);
@@ -2255,7 +2241,7 @@ button.fc:disabled {
 .ov #ovR {
   padding: 8px 12px;
   font:
-    400 8px/1.8 'Press Start 2P',
+    400 9px/1.8 'Press Start 2P',
     monospace;
   color: var(--win);
   background: var(--panel);
@@ -2463,12 +2449,14 @@ button.lnk:active {
   gap: 8px;
   margin: 0 0 8px;
 }
+/* the code on one line: RUDI-XXXX-XXXX-XXXX (19 letters) fits a 320 px phone at 4.2vw */
 .svc b {
   font:
-    400 14px/1.4 'Press Start 2P',
+    400 min(14px, 4.2vw) / 1.4 'Press Start 2P',
     monospace;
   color: var(--win);
   letter-spacing: 1px;
+  white-space: nowrap;
 }
 /* fields like the name prompt after a round: pixel type, 16 px so iOS does not zoom in */
 .svf input {
@@ -2482,7 +2470,7 @@ button.lnk:active {
   background: #07081c;
   color: var(--win);
   caret-color: var(--win);
-  width: min(252px, 100%);
+  width: min(340px, 100%);
   text-transform: uppercase;
 }
 .svf input::placeholder {
@@ -2504,6 +2492,7 @@ button.lnk:active {
   text-transform: none;
 }
 .sv #svNM:empty,
+.sv #svS:empty,
 .sv #svM:empty {
   display: none;
 }
@@ -2583,7 +2572,7 @@ button.lnk:active {
   top: -4px;
   padding: 3px 4px;
   font:
-    400 8px/1 'Press Start 2P',
+    400 9px/1 'Press Start 2P',
     monospace;
   color: var(--bg);
   background: var(--ink);
@@ -2628,7 +2617,7 @@ button.lnk:active {
   margin: 8px auto 4px;
   padding: 6px 8px;
   font:
-    400 8px/1 'Press Start 2P',
+    400 9px/1 'Press Start 2P',
     monospace;
   text-transform: uppercase;
   color: var(--win);

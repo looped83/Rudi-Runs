@@ -16,7 +16,11 @@
 --   * Every round first registers its run id with rudi_start(), which notes the server time. rudi_run()
 --     only takes runs it knows and checks zone, treats and score against the time that has passed:
 --     a forged score needs as long as a real run would, it can no longer be sent in a second.
---   * rudi_forget() deletes a player's entries, start times and cloud save (menu "Datenschutz").
+--   * rudi_forget() deletes a player's entries, start times and cloud save (menu "Datenschutz"); with a
+--     cloud save it also needs its code, so a player id alone cannot wipe someone's progress.
+--   * The project is shared with other apps, so nobody may fill the database: new start times and
+--     new cloud saves are capped per hour for everyone (rudi_limit), cloud saves also in total, and
+--     unknown save codes are refused after 30 a minute, so codes cannot be guessed.
 
 create table if not exists public.rudi_runs (
   id         bigint generated always as identity primary key,
@@ -26,8 +30,11 @@ create table if not exists public.rudi_runs (
   score      integer     not null check (score between 1 and 5000000),
   zone       smallint    not null default 0 check (zone between 0 and 50),
   treats     integer     not null default 0 check (treats between 0 and 100000),
+  -- seconds from rudi_start() to the entry: what real runs take, to tighten the limits later
+  secs       integer,
   created_at timestamptz not null default now()
 );
+alter table public.rudi_runs add column if not exists secs integer;
 
 create index if not exists rudi_runs_rank_idx on public.rudi_runs (score desc, created_at asc);
 create unique index if not exists rudi_runs_player_key on public.rudi_runs (player);
@@ -53,7 +60,42 @@ create index if not exists rudi_starts_age_idx on public.rudi_starts (started_at
 alter table public.rudi_starts enable row level security;
 revoke all on public.rudi_starts from anon, authenticated;
 
--- a round begins: note the server time for its run id (a second call keeps the first time)
+-- limits for everyone together, one row per kind ('start', 'save', 'load'): at most p_max in a
+-- window of p_win from the first one. Counts this call (p_count) and says whether it may go on.
+-- Only the functions here use it; nobody can call it or read the table
+create table if not exists public.rudi_limits (
+  k     text        primary key,
+  since timestamptz not null,
+  n     integer     not null
+);
+alter table public.rudi_limits enable row level security;
+revoke all on public.rudi_limits from anon, authenticated;
+
+create or replace function public.rudi_limit(
+  p_k text, p_max integer, p_win interval, p_count boolean default true
+) returns boolean
+language plpgsql
+set search_path to ''
+as $$
+declare
+  v_n integer;
+begin
+  if not p_count then
+    select n into v_n from public.rudi_limits where k = p_k and since > now() - p_win;
+    return coalesce(v_n, 0) < p_max;
+  end if;
+  insert into public.rudi_limits as l (k, since, n) values (p_k, now(), 1)
+    on conflict (k) do update
+      set since = case when l.since <= now() - p_win then now() else l.since end,
+          n     = case when l.since <= now() - p_win then 1 else l.n + 1 end
+    returning n into v_n;
+  return v_n <= p_max;
+end;
+$$;
+revoke all on function public.rudi_limit(text, integer, interval, boolean) from public, anon, authenticated;
+
+-- a round begins: note the server time for its run id (a second call keeps the first time).
+-- At most 1200 a hour for everyone (about 20 MB in 7 days): 'busy' beyond that
 create or replace function public.rudi_start(p_player uuid, p_run uuid)
 returns boolean
 language plpgsql
@@ -62,6 +104,7 @@ set search_path to ''
 as $$
 begin
   if p_player is null or p_run is null then raise exception 'invalid'; end if;
+  if not public.rudi_limit('start', 1200, interval '1 hour') then raise exception 'busy'; end if;
   delete from public.rudi_starts where started_at < now() - interval '7 days';
   insert into public.rudi_starts (run, player) values (p_run, p_player) on conflict (run) do nothing;
   return true;
@@ -83,6 +126,7 @@ declare
   v_id bigint;
   v_rank integer;
   v_secs double precision;
+  v_dur integer;
 begin
   if p_player is null or p_score is null or p_score < 1 or p_score > 5000000 then
     raise exception 'invalid';
@@ -91,7 +135,9 @@ begin
   if v_nick = '' or v_nick = 'Rudi-Fan' then raise exception 'no_name'; end if;
   -- plausible: score = distance / 10 + bonus (js/game/update.js). Per zone (4000 distance) a run
   -- earns at most 400 distance points + about 420 for near misses and smashed obstacles, and
-  -- meets at most about 170 treats worth up to 1000 each (sock 100 x combo 5 x zoom 2).
+  -- meets at most about 170 treats. One is worth 25 (sock 100, ball 50) x combo (up to 10), x 2
+  -- in the zoomies and x 2 when golden, so up to 4000; 1000 a treat bounds the average, far above
+  -- real runs (Top 5 of December 2026: at most about 165 points a treat, distance included).
   if v_treats > (v_zone + 1) * 250 or p_score > (v_zone + 1) * 1000 + v_treats * 1000 then
     raise exception 'implausible';
   end if;
@@ -112,6 +158,7 @@ begin
   select extract(epoch from now() - started_at) into v_secs
     from public.rudi_starts where run = p_run and player = p_player;
   if not found then raise exception 'no_start'; end if;
+  v_dur := least(v_secs, 2000000000)::integer;
   v_secs := least(v_secs, 3600);
   if v_zone > v_secs / 10 or v_treats > v_secs * 6 + 10
      or p_score > v_secs * 60 + v_treats * 500 + 100 then
@@ -128,11 +175,11 @@ begin
     where score >= p_score and player <> p_player;
   if v_rank > 5 then return json_build_object('id', null, 'rank', 0); end if;
   -- one entry per player: a better run replaces it, a lower one leaves it as it is
-  insert into public.rudi_runs (run, player, nick, score, zone, treats)
-    values (p_run, p_player, v_nick, p_score, v_zone, v_treats)
+  insert into public.rudi_runs (run, player, nick, score, zone, treats, secs)
+    values (p_run, p_player, v_nick, p_score, v_zone, v_treats, v_dur)
     on conflict (player) do update
       set run = excluded.run, nick = excluded.nick, score = excluded.score,
-          zone = excluded.zone, treats = excluded.treats, created_at = now()
+          zone = excluded.zone, treats = excluded.treats, secs = excluded.secs, created_at = now()
       where excluded.score > public.rudi_runs.score
     returning id into v_id;
   if v_id is null then return json_build_object('id', null, 'rank', 0); end if;
@@ -167,38 +214,23 @@ as $$
   select coalesce((select max(score) from public.rudi_runs where player = p_player), 0);
 $$;
 
--- compatibility for app versions up to 1.6.8 (until their service worker updates):
--- rudi_scores as a read-only view and rudi_submit() on top of rudi_run()
-create or replace view public.rudi_scores with (security_invoker = on) as
-  select id, nick, score as best, zone, treats, created_at as updated_at from public.rudi_runs;
-grant select on public.rudi_scores to anon, authenticated;
-
-create or replace function public.rudi_submit(
-  p_player uuid, p_nick text, p_score integer, p_zone integer, p_treats integer
-) returns integer
-language plpgsql
-security definer
-set search_path to ''
-as $$
-begin
-  -- old clients have no start time for their runs: they no longer reach the leaderboard
-  return public.rudi_best(p_player);
-end;
-$$;
+-- the compatibility layer for app versions up to 1.6.8 is gone: those clients no longer reach
+-- the leaderboard anyway (they have no start time for their runs)
+drop function if exists public.rudi_submit(uuid, text, integer, integer, integer);
+drop view if exists public.rudi_scores;
 
 revoke all on function public.rudi_start(uuid, uuid) from public;
 grant execute on function public.rudi_start(uuid, uuid) to anon, authenticated;
 revoke all on function public.rudi_run(uuid, text, integer, integer, integer, uuid) from public;
-revoke all on function public.rudi_submit(uuid, text, integer, integer, integer) from public;
 revoke all on function public.rudi_best(uuid) from public;
 revoke all on function public.rudi_nick(uuid, text) from public;
 grant execute on function public.rudi_run(uuid, text, integer, integer, integer, uuid) to anon, authenticated;
-grant execute on function public.rudi_submit(uuid, text, integer, integer, integer) to anon, authenticated;
 grant execute on function public.rudi_best(uuid) to anon, authenticated;
 grant execute on function public.rudi_nick(uuid, text) to anon, authenticated;
 
 -- ---------- cloud save: progress backed up under a private code (js/save.js) ----------
--- The browser makes a random 8-character code and saves its progress under it. Entering that code
+-- The browser makes a random 12-character code (8 until December 2026, still valid) and saves its
+-- progress under it. Entering that code
 -- on a new install restores the progress and the player id. Only a SHA-256 hash of the code is
 -- stored; nobody can read the table directly, only the two functions below.
 create table if not exists public.rudi_saves (
@@ -239,7 +271,7 @@ declare
   v_old jsonb;
   v_data jsonb := p_data;
 begin
-  if p_player is null or coalesce(p_code, '') !~ '^[A-Z2-9]{8}$'
+  if p_player is null or coalesce(p_code, '') !~ '^([A-Z2-9]{8}|[A-Z2-9]{12})$'
      or jsonb_typeof(p_data) is distinct from 'object' or pg_column_size(p_data) > 4096 then
     raise exception 'invalid';
   end if;
@@ -268,23 +300,36 @@ begin
     if pg_column_size(v_data) > 4096 then v_data := p_data; end if;
     update public.rudi_saves set data = v_data, updated_at = now() where player = p_player;
   else
+    -- a new save: at most 60 a hour for everyone and 20000 in all (about 80 MB)
+    if (select count(*) from public.rudi_saves) >= 20000 then raise exception 'full'; end if;
+    if not public.rudi_limit('save', 60, interval '1 hour') then raise exception 'busy'; end if;
     insert into public.rudi_saves (player, code_hash, data) values (p_player, v_hash, p_data);
   end if;
   return v_data;
 end;
 $$;
 
--- the saved progress for a code (null if unknown), with the player id under "pid"
+-- the saved progress for a code (null if unknown), with the player id under "pid". Against guessing:
+-- after 30 unknown codes in a minute (everyone together) every code is refused with 'too_fast' until
+-- the minute is over, a right one too (else a guess would still tell)
 create or replace function public.rudi_load(p_code text)
 returns jsonb
-language sql
-stable
+language plpgsql
 security definer
 set search_path to ''
 as $$
-  select data || jsonb_build_object('pid', player)
+declare
+  v jsonb;
+begin
+  if not public.rudi_limit('load', 30, interval '1 minute', false) then
+    raise exception 'too_fast';
+  end if;
+  select data || jsonb_build_object('pid', player) into v
     from public.rudi_saves
     where code_hash = extensions.digest(upper(coalesce(p_code, '')), 'sha256');
+  if v is null then perform public.rudi_limit('load', 30, interval '1 minute'); end if;
+  return v;
+end;
 $$;
 
 revoke all on function public.rudi_n(jsonb) from public, anon, authenticated;
@@ -295,8 +340,10 @@ grant execute on function public.rudi_load(text) to anon, authenticated;
 
 -- ---------- privacy ----------
 -- delete everything stored for a player: leaderboard entries, start times and the cloud save.
--- The player id is never readable by others, so knowing it proves who asks
-create or replace function public.rudi_forget(p_player uuid)
+-- The player id is never readable by others, so knowing it proves who asks; but a right save code
+-- also gives it (rudi_load), so with a cloud save the code must match too ('forbidden' otherwise)
+drop function if exists public.rudi_forget(uuid);
+create or replace function public.rudi_forget(p_player uuid, p_code text)
 returns integer
 language plpgsql
 security definer
@@ -306,6 +353,10 @@ declare
   v_n integer;
 begin
   if p_player is null then raise exception 'invalid'; end if;
+  if exists (select 1 from public.rudi_saves where player = p_player
+             and code_hash <> extensions.digest(upper(coalesce(p_code, '')), 'sha256')) then
+    raise exception 'forbidden';
+  end if;
   delete from public.rudi_runs where player = p_player;
   get diagnostics v_n = row_count;
   delete from public.rudi_starts where player = p_player;
@@ -314,5 +365,5 @@ begin
 end;
 $$;
 
-revoke all on function public.rudi_forget(uuid) from public;
-grant execute on function public.rudi_forget(uuid) to anon, authenticated;
+revoke all on function public.rudi_forget(uuid, text) from public;
+grant execute on function public.rudi_forget(uuid, text) to anon, authenticated;

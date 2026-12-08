@@ -2,6 +2,7 @@
  * Rudi Runs – zone 7/14 (ZN[6]): East Side Gallery – the painted wall along the Spree.
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
+'use strict';
 function zEsg(port) {
   const bl = [],
     wins = [],
@@ -126,7 +127,7 @@ function zEsg(port) {
       g.fillRect(ax - 2, at - 1, aw + 4, 1);
       bodyShade(g, ax, at, aw, G - at);
     }
-    for (const tp of [200, 250, 280]) hillTree(g, tp, wt, 18 + rnd() * 10);
+    for (const tp of [200, 250, 280]) bareTree(g, tp, 18 + rnd() * 10, wt, true);
     // the wall with its murals
     const murals = [
       (x0, w) => {
@@ -295,7 +296,7 @@ function zEsg(port) {
   });
   const near = layer(384, H, (g) => {
     for (const p of [70, 262]) lampGlow(g, p, G - 42);
-    // Currywurst truck
+    // Currywurst truck (a plain sign, no real stand's name)
     {
       const tx = 130,
         tt = G - 20;
@@ -339,7 +340,7 @@ function zEsg(port) {
       }
       g.fillStyle = '#ffd25f';
       g.fillRect(tx + 8, tt - 6, 26, 5);
-      pxText(g, 'CURRY 36', tx + 21 - txtW('CURRY 36', 0.5) / 2, tt - 4.8, '#d8343a', 0.5);
+      pxText(g, 'CURRYWURST', tx + 21 - txtW('CURRYWURST', 0.5) / 2, tt - 4.8, '#d8343a', 0.5);
       for (let i = 0; i <= 12; i++) {
         g.fillStyle = ['#ff5f5f', '#ffd25f', '#5fd3ff', '#b6ff5f'][i % 4];
         g.fillRect(tx + i * 3.6, tt - 0.5 + Math.sin((i / 12) * Math.PI) * 1.5, 0.8, 0.8);

@@ -2,6 +2,7 @@
  * Rudi Runs – zone 6/14 (ZN[5]): Museumsinsel – Berliner Dom and Lustgarten in the snow.
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
+'use strict';
 function zDom(port) {
   const bl = [],
     wins = [],

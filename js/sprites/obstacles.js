@@ -3,8 +3,8 @@
  * obstacle type (OB) with its hitboxes, spawn and update logic. The animals and people among
  * them are drawn live in creatures.js.
  */
+'use strict';
 /* ---------- HD obstacles ---------- */
-const SNW = '#e8ecff';
 // suitcases at the trade fair: shell and its darker ribs
 const KOF = [
   ['#2a6ab8', '#1c4a86'],
@@ -12,21 +12,9 @@ const KOF = [
   ['#2f8f7a', '#1e6252'],
   ['#e8c02c', '#a8861a'],
 ];
-// two-bone leg: the knee between hip and foot (bone lengths a, b), bent forward or back
-function ik(hx, hy, fx, fy, a, b, front) {
-  const dx = fx - hx,
-    dy = fy - hy;
-  let d = Math.hypot(dx, dy);
-  d = Math.min(d, a + b - 0.01);
-  const ang = Math.atan2(dy, dx),
-    al = Math.acos(Math.max(-1, Math.min(1, (a * a + d * d - b * b) / (2 * a * d))));
-  const k1 = [hx + Math.cos(ang - al) * a, hy + Math.sin(ang - al) * a],
-    k2 = [hx + Math.cos(ang + al) * a, hy + Math.sin(ang + al) * a];
-  return front ? (k1[0] < k2[0] ? k1 : k2) : k1[0] > k2[0] ? k1 : k2;
-}
 // snow lying on a top edge from x0 to x1 (its upper side at y): a band with soft heaps
 function snowOn(g, x0, x1, y, s) {
-  V.rr(g, x0, y - 0.2, x1 - x0, 0.9, 0.45, SNW);
+  V.rr(g, x0, y - 0.2, x1 - x0, 0.9, 0.45, SN);
   const n = Math.max(1, Math.round((x1 - x0) / 3.5));
   for (let i = 0; i < n; i++)
     V.el(
@@ -35,7 +23,7 @@ function snowOn(g, x0, x1, y, s) {
       y + 0.1,
       0.9 + h2(s, i) * 0.8,
       0.4 + h2(i + 3, s) * 0.5,
-      SNW,
+      SN,
     );
 }
 // a five-pointed star (outer radius r)
@@ -86,10 +74,10 @@ const SPR = {
         V.rr(g, 3.6, -17.1, 3.8, 1.3, 0.5, '#33343f');
         snowOn(g, -0.6, 3.6, -16.2, 1);
         snowOn(g, 7.4, 11.6, -16.2, 2);
-        V.rr(g, 3.8, -17.6, 3.4, 0.7, 0.35, SNW);
-        V.ln(g, [11.2, -15.6, 11.3, -14.4], 0.5, SNW);
+        V.rr(g, 3.8, -17.6, 3.4, 0.7, 0.35, SN);
+        V.ln(g, [11.2, -15.6, 11.3, -14.4], 0.5, SN);
       },
-      { flat: [SNW] },
+      { flat: [SN] },
     ),
   // a Berlin bollard: cast iron in dark green, a white reflective band, snow on its cap
   poller: () =>
@@ -110,9 +98,9 @@ const SPR = {
         V.rr(g, -0.3, -11.8, 5.6, 1.2, 0.4, '#1d3a2e');
         V.el(g, 2.5, -12, 2.6, 1.4, '#2f5a46');
         V.el(g, 2.5, -13.3, 0.9, 0.8, '#2f5a46');
-        V.el(g, 2.4, -12.8, 2.5, 0.8, SNW);
+        V.el(g, 2.4, -12.8, 2.5, 0.8, SN);
       },
-      { flat: [SNW] },
+      { flat: [SN] },
     ),
   // a rental e-scooter on its stand: deck, stem with display and lamp, fender with tail light
   scooter: () =>
@@ -148,7 +136,7 @@ const SPR = {
           V.el(g, w, -1.9, 0.8, 0.8, '#8a8cab');
         }
       },
-      { flat: [SNW] },
+      { flat: [SN] },
     ),
   // two crates of bottles, stacked: handle slots, ribs and grips, one bottle gone
   kiste: () =>
@@ -184,10 +172,10 @@ const SPR = {
           for (let k = 0; k < 4; k++) V.rr(g, 1.8 + k * 2.3, y + 4.8, 1.2, 1.1, 0.2, d);
         }
         V.ln(g, [0.4, -7, 11.6, -7], 0.5, '#1a3d22');
-        V.rr(g, 7.6, -14.6, 1.4, 0.7, 0.3, SNW);
-        V.rr(g, 10.2, -14.6, 1.6, 0.7, 0.3, SNW);
+        V.rr(g, 7.6, -14.6, 1.4, 0.7, 0.3, SN);
+        V.rr(g, 10.2, -14.6, 1.6, 0.7, 0.3, SN);
       },
-      { flat: [SNW] },
+      { flat: [SN] },
     ),
   // a warning beacon: red and white board on a rubber foot, the lamp on top (lit in OB.bake)
   bake: () =>
@@ -223,9 +211,9 @@ const SPR = {
         V.el(g, 3, -22.4, 1.9, 1.5, '#c99a1a');
         V.el(g, 3, -22.6, 1.3, 1, '#ffcc33');
         V.el(g, 2.3, -23, 0.5, 0.4, '#fff6b0');
-        V.rr(g, 0.8, -24.6, 4.4, 0.9, 0.45, SNW);
+        V.rr(g, 0.8, -24.6, 4.4, 0.9, 0.45, SN);
       },
-      { flat: [SNW] },
+      { flat: [SN] },
     ),
   // a park bench in cast iron and wood with snow on it; v 1: a lost mitten, v 2: a paper cup
   bank: (v) =>
@@ -272,7 +260,7 @@ const SPR = {
           V.rr(g, 13.4, -9.1, 2.2, 0.6, 0.3, '#2a2a3a');
         }
       },
-      { flat: [SNW] },
+      { flat: [SN] },
     ),
   // a kettle grill on three legs with a wheel, a sausage and a corn cob on the grate
   grill: () =>
@@ -325,15 +313,15 @@ const SPR = {
           V.po(g, p, '#1f5a3c');
           V.po(g, [5.5, y - 5.4, 5.5 - w, y + 0.3, 5.5 - w * 0.2, y - 0.5], '#2e7a52');
           V.ln(g, [5.5 + w * 0.15, y - 0.4, 5.5 + w * 0.85, y - 0.1], 0.5, '#164430');
-          V.ln(g, [5.5 - w + 0.4, y - 0.1, 5.5 - w * 0.5, y - 2.5], 0.6, SNW);
-          V.ln(g, [5.5 + w * 0.55, y - 2, 5.5 + w * 0.8, y - 0.9], 0.5, SNW);
+          V.ln(g, [5.5 - w + 0.4, y - 0.1, 5.5 - w * 0.5, y - 2.5], 0.6, SN);
+          V.ln(g, [5.5 + w * 0.55, y - 2, 5.5 + w * 0.8, y - 0.9], 0.5, SN);
           if (i < 3) V.el(g, 5.5 + w * (i % 2 ? -0.45 : 0.5), y - 1.6, 0.65, 0.65, BAUM_B[i]);
           if (i < 2) V.el(g, 5.5 - w * (i ? -0.15 : 0.6), y - 3, 0.6, 0.6, BAUM_B[i + 2]);
         });
         star5(g, 5.5, -20.4, 1.6, '#ffd27a');
         V.el(g, 5.2, -20.8, 0.4, 0.4, '#fff6c0');
       },
-      { flat: [SNW] },
+      { flat: [SN] },
     ),
   // a tower of mulled-wine mugs, a star or a heart on each; on top a slice of orange
   becher: () =>
@@ -401,7 +389,7 @@ const SPR = {
         V.rr(g, -0.3, 2.7, 1.4, 1.3, 0.2, '#ffffff');
         g.restore();
       },
-      { flat: [SNW] },
+      { flat: [SN] },
     ),
   // a diamond kite with its spars, tilted a little per frame (f 0…4)
   kite: (c, f) =>
@@ -435,7 +423,7 @@ const SPR = {
               hy = -4.4 + b,
               fx = hx - Math.sin(p) * 2.4,
               fy = -Math.max(0, Math.cos(p)) * 1.8,
-              k = ik(hx, hy, fx, fy, 2.4, 2.6, !fore);
+              k = ik(hx, hy, fx, fy, 2.4, 2.6, fore ? -1 : 1);
             V.ln(g, [hx, hy, k[0], k[1], fx, fy], 1.2, c);
             V.ln(g, [fx - 0.3, fy - 0.1, fx + 0.3, fy - 0.1], 0.8, '#1a1412');
           };
@@ -640,25 +628,25 @@ const OB = {
     upd(o, dt) {
       if ((o.sm = (o.sm || 0) - dt) < 0) {
         o.sm = 0.15;
-        parts.push({
-          x: o.x + 4 + rnd() * 4,
-          y: o.fy - 12,
-          vx: spd * 0.5 + rnd() * 6,
-          vy: -14 - rnd() * 8,
-          life: 0.9,
-          c: rnd() < 0.5 ? '#9a9cbc' : '#7a7c9a',
-          g: -20,
-        });
+        part(
+          o.x + 4 + rnd() * 4,
+          o.fy - 12,
+          spd * 0.5 + rnd() * 6,
+          -14 - rnd() * 8,
+          0.9,
+          rnd() < 0.5 ? '#9a9cbc' : '#7a7c9a',
+          -20,
+        );
         if (rnd() < 0.25)
-          parts.push({
-            x: o.x + 5 + rnd() * 2,
-            y: o.fy - 11,
-            vx: spd * 0.5 + (rnd() - 0.5) * 16,
-            vy: -30 - rnd() * 20,
-            life: 0.5,
-            c: rnd() < 0.5 ? '#ffb02e' : '#ff6a2e',
-            g: 10,
-          });
+          part(
+            o.x + 5 + rnd() * 2,
+            o.fy - 11,
+            spd * 0.5 + (rnd() - 0.5) * 16,
+            -30 - rnd() * 20,
+            0.5,
+            rnd() < 0.5 ? '#ffb02e' : '#ff6a2e',
+            10,
+          );
       }
     },
     // embers glow between the food, the light flickers over the grate
@@ -711,26 +699,26 @@ const OB = {
       if ((o.br = (o.br || 0) - dt) < 0) {
         o.br = 0.55;
         for (let i = 0; i < 2; i++)
-          parts.push({
-            x: o.x - 4 - i,
-            y: o.fy - 4.5 + i * 0.5,
-            vx: -spd * 0.5 - 18 - rnd() * 8,
-            vy: -4 - rnd() * 4,
-            life: 0.45,
-            c: '#c8cce0',
-            g: -6,
-          });
+          part(
+            o.x - 4 - i,
+            o.fy - 4.5 + i * 0.5,
+            -spd * 0.5 - 18 - rnd() * 8,
+            -4 - rnd() * 4,
+            0.45,
+            '#c8cce0',
+            -6,
+          );
       }
       if (!o.flee && (o.sn = (o.sn || 0) - dt) < 0) {
         o.sn = 0.12;
-        parts.push({
-          x: o.x + 10 + rnd() * 3,
-          y: o.fy - 0.5,
-          vx: -spd * 0.5 + 20 + rnd() * 20,
-          vy: -25 - rnd() * 15,
-          life: 0.3,
-          c: SNW,
-        });
+        part(
+          o.x + 10 + rnd() * 3,
+          o.fy - 0.5,
+          -spd * 0.5 + 20 + rnd() * 20,
+          -25 - rnd() * 15,
+          0.3,
+          SN,
+        );
       }
     },
     draw(X, Y) {

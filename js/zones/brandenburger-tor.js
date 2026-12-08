@@ -2,6 +2,7 @@
  * Rudi Runs – zone 5/14 (ZN[4]): Brandenburger Tor – Pariser Platz, Quadriga and searchlights.
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
+'use strict';
 // searchlights that sweep the winter sky behind the Brandenburg Gate
 function drawBeams(off) {
   x.save();

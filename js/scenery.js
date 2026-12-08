@@ -3,6 +3,7 @@
  * zone dynamics (trains, trams, river, life in the windows) and the sky. The zones themselves
  * live in js/zones/*.js and load before this file.
  */
+'use strict';
 // n name, s subtitle, b builder, ob obstacle weights, k short name, fx zone effect;
 // mf 'hill' / fg 'grass' for the far hills and the grass in front, noCars: no road traffic in
 // portrait, park: joggers and no pigeons on the pavement, fox: the fox may cross
@@ -204,6 +205,16 @@ const GRADE = [
   '#7ac890',
 ];
 const FARY = [1, 0.78, 0.86, 1, 1, 1, 1, 0.9, 1, 1, 1, 1, 1, 0.86];
+// the bottom h px of a layer, pixel for pixel
+function bottomBand(c, h) {
+  const o = document.createElement('canvas');
+  o.width = c.width;
+  o.height = Math.min(c.height, h * S);
+  o.getContext('2d').drawImage(c, 0, o.height - c.height);
+  o.lw = c.lw;
+  o.lh = o.height / S;
+  return o;
+}
 function blurLayer(c, f, keep) {
   const w = c.width,
     h = c.height,
@@ -270,7 +281,6 @@ function midFar(z) {
         g.closePath();
         g.fill();
       },
-      SNW = '#e8ecff',
       DW = '#383470',
       lit = () => (rnd() < 0.75 ? '#e0b060' : '#8aa0e0');
     seed = s0 ^ 0x2c7e || 1;
@@ -291,15 +301,15 @@ function midFar(z) {
           rh = man ? 6 : Math.min(10, bw * 0.3);
         if (man) {
           P([px, top, px + 2.5, top - rh, px + bw - 2.5, top - rh, px + bw, top], col);
-          R(px + 2.5, top - rh - 0.5, bw - 5, 0.5, SNW);
+          R(px + 2.5, top - rh - 0.5, bw - 5, 0.5, SN);
           for (let d = px + 5; d < px + bw - 6; d += 7) {
             R(d, top - rh + 1.5, 3, 3.5, col);
             R(d + 1, top - rh + 2.5, 1, 1.5, rnd() < 0.3 ? lit() : DW);
-            R(d, top - rh + 1, 3, 0.5, SNW);
+            R(d, top - rh + 1, 3, 0.5, SN);
           }
         } else {
           P([px - 0.5, top, px + bw / 2, top - rh, px + bw + 0.5, top], col);
-          g.strokeStyle = SNW;
+          g.strokeStyle = SN;
           g.lineWidth = 0.5;
           g.beginPath();
           g.moveTo(px, top - 0.25);
@@ -310,7 +320,7 @@ function midFar(z) {
         for (let i = 0, n = 1 + ((rnd() * 3) | 0); i < n; i++) {
           const cx = px + 3 + ((rnd() * (bw - 8)) | 0);
           R(cx, top - rh - 2, 2, rh + 2, col);
-          R(cx, top - rh - 2.5, 2, 0.5, SNW);
+          R(cx, top - rh - 2.5, 2, 0.5, SN);
         }
         wins(px + 3, px + bw - 2, top + 3, 1.5, 2.5, 4, 4.5, 0.24);
       } else if (k < 0.72) {
@@ -319,7 +329,7 @@ function midFar(z) {
         top = G - ((G * 0.3 + rnd() * G * 0.14) | 0);
         R(px, top, bw, G - top, col);
         R(px + bw * 0.3, top - 4, 6, 4, col);
-        R(px + bw * 0.3, top - 4.5, 6, 0.5, SNW);
+        R(px + bw * 0.3, top - 4.5, 6, 0.5, SN);
         if (rnd() < 0.5) R(px + bw - 6, top - 9, 0.5, 9, col);
         wins(px + 2, px + bw - 2, top + 2.5, 1.5, 1.5, 3, 3.5, 0.2);
         if (rnd() < 0.6) {
@@ -334,7 +344,7 @@ function midFar(z) {
         const iw = (bw * 0.6) | 0,
           ix = px + ((bw - iw) >> 1);
         R(ix, top - 5, iw, 5, col);
-        R(ix, top - 5.5, iw, 0.5, SNW);
+        R(ix, top - 5.5, iw, 0.5, SN);
         R(ix + (iw >> 1), top - 11, 0.5, 6, col);
         R(ix + (iw >> 1) - 0.25, top - 11.5, 1, 1, '#ff4a3a');
         for (let y = top + 3; y < G - 6; y += 3.5) {
@@ -350,14 +360,14 @@ function midFar(z) {
         sh = G - ((G * 0.2) | 0);
         R(px + 9, sh, bw - 9, G - sh, col);
         P([px + 9, sh, px + 11, sh - 7, px + bw - 2, sh - 7, px + bw, sh], col);
-        R(px + 11, sh - 7.5, bw - 13, 0.5, SNW);
+        R(px + 11, sh - 7.5, bw - 13, 0.5, SN);
         for (let wx = px + 13; wx < px + bw - 3; wx += 5)
           R(wx, sh + 4, 1.5, 5, rnd() < 0.5 ? '#b08850' : DW);
         R(px, top, 10, G - top, col);
         P([px - 0.5, top, px + 5, top - 18, px + 10.5, top], col);
         R(px + 4.75, top - 22, 0.5, 4, col);
         R(px + 3.75, top - 21, 2.5, 0.5, col);
-        R(px - 0.5, top - 0.5, 11, 0.5, SNW);
+        R(px - 0.5, top - 0.5, 11, 0.5, SN);
         R(px + 3, top + 4, 4, 4, '#e0b060');
         R(px + 4.75, top + 4.5, 0.5, 1.5, col);
         R(px + 3.5, top + 11, 1, 3.5, DW);
@@ -366,12 +376,15 @@ function midFar(z) {
       R(px, top, 0.5, G - top, 'rgba(255,255,255,.06)');
       sh = sh || top;
       R(px + bw - 2, sh, 2, G - sh, 'rgba(0,0,0,.12)');
-      if (k < 0.92) R(px, top - 0.5, bw, 0.5, SNW);
+      if (k < 0.92) R(px, top - 0.5, bw, 0.5, SN);
       px += bw + 2 + ((rnd() * 6) | 0);
     }
     seed = s1;
   });
 }
+// the blurred foreground at the bottom edge: its shapes reach about 23 px up, so after the blur
+// only the bottom FGH px are kept (with room for the blur), drawn at H - FGH (js/game/draw.js)
+const FGH = 40;
 function foreG(z) {
   return layer(512, H, (g) => {
     const base = H + 2,
@@ -431,9 +444,10 @@ function* zoneSteps(z) {
     fy = (G * FARY[z]) | 0;
   yield;
   Z.mf = midFar(z);
+  yield;
   Z.fg = foreG(z);
   yield;
-  texturize(
+  yield* texturize(
     Z.far,
     fy,
     ((Z.far.lw * fy) / 14) | 0,
@@ -442,11 +456,11 @@ function* zoneSteps(z) {
     1,
   );
   yield;
-  texturize(Z.mid, G, ((Z.mid.lw * G) / 3) | 0, ['#000', '#fff'], 0.08, 1);
+  yield* texturize(Z.mid, G, ((Z.mid.lw * G) / 3) | 0, ['#000', '#fff'], 0.08, 1);
   yield;
-  texturize(Z.near, G, ((Z.near.lw * G) / 6) | 0, ['#000', '#fff'], 0.07, 1);
+  yield* texturize(Z.near, G, ((Z.near.lw * G) / 6) | 0, ['#000', '#fff'], 0.07, 1);
   yield;
-  texturize(Z.gnd, Z.gnd.lh, Z.gnd.lw * Z.gnd.lh, ['#000', '#fff', '#2a2c48'], 0.12);
+  yield* texturize(Z.gnd, Z.gnd.lh, Z.gnd.lw * Z.gnd.lh, ['#000', '#fff', '#2a2c48'], 0.12);
   yield;
   Z.farB = bloom(Z.far);
   yield;
@@ -455,9 +469,10 @@ function* zoneSteps(z) {
   Z.nearB = bloom(Z.near);
   yield;
   Z.far = blurLayer(Z.far, 2.6, 0.25);
+  yield;
   if (Z.mf) Z.mf = blurLayer(Z.mf, 2, 0.35);
   yield;
-  Z.fg = blurLayer(Z.fg, 3.5, 0);
+  Z.fg = bottomBand(blurLayer(Z.fg, 3.5, 0), FGH);
   const tw = Z.gnd.width,
     gw = document.createElement('canvas');
   gw.width = tw * Math.ceil((W * S * 2) / tw + 2);
@@ -493,19 +508,32 @@ function zone(z) {
   }
   return ZC[z];
 }
-// prebuilds zone z in the background, one step per idle moment (at the latest after 300 ms),
-// so a zone change never waits for it; layout changes cancel it (build)
+// background work: in idle moments (at the latest after 300 ms), as much as the idle time allows
+// and at least 3 ms worth (idleMore); without idle callbacks (Safari) 3 ms worth right after each
+// frame, so it has the rest of the frame to itself
+const onIdle = (f) =>
+    window.requestIdleCallback
+      ? requestIdleCallback(f, { timeout: 300 })
+      : requestAnimationFrame(() => setTimeout(f, 0)),
+  idleMore = (t0, dl) =>
+    performance.now() - t0 < 3 || (dl && !dl.didTimeout && dl.timeRemaining() > 3);
+// prebuilds zone z in the background, so a zone change never waits for it; layout changes cancel
+// it (build)
 function zonePre(z) {
   if (ZC[z] || (zPre && zPre.z === z)) return;
   const j = (zPre = zoneJob(z)),
-    idle = (f) =>
-      window.requestIdleCallback ? requestIdleCallback(f, { timeout: 300 }) : setTimeout(f, 30),
-    tick = () => {
+    tick = (dl) => {
       if (zPre !== j) return;
-      if (zoneStep(j)) zPre = null;
-      else idle(tick);
+      const t0 = performance.now();
+      do
+        if (zoneStep(j)) {
+          zPre = null;
+          return;
+        }
+      while (idleMore(t0, dl));
+      onIdle(tick);
     };
-  idle(tick);
+  onIdle(tick);
 }
 function tileB(img, off) {
   x.globalCompositeOperation = 'lighter';
@@ -751,7 +779,7 @@ function drawKites(off) {
 function drawWheel(off) {
   const o = -((off * 0.35) % 480),
     r = Math.min(40, G * 0.2) | 0;
-  for (const c of [o, o + 480]) {
+  for (let c = o; c <= o + 480; c += 480) {
     const cx = c + 250,
       cy = G - r - 14;
     if (cx < -r - 10 || cx > W + r + 10) continue;
@@ -854,9 +882,12 @@ function winCat(sx, sy, tt) {
 function drawLife(Z, off) {
   const o = hp(-((off * 0.35) % 480));
   if (Z.dyn)
-    for (const c of [o, o + 480])
-      for (const d of Z.dyn) {
-        const [k, dx, dy] = d,
+    for (let c = o; c <= o + 480; c += 480)
+      for (let j = 0; j < Z.dyn.length; j++) {
+        const d = Z.dyn[j],
+          k = d[0],
+          dx = d[1],
+          dy = d[2],
           sx = c + dx;
         if (sx < -10 - (d[3] || 0) || sx > W + 4) continue;
         if (DYN[k]) DYN[k](sx, dy, d);
@@ -885,7 +916,7 @@ function drawLife(Z, off) {
   // people only in lit windows: five per tile
   const lw = Z.wins && (Z.litW || (Z.litW = Z.wins.filter((w) => w[2])));
   if (lw && lw.length)
-    for (const c of [o, o + 480])
+    for (let c = o; c <= o + 480; c += 480)
       for (let k = 0; k < 5; k++) {
         const w = lw[hsh(500 + k * 7) % lw.length],
           sx = c + w[0];
@@ -894,7 +925,7 @@ function drawLife(Z, off) {
         winFig(sx, w[1], w[3] || 4, w[4] || 7, (t * 0.1 + k * 0.37) % 1, k & 1 ? -1 : 1);
       }
   if (Z.wins && Z.wins.length)
-    for (const c of [o, o + 480])
+    for (let c = o; c <= o + 480; c += 480)
       for (let k = 0; k < 2; k++) {
         const w = Z.wins[hsh(900 + k * 5) % Z.wins.length],
           sx = c + w[0];
@@ -902,8 +933,11 @@ function drawLife(Z, off) {
         winCat(sx, w[1] + (w[4] || 7), t + k * 3.7);
       }
   if (Z.chim)
-    for (const c of [o, o + 480])
-      for (const [cx_, cy_] of Z.chim) {
+    for (let c = o; c <= o + 480; c += 480)
+      for (let j = 0; j < Z.chim.length; j++) {
+        const q = Z.chim[j],
+          cx_ = q[0],
+          cy_ = q[1];
         const sx = c + cx_;
         if (sx < -20 || sx > W + 10) continue;
         for (let i = 0; i < 4; i++) {
@@ -917,7 +951,7 @@ function drawLife(Z, off) {
         x.globalAlpha = 1;
       }
   if (Z.runway)
-    for (const c of [o, o + 480])
+    for (let c = o; c <= o + 480; c += 480)
       for (let i = 0; i < 15; i++) {
         const sx = c + i * 32 + 6;
         if (sx < -4 || sx > W + 4) continue;
@@ -936,7 +970,7 @@ function drawLife(Z, off) {
   if (Z.wins && Z.wins.length) {
     const n = Z.wins.length,
       ep = (t * 0.5) | 0;
-    for (const c of [o, o + 480]) {
+    for (let c = o; c <= o + 480; c += 480) {
       for (let k = 0; k < 6; k++) {
         const w = Z.wins[hsh(ep * 7 + k) % n],
           sx = c + w[0];
@@ -961,7 +995,7 @@ function drawLife(Z, off) {
     }
   }
   if (Z.neon)
-    for (const c of [o, o + 480])
+    for (let c = o; c <= o + 480; c += 480)
       Z.neon.forEach((nn, i) => {
         const sx = c + nn[0];
         if (sx < -30 || sx > W) return;

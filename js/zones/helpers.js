@@ -2,6 +2,7 @@
  * Rudi Runs – shared drawing helpers for the zone backgrounds (js/zones/*.js).
  * Loaded before the zone files; js/scenery.js lists all zones in ZN.
  */
+'use strict';
 /* ---------- shared scenery helpers ---------- */
 function haze(g, w) {
   const hz = g.createLinearGradient(0, G - G * 0.25, 0, G);
@@ -287,28 +288,31 @@ function lampGlow(g, p, ly) {
   for (let k = 0; k < G - ly - 3; k++)
     g.fillRect((p + 2 - k * 0.3) | 0, ly + 3 + k, ((k * 0.6) | 0) + 4, 1);
 }
-function bareTree(g, p, h) {
+// a bare winter tree with snow on its twigs, its foot at by (the ground unless given); the slim
+// kind on hills has a 2 px trunk sunk into the slope and keeps shorter twigs
+function bareTree(g, p, h, by = G, slim = false) {
   g.fillStyle = '#2a2038';
-  g.fillRect(p, G - h, 3, h);
-  const br = (x0, y0, a, l, d) => {
-    if (d > 3 || l < 3) return;
-    let xx = x0,
-      yy = y0;
-    for (let i = 0; i < l; i++) {
-      xx += Math.cos(a);
-      yy += Math.sin(a);
-      g.fillStyle = '#2a2038';
-      g.fillRect(xx | 0, yy | 0, 1, 1);
-      if (i % 3 === 0 && rnd() < 0.5) {
-        g.fillStyle = SN;
-        g.fillRect(xx | 0, (yy | 0) - 1, 1, 1);
+  g.fillRect(p, by - h, slim ? 2 : 3, slim ? h + 2 : h);
+  const lmin = slim ? 2 : 3,
+    br = (x0, y0, a, l, d) => {
+      if (d > 3 || l < lmin) return;
+      let xx = x0,
+        yy = y0;
+      for (let i = 0; i < l; i++) {
+        xx += Math.cos(a);
+        yy += Math.sin(a);
+        g.fillStyle = '#2a2038';
+        g.fillRect(xx | 0, yy | 0, 1, 1);
+        if (i % 3 === 0 && rnd() < 0.5) {
+          g.fillStyle = SN;
+          g.fillRect(xx | 0, (yy | 0) - 1, 1, 1);
+        }
       }
-    }
-    br(xx, yy, a - 0.5, l * 0.65, d + 1);
-    br(xx, yy, a + 0.45, l * 0.6, d + 1);
-  };
-  br(p + 1, G - h, -Math.PI / 2 - 0.3, h * 0.45, 0);
-  br(p + 1, G - h, -Math.PI / 2 + 0.35, h * 0.4, 0);
+      br(xx, yy, a - 0.5, l * 0.65, d + 1);
+      br(xx, yy, a + 0.45, l * 0.6, d + 1);
+    };
+  br(p + 1, by - h, -Math.PI / 2 - 0.3, h * 0.45, 0);
+  br(p + 1, by - h, -Math.PI / 2 + 0.35, h * 0.4, 0);
 }
 
 function relief(g, x0, top, w, h, cols, rows, ww, wh, lit) {
@@ -468,6 +472,19 @@ function palace(g, x0, w, h, col, wins, o) {
   bodyShade(g, x0, top, w, h);
   return top;
 }
+// a modern street lamp: slim pole, one arm, a flat head (light at ly),
+// used by the Funkturm and the Olympiastadion
+function armLamp(g, p, ly) {
+  g.fillStyle = '#1d1c40';
+  g.fillRect(p + 1, ly + 1, 1.5, G - ly - 1);
+  g.fillRect(p, G - 3, 3.5, 3);
+  g.fillRect(p + 1, ly, 6, 1);
+  g.fillRect(p + 4, ly - 0.5, 5, 1.5);
+  g.fillStyle = '#ffe2a0';
+  g.fillRect(p + 4.5, ly + 1, 4, 0.75);
+  g.fillStyle = SN;
+  g.fillRect(p + 1, ly - 0.6, 8, 0.6);
+}
 function gasLamp(g, p, ly) {
   g.fillStyle = '#1d1c40';
   g.fillRect(p + 1, ly + 5, 2, G - ly - 5);
@@ -507,29 +524,6 @@ function lightTree(g, p, h, dens, col) {
     g.fillStyle = col || (rnd() < 0.85 ? '#fff1c0' : '#ffd27a');
     g.fillRect(lx, ly, 1, 1);
   }
-}
-function hillTree(g, p, by, h) {
-  g.fillStyle = '#2a2038';
-  g.fillRect(p, by - h, 2, h + 2);
-  const br = (x0, y0, a, l, d) => {
-    if (d > 3 || l < 2) return;
-    let xx = x0,
-      yy = y0;
-    for (let i = 0; i < l; i++) {
-      xx += Math.cos(a);
-      yy += Math.sin(a);
-      g.fillStyle = '#2a2038';
-      g.fillRect(xx | 0, yy | 0, 1, 1);
-      if (i % 3 === 0 && rnd() < 0.5) {
-        g.fillStyle = SN;
-        g.fillRect(xx | 0, (yy | 0) - 1, 1, 1);
-      }
-    }
-    br(xx, yy, a - 0.5, l * 0.65, d + 1);
-    br(xx, yy, a + 0.45, l * 0.6, d + 1);
-  };
-  br(p + 1, by - h, -Math.PI / 2 - 0.3, h * 0.45, 0);
-  br(p + 1, by - h, -Math.PI / 2 + 0.35, h * 0.4, 0);
 }
 // portrait mode: the road below the pavement
 function gndRoad(g, w, h, sw, bike) {

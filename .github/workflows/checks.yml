@@ -13,15 +13,48 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
-      - name: Install Playwright
+          cache: npm
+      # the exact versions from package-lock.json
+      - name: Install tools
         run: |
-          npm install --no-save --no-audit --no-fund playwright@1.63.0 prettier@3
+          npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
-      - name: Formatting (Prettier)
-        run: npx prettier --check "js/**/*.js" sw.js "css/*.css" index.html "*.webmanifest"
+      - name: Formatting and lint (Prettier, ESLint)
+        run: npm run lint
       - name: Smoke test (desktop + iPhone, Supabase mocked)
-        run: node tests/smoke.js
+        run: npm test
+      # the parts that failed, as Playwright traces: npx playwright show-trace <file>.zip
+      - name: Traces of failed parts
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: smoke-traces
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  database:
+    # supabase/schema.sql on a fresh Postgres 17 (as live): grants, limits and every function
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Database tests
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: postgres
+        run: supabase/tests/run.sh

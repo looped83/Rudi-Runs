@@ -2,6 +2,7 @@
  * Rudi Runs – audio: Web Audio sound effects and the chiptune sequencer.
  * Music is only scheduled while sound and music are on (saves CPU/battery). Also haptics (buzz).
  */
+'use strict';
 /* ---------- haptics ---------- */
 // short vibrations on hits and power-ups; Android only (iOS Safari has no Vibration API)
 const canBuzz = typeof navigator.vibrate === 'function' && matchMedia('(pointer: coarse)').matches;
@@ -209,7 +210,10 @@ const SFX = {
   },
 };
 function sfx(n, a) {
-  if (AC && !muted && !demo && AC.state === 'running') {
+  // a new context may still be starting (Safari: suspended until resume): its sounds are planned
+  // anyway and play once it runs, so the first sound of a round is not lost. A context is never
+  // suspended otherwise: it closes (audioOff)
+  if (AC && !muted && !demo && (AC.state === 'running' || AC.state === 'suspended')) {
     SFX[n](a);
     audioIdle();
   }
