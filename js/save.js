@@ -176,6 +176,7 @@ $('prD').addEventListener('click', async () => {
     'Code',
     'Saved',
     'LbPend',
+    'Open',
   ])
     try {
       localStorage.removeItem('rudi' + k);

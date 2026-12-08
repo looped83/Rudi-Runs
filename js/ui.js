@@ -190,6 +190,7 @@ $('fits').addEventListener('click', (e) => {
 });
 const sleep = () => {
   pause();
+  keepOpen();
   audioOff();
   glOff();
 };
@@ -293,6 +294,24 @@ updBtn.addEventListener('click', async () => {
   w.postMessage('skipWaiting');
 });
 $('ver').textContent = 'Rudi Runs ' + VERSION;
+// a round cut off by a reload or by the system closing the app is booked as if it had been ended
+// with "Runde beenden": leaderboard (its run id is known to the database), record, missions, treats
+{
+  const o = store.get('rudiOpen', null);
+  if (o && o.R) {
+    const d0 = dist;
+    ({ score, dist, R, mReward, mDone, run: runId, ok: runOK } = o);
+    lbQueue(score, R.zone | 0, R.treats | 0);
+    lbRetry();
+    book();
+    rollMissions();
+    ovP.textContent = `Deine letzte Runde ist gebucht: ${fmt(score)} Punkte, ${fmt(R.treats | 0)} Leckerlis.`;
+    score = 0;
+    dist = d0;
+    mReward = 0;
+    mDone = {};
+  }
+}
 // missions a better result already covers count as done, also for saves from before (and a
 // restored one); then done and beaten goals are swapped at once
 {

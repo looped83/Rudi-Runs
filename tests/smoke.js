@@ -810,6 +810,23 @@ async function offline() {
       !(await page.isVisible('#ovE')),
     'holding "Runde beenden" in the pause ends the round',
   );
+  // a round the page does not come back to (here: a reload) is booked at the next start
+  await page.waitForTimeout(600);
+  await page.evaluate(() => document.getElementById('ovC').click());
+  await page.waitForTimeout(400);
+  const bank0 = await page.evaluate(() => {
+    if (st !== 'run') return -1;
+    R.treats = 7;
+    return bank;
+  });
+  await page.reload();
+  await page.waitForTimeout(800);
+  check(
+    (await page.evaluate(() => bank)) === bank0 + 7 &&
+      (await page.evaluate(() => store.get('rudiOpen', 0))) === null &&
+      (await page.textContent('#ovP')).startsWith('Deine letzte Runde ist gebucht'),
+    'a round cut off by a reload is booked at the next start',
+  );
   check(errors.length === 0, `no JavaScript errors ${errors.join(' | ')}`);
   await browser.close();
 }

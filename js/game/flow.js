@@ -265,18 +265,9 @@ function over() {
 }
 // quit: the player ended the round in the pause. It counts like any other round, without the
 // stumble and its words
-function finish(quit) {
-  stir();
-  ovDone();
-  st = scr.dataset.st = 'over';
-  cancelAnimationFrame(raf);
-  draw();
-  audioIdle();
-  const rec = score > best;
-  // a Top-5 run without a name waits locally: never sent as an anonymous entry
-  pend = !nick && lbFits(score) && runOK !== false;
-  lbSubmit(score, R.zone | 0, R.treats | 0);
-  if (rec) {
+// books the round (after its leaderboard entry is queued): record, distance, missions, treats
+function book() {
+  if (score > best) {
     best = score;
     store.set('rudiBest', best);
     hi.textContent = 'REKORD ' + fmt(best);
@@ -291,7 +282,35 @@ function finish(quit) {
   misBest();
   bank += R.treats + mReward + misImply();
   store.set('rudiBank', bank);
+  store.set('rudiOpen', null);
   cloudSave();
+}
+// a round the page may not come back to (app in the background, reload, closed tab): kept until
+// it ends, and booked at the next start if it never does (js/ui.js)
+function keepOpen() {
+  if (st === 'run' || st === 'pause' || st === 'dying')
+    store.set('rudiOpen', {
+      score,
+      dist: dist | 0,
+      R,
+      mReward,
+      mDone,
+      run: runId,
+      ok: runOK,
+    });
+}
+function finish(quit) {
+  stir();
+  ovDone();
+  st = scr.dataset.st = 'over';
+  cancelAnimationFrame(raf);
+  draw();
+  audioIdle();
+  const rec = score > best;
+  // a Top-5 run without a name waits locally: never sent as an anonymous entry
+  pend = !nick && lbFits(score) && runOK !== false;
+  lbSubmit(score, R.zone | 0, R.treats | 0);
+  book();
   renderFits();
   heroMood(rec ? 'joy' : quit ? 'sit' : 'daze');
   ovT.textContent = rec
