@@ -4,7 +4,9 @@
  */
 'use strict';
 /* ---------- WebGL post-processing: bloom, anamorphic streaks, tilt-shift DOF, grading, grain ---------- */
-let GLP = null;
+let GLP = null,
+  // the post-processing failed to build once (shaders, driver): the 2D picture stays
+  glFail = false;
 // glow tint of each zone, in the order of ZN (the smoke test checks there is one per zone)
 const TINT = [
   [1, 0.35, 0.6],
@@ -23,10 +25,11 @@ const TINT = [
   [0.35, 0.9, 0.6],
 ];
 function initGL() {
+  let gl = null;
   try {
     const gc = document.createElement('canvas');
     gc.className = 'glc';
-    const gl =
+    gl =
       gc.getContext('webgl', {
         alpha: false,
         antialias: false,
@@ -168,6 +171,11 @@ function initGL() {
       cw = 0,
       ch = 0;
     function resize(w, h) {
+      // the buffers of the old size go at once, not with the context
+      for (const k in F) {
+        gl.deleteFramebuffer(F[k].f);
+        gl.deleteTexture(F[k].t);
+      }
       gc.width = w;
       gc.height = h;
       cw = w;
@@ -250,6 +258,8 @@ function initGL() {
     });
     return { gc, resize, render, kill };
   } catch (e) {
+    glFail = true;
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
     return null;
   }
 }
@@ -257,7 +267,7 @@ function initGL() {
 // the post-processing is built anew after every return from the background: iOS can drop
 // the context or leave its textures undefined while the app sleeps, which smears the picture
 function glOn() {
-  if (GLP) return;
+  if (GLP || glFail) return;
   GLP = initGL();
   if (!GLP) return;
   cv.after(GLP.gc);
