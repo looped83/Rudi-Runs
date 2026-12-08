@@ -46,7 +46,7 @@ python3 -m http.server 8000   # or: npx serve .
 | `js/leaderboard.js`, `js/save.js` | Leaderboard and progress backup |
 | `js/ui.js` | Input, settings, menu, start |
 | `sw.js` | Service worker for offline play |
-| `supabase/` | Database schema |
+| `supabase/` | Database schema (mirrors the live database) and its tests |
 | `tests/smoke.js` | End-to-end smoke test, network mocked |
 
 ### Conventions
@@ -59,10 +59,11 @@ The scripts are classic scripts loaded with `defer` in a fixed order and share o
 npm install --no-save playwright prettier@3
 npx playwright install chromium
 npx prettier --check "js/**/*.js" sw.js "css/*.css" index.html   # formatting
-node tests/smoke.js                                               # desktop, phone, offline
+node tests/smoke.js                                               # desktop, phone, offline, updates
+supabase/tests/run.sh                                             # database, on a throwaway Postgres (PG* variables)
 ```
 
-Both run automatically on every pull request and push to `main`.
+All three run automatically on every pull request and push to `main`.
 
 ### Versioning and releases
 
