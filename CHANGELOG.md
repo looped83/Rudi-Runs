@@ -3,6 +3,13 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.26.1] – 2026-12-08
+
+### Changed
+
+- The Fernsehturm in the background is drawn anew, in every level where it stands: the shaft flares at the foot and tapers upwards, the sphere sits at two thirds of the height with a rim of moonlight, its far side in shade, the seams of its steel skin and the ring of lit windows below its middle; above it a slim neck and the antenna, red and white at the top, with red warning lights
+- Kreuzberg's crane is a tower crane now: a lattice mast, the lit cab, the peak with its ties, a lattice jib with fairy lights and a red light at its tip, the counter-jib with its concrete weights. The trolley runs slowly along the jib, the hook goes up and down with a bundle of beams that sways a little
+
 ## [1.26.0] – 2026-12-08
 
 ### Changed
