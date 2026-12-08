@@ -4,19 +4,6 @@
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
 'use strict';
-// a modern street lamp: slim pole, one arm, a flat head (light at ly)
-function armLamp(g, p, ly) {
-  g.fillStyle = '#1d1c40';
-  g.fillRect(p + 1, ly + 1, 1.5, G - ly - 1);
-  g.fillRect(p, G - 3, 3.5, 3);
-  g.fillRect(p + 1, ly, 6, 1);
-  g.fillRect(p + 4, ly - 0.5, 5, 1.5);
-  g.fillStyle = '#ffe2a0';
-  g.fillRect(p + 4.5, ly + 1, 4, 0.75);
-  g.fillStyle = SN;
-  g.fillRect(p + 1, ly - 0.6, 8, 0.6);
-}
-
 function zFunk(port) {
   const bl = [],
     wins = [],

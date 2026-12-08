@@ -469,6 +469,19 @@ function palace(g, x0, w, h, col, wins, o) {
   bodyShade(g, x0, top, w, h);
   return top;
 }
+// a modern street lamp: slim pole, one arm, a flat head (light at ly),
+// used by the Funkturm and the Olympiastadion
+function armLamp(g, p, ly) {
+  g.fillStyle = '#1d1c40';
+  g.fillRect(p + 1, ly + 1, 1.5, G - ly - 1);
+  g.fillRect(p, G - 3, 3.5, 3);
+  g.fillRect(p + 1, ly, 6, 1);
+  g.fillRect(p + 4, ly - 0.5, 5, 1.5);
+  g.fillStyle = '#ffe2a0';
+  g.fillRect(p + 4.5, ly + 1, 4, 0.75);
+  g.fillStyle = SN;
+  g.fillRect(p + 1, ly - 0.6, 8, 0.6);
+}
 function gasLamp(g, p, ly) {
   g.fillStyle = '#1d1c40';
   g.fillRect(p + 1, ly + 5, 2, G - ly - 5);
