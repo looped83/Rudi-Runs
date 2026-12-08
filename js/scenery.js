@@ -501,24 +501,40 @@ const DYN = {
     x.fillRect(sx + 2, y, 1, 1);
   },
 };
-function drawTrain() {
-  if (tr.x > W) return;
-  const ty = G - 55;
-  for (let c = 0; c < 3; c++) {
-    const cx = (tr.x + c * 44) | 0;
-    rect(cx - 1, ty - 2, 44, 12, '#1a1206');
-    rect(cx, ty, 42, 9, '#f2c200');
-    rect(cx + 1, ty - 1, 40, 1, '#c99d00');
-    rect(cx, ty + 7, 42, 2, '#8a6a00');
-    rect(cx + 1, ty - 2, 40, 1, SN);
-    for (let i = 0; i < 5; i++) rect(cx + 3 + i * 8, ty + 2, 5, 3, '#fff3c4');
-    rect(cx + 20, ty + 2, 3, 5, '#d8a800');
-    rect(cx + 4, ty + 9, 6, 1, '#111');
-    rect(cx + 32, ty + 9, 6, 1, '#111');
+// the U1 train on the Kreuzberg viaduct: its picture (made with the zone) moved by tr.x, wheels
+// on the rail; the headlight shines ahead, now and then the third rail sparks under a bogie
+// (not in the calm picture)
+function drawTrain(img, beam) {
+  if (tr.x > W || tr.x < -140) return;
+  const X = hp(tr.x) - 2,
+    Y = G - 66.5;
+  x.globalCompositeOperation = 'lighter';
+  x.globalAlpha = 0.8;
+  di(beam, X - 33.5, Y + 5.5);
+  x.globalAlpha = 0.5;
+  x.drawImage(glow, X - 3, Y + 6, 10, 10);
+  x.globalAlpha = 1;
+  x.globalCompositeOperation = 'source-over';
+  di(img, X, Y);
+  const f = (t * 16) | 0,
+    h = hsh(f) % 48;
+  if (h < 6 && !calm) {
+    const sx = X + 2 + (h >> 1) * 44 + (h & 1 ? 35 : 9),
+      sy = Y + 16;
+    x.globalCompositeOperation = 'lighter';
+    x.globalAlpha = 0.7;
+    x.drawImage(glow, sx - 5, sy - 5, 10, 10);
+    x.globalAlpha = 1;
+    x.globalCompositeOperation = 'source-over';
+    for (let i = 0; i < 4; i++)
+      rect(
+        sx + ((hsh(f + i * 3) % 7) - 3) * 0.5,
+        sy - 1 + (hsh(f + i * 5) % 4) * 0.5,
+        0.5,
+        0.5,
+        '#cfe8ff',
+      );
   }
-  const fx = tr.x | 0;
-  rect(fx, ty + 2, 2, 4, '#9ad0ff');
-  rect(fx, ty + 6, 1, 1, '#fff');
 }
 let tram = { x: 500 },
   spark = null;
@@ -675,8 +691,63 @@ const hsh = (n) => {
   n = Math.imul(n, 0x27d4eb2d);
   return (n ^ (n >>> 15)) >>> 0;
 };
+// someone in a lit window (sx, sy, ww × wh), seen against the light: walks in, stops a while,
+// looks out and over the shoulder, walks on (dir -1: from the right); u = 0..1 one round
+function winFig(sx, sy, ww, wh, u, dir) {
+  if (u > 0.8) return;
+  const mid = (ww - 3.5) / 2;
+  let p = mid,
+    walk = 1,
+    face = dir;
+  if (u < 0.2) p = -3.5 + (u / 0.2) * (mid + 3.5);
+  else if (u > 0.55) p = mid + ((u - 0.55) / 0.25) * (ww - mid);
+  else {
+    walk = 0;
+    face = u < 0.36 ? 0 : u < 0.46 ? -dir : dir;
+  }
+  if (dir < 0) p = ww - 3.5 - p;
+  const fx = hp(sx + p),
+    by = sy + wh + (walk && ((t * 5) | 0) % 2 ? 0.5 : 0),
+    C = '#3a2420';
+  x.save();
+  x.beginPath();
+  x.rect(sx, sy, ww, wh);
+  x.clip();
+  rect(fx, by - 2.5, 3.5, 2.5, C);
+  rect(fx + 0.5, by - 3, 2.5, 0.5, C);
+  rect(fx + 1.25, by - 3.5, 1, 0.5, C);
+  rect(fx + 0.75, by - 6, 2, 2.5, C);
+  rect(fx + 1, by - 6.5, 1.5, 0.5, C);
+  if (face) rect(face > 0 ? fx + 2.75 : fx + 0.25, by - 4.5, 0.5, 0.5, C);
+  x.restore();
+}
+// a cat on the sill: the tail swings; it looks along the street or turns its face to it, and
+// blinks now and then
+function winCat(sx, sy, tt) {
+  const C = '#111118',
+    E = '#ffe066',
+    tl = Math.sin(tt * 2.2),
+    eye = (tt * 0.3) % 1 > 0.05;
+  rect(sx + 0.5, sy - 2.5, 2, 2.5, C);
+  if ((tt * 0.11) % 1 < 0.3) {
+    rect(sx - 0.25, sy - 3.5, 2, 1.5, C);
+    rect(sx - 0.25, sy - 4, 0.5, 0.5, C);
+    rect(sx + 1.25, sy - 4, 0.5, 0.5, C);
+    if (eye) {
+      rect(sx, sy - 3, 0.5, 0.5, E);
+      rect(sx + 1, sy - 3, 0.5, 0.5, E);
+    }
+  } else {
+    rect(sx, sy - 3.5, 1.5, 1.5, C);
+    rect(sx, sy - 4, 0.5, 0.5, C);
+    rect(sx + 1, sy - 4, 0.5, 0.5, C);
+    if (eye) rect(sx + 0.25, sy - 3, 0.5, 0.5, E);
+  }
+  rect(sx + 2.5, sy - 1 + tl * 0.5, 0.5, 1.5, C);
+  rect(sx + 2.5 + (tl > 0 ? 0.5 : 0), sy - 1.5 + tl * 0.5, 0.5, 0.5, C);
+}
 function drawLife(Z, off) {
-  const o = -((off * 0.35) % 480);
+  const o = hp(-((off * 0.35) % 480));
   if (Z.dyn)
     for (const c of [o, o + 480])
       for (const d of Z.dyn) {
@@ -706,20 +777,16 @@ function drawLife(Z, off) {
           x.fillRect(sx - 0.25, dy + 6, 2.5, 0.5);
         }
       }
-  if (Z.wins && Z.wins.length)
+  // people only in lit windows: five per tile
+  const lw = Z.wins && (Z.litW || (Z.litW = Z.wins.filter((w) => w[2])));
+  if (lw && lw.length)
     for (const c of [o, o + 480])
       for (let k = 0; k < 5; k++) {
-        const w = Z.wins[hsh(500 + k * 7) % Z.wins.length];
-        if (!w[2]) continue;
-        const sx = c + w[0];
+        const w = lw[hsh(500 + k * 7) % lw.length],
+          sx = c + w[0];
         if (sx < -6 || sx > W) continue;
-        const ph = (t * 0.12 + k * 0.37) % 1,
-          px_ = sx - 1.5 + ph * 7;
-        if (px_ > sx - 1.2 && px_ < sx + 3.7) {
-          x.fillStyle = '#7a4a2a';
-          x.fillRect(Math.max(sx, px_), w[1] + 2.5, Math.min(1.5, sx + 4 - px_), 4.5);
-          x.fillRect(Math.max(sx, px_ + 0.25), w[1] + 1.5, Math.min(1, sx + 4 - px_ - 0.25), 1);
-        }
+        // window size: 4×7 unless the zone gives one (w[3], w[4])
+        winFig(sx, w[1], w[3] || 4, w[4] || 7, (t * 0.1 + k * 0.37) % 1, k & 1 ? -1 : 1);
       }
   if (Z.wins && Z.wins.length)
     for (const c of [o, o + 480])
@@ -727,15 +794,7 @@ function drawLife(Z, off) {
         const w = Z.wins[hsh(900 + k * 5) % Z.wins.length],
           sx = c + w[0];
         if (sx < -6 || sx > W) continue;
-        const sy = w[1] + 7,
-          tl = Math.sin(t * 2.2 + k) * 1;
-        rect(sx + 0.5, sy - 2.5, 2, 2.5, '#111118');
-        rect(sx, sy - 3.5, 1.5, 1.5, '#111118');
-        rect(sx, sy - 4, 0.5, 0.5, '#111118');
-        rect(sx + 1, sy - 4, 0.5, 0.5, '#111118');
-        rect(sx + 0.25, sy - 3, 0.5, 0.5, '#ffe066');
-        rect(sx + 2.5, sy - 1 + tl * 0.5, 0.5, 1.5, '#111118');
-        rect(sx + 2.5 + (tl > 0 ? 0.5 : 0), sy - 1.5 + tl * 0.5, 0.5, 0.5, '#111118');
+        winCat(sx, w[1] + (w[4] || 7), t + k * 3.7);
       }
   if (Z.chim)
     for (const c of [o, o + 480])
@@ -777,8 +836,8 @@ function drawLife(Z, off) {
         const w = Z.wins[hsh(ep * 7 + k) % n],
           sx = c + w[0];
         if (sx < -6 || sx > W) continue;
-        rect(sx, w[1], 4, 7, w[2] ? '#3b3b78' : '#ffd27a');
-        if (!w[2]) rect(sx, w[1], 4, 1, '#f0a84a');
+        rect(sx, w[1], w[3] || 4, w[4] || 7, w[2] ? '#3b3b78' : '#ffd27a');
+        if (!w[2]) rect(sx, w[1], w[3] || 4, 1, '#f0a84a');
       }
       for (let k = 0; k < 3; k++) {
         const w = Z.wins[hsh(1000 + k) % n],
@@ -788,8 +847,8 @@ function drawLife(Z, off) {
         rect(
           sx,
           w[1],
-          4,
-          7,
+          w[3] || 4,
+          w[4] || 7,
           ['#7a9aff', '#5a7adf', '#9ab8ff', '#4a6acf'][hsh(((t * 7) | 0) + k * 13) % 4],
         );
         x.globalAlpha = 1;
