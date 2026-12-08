@@ -210,7 +210,10 @@ const SFX = {
   },
 };
 function sfx(n, a) {
-  if (AC && !muted && !demo && AC.state === 'running') {
+  // a new context may still be starting (Safari: suspended until resume): its sounds are planned
+  // anyway and play once it runs, so the first sound of a round is not lost. A context is never
+  // suspended otherwise: it closes (audioOff)
+  if (AC && !muted && !demo && (AC.state === 'running' || AC.state === 'suspended')) {
     SFX[n](a);
     audioIdle();
   }
