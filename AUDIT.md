@@ -1,7 +1,7 @@
 # Rudi Runs – Audit
 
-Stand: 08.12.2026 (Version 1.28.11). Umgesetzt ist das Audit von Version 1.28.2. Was sich
-geändert hat, steht im [CHANGELOG](CHANGELOG.md) unter 1.28.3 bis 1.28.11, die Begründungen
+Stand: 08.12.2026 (Version 1.28.14). Umgesetzt ist das Audit von Version 1.28.2. Was sich
+geändert hat, steht im [CHANGELOG](CHANGELOG.md) unter 1.28.3 bis 1.28.14, die Begründungen
 stehen in Pull Request #73. Frühere Audits (Stand 1.13.1 und davor) liegen in der Git-Historie
 dieser Datei.
 
@@ -17,7 +17,9 @@ dieser Datei.
   pausiert auch beim Wegscrollen. Die Bestenliste lädt im Menü nur nach, wenn sie älter als
   30 s ist. Musik und Audio-Kontext ruhen bei Stille und Pause. Start-, Pause- und
   Game-over-Bildschirm ruhen nach einer Minute ohne Eingabe. Das HUD ändert das DOM nur bei neuen
-  Werten. Wählbar sind 60 Hz (echte Begrenzung) oder die volle Bildrate, voreingestellt ist die
+  Werten. Partikel kommen aus Pools, Schleifen pro Frame legen keine Objekte an: Eine Runde
+  fordert ca. 60 KB Speicher pro Frame an (vorher ca. 130 KB), meist für das Auslesen der
+  Live-Sprites. Wählbar sind 60 Hz (echte Begrenzung) oder die volle Bildrate, voreingestellt ist die
   volle.
 - **Start:** spielbereit nach ca. 2,4 s (Median aus 7 Läufen: iPhone-Format, 4× gedrosselte CPU,
   ohne Service Worker, Software-Rendering in einem Container). Version 1.13.1 brauchte auf
@@ -49,7 +51,8 @@ dieser Datei.
 - **Barrierefreiheit:** Die Leertaste behält auf Knöpfen außerhalb einer Runde ihre Funktion.
   Spielfeld, Leben und das Rundenergebnis sind für Screenreader beschriftet bzw. werden angesagt.
   Pixeltexte sind mindestens 9 px groß. Der Ruhemodus kommt ohne Wackeln und Blitze aus.
-- **Qualität:** Prettier und ESLint (`'use strict'`, globale Namen aus `index.html`). Der
+- **Qualität:** Prettier und ESLint (`'use strict'`, globale Namen aus `index.html`). `draw` und
+  `update` sind kurze Listen benannter Schritte, `reset` setzt den ganzen Rundenzustand zurück. Der
   Smoke-Test läuft auf Desktop, iPhone und Android quer und deckt auch Offline-Betrieb,
   Service-Worker-Updates, die Abstände der Hindernisse und Fehlerpfade ab. Dazu kommen
   Datenbanktests auf Postgres 17. Alles läuft in jeder Pull Request; fällt ein Teil durch, gibt

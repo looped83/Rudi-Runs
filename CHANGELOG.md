@@ -3,6 +3,18 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.28.14] – 2026-12-08
+
+### Fixed
+
+- A new round no longer shows leftovers of the last one for a moment: the pigeon flock, the guinea pigs, the tram's sparks, the screen shake, or Rudi's last pose
+
+### Changed
+
+- The wild boar and the cyclist stretch a leg fully where it just cannot reach (before: a slight bend)
+- Code cleanup without visible changes: the drawing and the game logic of a frame are split into named steps (which the browser also optimizes earlier), shared helpers for lamps, trees and the snow colour, dead code removed
+- The leaderboard database no longer keeps the old interface for app versions up to 1.6.8
+
 ## [1.28.13] – 2026-12-08
 
 ### Changed
