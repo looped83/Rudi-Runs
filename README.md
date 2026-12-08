@@ -77,6 +77,8 @@ npm run test:db   # database, on a throwaway Postgres (PG* variables)
 
 All three run automatically on every pull request and push to `main`. When a part of the smoke test fails, its Playwright trace lands in `test-results/` (in CI: the artifact `smoke-traces`); `npx playwright show-trace test-results/<part>.zip` replays it. ESLint fails only on new problems: the places from before it are listed in `eslint-suppressions.json`. After fixing some of them, `npx eslint --prune-suppressions` removes them from the list.
 
+The workflows pin each action to a commit, with its version as a comment. Dependabot opens a pull request once a month for newer actions and npm tools.
+
 ### Versioning and releases
 
 [Semantic Versioning](https://semver.org/). The version lives in `js/core.js` (`VERSION`) and is shown at the bottom of the menu.
