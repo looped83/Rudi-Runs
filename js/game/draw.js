@@ -496,13 +496,8 @@ function drawFlag(fx) {
   x.fillText('REKORD', tx, top - 3);
 }
 const ZOOM_C = ['#ff5f5f', '#ffa14d', '#ffd25f', '#b6ff5f', '#5fd3ff', '#a07fc0'];
-function draw() {
-  const off = dist + dOff;
-  // dusk turns to night over a round; the attract run keeps the dusk, so its loop shows no seam
-  night = demo ? 0 : Math.min(1, dist / 16000);
-  x.setTransform(S, 0, 0, S, 0, 0);
-  x.imageSmoothingEnabled = false;
-  zoneMix();
+// the sky with its clouds and stars, a shooting star, the plane, the flock and the moon's rays
+function drawSky(off) {
   const sa = skyOf(zA),
     sb = skyOf(zB),
     fb = zP > 0 && sb !== sa;
@@ -570,9 +565,9 @@ function draw() {
   di(mrays, 0, 0);
   x.globalAlpha = 1;
   x.globalCompositeOperation = 'source-over';
-  x.save();
-  if (shake > 0 && !calm) x.translate(((rnd() - 0.5) * shake) | 0, ((rnd() - 0.5) * shake) | 0);
-  drawBG(off);
+}
+// the night darkens the scene, the windows of the middle and near rows keep their light
+function nightShade(off) {
   if (night > 0) {
     x.globalCompositeOperation = 'multiply';
     x.fillStyle =
@@ -599,6 +594,9 @@ function draw() {
     x.globalAlpha = 1;
     x.globalCompositeOperation = 'source-over';
   }
+}
+// cars and the bus on the road in front, smaller with the distance
+function drawCars() {
   for (let ci = 0; ci < cars.length; ci++) {
     const c = cars[ci];
     const X = c.x | 0,
@@ -655,6 +653,9 @@ function draw() {
     rect(X + 6, Y - 13, 16, 1, SN);
     x.restore();
   }
+}
+// the glow around treats and power-ups
+function itemGlows() {
   x.globalCompositeOperation = 'lighter';
   for (let i = 0; i < items.length; i++) {
     const b = items[i];
@@ -665,8 +666,9 @@ function draw() {
   }
   x.globalAlpha = 1;
   x.globalCompositeOperation = 'source-over';
-  // lamps in view: lighting of sprites (LXc), shadows, god rays, snow and the WebGL lamps
-  const LX = (LXc = lampXs(off));
+}
+// Rudi's paw prints in the snow
+function drawPrints(off) {
   for (let i = 0; i < prints.length; i++) {
     const p = prints[i];
     const sx = hp(p.wx - off);
@@ -676,9 +678,9 @@ function draw() {
     rect(sx + 0.25, G + 0.5 + p.r * 0.5 - 0.5, 0.5, 0.5, '#7a84b4');
     x.globalAlpha = 1;
   }
-  drawWalkers(off);
-  drawDecos();
-  drawGPig();
+}
+// the shadows of the obstacles on the ground, and the ones the lamps cast
+function obShadows(LX) {
   for (let i = 0; i < obs.length; i++) {
     const o = obs[i];
     if (!OB[o.k].fly && !o.flee) {
@@ -687,8 +689,9 @@ function draw() {
       castShadow(o.x + w / 2 - 4, w, LX);
     }
   }
-  if (!demo && bestD >= 300 && st !== 'start') drawFlag(DX + 24 + bestD - dist);
-  for (let i = 0; i < items.length; i++) drawItem(items[i]);
+}
+// the obstacles, a knocked one tumbling about its middle
+function drawObs() {
   for (let i = 0; i < obs.length; i++) {
     const o = obs[i];
     const ob = OB[o.k],
@@ -708,6 +711,9 @@ function draw() {
     ob.draw(X, Y, o);
     x.restore();
   }
+}
+// the particles
+function drawParts() {
   for (let i = 0; i < parts.length; i++) {
     const p = parts[i];
     x.globalAlpha = Math.max(0, Math.min(1, p.life * 2.5));
@@ -715,6 +721,9 @@ function draw() {
     rect(hp(p.x), hp(G + p.y), z, z, p.c);
   }
   x.globalAlpha = 1;
+}
+// Rudi with his shadow and the marks of his power-ups; stars over him after the round
+function drawDog(LX) {
   const lift = -dog.h;
   const sw = Math.max(10, 28 - lift * 0.3);
   x.imageSmoothingEnabled = true;
@@ -756,10 +765,9 @@ function draw() {
       rect(sx, sy, 1, 1, '#ffd27a');
       rect(sx - 1, sy, 3, 1, 'rgba(255,210,122,.5)');
     }
-  reflect();
-  godRays(LX);
-  tileFG(off);
-  x.restore();
+}
+// falling snow, the flakes near a lamp lit
+function drawSnow(LX) {
   const nAct = Math.floor(
     snow.length * (0.45 + 0.4 * (0.5 + 0.5 * Math.sin(t * 0.05)) + gust * 0.3),
   );
@@ -791,6 +799,9 @@ function draw() {
     }
     x.globalAlpha = 1;
   }
+}
+// over the whole picture: gusts, bokeh flakes, the zone's colour grade, turbo streaks, vignette and flash
+function screenFx() {
   x.imageSmoothingEnabled = true;
   x.globalAlpha = 0.35;
   for (let i = 0; i < flakes.length; i++) {
@@ -825,6 +836,9 @@ function draw() {
     rect(0, 0, W, H, '#fff6e0');
     x.globalAlpha = 1;
   }
+}
+// the score pops
+function drawPops() {
   x.font = '8px "Press Start 2P", monospace';
   for (let i = 0; i < pops.length; i++) {
     const p = pops[i];
@@ -837,5 +851,39 @@ function draw() {
     x.fillText(p.txt, px, (G + p.y) | 0);
   }
   x.globalAlpha = 1;
+}
+function draw() {
+  const off = dist + dOff;
+  // dusk turns to night over a round; the attract run keeps the dusk, so its loop shows no seam
+  night = demo ? 0 : Math.min(1, dist / 16000);
+  x.setTransform(S, 0, 0, S, 0, 0);
+  x.imageSmoothingEnabled = false;
+  zoneMix();
+  drawSky(off);
+  x.save();
+  if (shake > 0 && !calm) x.translate(((rnd() - 0.5) * shake) | 0, ((rnd() - 0.5) * shake) | 0);
+  drawBG(off);
+  nightShade(off);
+  drawCars();
+  itemGlows();
+  // lamps in view: lighting of sprites (LXc), shadows, god rays, snow and the WebGL lamps
+  const LX = (LXc = lampXs(off));
+  drawPrints(off);
+  drawWalkers(off);
+  drawDecos();
+  drawGPig();
+  obShadows(LX);
+  if (!demo && bestD >= 300 && st !== 'start') drawFlag(DX + 24 + bestD - dist);
+  for (let i = 0; i < items.length; i++) drawItem(items[i]);
+  drawObs();
+  drawParts();
+  drawDog(LX);
+  reflect();
+  godRays(LX);
+  tileFG(off);
+  x.restore();
+  drawSnow(LX);
+  screenFx();
+  drawPops();
   if (GLP) GLP.render();
 }

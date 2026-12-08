@@ -490,10 +490,8 @@ function takeItem(b) {
   pop(b.k === 'socke' ? 'SOCKE GEKLAUT! +' + v : '+' + v, b.x - 4, b.y - 4);
   return false;
 }
-function update(dt) {
-  if (st === 'dying') return updDying(dt);
-  t += dt;
-  if (auto) autoBot();
+// speed and distance; a new zone is announced, the next one built ahead
+function advance(dt) {
   // every step (40,000 distance) raises the top speed a little; the attract run keeps the start speed
   const base = demo ? 120 : Math.min(maxSpd * (1 + 0.07 * lap()), 120 + dist / 140);
   spdN = base * (P_.zoom > 0 ? 1.35 : 1);
@@ -519,6 +517,9 @@ function update(dt) {
     zonePre((zIdx + 1) % NZ);
     walkPre(zIdx + 1);
   }
+}
+// power-ups run out, shake and flash fade, combo and short timers count down
+function stepTimers(dt) {
   for (let i = 0; i < TIMED.length; i++) {
     const k = TIMED[i];
     P_[k] = Math.max(0, P_[k] - dt);
@@ -529,6 +530,10 @@ function update(dt) {
   squashT = Math.max(0, squashT - dt);
   chompT = Math.max(0, chompT - dt);
   if ((comboT -= dt) <= 0) combo = 0;
+}
+// a jump asked for (also the double jump), the flight with its held-jump gravity, the landing;
+// dust and breath on the ground, the turbo's trail
+function stepJump(dt) {
   if (jq > 0) {
     jq -= dt;
     if (!dog.air) {
@@ -599,6 +604,9 @@ function update(dt) {
   }
   if (P_.zoom > 0)
     part(DX + 2, dog.h - 6 - rnd() * 8, -20, -10 + rnd() * 20, 0.3, CONF[(rnd() * 5) | 0]);
+}
+// obstacles, treats and power-ups come in at their distances
+function spawnAll() {
   if (dist >= nextObs) spawnObs();
   if (dist >= nextItem) {
     const near = obs.some((o) => o.x > W - 50),
@@ -619,10 +627,9 @@ function update(dt) {
     });
     nextPow = dist + (1600 + rnd() * 1600) * (zfx().pow || 1);
   }
-  stepObs(dt, false);
-  stepItems(dt);
-  stepParts(dt);
-  stepPops(dt, true);
+}
+// tram, its sparks, boat, flock, plane and shooting star
+function stepBackdrop(dt) {
   tr.x -= (spd * 0.6 + 70) * dt;
   if (tr.x < -140) tr.x = W + 200 + rnd() * 700;
   tram.x -= (spd * 0.6 + 40) * dt;
@@ -650,10 +657,9 @@ function update(dt) {
   if (!shoot && rnd() < dt * 0.07)
     shoot = { x: W * 0.3 + rnd() * W * 0.7, y: 4 + rnd() * G * 0.25, life: 0.6 };
   if (shoot && (shoot.life -= dt) < 0) shoot = null;
-  updWorld(dt);
-  updCharm(dt);
-  updDecos(dt);
-  stepSnow(dt, true);
+}
+// traffic on the road in front (portrait only, not where the zone has none)
+function stepCars(dt) {
   if (PORT && ZN[zIdx % NZ].b !== zSpree && ZN[zIdx % NZ].b !== zFeld && !ZN[zIdx % NZ].noCars) {
     if ((carT -= dt) < 0) {
       carT = 2.5 + rnd() * 5;
@@ -667,9 +673,10 @@ function update(dt) {
   }
   for (let i = 0; i < cars.length; i++) cars[i].x -= (spd + cars[i].v) * dt;
   prune(cars, keepCar);
-  prune(obs, keepOb);
-  fadeOut(parts, PPOOL);
-  fadeOut(pops, QPOOL);
+}
+// Rudi meets items and obstacles: near misses, passes, smashes, the shield; true when a hit ends
+// the update (hurt)
+function collide() {
   const d = dogBox();
   prune(items, takeItem);
   for (let i = 0; i < obs.length; i++) {
@@ -710,7 +717,7 @@ function update(dt) {
         pop('Mantel hat gehalten!', DX - 6, dog.h - 30, '#8ccfff');
         continue;
       }
-      if (hurt(o)) return;
+      if (hurt(o)) return true;
       continue;
     }
     if (!o.counted && !o.dm && o.x + OB[o.k].mw < DX + 5) {
@@ -737,7 +744,10 @@ function update(dt) {
       }
     }
   }
-  // passing the flag of the farthest run so far
+  return false;
+}
+// passing the flag of the farthest run so far
+function passBest() {
   if (!bestPassed && !demo && bestD >= 300 && dist > bestD) {
     bestPassed = true;
     sfx('mission');
@@ -754,8 +764,9 @@ function update(dt) {
         CONFW[i % 4],
       );
   }
-  animRudi(dt, dog.air ? 'air' : 'run');
-  zpUpd();
+}
+// score, combo and the power-up line in the HUD, written only when they change
+function hudUpd() {
   score = Math.floor(dist / 10) + bonus;
   R.score = score;
   if (score !== shown) {
@@ -786,6 +797,33 @@ function update(dt) {
       .filter(Boolean)
       .join(' · ');
   }
+}
+function update(dt) {
+  if (st === 'dying') return updDying(dt);
+  t += dt;
+  if (auto) autoBot();
+  advance(dt);
+  stepTimers(dt);
+  stepJump(dt);
+  spawnAll();
+  stepObs(dt, false);
+  stepItems(dt);
+  stepParts(dt);
+  stepPops(dt, true);
+  stepBackdrop(dt);
+  updWorld(dt);
+  updCharm(dt);
+  updDecos(dt);
+  stepSnow(dt, true);
+  stepCars(dt);
+  prune(obs, keepOb);
+  fadeOut(parts, PPOOL);
+  fadeOut(pops, QPOOL);
+  if (collide()) return;
+  passBest();
+  animRudi(dt, dog.air ? 'air' : 'run');
+  zpUpd();
+  hudUpd();
 }
 const PU_NAME = {
   mantel: 'Hundemantel!',
