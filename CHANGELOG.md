@@ -3,6 +3,13 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.28.7] – 2026-12-08
+
+### Fixed
+
+- Bikes, skaters, boars, pigeons, crows and ducks no longer catch up with the obstacle before them on wide screens. They come in at their own speed from the edge, and the wider the screen, the more they gained: on a phone in landscape two obstacles could reach Rudi almost at once. They now start further out and arrive with the same spacing as everything else, on every screen
+- A jump is equally high at every frame rate. A short tap jumped up to 4 pixels lower on a slow device than at 120 Hz
+
 ## [1.28.6] – 2026-12-08
 
 No change in the game: checks for the code behind it.
