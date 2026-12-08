@@ -3,6 +3,16 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.28.6] – 2026-12-08
+
+No change in the game: checks for the code behind it.
+
+### Changed
+
+- Every script runs in strict mode, and a new code check (ESLint) catches names used but declared nowhere, names declared twice and local names hiding a game-wide one, as soon as a change adds one
+- The tools for the checks are pinned in `package.json`; the checks run the same way locally and on GitHub (`npm run lint`, `npm test`, `npm run test:db`)
+- The smoke test checks that every table kept per zone has one entry for each zone, and the README lists everything a new zone needs
+
 ## [1.28.5] – 2026-12-08
 
 ### Changed
