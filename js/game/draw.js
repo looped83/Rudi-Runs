@@ -322,21 +322,274 @@ function godRays(LX) {
   x.globalCompositeOperation = 'source-over';
   x.imageSmoothingEnabled = false;
 }
-function puBubble(X, Y, bx) {
-  const wb = Math.round(Math.sin(t * 5 + bx * 0.1)),
-    ha = t * 3;
-  x.globalAlpha = 0.3 + 0.1 * Math.sin(t * 6);
-  rect(X - 2 - wb, Y - 2 + wb, 12 + 2 * wb, 12 - 2 * wb, '#8ccfff');
-  x.globalAlpha = 1;
-  rect(X - 1 - wb, Y - 3 + wb, 10 + 2 * wb, 1, '#fff');
-  rect(X - 1 - wb, Y + 10 - wb, 10 + 2 * wb, 1, '#fff');
-  rect(X - 3 - wb, Y - 1 + wb, 1, 10 - 2 * wb, '#fff');
-  rect(X + 10 + wb, Y - 1 + wb, 1, 10 - 2 * wb, '#fff');
-  rect((X + 4 + Math.cos(ha) * 6) | 0, (Y + 4 + Math.sin(ha) * 6) | 0, 2, 1, '#fff');
+// the glass bubble around a power-up, in two layers so the item floats inside: the back (tinted
+// glass, denser towards the rim, light gathered at the bottom right) before the item, the front
+// (rim lit from the top left, a crescent of light and a glint) after it. One 16 × 16 picture
+// per layer and squash wb (-2…2 half pixels), built on first use
+const BUB = [];
+function bubble(wb, front) {
+  const r = 7,
+    rx = r + wb * 0.25,
+    ry = r - wb * 0.25,
+    c = document.createElement('canvas');
+  c.width = c.height = 32;
+  const g = c.getContext('2d'),
+    id = g.createImageData(32, 32),
+    d = id.data;
+  for (let j = 0; j < 32; j++)
+    for (let i = 0; i < 32; i++) {
+      const lx = (i + 0.5) / 2 - 8,
+        ly = (j + 0.5) / 2 - 8,
+        nx = lx / rx,
+        ny = ly / ry,
+        q = Math.sqrt(nx * nx + ny * ny);
+      if (q > 1) continue;
+      // e: distance to the rim; l: 1 facing the light (top left), -1 facing away; a: angle
+      const e = (1 - q) * r,
+        l = q ? -(nx + ny) / (q * Math.SQRT2) : 0,
+        a = Math.atan2(ny, nx),
+        ka = Math.abs(a + 2.25);
+      let c3 = null,
+        al = 0;
+      if (front) {
+        if (e < 0.5) {
+          c3 = l > 0.2 ? [255, 255, 255] : l > -0.4 ? [190, 228, 255] : [110, 160, 230];
+          al = l > 0.2 ? 0.95 : 0.85;
+        } else if (e < 1 && l < -0.4) {
+          c3 = [80, 120, 200];
+          al = 0.45;
+        } else if (q > 0.62 && q < 0.8 && ka < 0.6) {
+          c3 = [255, 255, 255];
+          al = ka < 0.35 ? 0.85 : 0.4;
+        } else if ((lx - 0.6) * (lx - 0.6) + (ly + 4.9) * (ly + 4.9) < 0.3) {
+          c3 = [255, 255, 255];
+          al = 1;
+        }
+      } else if (q > 0.72 && q < 0.9 && Math.abs(a - 0.8) < 0.5) {
+        c3 = [200, 240, 255];
+        al = 0.5;
+      } else {
+        c3 = l < -0.3 && q > 0.7 ? [70, 130, 210] : [140, 207, 255];
+        al = 0.12 + 0.3 * q * q * q * q;
+      }
+      if (!c3) continue;
+      const o = (j * 32 + i) * 4;
+      d[o] = c3[0];
+      d[o + 1] = c3[1];
+      d[o + 2] = c3[2];
+      d[o + 3] = al * 255;
+    }
+  g.putImageData(id, 0, 0);
+  return c;
 }
-// the bolt of the turbo icon, rows of y, x0, width; the sock's two parts
-const ZOOMR = [0, 4, 4, 1, 3, 4, 2, 2, 4, 3, 1, 7, 4, 4, 3, 5, 3, 3, 6, 2, 3, 7, 2, 2],
-  SOCKE = [
+// its centre is the item's (X + 4.5, Y + 4.5); the back breathes, the front carries a glint
+// running round inside the glass and now and then a twinkle on the crescent (not in the calm
+// picture)
+function puBubble(X, Y, bx, front) {
+  const wb = Math.round(Math.sin(t * 5 + bx * 0.1) * 2),
+    i = (wb + 2) * 2 + front;
+  if (!front) x.globalAlpha = 0.8 + 0.2 * Math.sin(t * 6);
+  x.drawImage(BUB[i] || (BUB[i] = bubble(wb, front)), X - 3.5, Y - 3.5, 16, 16);
+  x.globalAlpha = 1;
+  if (!front) return;
+  const ha = t * 3;
+  x.globalAlpha = 0.8;
+  rect(hp(X + 4.5 + Math.cos(ha) * 6), hp(Y + 4.5 + Math.sin(ha) * 6), 1, 0.5, '#fff');
+  x.globalAlpha = 1;
+  const q = (t * 0.7) % 1;
+  if (q < 0.2 && !calm) {
+    const L = Math.round(Math.sin((q / 0.2) * Math.PI) * 3) / 2;
+    rect(X + 1.5 - L, Y + 0.5, 2 * L + 0.5, 0.5, '#fff');
+    rect(X + 1.5, Y + 0.5 - L, 0.5, 2 * L + 0.5, '#fff');
+  }
+}
+// the six power-ups as HD sprites (vector drawings made pixel art, outlined and edge-lit like
+// the treats), each [drawing (g, frame), options]. They keep to x -0.5…9.5, y -0.5…9 of the item,
+// the size of the old ones, so the bubble and the menu's legend hold them as before
+const PU_ART = {
+  // Rudi's own coat: red check with dark and light stripes, a gold hem, the cream fleece showing
+  // at the neck and a gold D-ring on the back for the leash
+  mantel: [
+    (g) => {
+      const body = () => {
+        g.beginPath();
+        g.moveTo(1.2, 1.6);
+        g.quadraticCurveTo(5, 0.2, 9.4, 1.4);
+        g.lineTo(9.4, 6.2);
+        g.quadraticCurveTo(5.4, 8, 1, 6.8);
+        g.closePath();
+      };
+      V.ci(g, 6.2, 0.5, 0.75, 0.55, '#ffd27a');
+      g.fillStyle = '#d8343a';
+      body();
+      g.fill();
+      g.save();
+      body();
+      g.clip();
+      g.fillStyle = '#7a1a20';
+      for (let a = 3; a < 9.5; a += 2.6) g.fillRect(a, 0, 0.7, 9);
+      g.fillRect(0, 3.6, 10, 0.7);
+      g.fillStyle = '#ff7a6a';
+      for (let a = 4.3; a < 9.5; a += 2.6) g.fillRect(a, 0, 0.5, 9);
+      g.fillRect(0, 5.4, 10, 0.5);
+      g.restore();
+      V.qc(g, 1.2, 6.5, 5.4, 7.7, 9.4, 5.9, 0.9, '#ffd27a');
+      V.qc(g, 1.5, 1.5, 0.3, 4.2, 1.3, 6.6, 1.1, '#f4e4c1');
+    },
+    { fur: ['#f4e4c1'], flat: ['#ff7a6a'] },
+  ],
+  // glossy heart, its lower right in shade; frames 1 and 2 swell for the beat
+  herz: [
+    (g, f) => {
+      const s = 1 + f * 0.07;
+      g.translate(4.5, 4.4);
+      g.scale(s, s);
+      g.translate(-4.5, -4.4);
+      const heart = () => {
+        g.beginPath();
+        g.moveTo(4.5, 8.6);
+        g.bezierCurveTo(1.5, 6.6, -0.3, 4.6, 0.1, 2.6);
+        g.bezierCurveTo(0.4, 0.4, 3.4, -0.1, 4.5, 2.1);
+        g.bezierCurveTo(5.6, -0.1, 8.6, 0.4, 8.9, 2.6);
+        g.bezierCurveTo(9.3, 4.6, 7.5, 6.6, 4.5, 8.6);
+      };
+      g.fillStyle = '#ff4a5a';
+      heart();
+      g.fill();
+      g.save();
+      heart();
+      g.clip();
+      V.el(g, 7.6, 6.4, 3.4, 3.8, '#d82a40', -0.5);
+      g.restore();
+      V.el(g, 2.5, 2.4, 1.3, 0.75, '#ffa4b0', -0.75);
+      V.el(g, 6.9, 1.7, 0.7, 0.35, '#ff8a96', -0.3);
+      V.el(g, 1.9, 2.1, 0.45, 0.4, '#fff');
+    },
+    { flat: ['#ffa4b0', '#ff8a96', '#fff'] },
+  ],
+  // Turbo: a bevelled lightning bolt with a lit top edge and a glowing core; frame 1 flashes
+  zoom: [
+    (g, f) => {
+      const B = [3.6, -0.4, 8.2, -0.4, 5.6, 3, 8.8, 3, 1.8, 9, 3.6, 4.6, 0.6, 4.6];
+      V.po(
+        g,
+        B.map((v, i) => v + (i % 2 ? 0.6 : 0.7)),
+        '#d9771a',
+      );
+      V.po(g, B, '#ffd25f');
+      V.ln(g, [7.6, 0.2, 4, 0.2, 1.6, 4], 0.6, '#fff3b0');
+      V.ln(g, [5.6, 0.9, 3.6, 3.8, 6.6, 3.8, 3.4, 7.4], 0.7, f ? '#ffffff' : '#ffe9a0');
+    },
+    { flat: ['#fff3b0', '#ffffff', '#ffe9a0'] },
+  ],
+  // Fleischwurst: the ring sausage as a horseshoe (a magnet, after all), its skin grained and
+  // shaded below with a sheen on top, the aluminium clips on its ends like the magnet's poles
+  mag: [
+    (g) => {
+      const arc = (cx, cy, r, a0, a1, w, c) => {
+        g.strokeStyle = c;
+        g.lineWidth = w;
+        g.lineCap = 'round';
+        g.beginPath();
+        g.arc(cx, cy, r, a0, a1);
+        g.stroke();
+      };
+      arc(4.7, 4.5, 3.2, Math.PI * 0.9, Math.PI * 2.1, 2.5, '#a8445a');
+      arc(4.5, 4.1, 3.2, Math.PI * 0.9, Math.PI * 2.1, 2.3, '#d8607a');
+      arc(4.5, 4.1, 3.7, Math.PI * 1.12, Math.PI * 1.62, 0.6, '#f2a4b4');
+      V.el(g, 1.9, 7, 0.95, 0.6, '#c9cde8', 1.26);
+      V.el(g, 7.1, 7, 0.95, 0.6, '#c9cde8', -1.26);
+      V.el(g, 2.9, 1.3, 0.5, 0.3, '#fff', -0.6);
+    },
+    { fur: ['#d8607a'], flat: ['#f2a4b4', '#fff'] },
+  ],
+  // rubber duck: tail up, plump body with a darker belly and a wing, round head with a curl,
+  // orange beak, an eye with a glint, a blush; frames 1 and 2 rock it
+  dbl: [
+    (g, f) => {
+      const Y_ = '#ffd25f',
+        D = '#e8a820';
+      g.translate(4.6, 7.6);
+      g.rotate([0, -0.12, 0.12][f]);
+      g.translate(-4.6, -7.6);
+      V.po(g, [7.2, 4.8, 9.3, 2.6, 9.2, 5.6], Y_);
+      V.el(g, 5.2, 6, 3.9, 2.4, Y_);
+      V.el(g, 5.4, 7.6, 3.1, 0.8, D);
+      V.el(g, 3.2, 2.8, 2.2, 2.1, Y_);
+      V.qc(g, 3, 1, 3.6, -0.3, 4.4, 0.5, 0.7, Y_);
+      V.el(g, 0.9, 3.1, 1.2, 0.6, '#ff8a2e');
+      V.el(g, 1.1, 3.7, 0.9, 0.4, '#d86010');
+      V.el(g, 6, 5.6, 1.9, 1.1, D, -0.25);
+      V.el(g, 2.8, 2.3, 0.55, 0.65, '#111');
+      V.el(g, 2.65, 2.05, 0.25, 0.25, '#fff');
+      V.el(g, 3.8, 3.5, 0.55, 0.35, '#ffa860');
+    },
+    { flat: ['#111', '#fff', '#ffa860'] },
+  ],
+  // silver dog whistle: mouthpiece with a darker lip and a shine, round chamber with its rim and
+  // rivet, the sound slot on top, a gold ring and a red cord
+  pfeife: [
+    (g) => {
+      const S_ = '#c9cde8',
+        D = '#8e93bf';
+      V.qc(g, 8.6, 3.5, 9.3, 6.4, 7.8, 8.4, 0.7, '#ff5f5f');
+      V.ci(g, 8.3, 2.9, 0.8, 0.55, '#ffd25f');
+      V.rr(g, -0.2, 2.4, 5.2, 2.2, 0.5, S_);
+      V.el(g, 5.5, 5, 2.9, 2.8, S_);
+      V.rr(g, -0.4, 2.4, 1, 2.2, 0.4, D);
+      V.ci(g, 5.5, 5, 1.7, 0.6, D);
+      V.el(g, 5.5, 5, 0.6, 0.6, '#ffffff');
+      V.rr(g, 3.9, 2.1, 1.8, 0.9, 0.2, '#3a3d5e');
+      V.ln(g, [1, 2.9, 3.4, 2.9], 0.5, '#ffffff');
+    },
+    { flat: ['#ffffff', '#3a3d5e'] },
+  ],
+};
+// the sprites by kind and frame (3 per kind), so a frame looks them up without making a key
+const PUI = { mantel: 0, herz: 1, zoom: 2, mag: 3, dbl: 4, pfeife: 5 },
+  PUC = [];
+function puHD(k, f) {
+  const A = PU_ART[k];
+  return hd('pu' + k + f, 13, 12, 2, 2, null, (g) => A[0](g, f), A[1]);
+}
+// the frame a power-up shows: the heart beats twice in a row about once a second (swell, ease,
+// swell, ease), the bolt flashes, the duck rocks. At rest for t = 0, the menu's time, and in
+// the calm picture
+function puFrame(k, ix) {
+  if (calm) return 0;
+  if (k === 'herz') {
+    const p = (t * 1.2 + 0.5) % 1;
+    return p < 0.08 || (p > 0.18 && p < 0.26) ? 2 : p < 0.34 ? 1 : 0;
+  }
+  if (k === 'zoom') return ((t * 9) | 0) % 4 === 3 ? 1 : 0;
+  if (k === 'dbl') {
+    const s = Math.sin(t * 5 + ix * 0.05);
+    return s > 0.6 ? 1 : s < -0.6 ? 2 : 0;
+  }
+  return 0;
+}
+// the bubble's ten pictures and every frame of the sprites, built in idle moments after the
+// start (about 0.5 ms each), so a power-up's first appearance in a round builds nothing
+const PU_FR = { mantel: 1, herz: 3, zoom: 2, mag: 1, dbl: 3, pfeife: 1 };
+function puPre() {
+  const J = [];
+  for (let i = 0; i < 10; i++) J.push(() => BUB[i] || (BUB[i] = bubble((i >> 1) - 2, i & 1)));
+  for (const k in PU_FR)
+    for (let f = 0; f < PU_FR[k]; f++) {
+      const i = PUI[k] * 3 + f;
+      J.push(() => PUC[i] || (PUC[i] = puHD(k, f)));
+    }
+  const tick = (dl) => {
+    const t0 = performance.now();
+    while (J.length) {
+      J.shift()();
+      if (!idleMore(t0, dl)) return onIdle(tick);
+    }
+  };
+  onIdle(tick);
+}
+// the sock's two parts
+const SOCKE = [
     [1, 0, 3, 6, '#e9e3d3'],
     [1, 4, 6, 3, '#e9e3d3'],
   ],
@@ -404,71 +657,33 @@ function drawItem(b) {
     drawHD(BALLS[sq] || (BALLS[sq] = ballHD(sq)), X, Yb);
     return;
   }
-  // in the game a glass bubble marks power-ups; the menu shows the bare icon (b.bare)
-  if (!b.bare) puBubble(X, Y, b.x);
-  if (b.k === 'mantel') {
-    rect(X + 1, Y + 2, 7, 5, '#c8343a');
-    rect(X + 3, Y + 2, 1, 5, '#7a1a20');
-    rect(X + 6, Y + 2, 1, 5, '#7a1a20');
-    rect(X + 1, Y + 4, 7, 1, '#7a1a20');
-    rect(X + 1, Y + 1, 2, 1, '#c8343a');
-  } else if (b.k === 'zoom') {
-    // Turbo: lightning bolt with a lit edge, Rudi races, unbeatable
-    for (let i = 0; i < ZOOMR.length; i += 3)
-      rect(X + ZOOMR[i + 1], Y + ZOOMR[i], ZOOMR[i + 2], 1, '#ffd25f');
-    rect(X + 4, Y, 3, 1, '#fff3b0');
-    rect(X + 1, Y + 3, 4, 1, '#fff3b0');
-    rect(X + 6, Y + 3, 2, 1, '#ffb02e');
-    rect(X + 5, Y + 4, 2, 1, '#ffb02e');
-    rect(X + 4, Y + 5, 2, 1, '#ffb02e');
-  } else if (b.k === 'mag') {
-    rect(X + 1, Y + 3, 7, 3, '#d8607a');
-    rect(X, Y + 4, 1, 1, '#d8607a');
-    rect(X + 8, Y + 4, 1, 1, '#d8607a');
-    rect(X + 2, Y + 3, 5, 1, '#f0a0b0');
-    rect(X + 3, Y + 5, 1, 1, '#fff');
-    rect(X + 5, Y + 4, 1, 1, '#fff');
-  } else if (b.k === 'herz') {
-    rect(X + 1, Y + 1, 2, 1, '#ff4a5a');
-    rect(X + 5, Y + 1, 2, 1, '#ff4a5a');
-    rect(X, Y + 2, 8, 2, '#ff4a5a');
-    rect(X + 1, Y + 4, 6, 1, '#ff4a5a');
-    rect(X + 2, Y + 5, 4, 1, '#ff4a5a');
-    rect(X + 3, Y + 6, 2, 1, '#ff4a5a');
-    rect(X + 1, Y + 2, 1, 1, '#ffb0b8');
-    rect(X + 1.5, Y + 1.5, 0.5, 0.5, '#fff');
-  } else if (b.k === 'pfeife') {
-    // silver whistle: big round chamber with a slot on top, short mouthpiece to the left, a
-    // yellow cord ring, sound marks rising from the slot
-    rect(X + 4, Y + 3, 4, 1, '#c9cde8');
-    rect(X + 3, Y + 4, 6, 3, '#c9cde8');
-    rect(X + 4, Y + 7, 4, 1, '#8e93bf');
-    rect(X + 8, Y + 5, 1, 2, '#8e93bf');
-    rect(X, Y + 3, 4, 2, '#c9cde8');
-    rect(X, Y + 3, 4, 0.5, '#fff');
-    rect(X, Y + 4.5, 3, 0.5, '#8e93bf');
-    rect(X + 5, Y + 3, 2, 1, '#3a3d5e');
-    rect(X + 4, Y + 4, 1, 1, '#fff');
-    rect(X + 9, Y + 6, 1, 1, '#ffd25f');
-    rect(X + 9, Y + 4, 1, 1, '#ffd25f');
-    rect(X + 10, Y + 5, 0.5, 1, '#ffd25f');
-    rect(X + 4.5, Y, 1, 2, '#fff');
-    rect(X + 7, Y, 1, 2, '#fff');
-  } else {
-    // rubber duck: round head with eye and orange beak, plump body, tail up, a wing
-    rect(X + 2, Y, 3, 1, '#ffd25f');
-    rect(X + 1, Y + 1, 5, 3, '#ffd25f');
-    rect(X + 2, Y + 4, 3, 1, '#ffd25f');
-    rect(X - 1, Y + 2, 2, 1, '#ff8a2e');
-    rect(X - 1, Y + 3, 1, 0.5, '#d86010');
-    rect(X + 2, Y + 1, 1, 1, '#111');
-    rect(X + 2, Y, 1, 0.5, '#fff3b0');
-    rect(X + 1, Y + 5, 8, 2, '#ffd25f');
-    rect(X + 2, Y + 7, 6, 1, '#e8a820');
-    rect(X + 8, Y + 3, 1, 2, '#ffd25f');
-    rect(X + 9, Y + 3, 1, 1, '#ffd25f');
-    rect(X + 4, Y + 5, 3, 1, '#e8a820');
-    rect(X + 5, Y + 6, 2, 0.5, '#e8a820');
+  // in the game a glass bubble holds power-ups; the menu shows the bare item (b.bare)
+  const k = b.k,
+    f = puFrame(k, b.x);
+  if (!b.bare) puBubble(X, Y, b.x, 0);
+  const i = PUI[k] * 3 + f;
+  drawHD(PUC[i] || (PUC[i] = puHD(k, f)), X, Y);
+  if (!b.bare) {
+    if (k === 'zoom' && f) {
+      // sparks jump off the bolt's step and tip while it flashes
+      rect(X + 9.5, Y + 2, 0.5, 0.5, '#fff');
+      rect(X + 10, Y + 1.5, 0.5, 0.5, '#fff3b0');
+      rect(X + 0.5, Y + 8.5, 0.5, 0.5, '#fff');
+      rect(X, Y + 9, 0.5, 0.5, '#fff3b0');
+    } else if (k === 'pfeife')
+      // sound rises from the slot: two small arcs that widen and fade
+      for (let n = 0; n < 2; n++) {
+        const q = (t * 1.6 + n * 0.5) % 1,
+          w = hp(1.5 + q * 2),
+          l = hp(X + 4.8 - w / 2),
+          yy = hp(Y + 1.5 - q * 3.5);
+        x.globalAlpha = 1 - q;
+        rect(l, yy + 0.5, 0.5, 0.5, '#fff');
+        rect(l + 0.5, yy, w - 1, 0.5, '#fff');
+        rect(l + w - 0.5, yy + 0.5, 0.5, 0.5, '#fff');
+      }
+    x.globalAlpha = 1;
+    puBubble(X, Y, b.x, 1);
   }
 }
 // flag at the farthest run so far: pole, waving gold pennant, label above
