@@ -115,6 +115,8 @@ function demoLoop(ts) {
 }
 setInterval(() => {
   if (
+    // not before the first layout (js/ui.js), which a slow first load can delay
+    !W ||
     ov.hidden ||
     document.hidden ||
     !scrVis ||
