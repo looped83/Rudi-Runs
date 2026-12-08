@@ -175,18 +175,22 @@ const lbCall = (p) =>
     p_treats: p.treats,
     p_run: p.run,
   });
-/* runs not sent yet (no name, offline) wait in rudiLbPend, best first, at most 5 */
+/* runs not sent yet (no name, offline) wait in rudiLbPend, best first, at most 5; the database
+   forgets a start after 7 days (supabase/schema.sql), so older ones are dropped without a word */
+const LB_KEEP = 6.5 * 864e5;
 function lbPend() {
   const p = store.get('rudiLbPend', null);
   if (!p) return [];
-  // up to 1.6.8 a single object without run id
-  return (Array.isArray(p) ? p : [p]).map((q) => ({ ...q, run: q.run || uuid() }));
+  // up to 1.6.8 a single object without run id; up to 1.28.9 without the time it was queued
+  return (Array.isArray(p) ? p : [p])
+    .map((q) => ({ ...q, run: q.run || uuid(), at: q.at || Date.now() }))
+    .filter((q) => Date.now() - q.at < LB_KEEP);
 }
 function lbQueue(sc, zone, treats) {
   if (!lbFits(sc) || runOK === false) return '';
   const q = lbPend(),
     run = runId;
-  q.push({ sc, zone, treats, run });
+  q.push({ sc, zone, treats, run, at: Date.now() });
   q.sort((a, b) => b.sc - a.sc);
   store.set('rudiLbPend', q.slice(0, 5));
   return run;
