@@ -17,7 +17,7 @@ function haze(g, w) {
 // what a zone draws after it stays the same
 function skyline(g, w, base, h0, h1, col) {
   const s0 = seed;
-  for (let px = 0; px < w; ) {
+  for (let px = 0; px < w;) {
     const bw = (12 + rnd() * 26) | 0;
     for (let k = 0; k < 10; k++) rnd();
     px += bw;
@@ -29,7 +29,7 @@ function skyline(g, w, base, h0, h1, col) {
     };
   seed = s0 ^ 0x5bd1 || 1;
   g.globalAlpha = 0.5;
-  for (let px = -4; px < w; ) {
+  for (let px = -4; px < w;) {
     const bw = (14 + rnd() * 28) | 0,
       bh = (h0 * 1.1 + rnd() * (h1 * 1.15 - h0 * 1.1)) | 0;
     R(px, base - bh, bw, bh, col);
@@ -37,7 +37,7 @@ function skyline(g, w, base, h0, h1, col) {
     px += bw;
   }
   g.globalAlpha = 1;
-  for (let px = 0; px < w; ) {
+  for (let px = 0; px < w;) {
     const k = rnd(),
       tall = k > 0.9,
       bw = tall ? (8 + rnd() * 5) | 0 : (10 + rnd() * 24) | 0,

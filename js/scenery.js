@@ -249,7 +249,7 @@ function midFar(z) {
       return;
     }
     const s0 = seed;
-    for (let px = 0; px < 560; ) {
+    for (let px = 0; px < 560;) {
       const bw = (16 + rnd() * 30) | 0,
         top = G - ((G * 0.22 + rnd() * G * 0.22) | 0);
       rnd();
@@ -279,7 +279,7 @@ function midFar(z) {
       for (let y = y0; y < G - 6; y += dy)
         for (let xx = x0; xx + ww <= x1; xx += dx) R(xx, y, ww, wh, rnd() < pl ? lit() : DW);
     };
-    for (let px = 0; px < 560; ) {
+    for (let px = 0; px < 560;) {
       const k = rnd();
       let bw, top, sh;
       if (k < 0.42) {
