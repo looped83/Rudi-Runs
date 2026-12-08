@@ -3,6 +3,16 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.28.10] – 2026-12-08
+
+### Fixed
+
+- The menu says below the save code when the progress was last saved ("Zuletzt gesichert: heute, 14:32."), or why it was not; a save the leaderboard turns away for a moment is tried again
+- Runs that waited for a name for more than a week, or that were started before loading a save code, are dropped quietly instead of being reported as not accepted
+- The first sound of a round (the start jingle) no longer goes missing on Safari
+- No errors on a slow first visit before the game has its size
+- Turning the phone or resizing the window no longer adds graphics memory each time; where the glow effects cannot be built, the game stays with the plain picture instead of trying again on every return
+
 ## [1.28.9] – 2026-12-08
 
 ### Fixed
