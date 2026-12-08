@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.28.2] – 2026-12-08
+
+### Changed
+
+- The banner at the start of a level, which says where Rudi is now, is much bigger on every screen: the zone name grows with the width of the game (up to about twice its old size on desktop), the "LEVEL x/14" line and the subtitle grow with it, and on phones in landscape the height of the screen caps it so it stays clear of the street
+
 ## [1.28.1] – 2026-12-08
 
 ### Fixed
