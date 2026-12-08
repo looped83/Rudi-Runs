@@ -30,8 +30,11 @@ create table if not exists public.rudi_runs (
   score      integer     not null check (score between 1 and 5000000),
   zone       smallint    not null default 0 check (zone between 0 and 50),
   treats     integer     not null default 0 check (treats between 0 and 100000),
+  -- seconds from rudi_start() to the entry: what real runs take, to tighten the limits later
+  secs       integer,
   created_at timestamptz not null default now()
 );
+alter table public.rudi_runs add column if not exists secs integer;
 
 create index if not exists rudi_runs_rank_idx on public.rudi_runs (score desc, created_at asc);
 create unique index if not exists rudi_runs_player_key on public.rudi_runs (player);
@@ -123,6 +126,7 @@ declare
   v_id bigint;
   v_rank integer;
   v_secs double precision;
+  v_dur integer;
 begin
   if p_player is null or p_score is null or p_score < 1 or p_score > 5000000 then
     raise exception 'invalid';
@@ -152,6 +156,7 @@ begin
   select extract(epoch from now() - started_at) into v_secs
     from public.rudi_starts where run = p_run and player = p_player;
   if not found then raise exception 'no_start'; end if;
+  v_dur := least(v_secs, 2000000000)::integer;
   v_secs := least(v_secs, 3600);
   if v_zone > v_secs / 10 or v_treats > v_secs * 6 + 10
      or p_score > v_secs * 60 + v_treats * 500 + 100 then
@@ -168,11 +173,11 @@ begin
     where score >= p_score and player <> p_player;
   if v_rank > 5 then return json_build_object('id', null, 'rank', 0); end if;
   -- one entry per player: a better run replaces it, a lower one leaves it as it is
-  insert into public.rudi_runs (run, player, nick, score, zone, treats)
-    values (p_run, p_player, v_nick, p_score, v_zone, v_treats)
+  insert into public.rudi_runs (run, player, nick, score, zone, treats, secs)
+    values (p_run, p_player, v_nick, p_score, v_zone, v_treats, v_dur)
     on conflict (player) do update
       set run = excluded.run, nick = excluded.nick, score = excluded.score,
-          zone = excluded.zone, treats = excluded.treats, created_at = now()
+          zone = excluded.zone, treats = excluded.treats, secs = excluded.secs, created_at = now()
       where excluded.score > public.rudi_runs.score
     returning id into v_id;
   if v_id is null then return json_build_object('id', null, 'rank', 0); end if;
