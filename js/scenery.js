@@ -780,7 +780,7 @@ function drawKites(off) {
 function drawWheel(off) {
   const o = -((off * 0.35) % 480),
     r = Math.min(40, G * 0.2) | 0;
-  for (const c of [o, o + 480]) {
+  for (let c = o; c <= o + 480; c += 480) {
     const cx = c + 250,
       cy = G - r - 14;
     if (cx < -r - 10 || cx > W + r + 10) continue;
@@ -883,9 +883,12 @@ function winCat(sx, sy, tt) {
 function drawLife(Z, off) {
   const o = hp(-((off * 0.35) % 480));
   if (Z.dyn)
-    for (const c of [o, o + 480])
-      for (const d of Z.dyn) {
-        const [k, dx, dy] = d,
+    for (let c = o; c <= o + 480; c += 480)
+      for (let j = 0; j < Z.dyn.length; j++) {
+        const d = Z.dyn[j],
+          k = d[0],
+          dx = d[1],
+          dy = d[2],
           sx = c + dx;
         if (sx < -10 - (d[3] || 0) || sx > W + 4) continue;
         if (DYN[k]) DYN[k](sx, dy, d);
@@ -914,7 +917,7 @@ function drawLife(Z, off) {
   // people only in lit windows: five per tile
   const lw = Z.wins && (Z.litW || (Z.litW = Z.wins.filter((w) => w[2])));
   if (lw && lw.length)
-    for (const c of [o, o + 480])
+    for (let c = o; c <= o + 480; c += 480)
       for (let k = 0; k < 5; k++) {
         const w = lw[hsh(500 + k * 7) % lw.length],
           sx = c + w[0];
@@ -923,7 +926,7 @@ function drawLife(Z, off) {
         winFig(sx, w[1], w[3] || 4, w[4] || 7, (t * 0.1 + k * 0.37) % 1, k & 1 ? -1 : 1);
       }
   if (Z.wins && Z.wins.length)
-    for (const c of [o, o + 480])
+    for (let c = o; c <= o + 480; c += 480)
       for (let k = 0; k < 2; k++) {
         const w = Z.wins[hsh(900 + k * 5) % Z.wins.length],
           sx = c + w[0];
@@ -931,8 +934,11 @@ function drawLife(Z, off) {
         winCat(sx, w[1] + (w[4] || 7), t + k * 3.7);
       }
   if (Z.chim)
-    for (const c of [o, o + 480])
-      for (const [cx_, cy_] of Z.chim) {
+    for (let c = o; c <= o + 480; c += 480)
+      for (let j = 0; j < Z.chim.length; j++) {
+        const q = Z.chim[j],
+          cx_ = q[0],
+          cy_ = q[1];
         const sx = c + cx_;
         if (sx < -20 || sx > W + 10) continue;
         for (let i = 0; i < 4; i++) {
@@ -946,7 +952,7 @@ function drawLife(Z, off) {
         x.globalAlpha = 1;
       }
   if (Z.runway)
-    for (const c of [o, o + 480])
+    for (let c = o; c <= o + 480; c += 480)
       for (let i = 0; i < 15; i++) {
         const sx = c + i * 32 + 6;
         if (sx < -4 || sx > W + 4) continue;
@@ -965,7 +971,7 @@ function drawLife(Z, off) {
   if (Z.wins && Z.wins.length) {
     const n = Z.wins.length,
       ep = (t * 0.5) | 0;
-    for (const c of [o, o + 480]) {
+    for (let c = o; c <= o + 480; c += 480) {
       for (let k = 0; k < 6; k++) {
         const w = Z.wins[hsh(ep * 7 + k) % n],
           sx = c + w[0];
@@ -990,7 +996,7 @@ function drawLife(Z, off) {
     }
   }
   if (Z.neon)
-    for (const c of [o, o + 480])
+    for (let c = o; c <= o + 480; c += 480)
       Z.neon.forEach((nn, i) => {
         const sx = c + nn[0];
         if (sx < -30 || sx > W) return;

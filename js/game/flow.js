@@ -274,14 +274,14 @@ function over() {
   shake = 6;
   flash = 0.35;
   for (let i = 0; i < 14; i++)
-    parts.push({
-      x: DX + 18,
-      y: dog.h - 10,
-      vx: spd * 0.5 + Math.cos(i * 0.45) * 70,
-      vy: Math.sin(i * 0.45) * 70 - 30,
-      life: 0.6,
-      c: i % 2 ? '#ffd27a' : '#fff',
-    });
+    part(
+      DX + 18,
+      dog.h - 10,
+      spd * 0.5 + Math.cos(i * 0.45) * 70,
+      Math.sin(i * 0.45) * 70 - 30,
+      0.6,
+      i % 2 ? '#ffd27a' : '#fff',
+    );
 }
 // quit: the player ended the round in the pause. It counts like any other round, without the
 // stumble and its words

@@ -446,14 +446,14 @@ function hurt(o) {
     '#ff6a7a',
   );
   for (let i = 0; i < 10; i++)
-    parts.push({
-      x: DX + 14,
-      y: dog.h - 10,
-      vx: spd * 0.5 + Math.cos(i * 0.63) * 55,
-      vy: Math.sin(i * 0.63) * 55 - 20,
-      life: 0.45,
-      c: i % 2 ? '#ff4a5a' : '#fff',
-    });
+    part(
+      DX + 14,
+      dog.h - 10,
+      spd * 0.5 + Math.cos(i * 0.63) * 55,
+      Math.sin(i * 0.63) * 55 - 20,
+      0.45,
+      i % 2 ? '#ff4a5a' : '#fff',
+    );
   return false;
 }
 /* ---------- mission cards (start, pause, game over) ---------- */

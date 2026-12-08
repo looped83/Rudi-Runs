@@ -59,7 +59,8 @@ const h2 = (a, b) => {
   return ((n >>> 0) % 1000) / 1000;
 };
 const HDC = new Map(),
-  OL = [36, 21, 16];
+  OL = [36, 21, 16],
+  NONE = Object.freeze([]);
 // a palette as [r, g, b] triples, with its cache colour → palette index (kept on the palette:
 // each palette needs its own, sprites of the same size may have different palettes)
 function palRGB(pal) {
@@ -104,8 +105,8 @@ function pixCore(d, w, h, pal, opt, out, op, ix) {
     }
     ix[i] = bi;
   }
-  const flat = opt.flat || [],
-    fur = opt.fur || [],
+  const flat = opt.flat || NONE,
+    fur = opt.fur || NONE,
     hasFlat = flat.length > 0,
     hasFur = fur.length > 0,
     ol = opt.ol || OL,
@@ -116,8 +117,11 @@ function pixCore(d, w, h, pal, opt, out, op, ix) {
       const i = y * w + x0,
         o = i * 4;
       if (op[i]) {
-        const k = ix[i];
-        let [r, gg, b] = P[k],
+        const k = ix[i],
+          pk = P[k];
+        let r = pk[0],
+          gg = pk[1],
+          b = pk[2],
           f = 0;
         if (!hasFlat || !flat.includes(k)) {
           if (y === 0 || !op[i - w]) f = 0.3;
@@ -237,7 +241,7 @@ function pixLive(c, fn, pal, opt) {
     W2 = c.width,
     H2 = c.height,
     n = W2 * H2,
-    key = W2 + 'x' + H2;
+    key = W2 * 4096 + H2;
   g.setTransform(2, 0, 0, 2, 0, 0);
   g.clearRect(0, 0, c.lw, c.lh);
   g.translate(c.ax, c.ay);
@@ -271,6 +275,10 @@ function pixLive(c, fn, pal, opt) {
   }
   if (opt.post) opt.post(od, W2, H2);
   g.putImageData(B.out, 0, 0);
+  // the lighting (normalsFor) takes these pixels instead of reading the canvas back
+  B.c = c;
+  B.v = c._v;
+  c._px = B;
 }
 function hd(key, w, h, ax, ay, pal, fn, opt) {
   let c = HDC.get(key);
@@ -283,6 +291,8 @@ function hd(key, w, h, ax, ay, pal, fn, opt) {
 function drawHD(c, X, Y) {
   x.drawImage(c, X - c.ax, Y - c.ay, c.lw, c.lh);
 }
+// the 8 neighbours of a pixel, as dx, dy pairs
+const NB8 = [1, 0, -1, 0, 0, 1, 0, -1, 1, 1, -1, -1, 1, -1, -1, 1];
 function halo(c) {
   const w = c.width,
     h = c.height,
@@ -298,18 +308,9 @@ function halo(c) {
       const i = y * w + x0;
       if (s[i * 4 + 3] > 100) continue;
       let n = 0;
-      for (const [dx, dy] of [
-        [1, 0],
-        [-1, 0],
-        [0, 1],
-        [0, -1],
-        [1, 1],
-        [-1, -1],
-        [1, -1],
-        [-1, 1],
-      ]) {
-        const xx = x0 + dx,
-          yy = y + dy;
+      for (let k = 0; k < 16; k += 2) {
+        const xx = x0 + NB8[k],
+          yy = y + NB8[k + 1];
         if (xx >= 0 && yy >= 0 && xx < w && yy < h && s[(yy * w + xx) * 4 + 3] > 100) {
           n = 1;
           break;
@@ -334,9 +335,12 @@ function drawOb(c, X, Y) {
   litDraw(c, X, Y);
 }
 /* per-pixel lighting with auto-generated normal maps */
+// normal maps: per cached sprite, and for live sprites (redrawn each frame) one per size;
+// sizes as numbers (w * 4096 + h), so no key string is made per frame
 const NMC = new WeakMap(),
-  LIMG = {},
-  GRAIN = {};
+  NML = new Map(),
+  LIMG = new Map(),
+  GRAIN = new Map();
 function grainFor(w, h) {
   const q = new Float32Array(w * h * 2);
   for (let y = 0; y < h; y++)
@@ -348,11 +352,16 @@ function grainFor(w, h) {
   return q;
 }
 function normalsFor(c) {
-  let e = NMC.get(c);
-  if (e && e.v === c._v) return e;
   const w = c.width,
     h = c.height,
-    d = c.getContext('2d').getImageData(0, 0, w, h).data,
+    sz = w * 4096 + h,
+    B = c._px;
+  let e = B ? NML.get(sz) : NMC.get(c);
+  if (e && e.v === c._v && e.c === c) return e;
+  const d =
+      B && B.c === c && B.v === c._v
+        ? B.out.data
+        : c.getContext('2d').getImageData(0, 0, w, h).data,
     n = w * h;
   if (!e || e.w !== w || e.h !== h)
     e = {
@@ -407,7 +416,8 @@ function normalsFor(c) {
       }
   }
   // fixed grain of the normals, per pixel position: computed once per sprite size
-  const gr = GRAIN[w + 'x' + h] || (GRAIN[w + 'x' + h] = grainFor(w, h));
+  let gr = GRAIN.get(sz);
+  if (!gr) GRAIN.set(sz, (gr = grainFor(w, h)));
   for (let y = 0; y < h; y++)
     for (let x0 = 0; x0 < w; x0++) {
       const i = y * w + x0;
@@ -422,7 +432,9 @@ function normalsFor(c) {
       e.nz[i] = 1 / L;
     }
   e.v = c._v;
-  NMC.set(c, e);
+  e.c = c;
+  if (B) NML.set(sz, e);
+  else NMC.set(c, e);
   return e;
 }
 const MOON = (() => {
@@ -468,9 +480,9 @@ function litDraw(c, X, Y, far) {
   const e = normalsFor(c),
     w = e.w,
     h = e.h,
-    key = w + 'x' + h;
-  let img = LIMG[key];
-  if (!img) img = LIMG[key] = new ImageData(w, h);
+    key = w * 4096 + h;
+  let img = LIMG.get(key);
+  if (!img) LIMG.set(key, (img = new ImageData(w, h)));
   const o = img.data,
     bs = e.base;
   const left = X - c.ax,
@@ -572,7 +584,8 @@ let night = 0,
 function nearLamp(px, LX) {
   let best = null,
     bd = Infinity;
-  for (const p of LX) {
+  for (let i = 0; i < LX.length; i++) {
+    const p = LX[i];
     const d = Math.abs(px - p);
     if (d < bd) {
       bd = d;

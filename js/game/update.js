@@ -110,8 +110,8 @@ function reset() {
   dog = { h: 0, vy: 0, air: false, dbl: false };
   obs = [];
   items = [];
-  parts = [];
-  pops = [];
+  drain(parts, PPOOL);
+  drain(pops, QPOOL);
   cars = [];
   tr = { x: W + 80 };
   boat = { x: W * 0.3 };
@@ -129,35 +129,68 @@ function reset() {
 }
 // does box a overlap the rectangle x0, y0, w, h?
 const hit = (a, x0, y0, w, h) => a.x < x0 + w && a.x + a.w > x0 && a.y < y0 + h && a.y + a.h > y0;
-const dogBox = () => ({ x: DX + 5, y: dog.h - 17, w: 18, h: 17 });
+// Rudi's box, one object updated in place
+const DB = { x: 0, y: 0, w: 18, h: 17 };
+function dogBox() {
+  DB.x = DX + 5;
+  DB.y = dog.h - 17;
+  return DB;
+}
 // keeps the entries for which keep() is true, in place: no new array every frame
 function prune(a, keep) {
   let n = 0;
-  for (const v of a) if (keep(v)) a[n++] = v;
+  for (let i = 0; i < a.length; i++) if (keep(a[i])) a[n++] = a[i];
   a.length = n;
   return a;
 }
-const alive = (p) => p.life > 0,
-  TIMED = ['zoom', 'mag', 'dbl', 'inv', 'slow'];
+/* particles and pops come from pools and go back once faded (fadeOut): one shape each, so a round
+   makes no new ones once the pools are filled */
+const PPOOL = [],
+  QPOOL = [];
+function fadeOut(a, pool) {
+  let n = 0;
+  for (let i = 0; i < a.length; i++) {
+    const v = a[i];
+    if (v.life > 0) a[n++] = v;
+    else pool.push(v);
+  }
+  a.length = n;
+}
+// all of a, back to its pool (a new round)
+function drain(a, pool) {
+  for (let i = 0; i < a.length; i++) pool.push(a[i]);
+  a.length = 0;
+}
+// a particle; g is its gravity (smoke rises: below 0)
+function part(px, py, vx, vy, life, c, g = 110) {
+  const p = PPOOL.pop() || { x: 0, y: 0, vx: 0, vy: 0, life: 0, c: '', g: 0 };
+  p.x = px;
+  p.y = py;
+  p.vx = vx;
+  p.vy = vy;
+  p.life = life;
+  p.c = c;
+  p.g = g;
+  parts.push(p);
+}
+const TIMED = ['zoom', 'mag', 'dbl', 'inv', 'slow'],
+  // colours of confetti and sparks, of the cars, and the power-ups to draw from
+  CONF = ['#ff5f5f', '#ffd25f', '#5fd3ff', '#b6ff5f', '#a07fc0'],
+  CONFW = ['#ffd27a', '#ff5f9f', '#5fd3ff', '#fff'],
+  CARC = ['#9fc3d8', '#e9dcc0', '#c84a4a', '#efe3b0'],
+  PUR = ['mantel', 'zoom', 'mag', 'dbl', 'pfeife'];
 function puff(px, py, n, c, up) {
   for (let i = 0; i < n; i++)
-    parts.push({
-      x: px,
-      y: py,
-      vx: -15 - rnd() * 35 + (up ? rnd() * 50 : 0),
-      vy: -8 - rnd() * (up ? 40 : 16),
-      life: 0.4,
-      c,
-    });
+    part(px, py, -15 - rnd() * 35 + (up ? rnd() * 50 : 0), -8 - rnd() * (up ? 40 : 16), 0.4, c);
 }
 function pop(txt, px, py, c) {
-  pops.push({
-    x: px == null ? DX + 4 : px,
-    y: py == null ? dog.h - 26 : py,
-    txt,
-    life: 0.9,
-    c: c || '#ffd27a',
-  });
+  const q = QPOOL.pop() || { x: 0, y: 0, txt: '', life: 0, c: '' };
+  q.x = px == null ? DX + 4 : px;
+  q.y = py == null ? dog.h - 26 : py;
+  q.txt = txt;
+  q.life = 0.9;
+  q.c = c || '#ffd27a';
+  pops.push(q);
 }
 // zone banners carry a small "LEVEL n/14" kicker and show at once; other banners (missions,
 // zone effects, leaderboard) queue up and follow one after the other, so none hides another
@@ -203,7 +236,8 @@ function zbShow(a, b, lvl) {
 }
 function check(k) {
   if (demo) return;
-  for (const id of act) {
+  for (let i = 0; i < act.length; i++) {
+    const id = act[i];
     const [txt, kk, n] = MS[id];
     if (kk === k && !mDone[id] && R[k] >= n) {
       const rw = MS[id][3] || 50;
@@ -227,14 +261,7 @@ function smash(o, free) {
     check('smash');
   }
   for (let i = 0; i < 6; i++)
-    parts.push({
-      x: o.x + 4,
-      y: -8,
-      vx: spd * 0.5 + rnd() * 60,
-      vy: -40 - rnd() * 50,
-      life: 0.5,
-      c: ['#ff5f5f', '#ffd25f', '#5fd3ff', '#b6ff5f'][i % 4],
-    });
+    part(o.x + 4, -8, spd * 0.5 + rnd() * 60, -40 - rnd() * 50, 0.5, CONF[i % 4]);
 }
 // effects of the current zone (ZN[].fx): gravity, spacing, pairs, item odds, hearts (herz),
 // power-up time (dur), combo time (combo), near-miss bonus (near)
@@ -303,38 +330,152 @@ function updDying(dt) {
   }
   dieX = Math.min(18, dieX + 40 * dt * Math.max(0, 1 - dieT));
   dieA = Math.min(Math.PI, dieT * 7);
-  for (const o of obs) {
-    o.x -= spd * dt;
-    if (o.flee) {
-      o.x += o.fvx * dt;
-      o.fy += o.fvy * dt;
-      if (OB[o.k].tum) o.rot = (o.rot || 0) + OB[o.k].tum * dt;
-    }
-  }
-  for (const b of items) b.x -= spd * dt;
-  for (const p of parts) {
-    p.x += (p.vx - spd * 0.5) * dt;
-    p.y += p.vy * dt;
-    p.vy += (p.g != null ? p.g : 110) * dt;
-    p.life -= dt;
-  }
-  prune(parts, alive);
-  for (const p of pops) {
-    p.y -= 18 * dt;
-    p.life -= dt;
-  }
-  prune(pops, alive);
-  for (const f of snow) {
-    f.y += f.s * dt;
-    if (f.y > H) {
-      f.y = -2;
-      f.x = rnd() * W;
-    }
-  }
+  stepObs(dt, true);
+  for (let i = 0; i < items.length; i++) items[i].x -= spd * dt;
+  stepParts(dt);
+  fadeOut(parts, PPOOL);
+  stepPops(dt, false);
+  fadeOut(pops, QPOOL);
+  stepSnow(dt, false);
   shake = Math.max(0, shake - dt * 10);
   flash = Math.max(0, flash - dt * 1.6);
   animRudi(dt, 'air');
   if (dieT > 1.15) finish();
+}
+/* the hot loops of update and updDying, as small functions of their own: the engine optimises
+   them early, while the long update runs unoptimised for a while (its arithmetic then makes
+   new number objects every frame) */
+function stepObs(dt, dying) {
+  for (let i = 0; i < obs.length; i++) {
+    const o = obs[i],
+      ob = OB[o.k];
+    o.x -= (spd + (o.flee || dying ? 0 : ob.sp || 0)) * dt;
+    if (o.flee) {
+      o.x += o.fvx * dt;
+      o.fy += o.fvy * dt;
+      if (o.spin && !dying) o.fvy += 300 * dt;
+      // things knocked away tumble (creatures run or fly off)
+      if (ob.tum) o.rot = (o.rot || 0) + ob.tum * dt;
+    }
+    if (!dying && ob.upd) ob.upd(o, dt);
+  }
+}
+// treats and balls drift to Rudi with the sausage (mag)
+function stepItems(dt) {
+  for (let i = 0; i < items.length; i++) {
+    const b = items[i];
+    b.x -= spd * dt;
+    if (P_.mag > 0 && (b.k === 'treat' || b.k === 'ball') && b.x < DX + 140 && b.x > DX - 10) {
+      b.x += (DX + 14 - b.x) * 6 * dt;
+      b.y += (dog.h - 10 - b.y) * 6 * dt;
+    }
+  }
+}
+function stepParts(dt) {
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i];
+    p.x += (p.vx - spd * 0.5) * dt;
+    p.y += p.vy * dt;
+    p.vy += p.g * dt;
+    p.life -= dt;
+  }
+}
+// pops rise, in a round with a quick start
+function stepPops(dt, rise) {
+  for (let i = 0; i < pops.length; i++) {
+    const p = pops[i];
+    p.y -= (rise ? 18 + 70 * Math.max(0, p.life - 0.7) : 18) * dt;
+    p.life -= dt;
+  }
+}
+// snow falls; in a round it also drifts with the wind and the run
+function stepSnow(dt, drift) {
+  for (let i = 0; i < snow.length; i++) {
+    const f = snow[i];
+    f.y += f.s * dt;
+    if (drift) f.x -= (wind + spd * (f.z ? 0.45 : 0.2)) * dt;
+    if (f.y > H) {
+      f.y = -2;
+      f.x = rnd() * W;
+    }
+    if (drift && f.x < -2) f.x += W + 4;
+  }
+}
+function stepFlakes(dt) {
+  for (let i = 0; i < flakes.length; i++) {
+    const f = flakes[i];
+    f.y += f.s * dt * 0.6;
+    f.x -= (f.s + spd * 0.9) * dt;
+    if (f.x < -20) {
+      f.x = W + 10 + rnd() * 40;
+      f.y = rnd() * H;
+    }
+    if (f.y > H + 10) f.y = -10;
+  }
+}
+const keepCar = (c) => c.x > -80,
+  keepOb = (o) => o.x > -40 && o.x < W + 400 && o.fy > -H;
+// an item Rudi reaches is taken (false: drop it from the list), one he passed is dropped
+function takeItem(b) {
+  const d = DB;
+  if (b.x < -12) return false;
+  const pu = b.k !== 'treat' && b.k !== 'ball' && b.k !== 'socke';
+  if (!(pu ? hit(d, b.x - 2, b.y - 2, 12, 12) : hit(d, b.x, b.y, 7, 5))) return true;
+  if (pu) {
+    R.power++;
+    sfx('power');
+    buzz(15);
+    flash = 0.6;
+    check('power');
+    if (b.k === 'herz') {
+      lives = Math.min(3, lives + 1);
+      renderLives();
+      sfx('life');
+    } else if (b.k === 'mantel') P_.shield = true;
+    else {
+      const du = zfx().dur || 1;
+      if (b.k === 'zoom') P_.zoom = 4.5 * du;
+      else if (b.k === 'mag') P_.mag = 9 * du;
+      else if (b.k === 'pfeife') P_.slow = 6 * du;
+      else P_.dbl = 10 * du;
+    }
+    pop(PU_NAME[b.k], b.x - 10, b.y - 6, '#8ccfff');
+    for (let i = 0; i < 12; i++)
+      part(
+        b.x + 4,
+        b.y + 4,
+        spd * 0.5 + Math.cos(i * 0.52) * 60,
+        Math.sin(i * 0.52) * 60,
+        0.4,
+        '#8ccfff',
+      );
+    return false;
+  }
+  combo = comboT > 0 ? Math.min(10, combo + 1) : 1;
+  comboT = 1.8 * (zfx().combo || 1);
+  R.combo = Math.max(R.combo, combo);
+  check('combo');
+  if (b.k === 'socke') {
+    R.sock++;
+    check('sock');
+  } else if (b.k === 'ball') {
+    R.ball++;
+    check('ball');
+  }
+  sfx(b.k === 'treat' ? 'treat' : 'ball', combo);
+  chompT = 0.14;
+  const v =
+    (b.k === 'socke' ? 100 : b.k === 'ball' ? 50 : 25) *
+    combo *
+    (P_.zoom > 0 ? 2 : 1) *
+    (b.gold ? 2 : 1);
+  bonus += v;
+  R.treats++;
+  check('treats');
+  for (let i = 0; i < 8; i++)
+    part(b.x + 3, b.y + 2, Math.cos(i * 0.785) * 50, Math.sin(i * 0.785) * 50, 0.3, '#ffd27a');
+  pop(b.k === 'socke' ? 'SOCKE GEKLAUT! +' + v : '+' + v, b.x - 4, b.y - 4);
+  return false;
 }
 function update(dt) {
   if (st === 'dying') return updDying(dt);
@@ -365,18 +506,13 @@ function update(dt) {
     zonePre((zIdx + 1) % NZ);
     walkPre(zIdx + 1);
   }
-  for (const k of TIMED) P_[k] = Math.max(0, P_[k] - dt);
+  for (let i = 0; i < TIMED.length; i++) {
+    const k = TIMED[i];
+    P_[k] = Math.max(0, P_[k] - dt);
+  }
   shake = Math.max(0, shake - dt * 14);
   flash = Math.max(0, flash - dt * 1.6);
-  for (const f of flakes) {
-    f.y += f.s * dt * 0.6;
-    f.x -= (f.s + spd * 0.9) * dt;
-    if (f.x < -20) {
-      f.x = W + 10 + rnd() * 40;
-      f.y = rnd() * H;
-    }
-    if (f.y > H + 10) f.y = -10;
-  }
+  stepFlakes(dt);
   squashT = Math.max(0, squashT - dt);
   chompT = Math.max(0, chompT - dt);
   if ((comboT -= dt) <= 0) combo = 0;
@@ -398,14 +534,14 @@ function update(dt) {
       holdT = 0.12;
       jq = 0;
       for (let i = 0; i < 10; i++)
-        parts.push({
-          x: DX + 12,
-          y: dog.h,
-          vx: spd * 0.5 + Math.cos(i * 0.63) * 40,
-          vy: Math.sin(i * 0.63) * 40,
-          life: 0.35,
-          c: '#ffd25f',
-        });
+        part(
+          DX + 12,
+          dog.h,
+          spd * 0.5 + Math.cos(i * 0.63) * 40,
+          Math.sin(i * 0.63) * 40,
+          0.35,
+          '#ffd25f',
+        );
     }
   }
   if (dog.air) {
@@ -439,24 +575,17 @@ function update(dt) {
   if (!dog.air && (breathT -= dt) < 0) {
     breathT = 0.8;
     for (let i = 0; i < 3; i++)
-      parts.push({
-        x: DX + 28,
-        y: dog.h - 12 + rnd() * 2,
-        vx: spd * 0.5 + 15 + rnd() * 15,
-        vy: -6 - rnd() * 6,
-        life: 0.45,
-        c: '#dfe4f5',
-      });
+      part(
+        DX + 28,
+        dog.h - 12 + rnd() * 2,
+        spd * 0.5 + 15 + rnd() * 15,
+        -6 - rnd() * 6,
+        0.45,
+        '#dfe4f5',
+      );
   }
   if (P_.zoom > 0)
-    parts.push({
-      x: DX + 2,
-      y: dog.h - 6 - rnd() * 8,
-      vx: -20,
-      vy: -10 + rnd() * 20,
-      life: 0.3,
-      c: ['#ff5f5f', '#ffd25f', '#5fd3ff', '#b6ff5f', '#a07fc0'][(rnd() * 5) | 0],
-    });
+    part(DX + 2, dog.h - 6 - rnd() * 8, -20, -10 + rnd() * 20, 0.3, CONF[(rnd() * 5) | 0]);
   if (dist >= nextObs) spawnObs();
   if (dist >= nextItem) {
     const near = obs.some((o) => o.x > W - 50),
@@ -473,41 +602,14 @@ function update(dt) {
     items.push({
       x: W + 10,
       y: -36,
-      k:
-        lives < 3 && rnd() < (zfx().herz || 0.35)
-          ? 'herz'
-          : ['mantel', 'zoom', 'mag', 'dbl', 'pfeife'][(rnd() * 5) | 0],
+      k: lives < 3 && rnd() < (zfx().herz || 0.35) ? 'herz' : PUR[(rnd() * 5) | 0],
     });
     nextPow = dist + (1600 + rnd() * 1600) * (zfx().pow || 1);
   }
-  for (const o of obs) {
-    o.x -= (spd + (o.flee ? 0 : OB[o.k].sp || 0)) * dt;
-    if (o.flee) {
-      o.x += o.fvx * dt;
-      o.fy += o.fvy * dt;
-      if (o.spin) o.fvy += 300 * dt;
-      // things knocked away tumble (creatures run or fly off)
-      if (OB[o.k].tum) o.rot = (o.rot || 0) + OB[o.k].tum * dt;
-    }
-    OB[o.k].upd && OB[o.k].upd(o, dt);
-  }
-  for (const b of items) {
-    b.x -= spd * dt;
-    if (P_.mag > 0 && (b.k === 'treat' || b.k === 'ball') && b.x < DX + 140 && b.x > DX - 10) {
-      b.x += (DX + 14 - b.x) * 6 * dt;
-      b.y += (dog.h - 10 - b.y) * 6 * dt;
-    }
-  }
-  for (const p of parts) {
-    p.x += (p.vx - spd * 0.5) * dt;
-    p.y += p.vy * dt;
-    p.vy += (p.g != null ? p.g : 110) * dt;
-    p.life -= dt;
-  }
-  for (const p of pops) {
-    p.y -= (18 + 70 * Math.max(0, p.life - 0.7)) * dt;
-    p.life -= dt;
-  }
+  stepObs(dt, false);
+  stepItems(dt);
+  stepParts(dt);
+  stepPops(dt, true);
   tr.x -= (spd * 0.6 + 70) * dt;
   if (tr.x < -140) tr.x = W + 200 + rnd() * 700;
   tram.x -= (spd * 0.6 + 40) * dt;
@@ -538,103 +640,31 @@ function update(dt) {
   updWorld(dt);
   updCharm(dt);
   updDecos(dt);
-  for (const f of snow) {
-    f.y += f.s * dt;
-    f.x -= (wind + spd * (f.z ? 0.45 : 0.2)) * dt;
-    if (f.y > H) {
-      f.y = -2;
-      f.x = rnd() * W;
-    }
-    if (f.x < -2) f.x += W + 4;
-  }
+  stepSnow(dt, true);
   if (PORT && ZN[zIdx % NZ].b !== zSpree && ZN[zIdx % NZ].b !== zFeld && !ZN[zIdx % NZ].noCars) {
     if ((carT -= dt) < 0) {
       carT = 2.5 + rnd() * 5;
       cars.push({
         x: W + 40,
-        c: ['#9fc3d8', '#e9dcc0', '#c84a4a', '#efe3b0'][(rnd() * 4) | 0],
+        c: CARC[(rnd() * 4) | 0],
         v: 80 + rnd() * 60,
         bus: rnd() < 0.3,
       });
     }
   }
-  for (const c of cars) c.x -= (spd + c.v) * dt;
-  prune(cars, (c) => c.x > -80);
-  prune(obs, (o) => o.x > -40 && o.x < W + 400 && o.fy > -H);
-  prune(parts, alive);
-  prune(pops, alive);
+  for (let i = 0; i < cars.length; i++) cars[i].x -= (spd + cars[i].v) * dt;
+  prune(cars, keepCar);
+  prune(obs, keepOb);
+  fadeOut(parts, PPOOL);
+  fadeOut(pops, QPOOL);
   const d = dogBox();
-  prune(items, (b) => {
-    if (b.x < -12) return false;
-    const pu = b.k !== 'treat' && b.k !== 'ball' && b.k !== 'socke';
-    if (!(pu ? hit(d, b.x - 2, b.y - 2, 12, 12) : hit(d, b.x, b.y, 7, 5))) return true;
-    if (pu) {
-      R.power++;
-      sfx('power');
-      buzz(15);
-      flash = 0.6;
-      check('power');
-      if (b.k === 'herz') {
-        lives = Math.min(3, lives + 1);
-        renderLives();
-        sfx('life');
-      } else if (b.k === 'mantel') P_.shield = true;
-      else {
-        const du = zfx().dur || 1;
-        if (b.k === 'zoom') P_.zoom = 4.5 * du;
-        else if (b.k === 'mag') P_.mag = 9 * du;
-        else if (b.k === 'pfeife') P_.slow = 6 * du;
-        else P_.dbl = 10 * du;
-      }
-      pop(PU_NAME[b.k], b.x - 10, b.y - 6, '#8ccfff');
-      for (let i = 0; i < 12; i++)
-        parts.push({
-          x: b.x + 4,
-          y: b.y + 4,
-          vx: spd * 0.5 + Math.cos(i * 0.52) * 60,
-          vy: Math.sin(i * 0.52) * 60,
-          life: 0.4,
-          c: '#8ccfff',
-        });
-      return false;
-    }
-    combo = comboT > 0 ? Math.min(10, combo + 1) : 1;
-    comboT = 1.8 * (zfx().combo || 1);
-    R.combo = Math.max(R.combo, combo);
-    check('combo');
-    if (b.k === 'socke') {
-      R.sock++;
-      check('sock');
-    } else if (b.k === 'ball') {
-      R.ball++;
-      check('ball');
-    }
-    sfx(b.k === 'treat' ? 'treat' : 'ball', combo);
-    chompT = 0.14;
-    const v =
-      (b.k === 'socke' ? 100 : b.k === 'ball' ? 50 : 25) *
-      combo *
-      (P_.zoom > 0 ? 2 : 1) *
-      (b.gold ? 2 : 1);
-    bonus += v;
-    R.treats++;
-    check('treats');
-    for (let i = 0; i < 8; i++)
-      parts.push({
-        x: b.x + 3,
-        y: b.y + 2,
-        vx: Math.cos(i * 0.785) * 50,
-        vy: Math.sin(i * 0.785) * 50,
-        life: 0.3,
-        c: '#ffd27a',
-      });
-    pop(b.k === 'socke' ? 'SOCKE GEKLAUT! +' + v : '+' + v, b.x - 4, b.y - 4);
-    return false;
-  });
-  for (const o of obs) {
+  prune(items, takeItem);
+  for (let i = 0; i < obs.length; i++) {
+    const o = obs[i];
     if (o.flee) continue;
     let hitIt = false;
-    for (const bx_ of OB[o.k].box) {
+    for (let j = 0; j < OB[o.k].box.length; j++) {
+      const bx_ = OB[o.k].box[j];
       const qx = o.x + bx_[0] + 1,
         qy = bx_[1] + o.fy + 1,
         qw = bx_[2] - 2,
@@ -702,14 +732,14 @@ function update(dt) {
     pop('WEITER ALS JE ZUVOR!', DX - 14);
     pops[pops.length - 1].life = 1.6;
     for (let i = 0; i < 16; i++)
-      parts.push({
-        x: DX + 30,
-        y: -22,
-        vx: Math.cos(i * 0.4) * 60 - spd * 0.3,
-        vy: Math.sin(i * 0.4) * 60 - 40,
-        life: 0.8,
-        c: ['#ffd27a', '#ff5f9f', '#5fd3ff', '#fff'][i % 4],
-      });
+      part(
+        DX + 30,
+        -22,
+        Math.cos(i * 0.4) * 60 - spd * 0.3,
+        Math.sin(i * 0.4) * 60 - 40,
+        0.8,
+        CONFW[i % 4],
+      );
   }
   animRudi(dt, dog.air ? 'air' : 'run');
   zpUpd();

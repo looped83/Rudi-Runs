@@ -364,7 +364,7 @@ function updCharm(dt) {
     const sx = ((((w.x0 + t * w.v - (dist + dOff) * 0.6) % span) + span) % span) - 40;
     if (Math.abs(sx - (DX + 14)) < 22) {
       if (friendT <= 0) {
-        pops.push({ x: DX + 8, y: dog.h - 30, txt: '♥', life: 0.9, c: '#ff6a8a' });
+        pop('♥', DX + 8, dog.h - 30, '#ff6a8a');
         sfx('near');
       }
       friendT = 1.2;

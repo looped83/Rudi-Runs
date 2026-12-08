@@ -641,25 +641,25 @@ const OB = {
     upd(o, dt) {
       if ((o.sm = (o.sm || 0) - dt) < 0) {
         o.sm = 0.15;
-        parts.push({
-          x: o.x + 4 + rnd() * 4,
-          y: o.fy - 12,
-          vx: spd * 0.5 + rnd() * 6,
-          vy: -14 - rnd() * 8,
-          life: 0.9,
-          c: rnd() < 0.5 ? '#9a9cbc' : '#7a7c9a',
-          g: -20,
-        });
+        part(
+          o.x + 4 + rnd() * 4,
+          o.fy - 12,
+          spd * 0.5 + rnd() * 6,
+          -14 - rnd() * 8,
+          0.9,
+          rnd() < 0.5 ? '#9a9cbc' : '#7a7c9a',
+          -20,
+        );
         if (rnd() < 0.25)
-          parts.push({
-            x: o.x + 5 + rnd() * 2,
-            y: o.fy - 11,
-            vx: spd * 0.5 + (rnd() - 0.5) * 16,
-            vy: -30 - rnd() * 20,
-            life: 0.5,
-            c: rnd() < 0.5 ? '#ffb02e' : '#ff6a2e',
-            g: 10,
-          });
+          part(
+            o.x + 5 + rnd() * 2,
+            o.fy - 11,
+            spd * 0.5 + (rnd() - 0.5) * 16,
+            -30 - rnd() * 20,
+            0.5,
+            rnd() < 0.5 ? '#ffb02e' : '#ff6a2e',
+            10,
+          );
       }
     },
     // embers glow between the food, the light flickers over the grate
@@ -712,26 +712,26 @@ const OB = {
       if ((o.br = (o.br || 0) - dt) < 0) {
         o.br = 0.55;
         for (let i = 0; i < 2; i++)
-          parts.push({
-            x: o.x - 4 - i,
-            y: o.fy - 4.5 + i * 0.5,
-            vx: -spd * 0.5 - 18 - rnd() * 8,
-            vy: -4 - rnd() * 4,
-            life: 0.45,
-            c: '#c8cce0',
-            g: -6,
-          });
+          part(
+            o.x - 4 - i,
+            o.fy - 4.5 + i * 0.5,
+            -spd * 0.5 - 18 - rnd() * 8,
+            -4 - rnd() * 4,
+            0.45,
+            '#c8cce0',
+            -6,
+          );
       }
       if (!o.flee && (o.sn = (o.sn || 0) - dt) < 0) {
         o.sn = 0.12;
-        parts.push({
-          x: o.x + 10 + rnd() * 3,
-          y: o.fy - 0.5,
-          vx: -spd * 0.5 + 20 + rnd() * 20,
-          vy: -25 - rnd() * 15,
-          life: 0.3,
-          c: SNW,
-        });
+        part(
+          o.x + 10 + rnd() * 3,
+          o.fy - 0.5,
+          -spd * 0.5 + 20 + rnd() * 20,
+          -25 - rnd() * 15,
+          0.3,
+          SNW,
+        );
       }
     },
     draw(X, Y) {

@@ -141,7 +141,11 @@ function rudiVec(g, P) {
   g.fillRect(-9, -4, 18, 2.4 + fx * 0.2);
   g.fillStyle = F.L;
   g.fillRect(-6, 2 + fx * 0.1, 10.5, 1.8);
-  for (const [a, b, k] of FUR) {
+  for (let i = 0; i < FUR.length; i++) {
+    const q = FUR[i],
+      a = q[0],
+      b = q[1],
+      k = q[2];
     g.fillStyle = k ? F.S : F.B;
     g.beginPath();
     g.ellipse(a, b, 0.36, 0.3, 0, 0, 7);
@@ -410,6 +414,8 @@ function poseT(st) {
 }
 let prints = [],
   lastHalf = 0;
+// the pose fields animRudi eases toward their targets each frame
+const RAK = ['by', 'ba', 'hx', 'hy', 'ha', 'tailUp', 'flex'];
 function animRudi(dt, st) {
   if (dt <= 0) return;
   if (st === 'run') {
@@ -427,7 +433,10 @@ function animRudi(dt, st) {
     k = 1 - Math.exp(-dt * (st === 'run' ? 45 : 16)),
     L = (a, b) => a + (b - a) * k;
   if (st === 'run') RA.ph = (RA.ph + (spd * dt) / (P_.zoom > 0 ? 52 : 62)) % 1;
-  for (const p of ['by', 'ba', 'hx', 'hy', 'ha', 'tailUp', 'flex']) RA[p] = L(RA[p], T_[p]);
+  for (let i = 0; i < RAK.length; i++) {
+    const p = RAK[i];
+    RA[p] = L(RA[p], T_[p]);
+  }
   for (let i = 0; i < 4; i++) {
     RA.l[i][0] = L(RA.l[i][0], T_.l[i][0]);
     RA.l[i][1] = L(RA.l[i][1], T_.l[i][1]);
@@ -448,7 +457,12 @@ function animRudi(dt, st) {
     P_.zoom > 0 ? 1 : st === 'run' ? 0.55 + 0.45 * Math.sin(Math.PI * 2 * RA.ph) : 0,
   );
 }
-// Rudi's live sprite (pixLive, js/sprites/pixel.js), shared by every pose
+// Rudi's live sprite (pixLive, js/sprites/pixel.js), shared by every pose; drawn by these
+// functions made once, the pose of a still picture handed over in RP (no closure per frame)
+let RP = null;
+const vecRA = (g) => rudiVec(g, RA),
+  vecP = (g) => rudiVec(g, RP),
+  sitVecP = (g) => rudiSitVec(g, RP);
 const RB = document.createElement('canvas');
 RB.width = 72;
 RB.height = 64;
@@ -1135,7 +1149,8 @@ function rudi(px, g0, st, o) {
     const b = P.br * 0.35;
     for (let i = 0; i < 6; i++) OF.k[i] = K_SIT[i] - (i % 2 ? P.hy - b : P.hx + 0.2);
     const op = fitOn(P.hx + 0.2, P.hy, P.ha, 0);
-    pixLive(RB, (g) => rudiSitVec(g, P), RPAL, op);
+    RP = P;
+    pixLive(RB, sitVecP, RPAL, op);
     drawHD(RB, px, g0);
     fitFx(px, g0);
     return;
@@ -1143,7 +1158,7 @@ function rudi(px, g0, st, o) {
   RA.coat = P_.shield ? 1 : 0;
   fitK(RA.ha);
   const op = fitOn(RA.hx + 0.2, RA.hy, RA.ha, 1);
-  pixLive(RB, (g) => rudiVec(g, RA), RPAL, op);
+  pixLive(RB, vecRA, RPAL, op);
   litDraw(RB, px, g0);
   fitFx(px, g0);
   if (thought && x === main) drawThought(px + RA.hx, g0 + RA.hy);
@@ -1177,7 +1192,11 @@ function drawThought(hx, hy) {
         x.arc(px, py, r + o, 0, 7);
       }
     if (k > 0)
-      for (const [dx, dy, r] of TH_C) {
+      for (let i = 0; i < TH_C.length; i++) {
+        const q = TH_C[i],
+          dx = q[0],
+          dy = q[1],
+          r = q[2];
         const X = cx + dx * s,
           Y = cy + dy * s;
         x.moveTo(X + r * s + o, Y);
@@ -1230,7 +1249,8 @@ function rudiLie(px, g0, k) {
     };
   fitK(P.ha);
   const op = fitOn(P.hx + 0.2, P.hy, P.ha, 2);
-  pixLive(RB, (g) => rudiVec(g, P), RPAL, op);
+  RP = P;
+  pixLive(RB, vecP, RPAL, op);
   drawHD(RB, px, g0);
   fitFx(px, g0);
 }
