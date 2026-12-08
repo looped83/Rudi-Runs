@@ -549,7 +549,8 @@ const ICO = {
     '....dddddddd....',
   ],
   // points: a star for 1.500, then cups in bronze, silver and gold (5.000 to 15.000, below),
-  // the gold cup with a ruby, a crown, a diamond
+  // the gold cup with a ruby, a crown, a diamond, then the diamond as a ruby, an emerald, an
+  // amethyst and in gold (35.000 to 50.000)
   score: [
     '........y........',
     '.......yYy.......',
@@ -849,6 +850,11 @@ Object.assign(ICO, {
   pr6: recol(ICO.pair, '2', '4'),
   dj10: recol(ICO.dj, '2', '4'),
   nm15: recol(ICO.nm8, '1', '4'),
+  // points past the diamond: a ruby, an emerald, an amethyst, at 50.000 a gem of gold
+  s35000: recol(ICO.s30000, 'wlb', 'Rrq'),
+  s40000: recol(ICO.s30000, 'wlb', 'Jji'),
+  s45000: recol(ICO.s30000, 'wlb', 'ItL'),
+  s50000: recol(ICO.s30000, 'wlb', 'Yyd'),
 });
 // one picture per mission: its own, else its kind's; drawn once on a canvas of 22 × 22, the
 // art centred with a pixel round it for the outline

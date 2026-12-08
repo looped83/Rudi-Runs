@@ -57,6 +57,11 @@ const MS = {
   pr6: ['Spring über 6 Doppel-Hindernisse', 'pair', 6, 150],
   dj10: ['Mach 10 Doppelsprünge mit der Quietsche-Ente', 'dj', 10, 125],
   sm6: ['Räum 6 Hindernisse mit Turbo oder Mantel ab', 'smash', 6, 125],
+  // points to 50.000 (1.25.0)
+  s35000: ['Mach 35.000 Punkte', 'score', 35000, 600],
+  s40000: ['Mach 40.000 Punkte', 'score', 40000, 700],
+  s45000: ['Mach 45.000 Punkte', 'score', 45000, 800],
+  s50000: ['Mach 50.000 Punkte', 'score', 50000, 1000],
 };
 // the same missions in short for their cards: [goal in big type, label]. Level goals (z1–z9,
 // lv11–lv14) need none: misShort shows them as LEVEL n with the place below
@@ -98,6 +103,10 @@ const MSH = {
   pr6: ['6×', 'über Doppel-Hindernisse'],
   dj10: ['10×', 'Doppelsprung mit der Ente'],
   sm6: ['6×', 'Hindernisse abräumen'],
+  s35000: ['35.000', 'Punkte in einer Runde'],
+  s40000: ['40.000', 'Punkte in einer Runde'],
+  s45000: ['45.000', 'Punkte in einer Runde'],
+  s50000: ['50.000', 'Punkte in einer Runde'],
 };
 const MK = Object.keys(MS);
 // the missions in four areas, each from easy to hard: its kinds in this order, then by goal. The
@@ -131,7 +140,7 @@ let mGot = misGot(store.get('rudiMisG', []));
 // the medal: every mission done. Once earned it stays, also when missions are added later
 // (rudiMed, md in the save). Progress from before that flag earned it with every mission there
 // was then: all but these, added since (old): the four levels of the west and every mission
-// from 1.23.0 on, which MS lists last
+// from 1.23.0 on (1.25.0 too), which MS lists last
 const MED0 = ['lv11', 'lv12', 'lv13', 'lv14', ...MK.slice(MK.indexOf('s10000'))];
 const medFrom = (g, old) => MK.every((k) => g.includes(k) || (old && MED0.includes(k)));
 let medal = store.get('rudiMed', null);
