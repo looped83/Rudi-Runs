@@ -53,6 +53,16 @@ const V = {
     g.stroke();
   },
 };
+// a two-bone limb from (ax, ay) to (fx, fy) with bones l1, l2: the joint's position. With the
+// end below the root, k = -1 bends the joint to +x, k = 1 to -x; out of reach the limb is straight
+function ik(ax, ay, fx, fy, l1, l2, k) {
+  const dx = fx - ax,
+    dy = fy - ay,
+    d = Math.max(0.01, Math.hypot(dx, dy)),
+    b = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)))),
+    an = Math.atan2(dy, dx) + k * b;
+  return [ax + l1 * Math.cos(an), ay + l1 * Math.sin(an)];
+}
 const h2 = (a, b) => {
   let n = Math.imul((a * 374761393 + b * 668265263) | 0, 1274126177);
   n ^= n >>> 13;

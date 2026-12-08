@@ -12,18 +12,6 @@ const KOF = [
   ['#2f8f7a', '#1e6252'],
   ['#e8c02c', '#a8861a'],
 ];
-// two-bone leg: the knee between hip and foot (bone lengths a, b), bent forward or back
-function ik(hx, hy, fx, fy, a, b, front) {
-  const dx = fx - hx,
-    dy = fy - hy;
-  let d = Math.hypot(dx, dy);
-  d = Math.min(d, a + b - 0.01);
-  const ang = Math.atan2(dy, dx),
-    al = Math.acos(Math.max(-1, Math.min(1, (a * a + d * d - b * b) / (2 * a * d))));
-  const k1 = [hx + Math.cos(ang - al) * a, hy + Math.sin(ang - al) * a],
-    k2 = [hx + Math.cos(ang + al) * a, hy + Math.sin(ang + al) * a];
-  return front ? (k1[0] < k2[0] ? k1 : k2) : k1[0] > k2[0] ? k1 : k2;
-}
 // snow lying on a top edge from x0 to x1 (its upper side at y): a band with soft heaps
 function snowOn(g, x0, x1, y, s) {
   V.rr(g, x0, y - 0.2, x1 - x0, 0.9, 0.45, SN);
@@ -435,7 +423,7 @@ const SPR = {
               hy = -4.4 + b,
               fx = hx - Math.sin(p) * 2.4,
               fy = -Math.max(0, Math.cos(p)) * 1.8,
-              k = ik(hx, hy, fx, fy, 2.4, 2.6, !fore);
+              k = ik(hx, hy, fx, fy, 2.4, 2.6, fore ? -1 : 1);
             V.ln(g, [hx, hy, k[0], k[1], fx, fy], 1.2, c);
             V.ln(g, [fx - 0.3, fy - 0.1, fx + 0.3, fy - 0.1], 0.8, '#1a1412');
           };

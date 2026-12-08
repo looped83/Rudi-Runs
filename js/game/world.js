@@ -110,16 +110,6 @@ function mkWalkers() {
 }
 const WFR = 12,
   TAU = Math.PI * 2;
-// a two-bone limb from (ax, ay) to (fx, fy) with segments l1, l2, the joint bent to the front
-// (k = -1) or the back (k = 1): the joint's position
-function ikJoint(ax, ay, fx, fy, l1, l2, k) {
-  const dx = fx - ax,
-    dy = fy - ay,
-    d = Math.max(0.01, Math.hypot(dx, dy)),
-    b = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)))),
-    an = Math.atan2(dy, dx) + k * b;
-  return [ax + l1 * Math.cos(an), ay + l1 * Math.sin(an)];
-}
 // a foot at cycle phase q: on the ground for the share be, sliding back by 2a; then lifted by
 // up and set down in front again
 function stepFoot(q, be, a, up) {
@@ -146,7 +136,7 @@ function walkerVec(g, w, p) {
   g.scale((w.v > 0 ? 1 : -1) * sc, sc);
   const leg = (q, col) => {
     const [fx, fy] = stepFoot(q, be, a, jog ? 4.2 : 1.7),
-      [kx, ky] = ikJoint(0, hy, fx, fy, 4.9, 4.9, -1);
+      [kx, ky] = ik(0, hy, fx, fy, 4.9, 4.9, -1);
     V.ln(g, [0, hy, kx, ky, fx, fy], 1.6, col);
     V.ln(g, [fx - 0.5, fy, fx + 1.1, fy], 1, '#111111');
   };
@@ -239,7 +229,7 @@ function dogVec(g, w, p, hand) {
   const leg = (lx, q, col, k) => {
     const [fx, fy] = stepFoot(q, 0.5, ad, 1.1),
       ly = -3.4 + by,
-      [jx, jy] = ikJoint(lx, ly, lx + fx, fy, 1.9, 1.9, k);
+      [jx, jy] = ik(lx, ly, lx + fx, fy, 1.9, 1.9, k);
     V.ln(g, [lx, ly, jx, jy, lx + fx, fy], 0.9, col);
   };
   const tw = 0.8 + 0.4 * Math.sin(2 * TAU * pd),
