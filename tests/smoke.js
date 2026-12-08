@@ -327,6 +327,25 @@ async function run(label, options) {
     `obstacles at least 0.65 s apart at width ${gaps.W} (${gaps.min} s, ${gaps.at})`,
   );
 
+  // a new round keeps nothing of the last one's scenery or of Rudi's motion
+  const left = await page.evaluate(() => {
+    flock = { x: 10, y: 10 };
+    gpig = { x: 10, n: 3, fly: 0, ph: 0 };
+    spark = { x: 10, y: 10, i: 1 };
+    friendT = 1;
+    tram.x = -50;
+    carT = 0.1;
+    holdT = shake = flash = 0.5;
+    RA.ph = 0.7;
+    RA.l[2][1] = 2;
+    reset();
+    return [
+      flock || gpig || spark ? 'scenery' : '',
+      friendT || holdT || shake || flash || carT !== 2 || tram.x !== 500 ? 'timers' : '',
+      JSON.stringify(RA) !== JSON.stringify(RA0) ? 'pose' : '',
+    ].filter(Boolean);
+  });
+  check(left.length === 0, `reset leaves nothing of the last round ${left.join(' ')}`);
   // start a round and let Rudi run into the first obstacle
   if (mobile) {
     const ev = (type, y) =>

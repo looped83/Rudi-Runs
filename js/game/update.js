@@ -125,6 +125,19 @@ function reset() {
   prevZ = null;
   botHold = false;
   auto = false;
+  // nothing from the last round's scenery and Rudi's motion carries over
+  holdT = 0;
+  dustT = 0;
+  breathT = 0;
+  carT = 2;
+  shake = 0;
+  flash = 0;
+  flock = null;
+  gpig = null;
+  friendT = 0;
+  tram.x = 500;
+  spark = null;
+  resetRA();
   resetRun();
 }
 // does box a overlap the rectangle x0, y0, w, h?

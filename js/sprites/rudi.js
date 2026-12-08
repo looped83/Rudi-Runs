@@ -307,6 +307,17 @@ const RA = {
   lastHy: -15.6,
   coat: 0,
 };
+// the pose a round starts from: reset() puts RA back, so no pose is left from the last round
+const RA0 = structuredClone(RA);
+function resetRA() {
+  const l = RA.l;
+  Object.assign(RA, RA0);
+  RA.l = l;
+  for (let i = 0; i < 4; i++) {
+    l[i][0] = RA0.l[i][0];
+    l[i][1] = RA0.l[i][1];
+  }
+}
 /* gallop keyframes: [foreA,foreBend,hindA,hindBend,by,ba,flex,headDy] */
 const GK = [
   [0.85, 0.25, -0.8, 0.35, -9.6, -0.03, 1, 0],
