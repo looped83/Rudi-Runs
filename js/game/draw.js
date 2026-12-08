@@ -499,22 +499,28 @@ function draw() {
   x.setTransform(S, 0, 0, S, 0, 0);
   x.imageSmoothingEnabled = false;
   zoneMix();
-  {
-    const sa = skyOf(zA),
-      sb = skyOf(zB);
-    di(sa, 0, 0);
-    if (zP > 0 && sb !== sa) {
-      x.globalAlpha = zP;
-      di(sb, 0, 0);
-      x.globalAlpha = 1;
-    }
+  const sa = skyOf(zA),
+    sb = skyOf(zB),
+    fb = zP > 0 && sb !== sa;
+  di(sa, 0, 0);
+  if (fb) {
+    x.globalAlpha = zP;
+    di(sb, 0, 0);
+    x.globalAlpha = 1;
+  }
+  // the clouds belong to the sky (its colours): during a level change the next ones fade in
+  for (const c of clouds) {
+    const span = W + 100,
+      cx = hp(((((c.x - off * c.p - t * c.v) % span) + span) % span) - 90);
+    cloudAt(sa.cl[c.k], cx, c.y | 0, c.a * (fb ? 1 - zP : 1));
+    if (fb) cloudAt(sb.cl[c.k], cx, c.y | 0, c.a * zP);
   }
   if (night > 0) {
     x.fillStyle = 'rgba(8,10,40,' + night * 0.55 + ')';
     x.fillRect(0, 0, W, G);
   }
-  for (let i = 0; i < 6 && stars.length; i++) {
-    const s = stars[(i * 37 + ((t * 1.5) | 0) * 13) % stars.length];
+  for (let i = 0, ss = sa.st; i < 6 && ss.length; i++) {
+    const s = ss[(i * 37 + ((t * 1.5) | 0) * 13) % ss.length];
     rect(s[0], s[1], 1, 1, '#fff');
     x.globalAlpha = 0.5;
     rect(s[0] - 1, s[1], 3, 1, '#fff');
@@ -553,11 +559,6 @@ function draw() {
       }
       rect(xx, yy, 1, 1, '#1a1838');
     }
-  }
-  for (const c of clouds) {
-    const span = W + 60,
-      cx = ((((c.x - off * 0.05 - t * 3) % span) + span) % span) - 50;
-    di(cloud, hp(cx), c.y | 0);
   }
   x.globalCompositeOperation = 'lighter';
   x.globalAlpha = 0.5 + 0.12 * Math.sin(t * 0.4);

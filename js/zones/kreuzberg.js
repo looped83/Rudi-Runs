@@ -4,10 +4,11 @@
  */
 function zKreuz(port) {
   let bl = [];
+  const CRY = (G - G * 0.46) | 0;
   const far = layer(640, H, (g) => {
     skyline(g, 640, G, G * 0.1, G * 0.3, FC);
     bl.push(tower(g, 120, (G * 0.74) | 0, FC));
-    bl.push(crane(g, 470, (G - G * 0.46) | 0, FC));
+    bl.push(crane(g, 470, CRY, FC));
     haze(g, 640);
   });
   const maxH = Math.min(Math.max(G * 0.45, 84), 170),
@@ -1003,6 +1004,11 @@ function zKreuz(port) {
     blinks: bl,
     lamps: [68, 164, 260, 356],
     lampY: G - 40,
+    dFar: (off) => {
+      const o = hp(-((off * 0.12) % 640));
+      craneHook(o + 470, CRY, FC);
+      craneHook(o + 1110, CRY, FC);
+    },
     dNear: (off) => {
       drawTrain(train, beam);
       tile(rail, off * 0.6, G - 52);

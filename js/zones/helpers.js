@@ -10,54 +10,272 @@ function haze(g, w) {
   g.fillStyle = hz;
   g.fillRect(0, G - G * 0.25, w, G * 0.25);
 }
+// the far city between 0 and w on base, front buildings h0…h1 high, in col: a hazy row behind
+// (taller, half transparent), then blocks with roof boxes and aerials, setbacks, gables, now
+// and then a slim tower with a red light or a church spire; rows of faint windows, a touch of
+// snow on the roofs. Uses the random sequence of its own and leaves it as the old row did, so
+// what a zone draws after it stays the same
 function skyline(g, w, base, h0, h1, col) {
-  let px = 0;
-  while (px < w) {
-    const bw = (12 + rnd() * 26) | 0,
-      bh = (h0 + rnd() * (h1 - h0)) | 0;
-    g.fillStyle = col;
-    g.fillRect(px, base - bh, bw, bh);
-    if (rnd() < 0.3) g.fillRect(px + 3, base - bh - 6, 1, 6);
-    g.fillStyle = '#57509a';
-    for (let i = 0; i < 4; i++)
-      g.fillRect((px + 2 + rnd() * (bw - 4)) | 0, (base - bh + 3 + rnd() * (bh - 5)) | 0, 1, 1);
+  const s0 = seed;
+  for (let px = 0; px < w;) {
+    const bw = (12 + rnd() * 26) | 0;
+    for (let k = 0; k < 10; k++) rnd();
     px += bw;
   }
+  const s1 = seed,
+    R = (a, b, ww, hh, c) => {
+      g.fillStyle = c;
+      g.fillRect(a, b, ww, hh);
+    };
+  seed = s0 ^ 0x5bd1 || 1;
+  g.globalAlpha = 0.5;
+  for (let px = -4; px < w;) {
+    const bw = (14 + rnd() * 28) | 0,
+      bh = (h0 * 1.1 + rnd() * (h1 * 1.15 - h0 * 1.1)) | 0;
+    R(px, base - bh, bw, bh, col);
+    if (rnd() < 0.35) R(px + 2 + ((rnd() * (bw - 6)) | 0), base - bh - 3, 3, 3, col);
+    px += bw;
+  }
+  g.globalAlpha = 1;
+  for (let px = 0; px < w;) {
+    const k = rnd(),
+      tall = k > 0.9,
+      bw = tall ? (8 + rnd() * 5) | 0 : (10 + rnd() * 24) | 0,
+      bh = (tall ? h1 * (1.1 + rnd() * 0.35) : h0 + rnd() * (h1 - h0)) | 0,
+      top = base - bh;
+    R(px, top, bw, bh, col);
+    if (tall) {
+      // a slim tower: a crown, an aerial with a red light
+      R(px + 1, top - 2, bw - 2, 2, col);
+      R(px + (bw >> 1), top - 8, 1, 6, col);
+      R(px + (bw >> 1), top - 9, 1, 1, '#ff4a3a');
+    } else if (k < 0.15) {
+      // a gable
+      g.fillStyle = col;
+      g.beginPath();
+      g.moveTo(px, top);
+      g.lineTo(px + bw / 2, top - Math.min(9, bw * 0.4));
+      g.lineTo(px + bw, top);
+      g.fill();
+    } else if (k < 0.33) {
+      // a setback: a narrower storey or two on top
+      const iw = (bw * (0.45 + rnd() * 0.25)) | 0,
+        ih = (4 + rnd() * 6) | 0;
+      R(px + ((bw - iw) >> 1), top - ih, iw, ih, col);
+      R(px + ((bw - iw) >> 1), top - ih - 0.5, iw, 0.5, 'rgba(232,236,255,.35)');
+    } else if (k < 0.37 && bw > 12) {
+      // a church spire
+      const cx = px + (bw >> 1);
+      R(cx - 2, top - 10, 4, 10, col);
+      g.fillStyle = col;
+      g.beginPath();
+      g.moveTo(cx - 2.5, top - 10);
+      g.lineTo(cx, top - 22);
+      g.lineTo(cx + 2.5, top - 10);
+      g.fill();
+      R(cx - 0.5, top - 7, 1, 1, '#ffd27a');
+    } else {
+      // roof boxes, chimneys, an aerial
+      for (let i = 0, n = 1 + ((rnd() * 3) | 0); i < n; i++) {
+        const bx = px + 1 + ((rnd() * (bw - 4)) | 0),
+          ch = rnd() < 0.5;
+        R(bx, top - (ch ? 3 : 2), ch ? 1.5 : 3, ch ? 3 : 2, col);
+      }
+      if (rnd() < 0.35) R(px + 3, top - 6, 1, 6, col);
+    }
+    if (k < 0.15 || !tall) R(px, top - 0.5, bw, 0.5, 'rgba(232,236,255,.35)');
+    // windows: a few rows of faint ones, some lit
+    for (let y = top + 3; y < base - 3; y += 3)
+      for (let xx = px + 2; xx < px + bw - 2; xx += 3) {
+        const q = rnd();
+        if (q < 0.16) R(xx, y, 1, 1, q < 0.035 ? '#ffd27a' : '#57509a');
+      }
+    px += bw;
+  }
+  seed = s1;
 }
+// the Fernsehturm, th high with its foot on base: a shaft that flares at the foot and tapers up
+// to the sphere at two thirds of the height (moonlight on its left, the ring of lit windows a little
+// below its middle), a slim neck, the antenna red and white at the top with warning lights,
+// and the folded roofs of the pavilion at the foot. Returns the light on top (it blinks)
 function tower(g, tx, th, col, base) {
   base = base || G;
-  const t0 = base - th,
-    by = (base - th * 0.72) | 0,
-    br = Math.max(7, th * 0.065) | 0;
-  g.fillStyle = col;
-  g.fillRect(tx - 4, base - th * 0.2, 9, th * 0.2);
-  g.fillRect(tx - 2, by, 5, base - by);
-  g.beginPath();
-  g.arc(tx + 0.5, by, br, 0, 7);
-  g.fill();
-  g.fillRect(tx - br + 2, by + br - 1, 2 * br - 3, 2);
-  g.fillRect(tx - 1, t0 + th * 0.1, 3, by - t0 - th * 0.1);
-  for (let y = t0; y < t0 + th * 0.1; y += 3) {
-    g.fillStyle = (((y - t0) / 3) | 0) % 2 ? '#e9e3d3' : '#c84a4a';
-    g.fillRect(tx, y, 1, 3);
+  const R = (a, b, w, h, c) => {
+      g.fillStyle = c;
+      g.fillRect(a, b, w, h);
+    },
+    P = (p, c) => {
+      g.fillStyle = c;
+      g.beginPath();
+      g.moveTo(p[0], p[1]);
+      for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]);
+      g.closePath();
+      g.fill();
+    },
+    h2 = (v) => Math.round(v * 2) / 2,
+    HL = '#5b52a0',
+    c = tx + 0.5,
+    t0 = base - th,
+    cy = h2(base - th * 0.64),
+    r = Math.max(5, h2(th * 0.05)),
+    w0 = Math.max(3, th * 0.03),
+    w1 = Math.max(1.25, th * 0.012),
+    wf = w1 + (w0 - w1) * 0.45,
+    fl = base - th * 0.08,
+    nk = h2(base - th * 0.73),
+    aw = Math.max(0.5, h2(th * 0.005)),
+    st = h2(t0 + (nk - t0) * 0.5);
+  if (th >= 90) {
+    const pw = th * 0.17,
+      ph = Math.max(4, th * 0.035),
+      p = [c - pw, base];
+    for (let i = 0; i <= 6; i++) p.push(c - pw + (i * pw) / 3, base - ph * (i % 2 ? 0.55 : 1));
+    p.push(c + pw, base);
+    P(p, col);
   }
-  g.fillStyle = '#5b52a0';
-  g.fillRect(tx - br + 2, by - br + 3, 2, br);
-  g.fillStyle = '#ffd27a';
-  for (let i = -br + 3; i < br - 2; i += 3) g.fillRect(tx + i, by, 1, 1);
+  P([c - w0, base, c - wf, fl, c - w1, cy, c + w1, cy, c + wf, fl, c + w0, base], col);
+  // moonlight on the left edge, from the sphere down to where the roofs hide the shaft
+  const rl = base - th * 0.25,
+    wr = w1 + ((w0 - w1) * (cy - rl)) / (cy - base);
+  P([c - wr, rl, c - w1, cy, c - w1 + 0.5, cy, c - wr + 0.6, rl], HL);
+  // neck and antenna: grey below, red and white bands above
+  P([c - w1 * 0.7, cy - r + 1, c - aw - 0.5, nk, c + aw + 0.5, nk, c + w1 * 0.7, cy - r + 1], col);
+  R(c - aw - 1, nk, 2 * aw + 2, 1, col);
+  R(c - aw, st, 2 * aw, nk - st, col);
+  const bd = Math.max(2, h2(th * 0.022));
+  for (let y = t0, i = 0; y < st; y += bd, i++)
+    R(
+      c - (y < t0 + bd * 3 ? 0.5 : aw),
+      y,
+      y < t0 + bd * 3 ? 1 : 2 * aw,
+      Math.min(bd, st - y),
+      i % 2 ? '#e9e3d3' : '#c84a4a',
+    );
+  R(c - 0.5, nk - 1, 1, 1, '#ff4a3a');
+  R(c - 0.5, h2((nk + st) / 2), 1, 1, '#ff4a3a');
+  // the sphere: a crescent of light, the far side in shade, the seams of its steel skin
+  g.fillStyle = HL;
+  g.beginPath();
+  g.arc(c, cy, r, 0, 7);
+  g.fill();
+  g.fillStyle = col;
+  g.beginPath();
+  g.arc(c + 0.5, cy + 0.5, r - 0.5, 0, 7);
+  g.fill();
+  g.save();
+  g.beginPath();
+  g.arc(c, cy, r, 0, 7);
+  g.clip();
+  g.fillStyle = 'rgba(12,10,34,.28)';
+  g.beginPath();
+  g.arc(c + r * 0.45, cy + r * 0.4, r * 0.8, 0, 7);
+  g.fill();
+  g.strokeStyle = 'rgba(12,10,34,.3)';
+  g.lineWidth = 0.5;
+  for (const k of [0.5, 0.87]) {
+    g.beginPath();
+    g.ellipse(c, cy, r * k, r, 0, 0, 7);
+    g.stroke();
+  }
+  // the ring of windows: a lit row and a dimmer one below
+  const wy = h2(cy + r * 0.15),
+    hc = Math.sqrt(r * r - (wy - cy) * (wy - cy)) - 0.75;
+  R(c - hc, wy - 0.5, 2 * hc, 2.5, '#2a2650');
+  for (let xx = c - hc + 0.5; xx < c + hc - 0.5; xx += 1.5) R(h2(xx), wy, 1, 1, '#ffd27a');
+  R(c - hc + 0.5, wy + 1.5, 2 * hc - 1, 0.5, 'rgba(255,210,122,.5)');
+  g.restore();
   return [tx, t0 - 2];
 }
+// a tower crane: lattice mast, the slewing ring with the lit cab, the peak with ties to the long
+// jib (left, CRJ) and the short counter-jib with concrete weights (right), fairy lights along the
+// jib for the season, a red light at its tip and on the peak (that one blinks: returned).
+// Trolley, hook and load move at run time (craneHook)
+const CRJ = 46;
 function crane(g, cx, cy, col) {
-  g.fillStyle = col;
-  g.fillRect(cx, cy, 1, G - cy);
-  g.fillRect(cx + 4, cy, 1, G - cy);
-  for (let y = cy; y < G; y += 4) for (let k = 0; k < 4; k++) g.fillRect(cx + k, y + k, 1, 1);
-  g.fillRect(cx - 34, cy, 52, 2);
-  for (let i = -34; i < 18; i += 3) g.fillRect(cx + i, cy + 2, 1, 1);
-  g.fillRect(cx - 30, cy + 2, 6, 4);
-  g.fillRect(cx + 12, cy + 2, 1, 16);
-  g.fillRect(cx + 11, cy + 18, 3, 2);
-  return [cx + 2, cy - 3];
+  const R = (a, b, w, h, c) => {
+      g.fillStyle = c;
+      g.fillRect(a, b, w, h);
+    },
+    L = (p, w, c) => {
+      g.strokeStyle = c;
+      g.lineWidth = w;
+      g.beginPath();
+      g.moveTo(p[0], p[1]);
+      for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]);
+      g.stroke();
+    },
+    HL = '#5b52a0',
+    K = 15,
+    ax = cx + 2.5,
+    ay = cy - 12;
+  // mast: two chords, rungs and zigzag bracing
+  R(cx, cy, 1, G - cy, col);
+  R(cx + 4, cy, 1, G - cy, col);
+  R(cx, cy, 0.5, G - cy, HL);
+  for (let y = cy + 2, k = 0; y < G; y += 4, k++) {
+    R(cx + 1, y, 3, 0.5, col);
+    for (let i = 0; i < 3; i++) R(k % 2 ? cx + 3 - i : cx + 1 + i, y + 0.5 + i, 1, 1, col);
+  }
+  R(cx - 1.5, cy - 1.5, 8, 1.5, col);
+  // the peak and its ties
+  L([cx + 0.5, cy - 1.5, ax, ay, cx + 4.5, cy - 1.5], 1, col);
+  R(cx + 1.5, cy - 6, 2, 0.5, col);
+  L([ax, ay + 0.5, cx - CRJ * 0.62, cy - 2.5], 0.5, col);
+  L([ax, ay + 0.5, cx - CRJ * 0.3, cy - 2.5], 0.5, col);
+  L([ax, ay + 0.5, cx + K - 1, cy - 2.5], 0.5, col);
+  // the jib: two chords and the lattice between them, narrowing at the tip
+  R(cx - CRJ + 3, cy - 3, CRJ + 3, 1, col);
+  R(cx - CRJ, cy, CRJ + 1, 1, col);
+  L([cx - CRJ + 0.5, cy + 0.5, cx - CRJ + 3, cy - 2.5], 1, col);
+  const lp = [];
+  for (let x0 = cx - CRJ + 3, k = 0; x0 <= cx; x0 += 2, k++)
+    lp.push(x0, k % 2 ? cy - 2.5 : cy + 0.5);
+  L(lp, 0.5, col);
+  R(cx - CRJ + 3, cy - 3, CRJ + 3, 0.5, HL);
+  // the cab under the jib, its window lit
+  R(cx - 5, cy + 1, 4.5, 4, col);
+  R(cx - 4.5, cy + 2, 2, 1.5, '#ffd27a');
+  // counter-jib: walkway, winch, concrete weights
+  R(cx + 5, cy - 2.5, K - 5, 1.5, col);
+  R(cx + 7, cy - 4.5, 3, 2, col);
+  for (let i = 0; i < 3; i++) R(cx + K - 6.5 + i * 2, cy - 1, 1.5, 5, col);
+  R(cx + K - 6.5, cy - 1, 5.5, 0.5, HL);
+  // fairy lights hanging in loops under the jib
+  for (let x0 = cx - CRJ + 3, k = 0; x0 < cx - 6; x0 += 2.5, k++) {
+    const u = (k % 4) / 4;
+    R(
+      x0,
+      Math.round((cy + 1.5 + Math.sin(u * Math.PI) * 1.5) * 2) / 2,
+      1,
+      1,
+      k % 3 ? '#ffd27a' : '#ff8a5a',
+    );
+  }
+  R(cx - CRJ - 0.5, cy - 0.5, 1, 1, '#ff4a3a');
+  return [cx + 2, ay - 2];
+}
+// at run time: the trolley runs slowly along the jib of the crane at (sx, cy), the hook goes up
+// and down and the load, a bundle of steel beams, sways a little
+function craneHook(sx, cy, col) {
+  if (sx < -60 || sx > W + 30) return;
+  const u = 0.5 - 0.5 * Math.cos(t * 0.11),
+    tx = hp(sx - 9 - u * (CRJ - 18)),
+    hx = hp(tx + Math.sin(t * 0.8) * 0.6),
+    hy = hp(cy + 4 + 9 * (0.5 - 0.5 * Math.cos(t * 0.07 + 2)));
+  rect(tx - 1.5, cy + 1, 3, 1.5, col);
+  x.strokeStyle = col;
+  x.lineWidth = 0.5;
+  x.beginPath();
+  x.moveTo(tx, cy + 2.5);
+  x.lineTo(hx + 0.25, hy);
+  x.moveTo(hx + 0.25, hy + 1.5);
+  x.lineTo(hx - 4, hy + 4.5);
+  x.moveTo(hx + 0.25, hy + 1.5);
+  x.lineTo(hx + 4.5, hy + 4.5);
+  x.stroke();
+  rect(hx - 1, hy, 2.5, 1.5, col);
+  rect(hx - 5, hy + 4.5, 10.5, 2.5, col);
+  rect(hx - 5, hy + 4.5, 10.5, 0.5, '#5b52a0');
 }
 function lampGlow(g, p, ly) {
   const rg = g.createRadialGradient(p + 2, ly + 3, 2, p + 2, ly + 3, 30);
