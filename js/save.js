@@ -20,8 +20,39 @@ if (!CODE_RE.test(saveCode)) {
   store.set('rudiCode', saveCode);
 }
 const fmtCode = (c) => 'RUDI-' + c.match(/.{4}/g).join('-');
-const svM = $('svM');
+const svM = $('svM'),
+  svS = $('svS');
 $('svC').textContent = fmtCode(saveCode);
+// below the code: when the progress was last saved, or why not (err: the last attempt's error)
+const SAVE_ERR = {
+  offline: 'keine Verbindung, kommt automatisch nach',
+  busy: 'gerade viel los, neuer Versuch in ein paar Minuten',
+  full: 'der Speicher ist voll',
+  forbidden: 'dieser Code gehört zu einem anderen Spielstand',
+};
+function saveState(err) {
+  const at = +store.get('rudiSavedAt', 0),
+    d = new Date(at),
+    day = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(at).setHours(0, 0, 0, 0)) / 864e5),
+    when = at
+      ? 'Zuletzt gesichert: ' +
+        (day === 0 ? 'heute' : day === 1 ? 'gestern' : d.toLocaleDateString('de-DE')) +
+        ', ' +
+        d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) +
+        '.'
+      : // saved before this line existed, but not when
+        store.get('rudiSaved', '')
+        ? 'Gesichert.'
+        : '';
+  svS.textContent = err
+    ? 'Nicht gesichert: ' +
+      (SAVE_ERR[err] || 'gerade keine Verbindung, neuer Versuch gleich') +
+      '. ' +
+      when
+    : when ||
+      (bank || best ? 'Wird gleich gesichert.' : 'Gesichert wird nach deiner ersten Runde.');
+}
+saveState();
 
 // v 2: the medal flag md, sent only once earned, so the database (which keeps the keys a save
 // leaves out) never loses it; a v 1 save earned it with every mission there was (medFrom)
@@ -44,7 +75,9 @@ function cloudSave(wait = 1500) {
   clearTimeout(saveT);
   saveT = setTimeout(async () => {
     const d = saveData();
-    if ((!bank && !best) || d === store.get('rudiSaved', '') || navigator.onLine === false) return;
+    if ((!bank && !best) || d === store.get('rudiSaved', '')) return;
+    // offline: the 'online' event below sends it
+    if (navigator.onLine === false) return saveState('offline');
     try {
       const r = await sbFetch('rpc/rudi_save', {
         p_player: PID,
@@ -52,9 +85,16 @@ function cloudSave(wait = 1500) {
         p_data: JSON.parse(d),
       });
       store.set('rudiSaved', d);
+      store.set('rudiSavedAt', Date.now());
+      saveState();
       cloudTake(r);
     } catch (e) {
-      if (e.message === 'too_fast') cloudSave(4000);
+      const m = e.message;
+      saveState(m);
+      // full and forbidden stay until something changes; anything else is tried again
+      if (m === 'too_fast') cloudSave(4000);
+      else if (m === 'busy') cloudSave(5 * 6e4);
+      else if (m !== 'full' && m !== 'forbidden') cloudSave(6e4);
     }
   }, wait);
 }
@@ -138,6 +178,7 @@ $('svF').addEventListener('submit', async (e) => {
   store.set('rudiPid', d.pid);
   store.set('rudiCode', c);
   store.set('rudiSaved', null);
+  store.set('rudiSavedAt', null);
   // runs still waiting were started under this device's old player id: the database would refuse
   // them under the restored one
   store.set('rudiLbPend', null);
@@ -178,6 +219,7 @@ $('prD').addEventListener('click', async () => {
     'Pid',
     'Code',
     'Saved',
+    'SavedAt',
     'LbPend',
     'Open',
   ])

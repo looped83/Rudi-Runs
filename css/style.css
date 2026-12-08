@@ -2492,6 +2492,7 @@ button.lnk:active {
   text-transform: none;
 }
 .sv #svNM:empty,
+.sv #svS:empty,
 .sv #svM:empty {
   display: none;
 }

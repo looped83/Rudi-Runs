@@ -631,6 +631,29 @@ async function run(label, options) {
       (await page.textContent('#svC')) === 'RUDI-' + sv.p_code.match(/.{4}/g).join('-'),
     'new 12-character save code is shown in the menu',
   );
+  check(
+    (await page.textContent('#svS')).startsWith('Zuletzt gesichert: heute, '),
+    'the menu says when the progress was last saved',
+  );
+  check(
+    await page.evaluate(async () => {
+      // the database turns the save away (too many new saves this hour): said, and tried again
+      const f = sbFetch;
+      sbFetch = () => Promise.reject(new Error('busy'));
+      bank++;
+      cloudSave(0);
+      await new Promise((r) => setTimeout(r, 50));
+      sbFetch = f;
+      const t = $('svS').textContent;
+      cloudSave(0);
+      await new Promise((r) => setTimeout(r, 300));
+      return (
+        t.startsWith('Nicht gesichert: gerade viel los') &&
+        $('svS').textContent.startsWith('Zuletzt gesichert: heute, ')
+      );
+    }),
+    'a save turned away is shown and tried again',
+  );
 
   if (mobile) {
     const gap = await page.evaluate(() => {
