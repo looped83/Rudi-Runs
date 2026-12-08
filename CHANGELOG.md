@@ -18,6 +18,11 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 - The lowest windows sit higher, so no shop sign covers them
 - The U1 viaduct is drawn anew: a track with sleepers and the third rail on top, a riveted lattice girder whose lower edge arches between the columns, cast-iron columns with a capital, a fluted shaft and a stone base, a railing in front of the train
 - The U1 train runs on the rail: three cars with doors, lit windows and passengers, a cab at each end, the green "U1" sign at the front, a headlight shining ahead and a red tail light. Now and then the third rail sparks under a bogie (not in the calm picture). The train is drawn once with the level and then only moved, which costs less per frame than before
+- The passers-by walk anew, in every level: the knees bend, a foot on the pavement stays where it was set down while the body walks over it (the pace follows each one's speed), the arms swing against the legs and stand out from the coat, hip and head rise and fall with each step. Joggers run faster, with both feet off the ground between steps, bent arms and a forward lean. A bag in hand swings behind, a shoulder bag bounces, an umbrella sways, a scarf end flutters. The green coat shows green
+- The dogs are bigger and trot ahead on a sagging leash from the hand: diagonal legs, the body bobs, the tail wags; in cream, brown, black or white
+- Each passer-by's walk is drawn once in twelve poses and then only shown, instead of being turned into pixels anew up to 30 times a second: the street life costs about half as much time per frame (for about 1 MB more memory per level)
+- Behind the lit windows someone walks in, stops a while, looks out and over the shoulder and walks on, dark against the light; before, a brown block slid through, mostly in dark windows. The cats on the sills blink and now and then turn their face to the street
+- The life in the windows sits exactly on the house fronts, not up to half a pixel beside them
 
 ## [1.24.1] – 2026-12-07
 

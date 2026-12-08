@@ -691,8 +691,63 @@ const hsh = (n) => {
   n = Math.imul(n, 0x27d4eb2d);
   return (n ^ (n >>> 15)) >>> 0;
 };
+// someone in a lit window (sx, sy, ww × wh), seen against the light: walks in, stops a while,
+// looks out and over the shoulder, walks on (dir -1: from the right); u = 0..1 one round
+function winFig(sx, sy, ww, wh, u, dir) {
+  if (u > 0.8) return;
+  const mid = (ww - 3.5) / 2;
+  let p = mid,
+    walk = 1,
+    face = dir;
+  if (u < 0.2) p = -3.5 + (u / 0.2) * (mid + 3.5);
+  else if (u > 0.55) p = mid + ((u - 0.55) / 0.25) * (ww - mid);
+  else {
+    walk = 0;
+    face = u < 0.36 ? 0 : u < 0.46 ? -dir : dir;
+  }
+  if (dir < 0) p = ww - 3.5 - p;
+  const fx = hp(sx + p),
+    by = sy + wh + (walk && ((t * 5) | 0) % 2 ? 0.5 : 0),
+    C = '#3a2420';
+  x.save();
+  x.beginPath();
+  x.rect(sx, sy, ww, wh);
+  x.clip();
+  rect(fx, by - 2.5, 3.5, 2.5, C);
+  rect(fx + 0.5, by - 3, 2.5, 0.5, C);
+  rect(fx + 1.25, by - 3.5, 1, 0.5, C);
+  rect(fx + 0.75, by - 6, 2, 2.5, C);
+  rect(fx + 1, by - 6.5, 1.5, 0.5, C);
+  if (face) rect(face > 0 ? fx + 2.75 : fx + 0.25, by - 4.5, 0.5, 0.5, C);
+  x.restore();
+}
+// a cat on the sill: the tail swings; it looks along the street or turns its face to it, and
+// blinks now and then
+function winCat(sx, sy, tt) {
+  const C = '#111118',
+    E = '#ffe066',
+    tl = Math.sin(tt * 2.2),
+    eye = (tt * 0.3) % 1 > 0.05;
+  rect(sx + 0.5, sy - 2.5, 2, 2.5, C);
+  if ((tt * 0.11) % 1 < 0.3) {
+    rect(sx - 0.25, sy - 3.5, 2, 1.5, C);
+    rect(sx - 0.25, sy - 4, 0.5, 0.5, C);
+    rect(sx + 1.25, sy - 4, 0.5, 0.5, C);
+    if (eye) {
+      rect(sx, sy - 3, 0.5, 0.5, E);
+      rect(sx + 1, sy - 3, 0.5, 0.5, E);
+    }
+  } else {
+    rect(sx, sy - 3.5, 1.5, 1.5, C);
+    rect(sx, sy - 4, 0.5, 0.5, C);
+    rect(sx + 1, sy - 4, 0.5, 0.5, C);
+    if (eye) rect(sx + 0.25, sy - 3, 0.5, 0.5, E);
+  }
+  rect(sx + 2.5, sy - 1 + tl * 0.5, 0.5, 1.5, C);
+  rect(sx + 2.5 + (tl > 0 ? 0.5 : 0), sy - 1.5 + tl * 0.5, 0.5, 0.5, C);
+}
 function drawLife(Z, off) {
-  const o = -((off * 0.35) % 480);
+  const o = hp(-((off * 0.35) % 480));
   if (Z.dyn)
     for (const c of [o, o + 480])
       for (const d of Z.dyn) {
@@ -722,28 +777,16 @@ function drawLife(Z, off) {
           x.fillRect(sx - 0.25, dy + 6, 2.5, 0.5);
         }
       }
-  if (Z.wins && Z.wins.length)
+  // people only in lit windows: five per tile
+  const lw = Z.wins && (Z.litW || (Z.litW = Z.wins.filter((w) => w[2])));
+  if (lw && lw.length)
     for (const c of [o, o + 480])
       for (let k = 0; k < 5; k++) {
-        const w = Z.wins[hsh(500 + k * 7) % Z.wins.length];
-        if (!w[2]) continue;
-        const sx = c + w[0];
+        const w = lw[hsh(500 + k * 7) % lw.length],
+          sx = c + w[0];
         if (sx < -6 || sx > W) continue;
         // window size: 4×7 unless the zone gives one (w[3], w[4])
-        const ww = w[3] || 4,
-          wh = w[4] || 7,
-          ph = (t * 0.12 + k * 0.37) % 1,
-          px_ = sx - 1.5 + ph * (ww + 3);
-        if (px_ > sx - 1.2 && px_ < sx + ww - 0.3) {
-          x.fillStyle = '#7a4a2a';
-          x.fillRect(Math.max(sx, px_), w[1] + wh - 4.5, Math.min(1.5, sx + ww - px_), 4.5);
-          x.fillRect(
-            Math.max(sx, px_ + 0.25),
-            Math.max(w[1], w[1] + wh - 5.5),
-            Math.min(1, sx + ww - px_ - 0.25),
-            1,
-          );
-        }
+        winFig(sx, w[1], w[3] || 4, w[4] || 7, (t * 0.1 + k * 0.37) % 1, k & 1 ? -1 : 1);
       }
   if (Z.wins && Z.wins.length)
     for (const c of [o, o + 480])
@@ -751,15 +794,7 @@ function drawLife(Z, off) {
         const w = Z.wins[hsh(900 + k * 5) % Z.wins.length],
           sx = c + w[0];
         if (sx < -6 || sx > W) continue;
-        const sy = w[1] + (w[4] || 7),
-          tl = Math.sin(t * 2.2 + k) * 1;
-        rect(sx + 0.5, sy - 2.5, 2, 2.5, '#111118');
-        rect(sx, sy - 3.5, 1.5, 1.5, '#111118');
-        rect(sx, sy - 4, 0.5, 0.5, '#111118');
-        rect(sx + 1, sy - 4, 0.5, 0.5, '#111118');
-        rect(sx + 0.25, sy - 3, 0.5, 0.5, '#ffe066');
-        rect(sx + 2.5, sy - 1 + tl * 0.5, 0.5, 1.5, '#111118');
-        rect(sx + 2.5 + (tl > 0 ? 0.5 : 0), sy - 1.5 + tl * 0.5, 0.5, 0.5, '#111118');
+        winCat(sx, w[1] + (w[4] || 7), t + k * 3.7);
       }
   if (Z.chim)
     for (const c of [o, o + 480])
