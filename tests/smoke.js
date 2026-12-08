@@ -357,9 +357,21 @@ async function run(label, options) {
     })
     .catch(() => {});
   check((await state()) === 'run', 'round starts');
+  await page.waitForTimeout(250);
+  const idleOff = await page.evaluate(() => idleI === 0);
 
   await page.click('#tP');
   check((await state()) === 'pause', 'pause icon pauses');
+  // the overlay's timer: off in a round and at rest, back with the overlay and with input
+  const idleBack = await page.evaluate(() => idleI !== 0);
+  await page.evaluate(() => (actT -= 61000));
+  await page.waitForTimeout(250);
+  const idleRest = await page.evaluate(() => idleI === 0);
+  await page.evaluate(() => stir());
+  check(
+    idleOff && idleBack && idleRest && (await page.evaluate(() => idleI !== 0)),
+    'overlay timer stops in a round and at rest, starts again with the overlay and input',
+  );
   // "Runde beenden" shows in the pause only; a short tap says to hold it, the round goes on
   await page.click('#ovE');
   await page.waitForTimeout(150);

@@ -13,6 +13,7 @@ if (window.IntersectionObserver)
     (e) => {
       scrVis = e[0].intersectionRatio >= 0.5;
       if (!scrVis) pause();
+      else idleOn();
     },
     { threshold: 0.5 },
   ).observe(scr);
@@ -20,9 +21,13 @@ if (window.IntersectionObserver)
 // and the overlay's Rudi keep their last picture instead of drawing on for a screen nobody
 // watches. The next input brings them back where they stopped
 const REST = 60000;
-let actT = performance.now();
+let actT = performance.now(),
+  idleI = 0;
 const resting = () => performance.now() - actT > REST,
-  stir = () => (actT = performance.now());
+  stir = () => {
+    actT = performance.now();
+    idleOn();
+  };
 for (const ev of ['pointerdown', 'keydown'])
   addEventListener(ev, stir, { capture: true, passive: true });
 /* attract mode: behind the start screen Rudi runs through Kreuzberg by himself. Runs at ~30 fps,
@@ -113,17 +118,27 @@ function demoLoop(ts) {
   }
   draw();
 }
-setInterval(() => {
+/* the overlay's 10 steps a second (Rudi beside the title, the attract run's start, the calm and
+   game-over pictures). It ends itself while there is nothing to do: in a round, at rest, in the
+   background, behind the menu or scrolled away. Input (stir, also on return to the page), the
+   overlay coming back, the menu closing and the game scrolling back into view start it again */
+function idleOn() {
+  if (!idleI) idleI = setInterval(idleTick, 100);
+}
+function idleTick() {
+  // not before the first layout (js/ui.js), which a slow first load can delay
+  if (!W) return;
   if (
-    // not before the first layout (js/ui.js), which a slow first load can delay
-    !W ||
     ov.hidden ||
     document.hidden ||
     !scrVis ||
     document.body.classList.contains('mo') ||
     resting()
-  )
+  ) {
+    clearInterval(idleI);
+    idleI = 0;
     return;
+  }
   ht += 0.1;
   hero();
   if (st === 'start') {
@@ -142,7 +157,8 @@ setInterval(() => {
     t += 0.1;
     draw();
   }
-}, 100);
+}
+idleOn();
 // frame rate setting: 60 caps at 60 frames per second (every other frame at 120 Hz, 2 of 3 at
 // 90 Hz), 120 renders every frame the display offers. `due` is the ideal time of the last frame;
 // it never runs ahead of the real one, so a display slightly faster than 60 Hz drops nothing
@@ -339,6 +355,7 @@ function finish(quit) {
   misFlip();
   ovC.textContent = 'Nochmal laufen';
   ov.hidden = false;
+  idleOn();
   lock = performance.now() + 500;
   if (pend) nfShow();
   else nfDone();
@@ -358,6 +375,7 @@ function pause() {
   renderMis();
   ovC.textContent = 'Weiterspielen';
   ov.hidden = false;
+  idleOn();
 }
 function quit() {
   if (st === 'pause') finish(true);

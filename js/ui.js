@@ -115,6 +115,7 @@ const menuEl = $('menu'),
   cabEl = document.querySelector('.cab');
 function menuSet(o) {
   document.body.classList.toggle('mo', o);
+  if (!o) idleOn();
   tMenu.setAttribute('aria-expanded', o);
   cabEl.inert = o;
   if (o) {
