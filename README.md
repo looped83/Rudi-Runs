@@ -2,8 +2,6 @@
 
 A pixel-art endless runner through Berlin. Rudi the dog runs through 14 zones, from Kreuzberg to the Teufelsberg, then starts over. The game itself is in German.
 
-**[Play in the browser](https://looped83.github.io/Rudi-Runs/)**, free, no sign-up. Can be added to the home screen and played offline.
-
 ![Rudi runs through Kreuzberg under the elevated U-Bahn at dusk](.github/screenshot.webp)
 
 ## Features
