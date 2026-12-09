@@ -3,6 +3,19 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.37.0] – 2026-12-09
+
+### Changed
+
+- Level 9, the Potsdamer Platz, is drawn anew, as rich in detail as Kreuzberg:
+  - The tower in red-brown clinker: its piers, golden bands at each step, the viewing deck on top with its rail, lights and flagpole, the arcade below lit with shops and people
+  - The green traffic-light tower on its plinth: the column with golden rings, the glazed cabin with the policeman in it, the lights, the clock lit at night
+  - The centre under its tent roof: lit offices behind sunshades, the forum open with its Christmas tree, lit shops, the cinema's sign, the cables and the mast over the roof in snow
+  - The round glass tower with its floors, fins and a band of light at the top, the lit lobby; the tower with the LED screen, its spotlights, glass panels and the plant on its roof
+  - Beyond: the Philharmonie and the chamber hall in facets of gold with the foyer lit, the Neue Nationalgalerie with its black roof over the lit glass hall, the Matthäuskirche in striped brick, glass towers with stepped and slanted crowns and blinking lights
+  - In front: the entrance to the U- and S-Bahn in glass with its signs, a mulled wine hut with gingerbread hearts, a garland of lights, a star and steam from the pot; pieces of the Wall on show, painted with a face, tags and a flower, with their plaques and chewing gum; an information board, people with shopping bags; the toboggan run of the winter fair on its scaffold with stairs, people sliding down on tubes, lights along the run and straw bales at its end; tall lamps with blue banners
+  - The ground of polished granite with lights mirrored in it and the line of the Wall in a double row of setts with its bronze plate
+
 ## [1.36.0] – 2026-12-09
 
 ### Changed
