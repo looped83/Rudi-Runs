@@ -12,21 +12,6 @@ function zSpree(port) {
     dyn = [],
     chim = [],
     bl = [];
-  // F a filled rectangle, P a polygon, both in g
-  const pen = (g) => ({
-    F(a, b, w, h, c) {
-      g.fillStyle = c;
-      g.fillRect(a, b, w, h);
-    },
-    P(p, c) {
-      g.fillStyle = c;
-      g.beginPath();
-      g.moveTo(p[0], p[1]);
-      for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]);
-      g.closePath();
-      g.fill();
-    },
-  });
   // the far bank: the city behind with the Fernsehturm, the Treptowers, brick warehouses, glass
   // offices and flats on the quay with its lamps, the Molecule Man in the river; the lights
   // mirrored in the water, ice along the banks
