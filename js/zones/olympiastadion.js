@@ -114,7 +114,7 @@ function olyStatue(g, F, P, px, pose) {
   F(px - 5, G - 27, 11, 16, ug);
 }
 
-function zOlymp(port) {
+function* zOlymp(port) {
   const bl = [],
     dyn = [],
     neon = [];
@@ -186,6 +186,7 @@ function zOlymp(port) {
     }
     haze(g, 640);
   });
+  yield;
   // mid: the stadium – the far stands seen above the roof, full of fans (they do the wave, flags
   // wave, cameras flash) with the screen under the far roof; the near roof floating over the
   // ring with its floodlights, the fans on the top rows against the light; the colonnade of
@@ -547,6 +548,7 @@ function zOlymp(port) {
       olyFan(F, px, c, coat, k < 0.15 ? 1 : k < 0.27 ? 2 : k < 0.35 ? 3 : 0);
     }
   });
+  yield;
   // near: the forecourt – a signpost to the stadium, the Maifeld and the S-Bahn, a bin full of
   // cups, crowd barriers, the entrance under its canopy with turnstiles and a steward in a
   // high-vis vest, the scarf stand with hats and a vendor, the snack van with its hatch lit and
@@ -809,6 +811,7 @@ function zOlymp(port) {
     }
     for (const p of [60, 252]) armLamp(g, p, G - 46);
   });
+  yield;
   // the ground: granite slabs of the forecourt, each a little lighter or darker, snow in the
   // joints, the kerb stones in front, confetti, footprints, grit
   const gnd = layer(64, H - G, (g, w, h) => {
@@ -848,6 +851,32 @@ function zOlymp(port) {
     for (let i = 0; i < 40; i++) F((rnd() * w) | 0, 3 + rnd() * (sw - 4), 0.5, 0.5, '#8a849c');
     if (port) gndRoad(g, w, h, sw, 0);
   });
+  // steam from the van's vent and the cups (dNear), made once, not every frame
+  const ventAt = [
+      [304, G - 27, 1],
+      [350.2, G - 15.5, 0.4],
+      [355.7, G - 15.5, 0.4],
+    ],
+    vent = (sx, it) => {
+      const s = it[2];
+      for (let i = 0; i < 3; i++) {
+        const a = (t * 0.6 + i / 3 + it[0] * 0.01) % 1;
+        x.globalAlpha = 0.32 * (1 - a);
+        x.fillStyle = '#e0e4f4';
+        x.beginPath();
+        x.ellipse(
+          sx + a * (3 + wind * 0.04) * s,
+          it[1] - a * 9 * s,
+          (0.8 + a * 2.6) * s,
+          (0.6 + a * 1.8) * s,
+          0,
+          0,
+          7,
+        );
+        x.fill();
+      }
+      x.globalAlpha = 1;
+    };
   return {
     far,
     mid,
@@ -861,36 +890,6 @@ function zOlymp(port) {
     neon,
     walk: 8,
     // steam from the snack van's vent and from the two cups on the table
-    dNear: (off) =>
-      nearEach(
-        off,
-        0.6,
-        384,
-        [
-          [304, G - 27, 1],
-          [350.2, G - 15.5, 0.4],
-          [355.7, G - 15.5, 0.4],
-        ],
-        (sx, it) => {
-          const s = it[2];
-          for (let i = 0; i < 3; i++) {
-            const a = (t * 0.6 + i / 3 + it[0] * 0.01) % 1;
-            x.globalAlpha = 0.32 * (1 - a);
-            x.fillStyle = '#e0e4f4';
-            x.beginPath();
-            x.ellipse(
-              sx + a * (3 + wind * 0.04) * s,
-              it[1] - a * 9 * s,
-              (0.8 + a * 2.6) * s,
-              (0.6 + a * 1.8) * s,
-              0,
-              0,
-              7,
-            );
-            x.fill();
-          }
-          x.globalAlpha = 1;
-        },
-      ),
+    dNear: (off) => nearEach(off, 0.6, 384, ventAt, vent),
   };
 }

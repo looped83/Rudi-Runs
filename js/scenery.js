@@ -4,7 +4,8 @@
  * live in js/zones/*.js and load before this file.
  */
 'use strict';
-// n name, s subtitle, b builder, ob obstacle weights, k short name, fx zone effect;
+// n name, s subtitle, b builder (a generator that yields between its layers, see zoneSteps),
+// ob obstacle weights, k short name, fx zone effect;
 // mf 'hill' / fg 'grass' for the far hills and the grass in front, noCars: no road traffic in
 // portrait, park: joggers and no pigeons on the pavement, fox: the fox may cross
 const ZN = [
@@ -19,6 +20,7 @@ const ZN = [
     n: 'Spreeufer',
     s: 'Oberbaumbrücke, Eisschollen und Enten',
     b: zSpree,
+    noCars: 1,
     ob: { poller: 3, bank: 2, ente: 3, taube: 2, rad: 3, tonne: 2 },
     k: 'Spree',
     fox: 1,
@@ -28,6 +30,7 @@ const ZN = [
     n: 'Tempelhofer Feld',
     s: 'Wind, Drachen, Skater und Kaninchen',
     b: zFeld,
+    noCars: 1,
     ob: { drachen: 3, skater: 2, kaninchen: 3, grill: 2, krahe: 2, rad: 2 },
     k: 'Tempelhof',
     park: 1,
@@ -216,22 +219,33 @@ function bottomBand(c, h) {
   return o;
 }
 function blurLayer(c, f, keep) {
+  // the layer repeats sideways: blurred with a strip of its other end on each side, so the blur
+  // runs on over the seam where it meets itself
   const w = c.width,
     h = c.height,
-    a = document.createElement('canvas');
-  a.width = Math.max(1, (w / f) | 0);
+    m = Math.ceil(f * 4),
+    ww = w + 2 * m,
+    wr = document.createElement('canvas');
+  wr.width = ww;
+  wr.height = h;
+  const gw = wr.getContext('2d');
+  for (const dx of [m - w, m, m + w]) gw.drawImage(c, dx, 0);
+  const a = document.createElement('canvas');
+  a.width = Math.max(1, (ww / f) | 0);
   a.height = Math.max(1, (h / f) | 0);
   const ga = a.getContext('2d');
   ga.imageSmoothingEnabled = true;
   ga.imageSmoothingQuality = 'high';
-  ga.drawImage(c, 0, 0, a.width, a.height);
+  ga.drawImage(wr, 0, 0, a.width, a.height);
   const o = document.createElement('canvas');
   o.width = w;
   o.height = h;
   const go = o.getContext('2d');
   go.imageSmoothingEnabled = true;
   go.imageSmoothingQuality = 'high';
-  go.drawImage(a, 0, 0, w, h);
+  go.drawImage(a, -m, 0, ww, h);
+  // the helpers' pixels are given back now, not when the garbage is collected
+  wr.width = a.width = 0;
   if (keep) {
     go.globalAlpha = keep;
     go.drawImage(c, 0, 0);
@@ -438,9 +452,10 @@ function foreG(z) {
     }
   });
 }
-// the steps that build zone z, each a short task (yield between them); the result is the zone
+// the steps that build zone z, each a short task (yield between them); the result is the zone.
+// The builder itself yields after each of its layers, so no step draws more than one of them
 function* zoneSteps(z) {
-  const Z = ZN[z].b(PORT),
+  const Z = yield* ZN[z].b(PORT),
     fy = (G * FARY[z]) | 0;
   yield;
   Z.mf = midFar(z);
@@ -473,6 +488,7 @@ function* zoneSteps(z) {
   if (Z.mf) Z.mf = blurLayer(Z.mf, 2, 0.35);
   yield;
   Z.fg = bottomBand(blurLayer(Z.fg, 3.5, 0), FGH);
+  yield;
   const tw = Z.gnd.width,
     gw = document.createElement('canvas');
   gw.width = tw * Math.ceil((W * S * 2) / tw + 2);
@@ -1325,22 +1341,6 @@ function drawLife(Z, off) {
         if (sx < -30 || sx > W) return;
         if (hsh(((t * 9) | 0) + i * 131) % 60 < 2) rect(sx, nn[1], nn[2], nn[3], '#2a1030');
       });
-  if (Z.ppl) {
-    const span = W + 40;
-    for (let i = 0; i < 5; i++) {
-      const v = (i % 2 ? 1 : -1) * (5 + i * 2),
-        px = (((((i * 97 + t * v - off * 0.35) % span) + span) % span) - 20) | 0,
-        py = G - 1,
-        f = ((t * (3 + i * 0.4)) | 0) % 2,
-        col = ['#d8343a', '#2f8f7a', '#ffd25f', '#5fd3ff', '#ff5fa2'][i];
-      rect(px, py - 10, 3, 6, '#1c1b3e');
-      rect(px + (v > 0 ? 2 : 0), py - 9, 1, 1, col);
-      rect(px, py - 12, 3, 2, '#1c1b3e');
-      rect(px, py - 13, 3, 1, col);
-      rect(px + (f ? 0 : 1), py - 4, 1, 4, '#1c1b3e');
-      rect(px + (f ? 2 : 1), py - 4, 1, 4, '#1c1b3e');
-    }
-  }
 }
 
 /* ---------- shared sky & effects ---------- */

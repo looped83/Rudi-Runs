@@ -3,7 +3,7 @@
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
 'use strict';
-function zKreuz(port) {
+function* zKreuz(port) {
   let bl = [];
   const CRY = (G - G * 0.46) | 0;
   const far = layer(640, H, (g) => {
@@ -12,6 +12,7 @@ function zKreuz(port) {
     bl.push(crane(g, 470, CRY, FC));
     haze(g, 640);
   });
+  yield;
   const maxH = Math.min(Math.max(G * 0.45, 84), 170),
     minH = maxH * 0.55,
     wins = [],
@@ -337,6 +338,7 @@ function zKreuz(port) {
           if (rnd() < 0.5)
             for (let r = bx0 + 1; r < bx0 + bw0 - 1; r += 3)
               R(r, wy + 7 + (((r / 3) | 0) % 2), 1, 1, LC[((r / 3) | 0) % 4]);
+          coverWins(wins, bx0, wy + 5, bw0, 5);
         }
       }
       if (erk >= 0) {
@@ -345,6 +347,7 @@ function zKreuz(port) {
         for (let r = ex; r <= ex + 10.5; r += 1.5) R(r, et - 4, 0.5, 3, '#17173a');
         R(ex - 0.5, et - 4, 12, 0.5, '#17173a');
         R(ex - 0.5, et - 4.5, 12, 0.5, SN);
+        coverWins(wins, ex - 0.5, et - 4.5, 12, 4.5);
       }
       cornice(fx, fw, top, col);
       if (tw) corner(tl ? px : px + bw - tw, tw, top, fl, col);
@@ -377,6 +380,7 @@ function zKreuz(port) {
             R(wx - 1.5, wy + 3, 9, 0.5, shade(pc, 0.35));
             R(wx - 1.5, wy + 6, 9, 0.5, 'rgba(0,0,0,.35)');
             R(wx - 1.5, wy + 2.5, 9, 0.5, SN);
+            coverWins(wins, wx - 1.5, wy + 2.5, 9, 4);
           }
         }
       }
@@ -527,6 +531,7 @@ function zKreuz(port) {
         neon.push([px + 3, gf - 8, bw - 13, 8]);
         g.fillStyle = '#2a1030';
         g.fillRect(px + 3, gf - 8, bw - 13, 8);
+        coverWins(wins, px + 3, gf - 9, bw - 13, 9);
         const sx0 = px + 3 + ((bw - 13 - 19) >> 1);
         'SPÄTI'.split('').forEach((ch, i) =>
           FONT[ch].forEach((row, ry) => {
@@ -718,6 +723,7 @@ function zKreuz(port) {
       prev = ty;
     }
   });
+  yield;
   const near = layer(384, H, (g) => {
     const dy = G - 46;
     for (let p = 68; p < 384; p += 96) {
@@ -944,6 +950,7 @@ function zKreuz(port) {
     g.lineTo(36, 6);
     g.fill();
   });
+  yield;
   const gnd = layer(64, H - G, (g, w, h) => {
     const sw = port ? 30 : h;
     g.fillStyle = '#4a4c6c';
@@ -1014,12 +1021,10 @@ function zKreuz(port) {
       drawTrain(train, beam);
       tile(rail, off * 0.6, G - 52);
     },
-    road: true,
     wins,
     neon,
     dyn,
     chim,
-    ppl: 0,
     walk: 6,
   };
 }

@@ -3,7 +3,7 @@
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
 'use strict';
-function zPots(port) {
+function* zPots(port) {
   const bl = [],
     wins = [],
     dyn = [],
@@ -156,6 +156,7 @@ function zPots(port) {
     }
     haze(g, 640);
   });
+  yield;
   // the square: the tower in red-brown clinker with its golden bands, piers and lit arcade, the
   // viewing deck on top; the green traffic-light tower with its cabin, clock and lights; the
   // centre under its tent roof, lit offices behind sunshades, the forum open with its Christmas
@@ -212,7 +213,8 @@ function zPots(port) {
           F(wx, wy, 2, 5, on ? (rnd() < 0.7 ? '#ffd27a' : '#bcd4ff') : '#3a2a50');
           F(wx, wy, 2, 0.6, 'rgba(0,0,0,.35)');
           F(wx - 0.5, wy + 5, 3, 0.5, 'rgba(232,236,255,.6)');
-          wins.push([wx, wy, on ? 1 : 0, 2, 5]);
+          // not the last row, which the band over the arcade cuts
+          if (wy + 5 <= G - 16) wins.push([wx, wy, on ? 1 : 0, 2, 5]);
         }
       F(kx + 14, kt - 1, kw - 28, 1.5, GD);
       F(kx + 6, kt + 7, kw - 12, 1, GD);
@@ -462,6 +464,8 @@ function zPots(port) {
     ])
       fig(fx, coat, cap);
   });
+  yield;
+  yield;
   // in front: the entrance to the trains in glass, a Christmas market hut with gingerbread hearts
   // and mulled wine, pieces of the Wall on show, painted, with their plaques and chewing gum, an
   // information board, a tree with blue lights, people with shopping bags, the toboggan run of the
@@ -470,19 +474,7 @@ function zPots(port) {
   const potX = 82,
     near = layer(384, H, (g) => {
       const { F, P } = pen(g),
-        LY = G - 46,
-        // someone standing at px, 17 high, in coat, cap and scarf
-        pers = (px, coat, cap, scarf) => {
-          F(px, G - 5, 1.2, 5, '#1c1b3e');
-          F(px + 2.2, G - 5, 1.2, 5, '#1c1b3e');
-          F(px - 0.3, G - 0.8, 1.8, 0.8, '#0e0e1e');
-          F(px + 1.9, G - 0.8, 1.8, 0.8, '#0e0e1e');
-          P([px - 0.6, G - 4.6, px + 4, G - 4.6, px + 3.6, G - 12.5, px - 0.2, G - 12.5], coat);
-          F(px - 0.2, G - 12.8, 3.8, 1.3, scarf);
-          F(px + 0.5, G - 15.4, 2.6, 2.7, '#e8b177');
-          F(px + 0.3, G - 16.4, 3, 1.4, cap);
-          F(px + 0.3, G - 16.9, 3, 0.5, SN);
-        };
+        LY = G - 46;
       for (const p of [60, 252]) lampGlow(g, p, LY);
       // the entrance to the trains
       {
@@ -640,10 +632,10 @@ function zPots(port) {
       F(161.5, G - 25.6, 10, 0.6, SN);
       // the tree with blue lights, people with shopping bags
       lightTree(g, 205, 26, 40, '#bcd4ff');
-      pers(180, '#5a2a3a', '#2a2a50', '#ffd25f');
+      pers(g, 180, '#5a2a3a', '#2a2a50', '#ffd25f');
       F(184, G - 8.5, 3, 3.5, '#d8343a');
       F(184.8, G - 9.6, 1.4, 1.2, '#14163a');
-      pers(222, '#2a4a6a', '#d8343a', '#f4eee0');
+      pers(g, 222, '#2a4a6a', '#d8343a', '#f4eee0');
       F(219.2, G - 8, 3, 3.5, '#f4eee0');
       F(219.6, G - 6.6, 2.2, 1, '#2f8f4a');
       // the toboggan run
@@ -758,7 +750,7 @@ function zPots(port) {
           F(bx0, by0 + 2.7, 6, 0.4, '#a07a30');
           F(bx0, by0 - 0.5, 6, 0.7, SN);
         }
-        pers(rx - 8, '#6a3a2a', '#5fd3ff', '#d8343a');
+        pers(g, rx - 8, '#6a3a2a', '#5fd3ff', '#d8343a');
         g.fillStyle = '#b6ff5f';
         g.beginPath();
         g.ellipse(rx - 2.5, G - 7, 1.3, 3.4, 0, 0, 7);
@@ -812,6 +804,8 @@ function zPots(port) {
     }
     if (port) gndRoad(g, w, h, sw);
   });
+  // where steam rises from the pot (dNear)
+  const steamAt = [[potX, G - 12]];
   return {
     far,
     mid,
@@ -820,18 +814,7 @@ function zPots(port) {
     blinks: bl,
     lamps: [60, 252],
     lampY: G - 46,
-    dNear: (off) =>
-      nearEach(off, 0.6, 384, [[potX, G - 12]], (sx, it) => {
-        for (let i = 0; i < 4; i++) {
-          const a = (t * 0.6 + i / 4) % 1;
-          x.globalAlpha = 0.4 * (1 - a);
-          x.fillStyle = '#c9ccd6';
-          x.beginPath();
-          x.ellipse(sx - a * (4 + wind * 0.06), it[1] - a * 12, 1 + a * 3, 1 + a * 2, 0, 0, 7);
-          x.fill();
-        }
-        x.globalAlpha = 1;
-      }),
+    dNear: (off) => nearEach(off, 0.6, 384, steamAt, steam),
     wins,
     dyn,
     neon,

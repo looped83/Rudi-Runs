@@ -197,7 +197,7 @@ function topiary(g, p, h, ball) {
   F(p - 1, tp - 0.5, 2, 1, SN);
 }
 
-function zSchloss(port) {
+function* zSchloss(port) {
   const bl = [],
     wins = [],
     dyn = [],
@@ -321,6 +321,7 @@ function zSchloss(port) {
     }
     haze(g, 640);
   });
+  yield;
   // the palace across the tile: the Neuer Flügel with its flat roof, balustrade and statues and
   // a risalit in the middle; the raised old palace under its mansard with dormers and chimneys,
   // risalits at its ends and in the middle under the drum, the green dome with its ribs, the
@@ -606,6 +607,7 @@ function zSchloss(port) {
     for (let i = ra + 6.5; i < rb - 6; i += 1.5) F(i, G - gf - 6, 0.6, 3, '#958479');
     F(ra + 6, G - gf - 6.5, rb - ra - 12, 0.8, TRIM);
     F(ra + 6, G - gf - 7, rb - ra - 12, 0.5, SN);
+    coverWins(wins, ra + 6, G - gf - 7, rb - ra - 12, 7);
     // the attic over the middle risalit, the drum, the dome, the lantern and Fortuna
     {
       const at = ot - 6;
@@ -889,6 +891,7 @@ function zSchloss(port) {
       F(cx + 6.6, by - 15, 1.6, 0.5, SN);
     }
   });
+  yield;
   // in front of the palace: the wrought-iron fence of the garden with gilded spear tips, a ball
   // on every fourth post and a band of gilded rings, on its stone base under snow; stone pillars
   // with urns and fir sprigs; the market's sign on its posts; the gate between pillars bearing
@@ -1278,6 +1281,7 @@ function zSchloss(port) {
       F(p + 2.2, G - 22, 0.6, 1.4, '#d8343a');
     }
   });
+  yield;
   // the forecourt: small setts laid in segmental arcs behind a granite curb, snow along the curb
   // and in the joints, the ruts of the carriage, hoof prints between them, footprints and paws
   const gnd = layer(64, H - G, (g, w, h) => {
@@ -1320,6 +1324,21 @@ function zSchloss(port) {
     }
     if (port) gndRoad(g, w, h, sw);
   });
+  // the horse's breath (dNear), made once, not every frame
+  const breathAt = [[258.6, G - 18.2]],
+    breath = (sx, it) => {
+      const a = (t * 0.5) % 1;
+      if (a > 0.6) return;
+      for (let i = 0; i < 2; i++) {
+        const b = a + i * 0.12;
+        x.globalAlpha = 0.35 * (1 - b / 0.72);
+        x.fillStyle = '#d6dcf0';
+        x.beginPath();
+        x.ellipse(sx - b * 9, it[1] - b * 3, 0.8 + b * 3, 0.6 + b * 1.6, 0, 0, 7);
+        x.fill();
+      }
+      x.globalAlpha = 1;
+    };
   return {
     far,
     mid,
@@ -1329,20 +1348,7 @@ function zSchloss(port) {
     lamps: [60, 252],
     lampY: G - 40,
     // the horse's breath in the cold
-    dNear: (off) =>
-      nearEach(off, 0.6, 384, [[258.6, G - 18.2]], (sx, it) => {
-        const a = (t * 0.5) % 1;
-        if (a > 0.6) return;
-        for (let i = 0; i < 2; i++) {
-          const b = a + i * 0.12;
-          x.globalAlpha = 0.35 * (1 - b / 0.72);
-          x.fillStyle = '#d6dcf0';
-          x.beginPath();
-          x.ellipse(sx - b * 9, it[1] - b * 3, 0.8 + b * 3, 0.6 + b * 1.6, 0, 0, 7);
-          x.fill();
-        }
-        x.globalAlpha = 1;
-      }),
+    dNear: (off) => nearEach(off, 0.6, 384, breathAt, breath),
     wins,
     dyn,
     chim,

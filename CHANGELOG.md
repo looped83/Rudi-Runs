@@ -3,6 +3,21 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.42.1] – 2026-12-09
+
+### Fixed
+
+- The Molecule Man in the Spree stands solid silver again instead of half see-through
+- At the Teufelsberg the pines at the edge of a repeating stretch keep their whole crown (before: cut off straight where the forest repeats)
+- At the Funkturm the motorway comes out from behind the ICC instead of starting in mid-air
+- Life in the windows no longer shows through what stands in front of them: balconies and the Späti sign in Kreuzberg, the huts and the Herrnhut star at Alexanderplatz, the hill, trees and strings of lights in the Mauerpark, the arcade at Potsdamer Platz, the corner turret on the Kudamm, the balcony at Charlottenburg Palace and the top of the wall at the East Side Gallery
+- The soft skyline, the row of houses behind it and the grass in front no longer show a hard step where they repeat
+
+### Changed
+
+- Smoother on weaker phones: the next level is prepared in more, shorter steps (each layer on its own), so no frame waits for a whole level
+- Code cleanup without visible changes: shared helpers for passers-by and steam, the animations in the levels create no garbage per frame, dead code removed; AUDIT.md describes the current state
+
 ## [1.42.0] – 2026-12-09
 
 ### Changed

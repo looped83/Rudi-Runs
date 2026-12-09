@@ -3,7 +3,7 @@
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
 'use strict';
-function zAlex(port) {
+function* zAlex(port) {
   const bl = [],
     wins = [],
     dyn = [],
@@ -187,6 +187,7 @@ function zAlex(port) {
     }
     haze(g, 640);
   });
+  yield;
   // the market: the Fernsehturm rising from its pavilion with the folded roof, huts with lit
   // counters, garlands and figures on their roofs, the children's carousel, the boarding platform
   // of the big wheel (it turns behind: drawWheel), the Christmas pyramid with its rotor, the
@@ -429,6 +430,8 @@ function zAlex(port) {
         }
         F(mx - 1, pk - 6, 2, 1, '#d8343a');
       }
+      coverWins(wins, hx - 2.5, pk, 39, G - pk);
+      coverWins(wins, mx - 5, pk - 12, 10, 12);
     };
     // what each hut sells: hot wine in mugs and a steaming pot, gingerbread hearts, roasted
     // almonds from a copper drum in paper cones, crêpes from two hot plates
@@ -712,6 +715,7 @@ function zAlex(port) {
         );
       }
       F(sx0 - 1.5, sy0 - 1.5, 3, 3, '#fff6d0');
+      coverWins(wins, sx0 - 6, sy0 - 6, 12, 12);
     }
     // the big Christmas tree
     xmasTree(g, 376, Math.min(78, G * 0.44) | 0);
@@ -727,6 +731,7 @@ function zAlex(port) {
     fig(415, '#3a3a6a', '#ff5fa2');
     fig(454, '#6a4a2a', '#d8343a');
   });
+  yield;
   // the street front: garlands of lights from post to post with stars, the tram's contact wire,
   // the tram stop with its glass shelter, the World Clock with its planets, standing tables and a
   // fire bowl, the Fountain of Friendship between Peoples frozen, a sign to the S- and U-Bahn
@@ -995,6 +1000,7 @@ function zAlex(port) {
       F(p + 1.5, G - 22.5, 1, 1, '#fff6d0');
     }
   });
+  yield;
   // the square's granite: slabs in staggered rows, lighter and darker ones, snow at the edge and
   // in patches, footprints and Rudi's paws; in portrait the kerb and the street with two tram
   // tracks, their grooved rails set in setts
@@ -1071,8 +1077,6 @@ function zAlex(port) {
     wins,
     dyn,
     chim,
-    road: true,
-    ppl: 0,
     walk: 7,
   };
 }

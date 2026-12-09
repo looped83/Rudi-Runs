@@ -3,7 +3,7 @@
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
 'use strict';
-function zEsg(port) {
+function* zEsg(port) {
   const bl = [],
     wins = [],
     dyn = [],
@@ -108,6 +108,7 @@ function zEsg(port) {
     }
     haze(g, 640);
   });
+  yield;
   // behind the wall: two tower blocks with balconies, stars and candle arches in their windows,
   // the club in red brick with its neon sign, steam from its chimney and lights on its roof,
   // a new glass tower, bare trees, the arena with its LED band and its screen; then the wall: a
@@ -139,7 +140,8 @@ function zEsg(port) {
       for (let wy = top + 5; wy < wt - 6; wy += 10)
         for (let wx = x0 + 4; wx <= x0 + bw - 8; wx += 8) {
           const on = rnd() < 0.45;
-          win47(g, wx, wy, on, wins, rnd() < 0.4);
+          // not those whose foot the top of the wall and its snow hide
+          win47(g, wx, wy, on, wy + 7 <= wt - 4 ? wins : null, rnd() < 0.4);
           F(wx - 1.5, wy + 8, 7, 1, '#4a4a80');
           F(wx - 1.5, wy + 6, 0.5, 2, '#6a6aa0');
           F(wx + 5, wy + 6, 0.5, 2, '#6a6aa0');
@@ -692,6 +694,7 @@ function zEsg(port) {
     ])
       fig(fx, coat, cap, ph);
   });
+  yield;
   // the street side: a souvenir table under a parasol, the currywurst truck with its hatch,
   // menu, lights and customers, a rack of bikes, e-scooters in the snow, a bin, a photo booth
   // and the lamps
@@ -920,6 +923,7 @@ function zEsg(port) {
     }
     for (const p of [70, 262]) gasLamp(g, p, LY);
   });
+  yield;
   // the pavement of slabs in staggered rows, the red bike lane with its white lines and a bike
   // painted on it, snow, a tyre's track, footprints and paws; in portrait the road below
   const gnd = layer(64, H - G, (g, w, h) => {
@@ -981,6 +985,8 @@ function zEsg(port) {
     }
     if (port) gndRoad(g, w, h, sw);
   });
+  // where steam rises (dNear)
+  const steamAt = [[169.5, G - 26]];
   return {
     far,
     mid,
@@ -989,18 +995,7 @@ function zEsg(port) {
     blinks: bl,
     lamps: [70, 262],
     lampY: G - 42,
-    dNear: (off) =>
-      nearEach(off, 0.6, 384, [[169.5, G - 26]], (sx, it) => {
-        for (let i = 0; i < 4; i++) {
-          const a = (t * 0.6 + i / 4) % 1;
-          x.globalAlpha = 0.4 * (1 - a);
-          x.fillStyle = '#c9ccd6';
-          x.beginPath();
-          x.ellipse(sx - a * (4 + wind * 0.06), it[1] - a * 12, 1 + a * 3, 1 + a * 2, 0, 0, 7);
-          x.fill();
-        }
-        x.globalAlpha = 1;
-      }),
+    dNear: (off) => nearEach(off, 0.6, 384, steamAt, steam),
     wins,
     dyn,
     neon,

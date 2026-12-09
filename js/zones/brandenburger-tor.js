@@ -3,22 +3,25 @@
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
 'use strict';
-// searchlights that sweep the winter sky behind the Brandenburg Gate
+// searchlights that sweep the winter sky behind the Brandenburg Gate: where they stand, one
+// beam, all of them (dFar)
+const BEAMS = [[218], [262]];
+function searchlight(sx, it) {
+  x.save();
+  x.translate(sx, G - 30);
+  x.rotate(Math.PI + Math.sin(t * 0.35 + it[0]) * 0.45);
+  x.globalAlpha = 0.22;
+  x.drawImage(ray, -9, 0, 18, G * 1.1);
+  x.restore();
+}
 function drawBeams(off) {
   x.save();
   x.imageSmoothingEnabled = true;
   x.globalCompositeOperation = 'lighter';
-  nearEach(off, 0.12, 640, [[218], [262]], (sx, it) => {
-    x.save();
-    x.translate(sx, G - 30);
-    x.rotate(Math.PI + Math.sin(t * 0.35 + it[0]) * 0.45);
-    x.globalAlpha = 0.22;
-    x.drawImage(ray, -9, 0, 18, G * 1.1);
-    x.restore();
-  });
+  nearEach(off, 0.12, 640, BEAMS, searchlight);
   x.restore();
 }
-function zTor(port) {
+function* zTor(port) {
   const bl = [],
     wins = [],
     dyn = [],
@@ -166,6 +169,7 @@ function zTor(port) {
     for (let p = 6; p < 640; p += 13) F(p, G - 2.5, 1, 1, '#ffd27a');
     haze(g, 640);
   });
+  yield;
   // Pariser Platz: the hotel with flags, its lit canopy, a garland and firs at the door; the
   // big Christmas tree; the gate in floodlight with its guard houses: fluted Doric columns,
   // passages that look through to the avenue's lamps and trees, triglyphs and metopes, the
@@ -504,6 +508,7 @@ function zTor(port) {
     fig(336, '#8a3a2a', '#2f8f7a', 1);
     fig(398, '#3a3a6a', '#ff5fa2');
   });
+  yield;
   // where Rudi runs: crowd barriers, gas lamps with wreaths, a chestnut roaster's cart, trees
   // full of lights, the painted bear on its plinth, a horse-drawn carriage waiting with its
   // coachman, the square's information stele, a pedicab with its canopy
@@ -846,6 +851,7 @@ function zTor(port) {
       F(p + 2.75, LY + 19, 0.5, 1.5, '#d8343a');
     }
   });
+  yield;
   // the square's light granite: big slabs in staggered rows, a lighter or darker one now and
   // then, snow at the edge and in patches, the carriage's wheel tracks and the horse's hoof
   // prints, footprints and Rudi's paws; in portrait the road below

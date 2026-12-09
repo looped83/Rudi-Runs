@@ -3,7 +3,7 @@
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
 'use strict';
-function zMauer(port) {
+function* zMauer(port) {
   const bl = [],
     wins = [],
     dyn = [],
@@ -276,6 +276,7 @@ function zMauer(port) {
     }
     haze(g, 640);
   });
+  yield;
   const hh = Math.min(G * 0.25, 54),
     hy = (xx) => G - 6 - hh * Math.pow(Math.max(0, Math.sin((xx / 480) * Math.PI)), 1.3);
   // the park: the old freight shed of the flea market in brick with its sign on the roof,
@@ -345,7 +346,8 @@ function zMauer(port) {
         F(wx + 2.75, wy, 0.5, 6, '#3a2032');
         F(wx, wy + 2.5, 6, 0.5, '#3a2032');
         F(wx - 0.6, wy + 6, 7.2, 0.6, SN);
-        wins.push([wx, wy, on ? 1 : 0, 6, 6]);
+        // not those the hill hides
+        if (wy + 6 < hy(wx + 6)) wins.push([wx, wy, on ? 1 : 0, 6, 6]);
       }
       P([-1, top + 0.5, 62, top - 7, 125, top + 0.5], '#2a2240');
       g.strokeStyle = SN;
@@ -486,8 +488,12 @@ function zMauer(port) {
       F(px + (i % 2) - 0.5, py - 0.4, 0.8, 0.5, 'rgba(60,60,110,.5)');
     }
     // bare trees on the slopes and strings of lights between them
-    for (const tp of [70, 136, 178, 300, 334, 462])
-      bareTree(g, tp, 14 + rnd() * 10, hy(tp) + 2, true);
+    for (const tp of [70, 136, 178, 300, 334, 462]) {
+      const th = 14 + rnd() * 10,
+        tb = hy(tp) + 2;
+      bareTree(g, tp, th, tb, true);
+      coverWins(wins, tp - th * 0.65, tb - th * 2.1, th * 1.2 + 1, th * 2.1);
+    }
     for (const [a0, a1] of [
       [136, 178],
       [300, 334],
@@ -510,6 +516,7 @@ function zMauer(port) {
           ly = y0 + (y1 - y0) * f + Math.sin(f * Math.PI) * 5;
         F(lx - 0.5, ly - 0.5, 2, 2, 'rgba(255,210,140,.25)');
         F(lx, ly, 1, 1, ['#ff5f5f', '#ffd25f', '#5fd3ff', '#b6ff5f', '#fff1c0'][(i / 2) % 5]);
+        coverWins(wins, lx - 0.5, ly - 0.5, 2, 2);
       }
     }
     // lanterns along the paths
@@ -801,6 +808,8 @@ function zMauer(port) {
     ])
       fig(fx, G, coat, cap);
   });
+  yield;
+  yield;
   // in front: a signpost, the stall of a dealer in old things under a small tent, the
   // graffiti on the last bit of the inner wall (a piece, a dog's face, letters, tags, drips) with
   // someone on a ladder spraying, a fire barrel with people warming their hands, a busker with
@@ -808,19 +817,7 @@ function zMauer(port) {
   const fireX = 276,
     near = layer(384, H, (g) => {
       const { F, P } = pen(g),
-        LY = G - 40,
-        // someone standing at px, 17 high, in coat, cap and scarf
-        pers = (px, coat, cap, scarf) => {
-          F(px, G - 5, 1.2, 5, '#1c1b3e');
-          F(px + 2.2, G - 5, 1.2, 5, '#1c1b3e');
-          F(px - 0.3, G - 0.8, 1.8, 0.8, '#0e0e1e');
-          F(px + 1.9, G - 0.8, 1.8, 0.8, '#0e0e1e');
-          P([px - 0.6, G - 4.6, px + 4, G - 4.6, px + 3.6, G - 12.5, px - 0.2, G - 12.5], coat);
-          F(px - 0.2, G - 12.8, 3.8, 1.3, scarf);
-          F(px + 0.5, G - 15.4, 2.6, 2.7, '#e8b177');
-          F(px + 0.3, G - 16.4, 3, 1.4, cap);
-          F(px + 0.3, G - 16.9, 3, 0.5, SN);
-        };
+        LY = G - 40;
       for (const p of [40, 330]) lampGlow(g, p, LY);
       bareTree(g, 6, 30);
       // the signpost
@@ -1146,10 +1143,10 @@ function zMauer(port) {
           F(fx + hx, G + hyy, 1, 0.8, '#ff9a3a');
         F(fx + 2, G - 7, 2, 1.5, 'rgba(120,60,40,.6)');
         F(fx + 1, G - 10.5, 7, 1, '#ff7a2a');
-        pers(fx - 9, '#3a4a6a', '#d8343a', '#ffd25f');
+        pers(g, fx - 9, '#3a4a6a', '#d8343a', '#ffd25f');
         F(fx - 5.6, G - 10.6, 4.4, 0.9, '#3a4a6a');
         F(fx - 1.6, G - 10.8, 1.2, 1.1, '#e8b177');
-        pers(fx + 12, '#6a3a2a', '#2a2a50', '#5fd3ff');
+        pers(g, fx + 12, '#6a3a2a', '#2a2a50', '#5fd3ff');
         F(fx + 9.8, G - 10.6, 3, 0.9, '#6a3a2a');
         F(fx + 9, G - 10.8, 1.2, 1.1, '#e8b177');
       }
@@ -1161,7 +1158,7 @@ function zMauer(port) {
         for (let i = 0; i < 3; i++) F(bxp + 1, G - 5 + i * 1.2, 4, 0.4, '#2a2a3a');
         F(bxp + 4.4, G - 1.4, 0.8, 0.8, '#ff4a3a');
         F(bxp, G - 6.5, 6, 0.6, SN);
-        pers(bxp + 8, '#4a2a5a', '#ffd25f', '#d8343a');
+        pers(g, bxp + 8, '#4a2a5a', '#ffd25f', '#d8343a');
         g.fillStyle = '#c87a3a';
         g.beginPath();
         g.ellipse(bxp + 10.6, G - 7.4, 2.4, 1.8, -0.5, 0, 7);
@@ -1277,6 +1274,19 @@ function zMauer(port) {
         F(8 + i * 16, sw + 26 + (i % 2) * 2, 1.4, 0.8, 'rgba(60,60,110,.4)');
     }
   });
+  // the flames in the fire barrel (dNear), made once, not every frame
+  const fireAt = [[fireX]],
+    flames = (sx) => {
+      for (let i = 0; i < 7; i++) {
+        const a = (t * 1.6 + i / 7) % 1,
+          fx = sx + Math.sin(i * 2.3 + t * 7) * 2.2 * (1 - a);
+        x.globalAlpha = 1 - a;
+        rect(fx - 1, G - 11 - a * 9, 2 * (1 - a) + 0.5, 2, a < 0.4 ? '#ffd25f' : '#ff6a2a');
+      }
+      x.globalAlpha = 1;
+      if (((t * 9) | 0) % 5 === 0)
+        rect(sx + Math.sin(t * 13) * 3, G - 22 - ((t * 20) % 8), 0.5, 0.5, '#ffd27a');
+    };
   return {
     far,
     mid,
@@ -1285,18 +1295,7 @@ function zMauer(port) {
     blinks: bl,
     lamps: [40, 330],
     lampY: G - 40,
-    dNear: (off) =>
-      nearEach(off, 0.6, 384, [[fireX]], (sx) => {
-        for (let i = 0; i < 7; i++) {
-          const a = (t * 1.6 + i / 7) % 1,
-            fx = sx + Math.sin(i * 2.3 + t * 7) * 2.2 * (1 - a);
-          x.globalAlpha = 1 - a;
-          rect(fx - 1, G - 11 - a * 9, 2 * (1 - a) + 0.5, 2, a < 0.4 ? '#ffd25f' : '#ff6a2a');
-        }
-        x.globalAlpha = 1;
-        if (((t * 9) | 0) % 5 === 0)
-          rect(sx + Math.sin(t * 13) * 3, G - 22 - ((t * 20) % 8), 0.5, 0.5, '#ffd27a');
-      }),
+    dNear: (off) => nearEach(off, 0.6, 384, fireAt, flames),
     wins,
     dyn,
     neon,

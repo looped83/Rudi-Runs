@@ -3,7 +3,7 @@
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
 'use strict';
-function zDom(port) {
+function* zDom(port) {
   const bl = [],
     wins = [],
     dyn = [],
@@ -168,6 +168,7 @@ function zDom(port) {
     }
     haze(g, 640);
   });
+  yield;
   // the Lustgarten's three sides: the Humboldt Forum's baroque front with its portal and dome,
   // the Berliner Dom in floodlight with its great dome, towers, angels and the gold mosaic of
   // its portal, the Altes Museum with eighteen columns, its eagles and the horse tamers;
@@ -924,6 +925,7 @@ function zDom(port) {
     P([298.5, G - 16.5, 302.5, G - 19.5, 306.5, G - 16.5], '#ffd25f');
     F(298.5, G - 16.5, 8, 0.4, '#c9a860');
   });
+  yield;
   // the Lustgarten: a cellist under the lamp with the case open for coins, an advertising
   // column with its posters, the great granite bowl with snow in it, a marble group from the
   // Schlossbrücke on its red pedestal, a painter at the easel with the Dom on the canvas, the
@@ -1212,6 +1214,7 @@ function zDom(port) {
     }
     for (const p of [40, 232]) gasLamp(g, p, LY);
   });
+  yield;
   // the Lustgarten's granite: a curb of small setts at the edge, big slabs in a grid, a lighter
   // or darker one now and then, snow at the edge and in patches, a bicycle's track, footprints
   // and Rudi's paws; in portrait the road below

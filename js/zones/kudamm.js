@@ -3,32 +3,34 @@
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
 'use strict';
-// the turning star on top of the Europa-Center
+// the turning star on top of the Europa-Center: where it stands, the star at sx (dFar)
+const STAR = [[426]];
 function drawStar(off) {
-  nearEach(off, 0.12, 640, [[426]], (sx) => {
-    const y = G - ((G * 0.62) | 0) - 9,
-      a = Math.cos(t * 0.8);
-    x.strokeStyle = '#e8ecff';
-    x.lineWidth = 0.75;
+  nearEach(off, 0.12, 640, STAR, starAt);
+}
+function starAt(sx) {
+  const y = G - ((G * 0.62) | 0) - 9,
+    a = Math.cos(t * 0.8);
+  x.strokeStyle = '#e8ecff';
+  x.lineWidth = 0.75;
+  x.beginPath();
+  x.ellipse(sx, y, Math.max(0.5, 5 * Math.abs(a)), 5, 0, 0, 7);
+  x.stroke();
+  for (let k = 0; k < 3; k++) {
+    const b = -Math.PI / 2 + (k * Math.PI * 2) / 3;
     x.beginPath();
-    x.ellipse(sx, y, Math.max(0.5, 5 * Math.abs(a)), 5, 0, 0, 7);
+    x.moveTo(sx, y);
+    x.lineTo(sx + Math.cos(b) * 5 * a, y + Math.sin(b) * 5);
     x.stroke();
-    for (let k = 0; k < 3; k++) {
-      const b = -Math.PI / 2 + (k * Math.PI * 2) / 3;
-      x.beginPath();
-      x.moveTo(sx, y);
-      x.lineTo(sx + Math.cos(b) * 5 * a, y + Math.sin(b) * 5);
-      x.stroke();
-    }
-    x.globalCompositeOperation = 'lighter';
-    x.globalAlpha = 0.35;
-    x.drawImage(glow, sx - 10, y - 10, 20, 20);
-    x.globalAlpha = 1;
-    x.globalCompositeOperation = 'source-over';
-  });
+  }
+  x.globalCompositeOperation = 'lighter';
+  x.globalAlpha = 0.35;
+  x.drawImage(glow, sx - 10, y - 10, 20, 20);
+  x.globalAlpha = 1;
+  x.globalCompositeOperation = 'source-over';
 }
 
-function zKudamm(port) {
+function* zKudamm(port) {
   const bl = [],
     wins = [],
     dyn = [],
@@ -151,6 +153,7 @@ function zKudamm(port) {
     }
     haze(g, 640);
   });
+  yield;
   // the boulevard: Gründerzeit blocks with shops below, their windows dressed for Christmas,
   // signs and canopies; four or five floors over them with framed windows and balconies, a bay
   // window with a little dome up the middle, a corner turret, the cornice and the mansard; the
@@ -347,6 +350,7 @@ function zKudamm(port) {
           F(tx, top - 10, 15, h - gf + 10, col);
           g.fillStyle = tg;
           g.fillRect(tx, top - 10, 15, h - gf + 10);
+          coverWins(wins, tx, top - 10, 15, h - gf + 10);
           for (let f = 0; f < fl; f++) {
             const wy = top + 7 + f * fh,
               on = rnd() < 0.5;
@@ -670,6 +674,8 @@ function zKudamm(port) {
       0,
     );
   });
+  yield;
+  yield;
   // in front: a planter with a little fir, a pile of giant presents lit by spotlights, the bus
   // shelter with its lit poster and people waiting, the trees wrapped in lights, the kiosk with
   // papers and magazines, a cart roasting chestnuts, a barrel organ and its player in a top hat;
@@ -677,18 +683,7 @@ function zKudamm(port) {
   const nutX = 262,
     near = layer(384, H, (g) => {
       const { F, P } = pen(g),
-        LY = G - 46,
-        pers = (px, coat, cap, scarf) => {
-          F(px, G - 5, 1.2, 5, '#1c1b3e');
-          F(px + 2.2, G - 5, 1.2, 5, '#1c1b3e');
-          F(px - 0.3, G - 0.8, 1.8, 0.8, '#0e0e1e');
-          F(px + 1.9, G - 0.8, 1.8, 0.8, '#0e0e1e');
-          P([px - 0.6, G - 4.6, px + 4, G - 4.6, px + 3.6, G - 12.5, px - 0.2, G - 12.5], coat);
-          F(px - 0.2, G - 12.8, 3.8, 1.3, scarf);
-          F(px + 0.5, G - 15.4, 2.6, 2.7, '#e8b177');
-          F(px + 0.3, G - 16.4, 3, 1.4, cap);
-          F(px + 0.3, G - 16.9, 3, 0.5, SN);
-        };
+        LY = G - 46;
       for (const p of [44, 236]) lampGlow(g, p, LY);
       // the trees wrapped in lights
       for (const [tp, th] of [
@@ -785,8 +780,8 @@ function zKudamm(port) {
         F(118, G - 6, 22, 1.2, '#5a3a2a');
         F(119, G - 4.8, 0.8, 4.8, '#3a3d4e');
         F(138, G - 4.8, 0.8, 4.8, '#3a3d4e');
-        pers(122, '#5a2a3a', '#2a2a50', '#ffd25f');
-        pers(131, '#2a4a6a', '#d8343a', '#f4eee0');
+        pers(g, 122, '#5a2a3a', '#2a2a50', '#ffd25f');
+        pers(g, 131, '#2a4a6a', '#d8343a', '#f4eee0');
         F(162, G - 28, 1, 28, '#3a3d4e');
         g.fillStyle = '#ffd25f';
         g.beginPath();
@@ -870,7 +865,7 @@ function zKudamm(port) {
           P([cx0 + 13, G - 28, cx0 + i * 6 - 1, G - 23, cx0 + i * 6 + 1.5, G - 23], '#e9e3d3');
         P([cx0 - 2, G - 23.5, cx0 + 13, G - 28.5, cx0 + 28, G - 23.5, cx0 + 13, G - 27], SN);
         F(cx0 + 26, G - 12, 5, 0.8, '#3a3d4e');
-        pers(cx0 - 8, '#6a3a2a', '#d8343a', '#2a2a50');
+        pers(g, cx0 - 8, '#6a3a2a', '#d8343a', '#2a2a50');
       }
       // the barrel organ and its player
       {
@@ -899,7 +894,7 @@ function zKudamm(port) {
         F(ox + 8, G - 18.5, 2, 1.5, '#8a6a3a');
         F(ox + 18, G - 12, 2, 0.8, '#3a2418');
         F(ox + 19.6, G - 12.6, 0.6, 2, '#3a2418');
-        pers(ox + 21, '#2a2a3a', '#14163a', '#d8343a');
+        pers(g, ox + 21, '#2a2a3a', '#14163a', '#d8343a');
         F(ox + 21.6, G - 19.4, 2.4, 3, '#14163a');
         F(ox + 20.8, G - 16.6, 4, 0.6, '#14163a');
         F(ox + 21.6, G - 19.9, 2.4, 0.5, SN);
@@ -974,6 +969,8 @@ function zKudamm(port) {
     }
     if (port) gndRoad(g, w, h, sw);
   });
+  // where steam rises from the chestnut roaster (dNear)
+  const steamAt = [[nutX, G - 17]];
   return {
     far,
     mid,
@@ -983,18 +980,7 @@ function zKudamm(port) {
     lamps: [44, 236],
     lampY: G - 46,
     dFar: drawStar,
-    dNear: (off) =>
-      nearEach(off, 0.6, 384, [[nutX, G - 17]], (sx, it) => {
-        for (let i = 0; i < 4; i++) {
-          const a = (t * 0.6 + i / 4) % 1;
-          x.globalAlpha = 0.4 * (1 - a);
-          x.fillStyle = '#c9ccd6';
-          x.beginPath();
-          x.ellipse(sx - a * (4 + wind * 0.06), it[1] - a * 12, 1 + a * 3, 1 + a * 2, 0, 0, 7);
-          x.fill();
-        }
-        x.globalAlpha = 1;
-      }),
+    dNear: (off) => nearEach(off, 0.6, 384, steamAt, steam),
     wins,
     dyn,
     neon,

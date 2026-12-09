@@ -10,7 +10,7 @@
 // red up where the bark peels, a few dead stubs, branches reaching up to the crown of flat needle
 // clumps high on top, snow on every clump; dk the darker ones further back. Returns the lowest
 // clump, where snow may slide off
-function pine(g, p, by, h, dk) {
+function pineOnce(g, p, by, h, dk) {
   const { F } = pen(g),
     tw = h > 50 ? 2 : 1.5,
     ct = by - h,
@@ -56,6 +56,21 @@ function pine(g, p, by, h, dk) {
     g.fill();
   }
   const low = cs[0] || [p, ct];
+  return low;
+}
+// a pine as above; one whose crown reaches over the layer's edge is drawn again a layer's width
+// over with the same random numbers, so the crown runs on where the layer repeats
+function pine(g, p, by, h, dk) {
+  const s0 = seed,
+    low = pineOnce(g, p, by, h, dk),
+    lw = g.canvas.lw,
+    r = h * 0.4;
+  if (p < r || p > lw - r) {
+    const s1 = seed;
+    seed = s0;
+    pineOnce(g, p < r ? p + lw : p - lw, by, h, dk);
+    seed = s1;
+  }
   return low;
 }
 // a birch: a white trunk with black marks and a dark foot, branches with drooping twigs, snow on
@@ -150,7 +165,7 @@ function deer(F, px, f, down) {
   }
 }
 
-function zTeufel(port) {
+function* zTeufel(port) {
   const bl = [],
     dyn = [];
   const hh = Math.min(G * 0.42, 70),
@@ -328,6 +343,7 @@ function zTeufel(port) {
     }
     haze(g, 640);
   });
+  yield;
   // mid: pines far back, the sledging hill with its tracks, children waiting on top and one
   // after the other riding down, straw bales at the end; the feeding rack with two deer, the
   // hunter's high seat, the frozen Teufelssee with reeds, a hole in the ice with ducks, the
@@ -527,6 +543,7 @@ function zTeufel(port) {
   // with a robin, the fence along the path with a sledge leaning on it, a bench with a mitten
   // left behind; now and then snow slides off a branch
   let drop = [0, 0];
+  yield;
   const near = layer(384, H, (g) => {
     const { F, P } = pen(g),
       W8 = '#4a3028';
@@ -697,6 +714,7 @@ function zTeufel(port) {
     F(356, G - 7.6, 1.8, 1.2, '#d8343a');
     F(357.4, G - 8.2, 0.6, 0.8, '#d8343a');
   });
+  yield;
   // the ground: the forest path under trodden snow, sand showing through, sledge tracks,
   // footprints and the trail of a boar, pine needles, cones and twigs; in portrait the snow
   // field below
@@ -748,6 +766,23 @@ function zTeufel(port) {
       }
     }
   });
+  // the snow sliding off the pine (dNear), made once, not every frame
+  const dropAt = [drop],
+    snowDrop = (sx, it) => {
+      const u = (t * 0.13) % 1;
+      if (u > 0.3) return;
+      const v = u / 0.3;
+      x.globalAlpha = 1 - v * 0.8;
+      for (let i = 0; i < 7; i++)
+        rect(
+          sx - 2 + ((i * 1.7) % 4) + Math.sin(t * 3 + i) * v * 2,
+          it[1] + v * (G - it[1]) * (0.4 + (i % 4) * 0.18),
+          0.8,
+          0.8,
+          SN,
+        );
+      x.globalAlpha = 1;
+    };
   return {
     far,
     mid,
@@ -758,21 +793,6 @@ function zTeufel(port) {
     dyn,
     walk: 3,
     // every few seconds the snow on the low branch of the big pine slides off and drifts down
-    dNear: (off) =>
-      nearEach(off, 0.6, 384, [drop], (sx, it) => {
-        const u = (t * 0.13) % 1;
-        if (u > 0.3) return;
-        const v = u / 0.3;
-        x.globalAlpha = 1 - v * 0.8;
-        for (let i = 0; i < 7; i++)
-          rect(
-            sx - 2 + ((i * 1.7) % 4) + Math.sin(t * 3 + i) * v * 2,
-            it[1] + v * (G - it[1]) * (0.4 + (i % 4) * 0.18),
-            0.8,
-            0.8,
-            SN,
-          );
-        x.globalAlpha = 1;
-      }),
+    dNear: (off) => nearEach(off, 0.6, 384, dropAt, snowDrop),
   };
 }

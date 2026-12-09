@@ -13,7 +13,7 @@
 'use strict';
 // release version (SemVer); bump together with CHANGELOG.md and VERSION in sw.js (a new worker,
 // so players get the release), the checks compare all three
-const VERSION = '1.42.0';
+const VERSION = '1.42.1';
 const $ = (id) => document.getElementById(id);
 // numbers as Germans read them: 12.345 (one formatter, the HUD score changes many times a second)
 const NF = new Intl.NumberFormat('de-DE'),

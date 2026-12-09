@@ -3,7 +3,7 @@
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
 'use strict';
-function zSpree(port) {
+function* zSpree(port) {
   // B the far bank's waterline, WL the river in front of it where the bridge stands
   const B = G - 34,
     WL = G - 20,
@@ -134,6 +134,7 @@ function zSpree(port) {
       F(i, B + 1, w, 0.5 + ((rnd() * 2) | 0) * 0.5, '#c8d4f0');
       i += w;
     }
+    g.globalAlpha = 1;
     // the Molecule Man: three silver figures leaning together in the river, holes in them
     {
       const mx = 398,
@@ -257,6 +258,7 @@ function zSpree(port) {
     F(0, 1.5, 0.5, 2, '#1e2a44');
     F(41.5, 1.5, 0.5, 2, '#1e2a44');
   });
+  yield;
   const mid = layer(480, H, (g) => {
     const { F, P } = pen(g),
       BK = '#6a3446',
@@ -779,6 +781,7 @@ function zSpree(port) {
     duck(437, WL + 9, 1, 0);
     duck(468, WL + 5, -1, 1);
   });
+  yield;
   // the riverside walk: a railing of rings and bars with love locks, gas lamps, a weeping
   // willow, the beach bar laid up for the winter, canoes on their rack, benches, a lifebuoy, the
   // gate to the landing stage, bollards with ropes over the edge
@@ -1115,6 +1118,7 @@ function zSpree(port) {
     }
     for (const p of [40, 232]) gasLamp(g, p, G - 38);
   });
+  yield;
   // the walk along the river: a granite kerb at the edge, a strip of small setts, big granite
   // slabs, snow on it and a dog's tracks; in portrait the quay wall and the frozen river below
   const gnd = layer(64, H - G, (g, w, h) => {

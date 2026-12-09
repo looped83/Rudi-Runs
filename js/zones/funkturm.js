@@ -4,7 +4,7 @@
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
 'use strict';
-function zFunk(port) {
+function* zFunk(port) {
   const bl = [],
     wins = [],
     dyn = [],
@@ -46,6 +46,7 @@ function zFunk(port) {
     }
     haze(g, 640);
   });
+  yield;
   // the motorway behind with its traffic (DYN.cars) under lamps and a blue gantry; the
   // Funkturm: its four legs in steel narrowing to the top, crossed braces in every section,
   // floodlit from its foot; the restaurant hung on the tower with its lit windows and guests,
@@ -62,19 +63,25 @@ function zFunk(port) {
       ST = '#2e3066',
       hwAt = (y) => 2 + 13 * ((y - ft) / fh);
     // the motorway on its piers behind the tower, lamps and a blue gantry over it; its traffic
-    // is drawn by DYN.cars
+    // is drawn by DYN.cars. It comes out from behind the ICC (drawn later), where the layer
+    // repeats
     {
-      const my = G - 24;
+      const my = G - 24,
+        deck = (x0, w) => {
+          F(x0, my, w, 3, '#323468');
+          F(x0, my + 2.4, w, 0.6, '#22244e');
+          F(x0, my - 1.6, w, 0.5, '#7a80b8');
+          for (let px = x0; px < x0 + w; px += 2) F(px, my - 1.6, 0.4, 1.6, '#5a5e98');
+        };
       for (const px of [8, 40, 72, 112]) {
         F(px, my + 3, 3.5, G - my - 3, '#2a2c5c');
         F(px - 1, my + 3, 5.5, 1, '#2a2c5c');
         F(px, my + 3, 1, G - my - 3, '#3a3c70');
       }
-      F(0, my, 128, 3, '#323468');
-      F(0, my + 2.4, 128, 0.6, '#22244e');
-      F(0, my - 1.6, 128, 0.5, '#7a80b8');
-      for (let px = 0; px < 128; px += 2) F(px, my - 1.6, 0.4, 1.6, '#5a5e98');
+      deck(0, 128);
       for (let px = 0; px < 128; px++) if (rnd() < 0.5) F(px, my - 2, 1, 0.5, SN);
+      deck(448, 32);
+      for (let px = 448; px < 480; px++) if ((px * 5) % 7 < 3) F(px, my - 2, 1, 0.5, SN);
       for (const lx of [24, 88]) {
         F(lx, my - 12, 0.6, 12, '#4a4e88');
         F(lx, my - 12, 3.5, 0.6, '#4a4e88');
@@ -401,6 +408,7 @@ function zFunk(port) {
       ]);
     }
   });
+  yield;
   // the forecourt: an advertising column with posters, the bus shelter with a lit poster and
   // someone waiting under the stop sign, bike stands with a bike under snow, a taxi waiting
   // at its rank with the sign lit and steam from the exhaust, the stairs down to the S-Bahn
@@ -603,6 +611,7 @@ function zFunk(port) {
     }
     for (const p of [50, 242]) armLamp(g, p, G - 44);
   });
+  yield;
   // the forecourt: concrete slabs, a ribbed guiding strip, a manhole cover, snow on the kerb
   // and in the joints, slush with lights in it, footprints
   const gnd = layer(64, H - G, (g, w, h) => {
@@ -646,6 +655,19 @@ function zFunk(port) {
     }
     if (port) gndRoad(g, w, h, sw, 1);
   });
+  // the taxi's exhaust (dNear), made once, not every frame
+  const exhaustAt = [[297.5, G - 3]],
+    exhaust = (sx, it) => {
+      for (let i = 0; i < 3; i++) {
+        const a = (t * 0.7 + i / 3) % 1;
+        x.globalAlpha = 0.3 * (1 - a);
+        x.fillStyle = '#d6dcf0';
+        x.beginPath();
+        x.ellipse(sx + a * 6, it[1] - a * 5, 0.8 + a * 2.4, 0.6 + a * 1.6, 0, 0, 7);
+        x.fill();
+      }
+      x.globalAlpha = 1;
+    };
   return {
     far,
     mid,
@@ -655,18 +677,7 @@ function zFunk(port) {
     lamps: [55, 247],
     lampY: G - 44,
     // the taxi's exhaust in the cold
-    dNear: (off) =>
-      nearEach(off, 0.6, 384, [[297.5, G - 3]], (sx, it) => {
-        for (let i = 0; i < 3; i++) {
-          const a = (t * 0.7 + i / 3) % 1;
-          x.globalAlpha = 0.3 * (1 - a);
-          x.fillStyle = '#d6dcf0';
-          x.beginPath();
-          x.ellipse(sx + a * 6, it[1] - a * 5, 0.8 + a * 2.4, 0.6 + a * 1.6, 0, 0, 7);
-          x.fill();
-        }
-        x.globalAlpha = 1;
-      }),
+    dNear: (off) => nearEach(off, 0.6, 384, exhaustAt, exhaust),
     wins,
     dyn,
     neon,
