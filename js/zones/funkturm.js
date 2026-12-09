@@ -63,19 +63,25 @@ function* zFunk(port) {
       ST = '#2e3066',
       hwAt = (y) => 2 + 13 * ((y - ft) / fh);
     // the motorway on its piers behind the tower, lamps and a blue gantry over it; its traffic
-    // is drawn by DYN.cars
+    // is drawn by DYN.cars. It comes out from behind the ICC (drawn later), where the layer
+    // repeats
     {
-      const my = G - 24;
+      const my = G - 24,
+        deck = (x0, w) => {
+          F(x0, my, w, 3, '#323468');
+          F(x0, my + 2.4, w, 0.6, '#22244e');
+          F(x0, my - 1.6, w, 0.5, '#7a80b8');
+          for (let px = x0; px < x0 + w; px += 2) F(px, my - 1.6, 0.4, 1.6, '#5a5e98');
+        };
       for (const px of [8, 40, 72, 112]) {
         F(px, my + 3, 3.5, G - my - 3, '#2a2c5c');
         F(px - 1, my + 3, 5.5, 1, '#2a2c5c');
         F(px, my + 3, 1, G - my - 3, '#3a3c70');
       }
-      F(0, my, 128, 3, '#323468');
-      F(0, my + 2.4, 128, 0.6, '#22244e');
-      F(0, my - 1.6, 128, 0.5, '#7a80b8');
-      for (let px = 0; px < 128; px += 2) F(px, my - 1.6, 0.4, 1.6, '#5a5e98');
+      deck(0, 128);
       for (let px = 0; px < 128; px++) if (rnd() < 0.5) F(px, my - 2, 1, 0.5, SN);
+      deck(448, 32);
+      for (let px = 448; px < 480; px++) if ((px * 5) % 7 < 3) F(px, my - 2, 1, 0.5, SN);
       for (const lx of [24, 88]) {
         F(lx, my - 12, 0.6, 12, '#4a4e88');
         F(lx, my - 12, 3.5, 0.6, '#4a4e88');
