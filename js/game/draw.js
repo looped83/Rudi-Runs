@@ -268,8 +268,12 @@ function castShadow(ox, w, LX) {
   x.globalAlpha = 1;
   x.imageSmoothingEnabled = false;
 }
-// opacity of the reflection per zone, and its fade (rebuilt when the street's height changes)
+// the wet street mirrors the scene above it in a wave: 2-pixel rows, each shifted sideways,
+// fading out towards the bottom. With WebGL the post-processing draws it (view.js, same
+// formula); reflect() is the 2D fallback. Opacity per zone, mixed across a level change:
 const REFA = [0.55, 0.85, 0.4, 0.6, 0.6, 0.6, 0.55, 0.4, 0.85, 0.65, 0.6, 0.7, 0.55, 0.35];
+const reflA = () => REFA[zA] + (REFA[zB] - REFA[zA]) * zP;
+// its fade, rebuilt when the street's height changes
 let refGr = null,
   refRows = 0;
 function reflect() {
@@ -295,7 +299,7 @@ function reflect() {
   }
   g.fillStyle = refGr;
   g.fillRect(0, 0, refC.width, rows);
-  x.globalAlpha = REFA[zA] + (REFA[zB] - REFA[zA]) * zP;
+  x.globalAlpha = reflA();
   x.drawImage(refC, 0, 0, refC.width, rows, 0, G, W, h);
   x.globalAlpha = 1;
 }
@@ -1093,7 +1097,7 @@ function draw() {
   drawObs();
   drawParts();
   drawDog(LX);
-  reflect();
+  if (!GLP) reflect();
   godRays(LX);
   tileFG(off);
   x.restore();
