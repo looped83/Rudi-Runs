@@ -24,6 +24,21 @@ const TINT = [
   [0.7, 1, 0.5],
   [0.35, 0.9, 0.6],
 ];
+// light sources besides the lamps that light the scene around them in the composite: glowing
+// power-ups and treats, cars' headlights; colour per item kind
+const NPL = 6,
+  PLC = {
+    treat: [1, 0.8, 0.45],
+    ball: [1, 0.75, 0.4],
+    socke: [1, 0.6, 0.6],
+    herz: [1, 0.35, 0.4],
+    mantel: [0.45, 0.7, 1],
+    zoom: [1, 0.6, 0.25],
+    mag: [0.85, 0.45, 1],
+    dbl: [1, 0.85, 0.35],
+    pfeife: [0.5, 1, 0.6],
+    car: [1, 0.9, 0.7],
+  };
 function initGL() {
   let gl = null;
   try {
@@ -78,19 +93,23 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
       // noise for fog and frost only where it shows: the fog band and the frosted edges
       comp:
         H_ +
-        `uniform sampler2D src,blm,wide,dofT,rays;uniform float time,bi,laneY,night,fogA,horiz;uniform vec3 tint,SP;uniform vec2 res;uniform vec4 L0,L1,L2,L3;
+        '\n#define NPL ' +
+        NPL +
+        '\n' +
+        `uniform sampler2D src,blm,wide,dofT,rays;uniform float time,bi,laneY,night,fogA,horiz;uniform vec3 tint,SP;uniform vec2 res;uniform vec4 L0,L1,L2,L3,PL[NPL];uniform vec3 PC[NPL];
    ${REFL}
    float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
    float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
    float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*vn(p);p*=2.03;a*=.5;}return v;}
    vec3 lampL(vec4 L,vec2 u,float fog){if(L.z<=0.)return vec3(0.);vec2 d=(u-L.xy)*vec2(res.x/res.y,1.);float r=length(d);float dy=max(0.,L.y-u.y);float cone=smoothstep(.0,.02,dy)*exp(-abs(d.x)*14./(1.+dy*6.))*exp(-dy*2.5);return vec3(1.,.78,.5)*L.z*(exp(-r*11.)*.16+cone*.1)*(.35+fog);}
+   vec3 ptL(vec4 L,vec3 C,vec2 u,vec3 col,float fog){if(L.z<=0.)return vec3(0.);vec2 d=(u-L.xy)*vec2(res.x/res.y,1.)/L.w;float r2=dot(d,d);return C*L.z*(col*exp(-r2*2.)*1.4+exp(-sqrt(r2)*3.)*(.03+fog*.08));}
    vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
    void main(){vec2 c=uv-.5;float r2=dot(c,c);vec3 col;vec2 ca=vec2(c.x,max(c.y,0.))*r2*.012;col.r=texture2D(src,uv+ca).r;col.g=texture2D(src,uv).g;col.b=texture2D(src,uv-ca).b;col=refl(col);
     float dy=uv.y-laneY;float dof=smoothstep(.2,.55,dy)*.5+smoothstep(.2,.34,-dy)*.2;col=mix(col,texture2D(dofT,uv).rgb,clamp(dof,0.,.85));
     vec3 b=texture2D(blm,uv).rgb,w=texture2D(wide,uv).rgb;col+=b*bi+w*vec3(.5,.68,1.)*.55*bi;
     float l=dot(col,vec3(.299,.587,.114));col=mix(col,col*vec3(.86,.93,1.16),(1.-smoothstep(0.,.45,l))*.4);col=mix(col,col*vec3(1.08,1.,.88),smoothstep(.5,1.,l)*.3);
     col=mix(vec3(l),col,1.2);col=(col-.5)*1.08+.5;col+=tint*.03;float fz=smoothstep(laneY-.05,horiz,uv.y)*(1.-smoothstep(horiz,horiz+.25,uv.y));float fog=fz>0.?fbm(uv*vec2(3.,7.)+vec2(time*.03,time*.008))*fz:0.;
-    col+=vec3(.55,.5,.75)*fog*fogA*.13;col+=lampL(L0,uv,fog)+lampL(L1,uv,fog)+lampL(L2,uv,fog)+lampL(L3,uv,fog);
+    col+=vec3(.55,.5,.75)*fog*fogA*.13;col+=lampL(L0,uv,fog)+lampL(L1,uv,fog)+lampL(L2,uv,fog)+lampL(L3,uv,fog);vec3 pl=col;for(int i=0;i<NPL;i++)col+=ptL(PL[i],PC[i],uv,pl,fog);
     if(SP.z>0.){vec2 d=(uv-SP.xy)*vec2(res.x/res.y,1.);col+=vec3(.55,.75,1.)*SP.z*exp(-length(d)*9.)*.6;}
     col+=texture2D(rays,uv).rgb*.36*(1.+night);
     float e=max(abs(c.x),max(c.y,0.)*1.1);float fr=e>.41?smoothstep(.41,.5,e)*smoothstep(.45,.75,fbm(uv*vec2(22.,40.))):0.;col=mix(col,vec3(.85,.92,1.),fr*.16);
@@ -161,7 +180,7 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
           l = loc(pr, k);
         if (typeof v === 'number') gl.uniform1f(l, v);
         else if (v.length === 2) gl.uniform2fv(l, v);
-        else if (v.length === 3) gl.uniform3fv(l, v);
+        else if (v.length === 3 || v.v3) gl.uniform3fv(l, v);
         else gl.uniform4fv(l, v);
       }
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -169,6 +188,8 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
     const TNT = [0, 0, 0];
     // uniforms of the passes that change, updated in place: no new objects per frame
     const BU = { th: 0 },
+      PLv = new Float32Array(NPL * 4),
+      PCv = Object.assign(new Float32Array(NPL * 3), { v3: true }),
       RU = { moon: new Float32Array(2) },
       CU = {
         time: 0,
@@ -186,6 +207,8 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
         SP: new Float32Array(3),
         RF: new Float32Array(4),
         pxs: 1,
+        'PL[0]': PLv,
+        'PC[0]': PCv,
       },
       // the reflection in the half-size copy shares the composite's values
       RU2 = { res: CU.res, RF: CU.RF, pxs: 2 },
@@ -270,12 +293,39 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
       CU.fogA = 0.6 + night * 0.6 + gust * 0.6;
       CU.RF[2] = (t * 2.4) % (2 * Math.PI);
       CU.RF[3] = reflA();
+      lights();
       if (spark) {
         CU.SP[0] = spark.x / W;
         CU.SP[1] = 1 - spark.y / H;
         CU.SP[2] = spark.i;
       } else CU.SP.fill(0);
       for (const p of chain) pass(p[0], p[1], p[2], p[3]);
+    }
+    // fills the point lights: power-ups first, then cars and treats, as long as there is room;
+    // stronger at night
+    function addL(px, py, r, i, c) {
+      if (nL >= NPL || px < -r || px > W + r) return;
+      PLv.set([px / W, 1 - py / H, i, r / H], nL * 4);
+      PCv.set(c, nL * 3);
+      nL++;
+    }
+    let nL = 0;
+    function lights() {
+      nL = 0;
+      const nk = 0.55 + night * 0.6;
+      for (let i = 0; i < items.length; i++) {
+        const b = items[i];
+        if (b.k !== 'treat' && b.k !== 'ball') addL(b.x + 4, G + b.y + 3, 26, 0.9 * nk, PLC[b.k]);
+      }
+      // cars only drive in portrait, on the lane below the street (see drawCars)
+      const ps = persp(G + 47);
+      for (let i = 0; i < cars.length; i++)
+        addL((W / 2) * (1 - ps) + (cars[i].x - 14) * ps, G + 50 - 5 * ps, 30, 0.8 * nk, PLC.car);
+      for (let i = 0; i < items.length; i++) {
+        const b = items[i];
+        if (b.k === 'treat' || b.k === 'ball') addL(b.x + 4, G + b.y + 3, 14, 0.45 * nk, PLC[b.k]);
+      }
+      PLv.fill(0, nL * 4);
     }
     // frees the GPU memory at once (in the background iOS would otherwise keep or purge it)
     function kill() {

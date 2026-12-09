@@ -61,6 +61,11 @@ module.exports = [
     },
   },
   {
+    // the zone worker loads js/raster.js and uses its names
+    files: ['js/zone-worker.js'],
+    languageOptions: { globals: globals.worker },
+  },
+  {
     files: ['sw.js'],
     languageOptions: { sourceType: 'script', globals: globals.serviceworker },
     rules: { ...base, strict: ['error', 'global'] },
