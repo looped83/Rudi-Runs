@@ -3,6 +3,19 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.41.0] – 2026-12-09
+
+### Changed
+
+- Level 13, Olympiastadion, is drawn anew, as rich in detail as Kreuzberg:
+  - The stadium on a match night: the ring of tall stone pillars lit from below, the gallery behind them with lamps and people at the railing, the gates below with their numbers, some open with stairs inside, some shut behind a grille; the floating roof with its floodlights and slim columns, the fans on the top rows against the light
+  - The far stands rising above the roof, full of fans in winter coats and the club colours, with aisles and a walkway between the tiers; flags waving, cameras flashing and a wave running round the crowd; the screen under the roof showing "RUDI 1:0"
+  - The Marathon gate open on the pitch: the lower stands, the blue track, the boards with running lights, the green with players and the ball; the fire burning in the bowl on its pier
+  - Two bronze athletes on stone plinths, the ticket office with its sign and fans queueing, the two gate towers with their carved wreaths, the "BERLIN" banner between them in two spotlights, flags and red lights on their masts; fans with scarves, flags and a child on the shoulders on their way
+  - Beyond: the pines of the Grunewald, the Funkturm far off and the bell tower on the Maifeld with its lit belfry and the bell
+  - In front: a signpost to the stadium, the Maifeld and the S-Bahn, the entrance under its canopy with turnstiles and a steward in a high-vis vest, the scarf stand with bobble hats and a vendor, a snack van with its hatch lit and steam from its vent, two fans at a standing table with steaming cups, crowd barriers and a bin full of cups
+  - The forecourt: granite slabs with snow in the joints, the kerb, confetti and footprints
+
 ## [1.40.0] – 2026-12-09
 
 ### Changed
