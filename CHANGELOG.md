@@ -3,6 +3,18 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.34.0] – 2026-12-09
+
+### Changed
+
+- Level 6, the Museumsinsel, is drawn anew, as rich in detail as Kreuzberg:
+  - The Berliner Dom stands in floodlight: the great dome in copper green with gilded ribs, a ring of lit dormers, the lantern with its little cupola, the orb and the cross; the drum with paired columns and lit windows; the corner towers with lit lanterns and copper domes, the rear towers peeking over the roof; two storeys of arched windows between pilasters, angels on the balustrade, the portal with paired columns, the gold mosaic in its great arch, lit doors, statues on top and steps under snow
+  - The Humboldt Forum's baroque front: windows in stone frames with pediments, triangular and curved in turn, a floor with straight cornices, small windows under the frieze, a rusticated ground floor, the balustrade with its statues; the portal with two orders of columns, the archway lit into the courtyard, the tall window over it and the dome on its drum with the golden cross
+  - The Altes Museum with eighteen Ionic columns before the hall lit from inside, its murals and doors, two banners, the inscription in gold, eagles on the cornice, the attic with its relief and the horse tamers in bronze on its corners, the great stair under snow
+  - Beyond the water: the Alte Nationalgalerie as a temple on its podium with the rider on the stair and the colonnades, the Bode-Museum's dome over the Spree with a bridge, the Friedrichswerdersche Kirche with its pinnacles, the Fernsehturm and the Rotes Rathaus with its lit clock
+  - In the Lustgarten: a cellist under the lamp with the case open for coins, an advertising column with its posters, the great granite bowl with snow in it, a marble group from the Schlossbrücke on its red pedestal, a painter at the easel with the Dom on the canvas, a book stall under its tarpaulin with a lantern, visitors and a guide with her umbrella, hedges and trees of lights
+  - The granite slabs with a curb of setts, snow, a bicycle's track, footprints and Rudi's paws
+
 ## [1.33.0] – 2026-12-09
 
 ### Changed
