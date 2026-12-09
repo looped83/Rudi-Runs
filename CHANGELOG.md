@@ -3,6 +3,17 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.43.0] – 2026-12-09
+
+### Added
+
+- Power-ups, treats and the cars' headlights light up the street, houses and fog around them (WebGL post-processing): each power-up in its own colour, stronger at night
+
+### Changed
+
+- Smoother zone changes: the glow and blur of the next zone's layers are computed in a background worker (js/zone-worker.js) instead of between frames; it looks the same. Where the browser has no OffscreenCanvas, the page does it itself as before
+- Less work per frame: the lighting of Rudi and the other figures is about 15–35 % faster per figure; it looks the same
+
 ## [1.42.4] – 2026-12-09
 
 ### Fixed

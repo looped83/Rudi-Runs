@@ -93,7 +93,7 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
       // noise for fog and frost only where it shows: the fog band and the frosted edges
       comp:
         H_ +
-        '#define NPL ' +
+        '\n#define NPL ' +
         NPL +
         '\n' +
         `uniform sampler2D src,blm,wide,dofT,rays;uniform float time,bi,laneY,night,fogA,horiz;uniform vec3 tint,SP;uniform vec2 res;uniform vec4 L0,L1,L2,L3,PL[NPL];uniform vec3 PC[NPL];
@@ -188,6 +188,8 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
     const TNT = [0, 0, 0];
     // uniforms of the passes that change, updated in place: no new objects per frame
     const BU = { th: 0 },
+      PLv = new Float32Array(NPL * 4),
+      PCv = Object.assign(new Float32Array(NPL * 3), { v3: true }),
       RU = { moon: new Float32Array(2) },
       CU = {
         time: 0,
@@ -209,8 +211,6 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
         'PC[0]': PCv,
       },
       // the reflection in the half-size copy shares the composite's values
-      PLv = new Float32Array(NPL * 4),
-      PCv = Object.assign(new Float32Array(NPL * 3), { v3: true }),
       RU2 = { res: CU.res, RF: CU.RF, pxs: 2 },
       LS = [CU.L0, CU.L1, CU.L2, CU.L3];
     // the passes of one frame [program, target (null: screen), textures, uniforms]: depth of

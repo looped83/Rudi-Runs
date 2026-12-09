@@ -15,7 +15,7 @@ dieser Datei.
   Supabase.
 - **Sparsam:** Die nächste Zone entsteht ab knapp der Hälfte der aktuellen im Hintergrund, in
   kurzen Schritten (jede Ebene einzeln, ohne Drosselung meist unter 10 ms, einzelne bis ca.
-  14 ms), die gebündelt in Leerlaufphasen laufen (Safari: direkt nach einem Frame). Hilfs-Canvas
+  14 ms), die gebündelt in Leerlaufphasen laufen (Safari: direkt nach einem Frame). Glühen und Weichzeichnen einer vorgebauten Zone rechnet ein Worker (1.43.0, OffscreenCanvas; sonst wie bisher in Schritten). Hilfs-Canvas
   beim Weichzeichnen werden sofort freigegeben. Das Spielfeld wird nur gezeichnet, solange es sichtbar ist, und die Runde
   pausiert auch beim Wegscrollen. Die Bestenliste lädt im Menü nur nach, wenn sie älter als
   30 s ist. Musik und Audio-Kontext ruhen bei Stille und Pause. Start-, Pause- und
@@ -29,7 +29,7 @@ dieser Datei.
   derselben Messung brauchen 1.28.14 ca. 1,25 s und 1.13.1 ca. 1,05 s (frühere Messungen in
   dieser Datei liefen auf einer langsameren Maschine). Körnung und Schnee der Zonen entstehen
   direkt in den Pixeldaten.
-- **Post-Processing (WebGL):** Die Spiegelung der nassen Straße rechnet der Shader (1.42.3; vorher bis zu 58 Canvas-Aufrufe pro Frame, das Canvas zeichnet sie nur noch ohne WebGL). Mondstrahlen in ¼-Auflösung, Nebel- und Frost-Rauschen nur dort,
+- **Post-Processing (WebGL):** Die Spiegelung der nassen Straße rechnet der Shader (1.42.3; vorher bis zu 58 Canvas-Aufrufe pro Frame, das Canvas zeichnet sie nur noch ohne WebGL). Dazu bis zu sechs Punktlichter (Power-ups, Leckerlis, Autoscheinwerfer, 1.43.0). Mondstrahlen in ¼-Auflösung, Nebel- und Frost-Rauschen nur dort,
   wo es sichtbar ist, keine Allokationen pro Frame. Beim Drehen oder Ändern der Fenstergröße
   werden die alten Puffer freigegeben. Wo WebGL nicht aufgebaut werden kann, bleibt es beim
   2D-Bild, ohne weitere Versuche.
