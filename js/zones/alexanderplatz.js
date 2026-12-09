@@ -1077,8 +1077,6 @@ function* zAlex(port) {
     wins,
     dyn,
     chim,
-    road: true,
-    ppl: 0,
     walk: 7,
   };
 }

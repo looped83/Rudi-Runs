@@ -20,6 +20,7 @@ const ZN = [
     n: 'Spreeufer',
     s: 'Oberbaumbrücke, Eisschollen und Enten',
     b: zSpree,
+    noCars: 1,
     ob: { poller: 3, bank: 2, ente: 3, taube: 2, rad: 3, tonne: 2 },
     k: 'Spree',
     fox: 1,
@@ -29,6 +30,7 @@ const ZN = [
     n: 'Tempelhofer Feld',
     s: 'Wind, Drachen, Skater und Kaninchen',
     b: zFeld,
+    noCars: 1,
     ob: { drachen: 3, skater: 2, kaninchen: 3, grill: 2, krahe: 2, rad: 2 },
     k: 'Tempelhof',
     park: 1,
@@ -1339,22 +1341,6 @@ function drawLife(Z, off) {
         if (sx < -30 || sx > W) return;
         if (hsh(((t * 9) | 0) + i * 131) % 60 < 2) rect(sx, nn[1], nn[2], nn[3], '#2a1030');
       });
-  if (Z.ppl) {
-    const span = W + 40;
-    for (let i = 0; i < 5; i++) {
-      const v = (i % 2 ? 1 : -1) * (5 + i * 2),
-        px = (((((i * 97 + t * v - off * 0.35) % span) + span) % span) - 20) | 0,
-        py = G - 1,
-        f = ((t * (3 + i * 0.4)) | 0) % 2,
-        col = ['#d8343a', '#2f8f7a', '#ffd25f', '#5fd3ff', '#ff5fa2'][i];
-      rect(px, py - 10, 3, 6, '#1c1b3e');
-      rect(px + (v > 0 ? 2 : 0), py - 9, 1, 1, col);
-      rect(px, py - 12, 3, 2, '#1c1b3e');
-      rect(px, py - 13, 3, 1, col);
-      rect(px + (f ? 0 : 1), py - 4, 1, 4, '#1c1b3e');
-      rect(px + (f ? 2 : 1), py - 4, 1, 4, '#1c1b3e');
-    }
-  }
 }
 
 /* ---------- shared sky & effects ---------- */

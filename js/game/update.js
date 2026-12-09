@@ -660,7 +660,7 @@ function stepBackdrop(dt) {
 }
 // traffic on the road in front (portrait only, not where the zone has none)
 function stepCars(dt) {
-  if (PORT && ZN[zIdx % NZ].b !== zSpree && ZN[zIdx % NZ].b !== zFeld && !ZN[zIdx % NZ].noCars) {
+  if (PORT && !ZN[zIdx % NZ].noCars) {
     if ((carT -= dt) < 0) {
       carT = 2.5 + rnd() * 5;
       cars.push({

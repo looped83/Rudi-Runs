@@ -1021,12 +1021,10 @@ function* zKreuz(port) {
       drawTrain(train, beam);
       tile(rail, off * 0.6, G - 52);
     },
-    road: true,
     wins,
     neon,
     dyn,
     chim,
-    ppl: 0,
     walk: 6,
   };
 }
