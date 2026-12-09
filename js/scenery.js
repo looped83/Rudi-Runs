@@ -1334,13 +1334,15 @@ function drawLife(Z, off) {
       }
     }
   }
+  // the neon signs flicker off now and then
   if (Z.neon)
     for (let c = o; c <= o + 480; c += 480)
-      Z.neon.forEach((nn, i) => {
-        const sx = c + nn[0];
-        if (sx < -30 || sx > W) return;
+      for (let i = 0; i < Z.neon.length; i++) {
+        const nn = Z.neon[i],
+          sx = c + nn[0];
+        if (sx < -30 || sx > W) continue;
         if (hsh(((t * 9) | 0) + i * 131) % 60 < 2) rect(sx, nn[1], nn[2], nn[3], '#2a1030');
-      });
+      }
 }
 
 /* ---------- shared sky & effects ---------- */
