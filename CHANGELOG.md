@@ -3,6 +3,22 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.32.0] – 2026-12-09
+
+### Changed
+
+- Level 4, the Alexanderplatz, is drawn anew, as rich in detail as Kreuzberg:
+  - The Fernsehturm stands sharp over the Christmas market instead of small and blurred far away: the shaft lit from below with a column of lit stair windows, the sphere with its steel skin, the moon's sheen and two rings of lit windows, the antenna in red and white with blinking red lights; at its foot the pavilion with the folded roof, its glass lit and the "FERNSEHTURM" sign over the doors
+  - The market huts have planked fronts and gables, striped awnings, lit counters with their goods (mugs and a steaming pot of "Glühwein", gingerbread hearts hanging in front, roasted almonds in paper cones from a copper drum, crêpes from two hot plates), fir garlands with lights under snow, icicles, a lantern and a figure on each ridge: a star, a reindeer of lights, a little fir, golden bells
+  - A children's carousel with a striped roof under snow, a scalloped canopy with bulbs and a mirrored column; its horses go round, rising and sinking, some with a child on them
+  - A Christmas pyramid: a punch bar below, floors of carved figures above (angels, a miner, a nutcracker, a shepherd with his sheep), candles on every floor and the big rotor turning on top
+  - The department store with many windows lit late, a curtain of lights from its cornice, lit shop windows with gifts and stars and a Herrnhut star at its corner; the big Christmas tree in front with snow on its branches, baubles, strings of lights, its star and gifts at its foot; visitors at the huts
+  - The big wheel has braced legs, a double rim trussed to its spokes, gondolas hanging level and swaying a little, lights chasing round the rim and a lit hub; its boarding platform and the ticket booth stand in front
+  - Round the square: the travel house with its lit crown, the Marienkirche with its green spire, the hotel tower, the Haus des Lehrers with its mosaic frieze and the domed congress hall, the Rotes Rathaus with its clock tower and the Berlin flag
+  - Where Rudi runs: garlands with hanging stars from lamp to lamp, a star on every lamp post, the tram's contact wire, the tram stop with a glass shelter, a lit poster and the stop sign with its green H, the World Clock with its drum of time zones, the lit hour ring and the planets on top, standing tables with mugs and a lantern, a fire bowl, the frozen Fountain of Friendship between Peoples with its enamelled bowls and icicles and pigeons on its rim, a sign to the S- and U-Bahn
+  - The square's granite slabs with snow, footprints and Rudi's paws; in portrait the street below with two tram tracks set in setts
+- The tram has passengers in its windows and windows in its doors
+
 ## [1.31.0] – 2026-12-09
 
 ### Changed
