@@ -935,7 +935,8 @@ button:active {
   transform: translateY(3px);
   box-shadow: 0 1px 0 #0003;
 }
-button:focus-visible {
+button:focus-visible,
+.six:focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 2px;
 }

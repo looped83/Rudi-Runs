@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.42.4] – 2026-12-09
+
+### Fixed
+
+- The row of power-ups in the menu can be reached and scrolled with the keyboard (Tab, then the arrow keys) and is announced with its heading
+
 ## [1.42.3] – 2026-12-09
 
 ### Changed
