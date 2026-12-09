@@ -662,6 +662,63 @@ const DYN = {
     x.globalCompositeOperation = 'source-over';
     x.restore();
   },
+  // the Christmas pyramid's rotor at Alexanderplatz (js/zones/alexanderplatz.js), seen a little
+  // from below: eight blades turning round the spindle, the far ones darker; d[3] its span
+  pyr(sx, y, d) {
+    const rr = d[3] / 2,
+      cx = sx + rr,
+      a0 = t * 0.7;
+    for (let k = 0; k < 2; k++)
+      for (let i = 0; i < 8; i++) {
+        const a = a0 + (i * Math.PI) / 4,
+          sn = Math.sin(a);
+        if (sn > 0 !== (k === 1)) continue;
+        const ex = cx + Math.cos(a) * rr,
+          ey = y + sn * rr * 0.16,
+          bw = 0.6 + Math.abs(Math.cos(a)) * 1.4;
+        x.fillStyle = k ? '#e8c27a' : '#8a6a3a';
+        x.beginPath();
+        x.moveTo(cx, y - 0.4);
+        x.lineTo(ex, ey - bw);
+        x.lineTo(ex, ey + bw * 0.4);
+        x.lineTo(cx, y + 0.4);
+        x.fill();
+      }
+    rect(cx - 1, y - 1.5, 2, 2.5, '#c9a860');
+    rect(cx - 0.25, y - 3, 0.5, 1.5, '#c9a860');
+  },
+  // the children's carousel there: six horses going round under the canopy on their poles,
+  // rising and sinking, a child on every other one; the far ones dimmer and hidden behind the
+  // column; d[3] the carousel's width
+  caro(sx, y, d) {
+    const rr = d[3] / 2 - 3,
+      cx = sx + rr + 3;
+    for (let k = 0; k < 2; k++)
+      for (let i = 0; i < 6; i++) {
+        const a = t * 0.9 + (i * Math.PI) / 3,
+          sn = Math.sin(a);
+        if (sn > 0 !== (k === 1)) continue;
+        const hx = cx + Math.cos(a) * rr;
+        if (!k && Math.abs(hx - cx) < 5) continue;
+        const hy = y - 8 + Math.sin(t * 2.6 + i * 1.7) * 1.2,
+          f = sn > 0 ? -1 : 1,
+          col = ['#f4eee0', '#c89a6a', '#7a4a3a'][i % 3];
+        x.globalAlpha = k ? 1 : 0.55;
+        rect(hx - 0.25, y - 22.5, 0.5, 22.5, '#c9a860');
+        rect(hx - 2.5, hy, 5, 2, col);
+        rect(f > 0 ? hx + 2 : hx - 3, hy - 2, 1, 2.5, col);
+        rect(f > 0 ? hx + 2.5 : hx - 4, hy - 2.5, 1.5, 1, col);
+        rect(hx - 2, hy + 2, 0.5, 2, col);
+        rect(hx + 1.5, hy + 2, 0.5, 1.5, col);
+        rect(f > 0 ? hx - 3 : hx + 2.5, hy, 0.5, 2, '#5a3a2a');
+        rect(hx - 1, hy - 0.5, 2, 0.5, '#d8343a');
+        if (i % 2 === 0) {
+          rect(hx - 0.75, hy - 3.5, 1.5, 3, ['#5fd3ff', '#ff5fa2', '#b6ff5f'][i / 2]);
+          rect(hx - 0.5, hy - 4.5, 1, 1, '#e8b177');
+        }
+      }
+    x.globalAlpha = 1;
+  },
   // an owl's eyes in a pine: they blink now and then
   eyes(sx, y, d) {
     if ((t * 0.7 + d[1] * 0.013) % 4 > 3.7) return;
@@ -719,13 +776,25 @@ function drawTram() {
     rect(cx, ty + 12, 34, 4, '#d8a800');
     rect(cx, ty - 1, 34, 0.5, SN);
     for (let i = 0; i < 5; i++) {
-      rect(cx + 2 + i * 6.4, ty + 3, 5, 5, '#fff3c4');
-      rect(cx + 2 + i * 6.4, ty + 3, 5, 0.5, '#e8c070');
+      const wx = cx + 2 + i * 6.4,
+        k = (c * 5 + i * 3) % 5;
+      rect(wx, ty + 3, 5, 5, '#fff3c4');
+      rect(wx, ty + 3, 5, 0.5, '#e8c070');
+      // a passenger now and then: head and shoulders against the light
+      if (k < 3 && i !== 2) {
+        rect(wx + 1 + k * 0.5, ty + 5.5, 2.5, 2.5, ['#3a3a60', '#5a2a3a', '#2a4a5a'][k]);
+        rect(wx + 1.5 + k * 0.5, ty + 4.2, 1.5, 1.5, '#c89a7a');
+      }
     }
     rect(cx + 14, ty + 3, 4, 9, '#c8a000');
+    rect(cx + 15.75, ty + 3, 0.5, 9, '#8a7000');
+    rect(cx + 14.5, ty + 4, 1, 4, '#fff3c4');
+    rect(cx + 16.5, ty + 4, 1, 4, '#fff3c4');
+    if (c < 2) rect(cx + 34, ty + 2, 2, 12, '#3a3020');
   }
   rect(X, ty + 3, 2, 6, '#9ad0ff');
   rect(X, ty + 10, 1, 1, '#fff');
+  rect(X + 2.5, ty + 0.5, 9, 2, '#1a1206');
   pxText(x, 'M4', X + 3, ty + 0.6, '#ff9a2e', 0.5);
   x.strokeStyle = '#3a3d4e';
   x.lineWidth = 0.5;
@@ -734,7 +803,6 @@ function drawTram() {
   x.lineTo(X + 56, ty - 6);
   x.lineTo(X + 62, ty - 1);
   x.stroke();
-  rect(0, ty - 6.5, W, 0.5, '#2a2a50');
   if (spark && spark.i > 0) {
     x.globalCompositeOperation = 'lighter';
     x.globalAlpha = Math.min(1, spark.i * 1.6);
@@ -826,44 +894,95 @@ function drawKites(off) {
     }
   }
 }
+// the big wheel at the Christmas market (js/zones/alexanderplatz.js), behind the huts at mid
+// parallax: its legs braced as an A-frame, a double rim trussed to the spokes, twelve gondolas
+// hanging level and swaying a little as it turns, lights chasing round the rim, the lit hub
 function drawWheel(off) {
   const o = -((off * 0.35) % 480),
-    r = Math.min(40, G * 0.2) | 0;
+    r = Math.min(40, G * 0.2) | 0,
+    a0 = t * 0.25,
+    lc = ['#ff5f5f', '#ffd25f', '#5fd3ff', '#b6ff5f'],
+    ch = (t * 8) | 0;
   for (let c = o; c <= o + 480; c += 480) {
     const cx = c + 250,
       cy = G - r - 14;
     if (cx < -r - 10 || cx > W + r + 10) continue;
-    x.strokeStyle = '#2a2a55';
-    x.lineWidth = 2;
+    x.strokeStyle = '#26244e';
+    x.lineWidth = 1.5;
     x.beginPath();
-    x.moveTo(cx, cy);
-    x.lineTo(cx - r * 0.55, G);
-    x.moveTo(cx, cy);
-    x.lineTo(cx + r * 0.55, G);
+    x.moveTo(cx - r * 0.62, G);
+    x.lineTo(cx, cy);
+    x.lineTo(cx + r * 0.62, G);
     x.stroke();
-    x.lineWidth = 1;
+    x.lineWidth = 0.5;
+    x.beginPath();
+    for (let k = 1; k <= 3; k++) {
+      const f = k / 4,
+        yy = cy + (G - cy) * f,
+        hw = r * 0.62 * f;
+      x.moveTo(cx - hw, yy);
+      x.lineTo(cx + hw, yy);
+      x.moveTo(cx - hw, yy);
+      x.lineTo(cx + r * 0.62 * (f + 0.25), yy + (G - cy) * 0.25);
+    }
+    x.stroke();
     x.strokeStyle = '#4b4880';
+    x.lineWidth = 1;
     x.beginPath();
     x.arc(cx, cy, r, 0, 7);
     x.stroke();
-    const a0 = t * 0.25;
+    x.lineWidth = 0.5;
+    x.beginPath();
+    x.arc(cx, cy, r - 3.5, 0, 7);
+    for (let i = 0; i < 12; i++) {
+      const a = a0 + (i * Math.PI) / 6;
+      x.moveTo(cx, cy);
+      x.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+    }
+    for (let i = 0; i <= 24; i++) {
+      const a = a0 + (i * Math.PI) / 12,
+        rr = i % 2 ? r - 3.5 : r;
+      if (i) x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+      else x.moveTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+    }
+    x.stroke();
+    for (let i = 0; i < 24; i++) {
+      const a = a0 + (i * Math.PI) / 12 + Math.PI / 24;
+      rect(
+        cx + Math.cos(a) * r - 0.5,
+        cy + Math.sin(a) * r - 0.5,
+        1,
+        1,
+        (ch + i) % 4 ? '#ffe2a0' : '#ff8a5a',
+      );
+    }
+    x.strokeStyle = '#8a8cab';
+    x.beginPath();
     for (let i = 0; i < 12; i++) {
       const a = a0 + (i * Math.PI) / 6,
         ex = cx + Math.cos(a) * r,
         ey = cy + Math.sin(a) * r;
-      x.beginPath();
-      x.moveTo(cx, cy);
-      x.lineTo(ex, ey);
-      x.stroke();
-      rect((ex - 2) | 0, (ey + 1) | 0, 4, 3, ['#ff5f5f', '#ffd25f', '#5fd3ff', '#b6ff5f'][i % 4]);
-      rect((ex - 2) | 0, (ey + 1) | 0, 4, 1, SN);
+      x.moveTo(ex, ey);
+      x.lineTo(ex + Math.sin(t * 1.4 + i) * 0.6, ey + 2);
     }
-    for (let i = 0; i < 24; i++) {
-      const a = -a0 + (i * Math.PI) / 12;
-      if ((((t * 3) | 0) + i) % 2)
-        rect((cx + Math.cos(a) * (r - 3)) | 0, (cy + Math.sin(a) * (r - 3)) | 0, 1, 1, '#ffe2a0');
+    x.stroke();
+    for (let i = 0; i < 12; i++) {
+      const a = a0 + (i * Math.PI) / 6,
+        gx = cx + Math.cos(a) * r + Math.sin(t * 1.4 + i) * 0.6 - 2.5,
+        gy = cy + Math.sin(a) * r + 2;
+      rect(gx - 0.5, gy - 0.5, 6, 0.5, SN);
+      rect(gx - 0.5, gy, 6, 1, lc[i % 4]);
+      rect(gx, gy + 1, 5, 3.5, '#2a2850');
+      rect(gx + 0.5, gy + 1.5, 4, 1.5, '#ffe2a0');
+      rect(gx, gy + 4, 5, 0.5, lc[i % 4]);
     }
-    rect((cx - 2) | 0, (cy - 2) | 0, 4, 4, '#ffd27a');
+    rect((cx - 2.5) | 0, (cy - 2.5) | 0, 5, 5, '#2a2850');
+    rect((cx - 1.5) | 0, (cy - 1.5) | 0, 3, 3, '#ffd27a');
+    x.globalCompositeOperation = 'lighter';
+    x.globalAlpha = 0.5;
+    x.drawImage(glow, cx - 6, cy - 6, 12, 12);
+    x.globalAlpha = 1;
+    x.globalCompositeOperation = 'source-over';
   }
 }
 
