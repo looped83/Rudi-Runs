@@ -845,6 +845,35 @@ const DYN = {
     x.globalAlpha = 1;
     x.globalCompositeOperation = 'source-over';
   },
+  // children sledging down the hill on the Teufelsberg (js/zones/teufelsberg.js): from the top
+  // at sx, y down the slope d[5] long and d[4] high, slow at first, fast in the middle, gliding
+  // out on the flat, the scarf flying and snow spraying; two of them, one after the other.
+  // d[3] the whole ride
+  sled(sx, y, d) {
+    const L = d[5],
+      hm = d[4];
+    for (let k = 0; k < 2; k++) {
+      const u = (t * 0.14 + k * 0.5) % 1;
+      if (u > 0.62) continue;
+      const v = u / 0.62,
+        q = d[3] * v * v * (3 - 2 * v),
+        f = Math.min(1, q / L),
+        px = sx + q,
+        py = y + hm * f * f * (3 - 2 * f);
+      if (px < -8 || px > W + 8) continue;
+      rect(px - 2.5, py - 1.2, 5, 0.8, '#8a5a3a');
+      rect(px - 2.5, py - 0.5, 5.5, 0.4, '#c9ccd6');
+      rect(px + 2.6, py - 1.4, 0.5, 1, '#c9ccd6');
+      rect(px + 0.5, py - 1.9, 2, 0.8, '#2a2a4a');
+      rect(px - 1.5, py - 3.6, 2, 2.4, k ? '#2f8f7a' : '#ff5fa2');
+      rect(px - 1.2, py - 4.9, 1.3, 1.3, '#e8b177');
+      rect(px - 1.3, py - 5.4, 1.5, 0.6, k ? '#ffd25f' : '#5fd3ff');
+      rect(px - 3.2, py - 3.7 + Math.sin(t * 14 + k) * 0.4, 1.8, 0.5, k ? '#d8343a' : '#ffd25f');
+      if (v > 0.3 && v < 0.85)
+        for (let i = 0; i < 3; i++)
+          rect(px - 4 - i * 1.2, py - 0.8 - i * 0.5 - ((t * 9 + i) % 1), 0.6, 0.6, SN);
+    }
+  },
   // an owl's eyes in a pine: they blink now and then
   eyes(sx, y, d) {
     if ((t * 0.7 + d[1] * 0.013) % 4 > 3.7) return;
