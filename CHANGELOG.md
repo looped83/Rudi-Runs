@@ -3,6 +3,19 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.38.0] – 2026-12-09
+
+### Changed
+
+- Level 10, the Kurfürstendamm, is drawn anew, as rich in detail as Kreuzberg:
+  - Gründerzeit blocks along the boulevard: shop windows dressed for Christmas with dresses, jewellery, shoes, perfume, watches, books and film posters, garlands of fir with lights, lit signs and canopies under snow; above them a mezzanine, framed windows with triangular and curved pediments, balconies with railings, a bay window up the middle with its little copper dome, a corner turret with a dome and lantern, the cornice with dentils, the mansard with dormers and chimneys
+  - The broken old tower of the Gedächtniskirche in floodlight: its stone, arcades, the clock, twin windows lit, the hollow crown with its steel stubs, the portal with its gold mosaic; the bell tower and the octagon in blue glass glowing from inside, a gold cross on top
+  - A Christmas market at the church's feet: huts with lit counters, snow on their roofs and lights along the eaves, people strolling
+  - The café in its rotunda: curved windows with guests at their tables, the pink sign, the terrace on the roof under the striped canopy with its scalloped edge, lights and a golden finial
+  - Beyond: the towers by the zoo, one with its roof plate held out, one cut slanting; the long block of the fifties; the Europa-Center with bands of windows, signs on its base and the star turning on top; the department store with arched windows, strings of lights and its lit glass roof
+  - In front: a planter with a little lit fir, a pile of giant presents in the light of spotlights, the bus shelter with its lit poster, people waiting and the stop sign, trees wrapped in lights, the kiosk with papers and magazines, a cart roasting chestnuts with steam rising, a barrel organ and its player in a top hat, the old lamps with three lanterns and red banners
+  - The pavement: granite slabs along the shops and the mosaic of small setts with a row of diamonds in dark stone
+
 ## [1.37.0] – 2026-12-09
 
 ### Changed
