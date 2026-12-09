@@ -377,6 +377,21 @@ function relief(g, x0, top, w, h, cols, rows, ww, wh, lit) {
   g.fillRect(x0 - 0.5, top - 0.5, w + 1, 0.5);
 }
 
+// someone in winter clothes standing at px on the ground, seen from the side: coat, scarf, cap
+// with snow on it
+function pers(g, px, coat, cap, scarf) {
+  const { F, P } = pen(g);
+  F(px, G - 5, 1.2, 5, '#1c1b3e');
+  F(px + 2.2, G - 5, 1.2, 5, '#1c1b3e');
+  F(px - 0.3, G - 0.8, 1.8, 0.8, '#0e0e1e');
+  F(px + 1.9, G - 0.8, 1.8, 0.8, '#0e0e1e');
+  P([px - 0.6, G - 4.6, px + 4, G - 4.6, px + 3.6, G - 12.5, px - 0.2, G - 12.5], coat);
+  F(px - 0.2, G - 12.8, 3.8, 1.3, scarf);
+  F(px + 0.5, G - 15.4, 2.6, 2.7, '#e8b177');
+  F(px + 0.3, G - 16.4, 3, 1.4, cap);
+  F(px + 0.3, G - 16.9, 3, 0.5, SN);
+}
+
 /* ---------- palace, lamp and tree helpers (mostly zones 5–10) ---------- */
 function snowLine(g, x0, y, w) {
   g.fillStyle = SN;
@@ -632,12 +647,26 @@ function gndRoad(g, w, h, sw, bike) {
   g.fillStyle = '#d6dcf0';
   for (let i = 0; i < w; i++) if (rnd() < 0.4) g.fillRect(i, sw + 3, 1, 1);
 }
-// x-positions of an object in a tiled layer that scrolls at off*k with period p
+// x-positions of an object in a tiled layer that scrolls at off*k with period p. Runs every
+// frame: list and fn are made once with the zone, not in the call
 function nearEach(off, k, p, list, fn) {
   const o = -((off * k) % p);
-  for (const c of [o, o + p])
-    for (const it of list) {
-      const sx = c + it[0];
+  for (let c = o; c <= o + p; c += p)
+    for (let i = 0; i < list.length; i++) {
+      const it = list[i],
+        sx = c + it[0];
       if (sx > -40 && sx < W + 40) fn(sx, it);
     }
+}
+// steam rising from a pot or a vent at sx, it[1], drifting with the wind (a nearEach callback)
+function steam(sx, it) {
+  for (let i = 0; i < 4; i++) {
+    const a = (t * 0.6 + i / 4) % 1;
+    x.globalAlpha = 0.4 * (1 - a);
+    x.fillStyle = '#c9ccd6';
+    x.beginPath();
+    x.ellipse(sx - a * (4 + wind * 0.06), it[1] - a * 12, 1 + a * 3, 1 + a * 2, 0, 0, 7);
+    x.fill();
+  }
+  x.globalAlpha = 1;
 }

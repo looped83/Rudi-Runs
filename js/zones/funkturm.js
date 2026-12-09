@@ -655,6 +655,19 @@ function* zFunk(port) {
     }
     if (port) gndRoad(g, w, h, sw, 1);
   });
+  // the taxi's exhaust (dNear), made once, not every frame
+  const exhaustAt = [[297.5, G - 3]],
+    exhaust = (sx, it) => {
+      for (let i = 0; i < 3; i++) {
+        const a = (t * 0.7 + i / 3) % 1;
+        x.globalAlpha = 0.3 * (1 - a);
+        x.fillStyle = '#d6dcf0';
+        x.beginPath();
+        x.ellipse(sx + a * 6, it[1] - a * 5, 0.8 + a * 2.4, 0.6 + a * 1.6, 0, 0, 7);
+        x.fill();
+      }
+      x.globalAlpha = 1;
+    };
   return {
     far,
     mid,
@@ -664,18 +677,7 @@ function* zFunk(port) {
     lamps: [55, 247],
     lampY: G - 44,
     // the taxi's exhaust in the cold
-    dNear: (off) =>
-      nearEach(off, 0.6, 384, [[297.5, G - 3]], (sx, it) => {
-        for (let i = 0; i < 3; i++) {
-          const a = (t * 0.7 + i / 3) % 1;
-          x.globalAlpha = 0.3 * (1 - a);
-          x.fillStyle = '#d6dcf0';
-          x.beginPath();
-          x.ellipse(sx + a * 6, it[1] - a * 5, 0.8 + a * 2.4, 0.6 + a * 1.6, 0, 0, 7);
-          x.fill();
-        }
-        x.globalAlpha = 1;
-      }),
+    dNear: (off) => nearEach(off, 0.6, 384, exhaustAt, exhaust),
     wins,
     dyn,
     neon,

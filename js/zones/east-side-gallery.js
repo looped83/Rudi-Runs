@@ -985,6 +985,8 @@ function* zEsg(port) {
     }
     if (port) gndRoad(g, w, h, sw);
   });
+  // where steam rises (dNear)
+  const steamAt = [[169.5, G - 26]];
   return {
     far,
     mid,
@@ -993,18 +995,7 @@ function* zEsg(port) {
     blinks: bl,
     lamps: [70, 262],
     lampY: G - 42,
-    dNear: (off) =>
-      nearEach(off, 0.6, 384, [[169.5, G - 26]], (sx, it) => {
-        for (let i = 0; i < 4; i++) {
-          const a = (t * 0.6 + i / 4) % 1;
-          x.globalAlpha = 0.4 * (1 - a);
-          x.fillStyle = '#c9ccd6';
-          x.beginPath();
-          x.ellipse(sx - a * (4 + wind * 0.06), it[1] - a * 12, 1 + a * 3, 1 + a * 2, 0, 0, 7);
-          x.fill();
-        }
-        x.globalAlpha = 1;
-      }),
+    dNear: (off) => nearEach(off, 0.6, 384, steamAt, steam),
     wins,
     dyn,
     neon,

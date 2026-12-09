@@ -1324,6 +1324,21 @@ function* zSchloss(port) {
     }
     if (port) gndRoad(g, w, h, sw);
   });
+  // the horse's breath (dNear), made once, not every frame
+  const breathAt = [[258.6, G - 18.2]],
+    breath = (sx, it) => {
+      const a = (t * 0.5) % 1;
+      if (a > 0.6) return;
+      for (let i = 0; i < 2; i++) {
+        const b = a + i * 0.12;
+        x.globalAlpha = 0.35 * (1 - b / 0.72);
+        x.fillStyle = '#d6dcf0';
+        x.beginPath();
+        x.ellipse(sx - b * 9, it[1] - b * 3, 0.8 + b * 3, 0.6 + b * 1.6, 0, 0, 7);
+        x.fill();
+      }
+      x.globalAlpha = 1;
+    };
   return {
     far,
     mid,
@@ -1333,20 +1348,7 @@ function* zSchloss(port) {
     lamps: [60, 252],
     lampY: G - 40,
     // the horse's breath in the cold
-    dNear: (off) =>
-      nearEach(off, 0.6, 384, [[258.6, G - 18.2]], (sx, it) => {
-        const a = (t * 0.5) % 1;
-        if (a > 0.6) return;
-        for (let i = 0; i < 2; i++) {
-          const b = a + i * 0.12;
-          x.globalAlpha = 0.35 * (1 - b / 0.72);
-          x.fillStyle = '#d6dcf0';
-          x.beginPath();
-          x.ellipse(sx - b * 9, it[1] - b * 3, 0.8 + b * 3, 0.6 + b * 1.6, 0, 0, 7);
-          x.fill();
-        }
-        x.globalAlpha = 1;
-      }),
+    dNear: (off) => nearEach(off, 0.6, 384, breathAt, breath),
     wins,
     dyn,
     chim,

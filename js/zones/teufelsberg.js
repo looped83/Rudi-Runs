@@ -766,6 +766,23 @@ function* zTeufel(port) {
       }
     }
   });
+  // the snow sliding off the pine (dNear), made once, not every frame
+  const dropAt = [drop],
+    snowDrop = (sx, it) => {
+      const u = (t * 0.13) % 1;
+      if (u > 0.3) return;
+      const v = u / 0.3;
+      x.globalAlpha = 1 - v * 0.8;
+      for (let i = 0; i < 7; i++)
+        rect(
+          sx - 2 + ((i * 1.7) % 4) + Math.sin(t * 3 + i) * v * 2,
+          it[1] + v * (G - it[1]) * (0.4 + (i % 4) * 0.18),
+          0.8,
+          0.8,
+          SN,
+        );
+      x.globalAlpha = 1;
+    };
   return {
     far,
     mid,
@@ -776,21 +793,6 @@ function* zTeufel(port) {
     dyn,
     walk: 3,
     // every few seconds the snow on the low branch of the big pine slides off and drifts down
-    dNear: (off) =>
-      nearEach(off, 0.6, 384, [drop], (sx, it) => {
-        const u = (t * 0.13) % 1;
-        if (u > 0.3) return;
-        const v = u / 0.3;
-        x.globalAlpha = 1 - v * 0.8;
-        for (let i = 0; i < 7; i++)
-          rect(
-            sx - 2 + ((i * 1.7) % 4) + Math.sin(t * 3 + i) * v * 2,
-            it[1] + v * (G - it[1]) * (0.4 + (i % 4) * 0.18),
-            0.8,
-            0.8,
-            SN,
-          );
-        x.globalAlpha = 1;
-      }),
+    dNear: (off) => nearEach(off, 0.6, 384, dropAt, snowDrop),
   };
 }

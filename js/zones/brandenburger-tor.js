@@ -3,19 +3,22 @@
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
 'use strict';
-// searchlights that sweep the winter sky behind the Brandenburg Gate
+// searchlights that sweep the winter sky behind the Brandenburg Gate: where they stand, one
+// beam, all of them (dFar)
+const BEAMS = [[218], [262]];
+function searchlight(sx, it) {
+  x.save();
+  x.translate(sx, G - 30);
+  x.rotate(Math.PI + Math.sin(t * 0.35 + it[0]) * 0.45);
+  x.globalAlpha = 0.22;
+  x.drawImage(ray, -9, 0, 18, G * 1.1);
+  x.restore();
+}
 function drawBeams(off) {
   x.save();
   x.imageSmoothingEnabled = true;
   x.globalCompositeOperation = 'lighter';
-  nearEach(off, 0.12, 640, [[218], [262]], (sx, it) => {
-    x.save();
-    x.translate(sx, G - 30);
-    x.rotate(Math.PI + Math.sin(t * 0.35 + it[0]) * 0.45);
-    x.globalAlpha = 0.22;
-    x.drawImage(ray, -9, 0, 18, G * 1.1);
-    x.restore();
-  });
+  nearEach(off, 0.12, 640, BEAMS, searchlight);
   x.restore();
 }
 function* zTor(port) {

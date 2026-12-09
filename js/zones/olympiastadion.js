@@ -851,6 +851,32 @@ function* zOlymp(port) {
     for (let i = 0; i < 40; i++) F((rnd() * w) | 0, 3 + rnd() * (sw - 4), 0.5, 0.5, '#8a849c');
     if (port) gndRoad(g, w, h, sw, 0);
   });
+  // steam from the van's vent and the cups (dNear), made once, not every frame
+  const ventAt = [
+      [304, G - 27, 1],
+      [350.2, G - 15.5, 0.4],
+      [355.7, G - 15.5, 0.4],
+    ],
+    vent = (sx, it) => {
+      const s = it[2];
+      for (let i = 0; i < 3; i++) {
+        const a = (t * 0.6 + i / 3 + it[0] * 0.01) % 1;
+        x.globalAlpha = 0.32 * (1 - a);
+        x.fillStyle = '#e0e4f4';
+        x.beginPath();
+        x.ellipse(
+          sx + a * (3 + wind * 0.04) * s,
+          it[1] - a * 9 * s,
+          (0.8 + a * 2.6) * s,
+          (0.6 + a * 1.8) * s,
+          0,
+          0,
+          7,
+        );
+        x.fill();
+      }
+      x.globalAlpha = 1;
+    };
   return {
     far,
     mid,
@@ -864,36 +890,6 @@ function* zOlymp(port) {
     neon,
     walk: 8,
     // steam from the snack van's vent and from the two cups on the table
-    dNear: (off) =>
-      nearEach(
-        off,
-        0.6,
-        384,
-        [
-          [304, G - 27, 1],
-          [350.2, G - 15.5, 0.4],
-          [355.7, G - 15.5, 0.4],
-        ],
-        (sx, it) => {
-          const s = it[2];
-          for (let i = 0; i < 3; i++) {
-            const a = (t * 0.6 + i / 3 + it[0] * 0.01) % 1;
-            x.globalAlpha = 0.32 * (1 - a);
-            x.fillStyle = '#e0e4f4';
-            x.beginPath();
-            x.ellipse(
-              sx + a * (3 + wind * 0.04) * s,
-              it[1] - a * 9 * s,
-              (0.8 + a * 2.6) * s,
-              (0.6 + a * 1.8) * s,
-              0,
-              0,
-              7,
-            );
-            x.fill();
-          }
-          x.globalAlpha = 1;
-        },
-      ),
+    dNear: (off) => nearEach(off, 0.6, 384, ventAt, vent),
   };
 }
