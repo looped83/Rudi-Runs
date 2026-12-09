@@ -3,6 +3,19 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.42.0] – 2026-12-09
+
+### Changed
+
+- Level 14, Teufelsberg, is drawn anew, as rich in detail as Kreuzberg:
+  - The hill under the moon: pines on its snowy slopes and the sledging run lit by its lamps, with sledges on it; on top the old listening station – the long building with graffiti on its walls, the towers with their torn radar domes, the big one on the high round tower, a mast and red lights, the fence round it all
+  - Far off on both sides the glow of the city, the Funkturm on the left and the TV tower with its lit ball on the right
+  - The Grunewald: pines with tall trunks, rusty red where the bark peels, and cloudy crowns under snow; birches with drooping twigs round a bench; owls blinking in the pines
+  - The sledging hill with its tracks, children waiting on top and riding down one after the other, scarves flying and snow spraying, straw bales at the end of the run
+  - The feeding rack with two deer, the hunter's high seat with its ladder, the frozen Teufelssee with cracks in the ice, the moon on it, reeds, a hole in the ice with two ducks and a jetty
+  - In front: a board with the map of the Grunewald, the signpost to the Teufelsberg, the Teufelssee and the Drachenberg, a nest box on a pine, a log pile with its mark, a rose hip bush with a robin, the fence along the path with a sledge leaning on it, a bench with a mitten left behind; now and then snow slides off a branch
+  - The forest path: trodden snow with sand showing through, sledge tracks, footprints and the trail of a boar, pine needles, cones and twigs
+
 ## [1.41.0] – 2026-12-09
 
 ### Changed
