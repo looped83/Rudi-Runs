@@ -1,19 +1,22 @@
 # Rudi Runs – Audit
 
-Stand: 08.12.2026 (Version 1.28.14). Umgesetzt ist das Audit von Version 1.28.2. Was sich
+Stand: 09.12.2026 (Version 1.42.1). Umgesetzt ist das Audit von Version 1.28.2. Was sich
 geändert hat, steht im [CHANGELOG](CHANGELOG.md) unter 1.28.3 bis 1.28.14, die Begründungen
-stehen in Pull Request #73. Frühere Audits (Stand 1.13.1 und davor) liegen in der Git-Historie
+stehen in Pull Request #73. Dazu kommt die Prüfung der neu gezeichneten Zonen 2–14 (1.30.0 bis
+1.42.0), umgesetzt in 1.42.1. Frühere Audits (Stand 1.13.1 und davor) liegen in der Git-Historie
 dieser Datei.
 
 ## Stand
 
 - **Schlank:** keine Frameworks, keine Abhängigkeiten zur Laufzeit, kein Build-Schritt. JavaScript
-  ca. 180 KB gzip über die Leitung (32 einzeln komprimierte Skripte, davon 14 Zonen und ihr
-  Helfer), Schriften selbst gehostet (40 KB). Die einzigen
-  Anfragen außerhalb der eigenen Seite gehen an Supabase.
+  ca. 280 KB gzip über die Leitung (32 einzeln komprimierte Skripte, davon 14 Zonen und ihr
+  Helfer; 1.28.14: ca. 180 KB, der Zuwachs kommt von den detailreicher gezeichneten Zonen),
+  Schriften selbst gehostet (40 KB). Die einzigen Anfragen außerhalb der eigenen Seite gehen an
+  Supabase.
 - **Sparsam:** Die nächste Zone entsteht ab knapp der Hälfte der aktuellen im Hintergrund, in
-  Schritten von höchstens ca. 9 ms, die gebündelt in Leerlaufphasen laufen (Safari: direkt nach
-  einem Frame). Das Spielfeld wird nur gezeichnet, solange es sichtbar ist, und die Runde
+  kurzen Schritten (jede Ebene einzeln, ohne Drosselung meist unter 10 ms, einzelne bis ca.
+  14 ms), die gebündelt in Leerlaufphasen laufen (Safari: direkt nach einem Frame). Hilfs-Canvas
+  beim Weichzeichnen werden sofort freigegeben. Das Spielfeld wird nur gezeichnet, solange es sichtbar ist, und die Runde
   pausiert auch beim Wegscrollen. Die Bestenliste lädt im Menü nur nach, wenn sie älter als
   30 s ist. Musik und Audio-Kontext ruhen bei Stille und Pause. Start-, Pause- und
   Game-over-Bildschirm ruhen nach einer Minute ohne Eingabe. Das HUD ändert das DOM nur bei neuen
@@ -21,9 +24,11 @@ dieser Datei.
   fordert ca. 60 KB Speicher pro Frame an (vorher ca. 130 KB), meist für das Auslesen der
   Live-Sprites. Wählbar sind 60 Hz (echte Begrenzung) oder die volle Bildrate, voreingestellt ist die
   volle.
-- **Start:** spielbereit nach ca. 2,4 s (Median aus 7 Läufen: iPhone-Format, 4× gedrosselte CPU,
-  ohne Service Worker, Software-Rendering in einem Container). Version 1.13.1 brauchte auf
-  derselben Maschine ca. 1,8 s. Körnung und Schnee der Zonen entstehen direkt in den Pixeldaten.
+- **Start:** spielbereit nach ca. 1,3 s (Median aus 7 Läufen: iPhone-Format, 4× gedrosselte CPU,
+  ohne Service Worker, Software-Rendering in einem Container). Auf derselben Maschine mit
+  derselben Messung brauchen 1.28.14 ca. 1,25 s und 1.13.1 ca. 1,05 s (frühere Messungen in
+  dieser Datei liefen auf einer langsameren Maschine). Körnung und Schnee der Zonen entstehen
+  direkt in den Pixeldaten.
 - **Post-Processing (WebGL):** Mondstrahlen in ¼-Auflösung, Nebel- und Frost-Rauschen nur dort,
   wo es sichtbar ist, keine Allokationen pro Frame. Beim Drehen oder Ändern der Fenstergröße
   werden die alten Puffer freigegeben. Wo WebGL nicht aufgebaut werden kann, bleibt es beim
@@ -64,6 +69,6 @@ dieser Datei.
 | Bereich | Punkt | Einschätzung |
 |---|---|---|
 | Bestenliste | Ein Spiel, das im Browser rechnet, lässt sich nie vollständig gegen gefälschte Einträge schützen. Laufzeit und Plausibilität begrenzen nur, was erreichbar ist. | Einträge und unpassende Namen bei Bedarf im Supabase-Dashboard löschen. Die gespeicherte Laufzeit (`secs`) erlaubt es, die Grenzen später nachzuschärfen. |
-| Start | Bis zur Spielbereitschaft vergeht ca. ein Drittel mehr Zeit als bei 1.13.1. | Vor Änderungen auf echten Geräten messen. |
+| Start | Bis zur Spielbereitschaft vergeht ca. ein Viertel mehr Zeit als bei 1.13.1, vor allem durch mehr Skript. Die Zonen 2–14 erst nach dem Start zu laden, würde beim ersten Besuch ca. 135 KB gzip vor dem ersten Bild sparen. | So belassen, nach Entscheidung bei der Prüfung 1.42.1 (wiederkehrende Besuche kommen aus dem Cache). Vor Änderungen auf echten Geräten messen. |
 | Performance | Die meiste Zeit je Frame kosten die WebGL-Nachbearbeitung und die Sprite-Pipeline (Pixeln und Licht auf der CPU). | Kein akuter Handlungsbedarf. Weitere Schritte nur nach Profiling auf echten Geräten. |
 | Namen | Ein noch gespeicherter alter Platzhaltername wird von der Datenbank abgelehnt (`no_name`); der Lauf wartet dann, bis der Name geändert wird (höchstens 6,5 Tage). | So belassen, nach Entscheidung beim Audit 1.28.2. |

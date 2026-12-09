@@ -57,7 +57,7 @@ The scripts are classic scripts loaded with `defer` in a fixed order and share o
 
 ### A new zone
 
-1. A file in `js/zones/` with the zone's drawing function, and its script tag before `scenery.js` in `index.html`.
+1. A file in `js/zones/` with the zone's drawing function (a generator: `yield` after each of its layers, so the build is spread over short steps), and its script tag before `scenery.js` in `index.html`.
 2. An entry in the zone list `ZN` (`js/scenery.js`): name, subtitle, drawing function, obstacle mix and short name, plus the optional flags listed above it.
 3. One entry each, in the order of `ZN`, in `TINT` (`js/view.js`), `AMBC`, `MOONC` and `AMB` (`js/sprites/pixel.js`), `GRADE`, `FARY` and `SKYP` (`js/scenery.js`), `REFA` (`js/game/draw.js`) and `SONG` (`js/audio.js`). The smoke test fails if one is missing.
 4. Zones picked by number or drawing function: `z === 1` and `z === 2` in `js/scenery.js`, `zIdx % NZ === 3` (tram) in `js/game/update.js`. A new zone in the middle shifts these numbers.
