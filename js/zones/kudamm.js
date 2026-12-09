@@ -348,6 +348,7 @@ function* zKudamm(port) {
           F(tx, top - 10, 15, h - gf + 10, col);
           g.fillStyle = tg;
           g.fillRect(tx, top - 10, 15, h - gf + 10);
+          coverWins(wins, tx, top - 10, 15, h - gf + 10);
           for (let f = 0; f < fl; f++) {
             const wy = top + 7 + f * fh,
               on = rnd() < 0.5;

@@ -213,7 +213,8 @@ function* zPots(port) {
           F(wx, wy, 2, 5, on ? (rnd() < 0.7 ? '#ffd27a' : '#bcd4ff') : '#3a2a50');
           F(wx, wy, 2, 0.6, 'rgba(0,0,0,.35)');
           F(wx - 0.5, wy + 5, 3, 0.5, 'rgba(232,236,255,.6)');
-          wins.push([wx, wy, on ? 1 : 0, 2, 5]);
+          // not the last row, which the band over the arcade cuts
+          if (wy + 5 <= G - 16) wins.push([wx, wy, on ? 1 : 0, 2, 5]);
         }
       F(kx + 14, kt - 1, kw - 28, 1.5, GD);
       F(kx + 6, kt + 7, kw - 12, 1, GD);

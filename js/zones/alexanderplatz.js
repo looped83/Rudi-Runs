@@ -430,6 +430,8 @@ function* zAlex(port) {
         }
         F(mx - 1, pk - 6, 2, 1, '#d8343a');
       }
+      coverWins(wins, hx - 2.5, pk, 39, G - pk);
+      coverWins(wins, mx - 5, pk - 12, 10, 12);
     };
     // what each hut sells: hot wine in mugs and a steaming pot, gingerbread hearts, roasted
     // almonds from a copper drum in paper cones, crêpes from two hot plates
@@ -713,6 +715,7 @@ function* zAlex(port) {
         );
       }
       F(sx0 - 1.5, sy0 - 1.5, 3, 3, '#fff6d0');
+      coverWins(wins, sx0 - 6, sy0 - 6, 12, 12);
     }
     // the big Christmas tree
     xmasTree(g, 376, Math.min(78, G * 0.44) | 0);

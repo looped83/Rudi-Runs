@@ -346,7 +346,8 @@ function* zMauer(port) {
         F(wx + 2.75, wy, 0.5, 6, '#3a2032');
         F(wx, wy + 2.5, 6, 0.5, '#3a2032');
         F(wx - 0.6, wy + 6, 7.2, 0.6, SN);
-        wins.push([wx, wy, on ? 1 : 0, 6, 6]);
+        // not those the hill hides
+        if (wy + 6 < hy(wx + 6)) wins.push([wx, wy, on ? 1 : 0, 6, 6]);
       }
       P([-1, top + 0.5, 62, top - 7, 125, top + 0.5], '#2a2240');
       g.strokeStyle = SN;
@@ -487,8 +488,12 @@ function* zMauer(port) {
       F(px + (i % 2) - 0.5, py - 0.4, 0.8, 0.5, 'rgba(60,60,110,.5)');
     }
     // bare trees on the slopes and strings of lights between them
-    for (const tp of [70, 136, 178, 300, 334, 462])
-      bareTree(g, tp, 14 + rnd() * 10, hy(tp) + 2, true);
+    for (const tp of [70, 136, 178, 300, 334, 462]) {
+      const th = 14 + rnd() * 10,
+        tb = hy(tp) + 2;
+      bareTree(g, tp, th, tb, true);
+      coverWins(wins, tp - th * 0.65, tb - th * 2.1, th * 1.2 + 1, th * 2.1);
+    }
     for (const [a0, a1] of [
       [136, 178],
       [300, 334],
@@ -511,6 +516,7 @@ function* zMauer(port) {
           ly = y0 + (y1 - y0) * f + Math.sin(f * Math.PI) * 5;
         F(lx - 0.5, ly - 0.5, 2, 2, 'rgba(255,210,140,.25)');
         F(lx, ly, 1, 1, ['#ff5f5f', '#ffd25f', '#5fd3ff', '#b6ff5f', '#fff1c0'][(i / 2) % 5]);
+        coverWins(wins, lx - 0.5, ly - 0.5, 2, 2);
       }
     }
     // lanterns along the paths

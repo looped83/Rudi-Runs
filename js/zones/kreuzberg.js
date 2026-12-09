@@ -338,6 +338,7 @@ function* zKreuz(port) {
           if (rnd() < 0.5)
             for (let r = bx0 + 1; r < bx0 + bw0 - 1; r += 3)
               R(r, wy + 7 + (((r / 3) | 0) % 2), 1, 1, LC[((r / 3) | 0) % 4]);
+          coverWins(wins, bx0, wy + 5, bw0, 5);
         }
       }
       if (erk >= 0) {
@@ -346,6 +347,7 @@ function* zKreuz(port) {
         for (let r = ex; r <= ex + 10.5; r += 1.5) R(r, et - 4, 0.5, 3, '#17173a');
         R(ex - 0.5, et - 4, 12, 0.5, '#17173a');
         R(ex - 0.5, et - 4.5, 12, 0.5, SN);
+        coverWins(wins, ex - 0.5, et - 4.5, 12, 4.5);
       }
       cornice(fx, fw, top, col);
       if (tw) corner(tl ? px : px + bw - tw, tw, top, fl, col);
@@ -378,6 +380,7 @@ function* zKreuz(port) {
             R(wx - 1.5, wy + 3, 9, 0.5, shade(pc, 0.35));
             R(wx - 1.5, wy + 6, 9, 0.5, 'rgba(0,0,0,.35)');
             R(wx - 1.5, wy + 2.5, 9, 0.5, SN);
+            coverWins(wins, wx - 1.5, wy + 2.5, 9, 4);
           }
         }
       }
@@ -528,6 +531,7 @@ function* zKreuz(port) {
         neon.push([px + 3, gf - 8, bw - 13, 8]);
         g.fillStyle = '#2a1030';
         g.fillRect(px + 3, gf - 8, bw - 13, 8);
+        coverWins(wins, px + 3, gf - 9, bw - 13, 9);
         const sx0 = px + 3 + ((bw - 13 - 19) >> 1);
         'SPÄTI'.split('').forEach((ch, i) =>
           FONT[ch].forEach((row, ry) => {

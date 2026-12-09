@@ -140,7 +140,8 @@ function* zEsg(port) {
       for (let wy = top + 5; wy < wt - 6; wy += 10)
         for (let wx = x0 + 4; wx <= x0 + bw - 8; wx += 8) {
           const on = rnd() < 0.45;
-          win47(g, wx, wy, on, wins, rnd() < 0.4);
+          // not those whose foot the top of the wall and its snow hide
+          win47(g, wx, wy, on, wy + 7 <= wt - 4 ? wins : null, rnd() < 0.4);
           F(wx - 1.5, wy + 8, 7, 1, '#4a4a80');
           F(wx - 1.5, wy + 6, 0.5, 2, '#6a6aa0');
           F(wx + 5, wy + 6, 0.5, 2, '#6a6aa0');

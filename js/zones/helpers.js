@@ -21,6 +21,16 @@ function pen(g) {
     },
   };
 }
+// takes the windows that the rectangle x0, y0, w, h covers out of wins, the windows the life in
+// the windows is drawn in (drawLife in js/scenery.js): for what a zone draws over windows after
+// them, so that no light or figure shows through it. The picture itself stays as it is
+function coverWins(wins, x0, y0, w, h) {
+  for (let i = wins.length - 1; i >= 0; i--) {
+    const q = wins[i];
+    if (q[0] < x0 + w && q[0] + (q[3] || 4) > x0 && q[1] < y0 + h && q[1] + (q[4] || 7) > y0)
+      wins.splice(i, 1);
+  }
+}
 function haze(g, w) {
   const hz = g.createLinearGradient(0, G - G * 0.25, 0, G);
   hz.addColorStop(0, 'rgba(242,162,110,0)');

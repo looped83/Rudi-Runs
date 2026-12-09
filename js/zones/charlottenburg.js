@@ -607,6 +607,7 @@ function* zSchloss(port) {
     for (let i = ra + 6.5; i < rb - 6; i += 1.5) F(i, G - gf - 6, 0.6, 3, '#958479');
     F(ra + 6, G - gf - 6.5, rb - ra - 12, 0.8, TRIM);
     F(ra + 6, G - gf - 7, rb - ra - 12, 0.5, SN);
+    coverWins(wins, ra + 6, G - gf - 7, rb - ra - 12, 7);
     // the attic over the middle risalit, the drum, the dome, the lantern and Fortuna
     {
       const at = ot - 6;
