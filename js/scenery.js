@@ -719,6 +719,45 @@ const DYN = {
       }
     x.globalAlpha = 1;
   },
+  // Fortuna on the dome of Schloss Charlottenburg (js/zones/charlottenburg.js): the gilded
+  // figure on her globe turns slowly with the wind, the sail she holds up in both hands arching
+  // over her head, seen broad or edge-on, before her or behind; y her feet. Now and then the
+  // gold catches the light
+  vane(sx, y) {
+    const a = Math.sin(t * 0.23) * 1.3 + Math.sin(t * 0.61) * 0.35 + wind * 0.004,
+      c = Math.cos(a),
+      s = Math.sin(a),
+      hl = sx - c * 2.4,
+      hr = sx + c * 2.4,
+      sail = () => {
+        x.fillStyle = s > 0 ? '#e8b860' : '#a87a2a';
+        x.beginPath();
+        x.moveTo(hl, y - 6.6);
+        x.quadraticCurveTo(sx + s * 2.4, y - 12.6, hr, y - 6.6);
+        x.quadraticCurveTo(sx + s * 1.3, y - 9.6, hl, y - 6.6);
+        x.fill();
+      };
+    if (s <= 0) sail();
+    x.strokeStyle = '#e0b058';
+    x.lineWidth = 0.6;
+    x.beginPath();
+    x.moveTo(sx, y - 4.8);
+    x.lineTo(hl, y - 6.6);
+    x.moveTo(sx, y - 4.8);
+    x.lineTo(hr, y - 6.6);
+    x.stroke();
+    rect(sx - 0.75, y - 4.8, 1.5, 4.8, '#d8a850');
+    rect(sx - 1.1, y - 1.6, 2.2, 1.6, '#c89440');
+    rect(sx - 0.25 + c * 0.25, y - 4.8, 0.5, 4.8, '#f0c870');
+    rect(sx - 0.5, y - 6.4, 1, 1.6, '#f0c870');
+    if (s > 0) sail();
+    if (((t * 0.8) | 0) % 5) return;
+    x.globalCompositeOperation = 'lighter';
+    x.globalAlpha = 0.5;
+    x.drawImage(glow, sx - 5, y - 9, 10, 10);
+    x.globalAlpha = 1;
+    x.globalCompositeOperation = 'source-over';
+  },
   // an owl's eyes in a pine: they blink now and then
   eyes(sx, y, d) {
     if ((t * 0.7 + d[1] * 0.013) % 4 > 3.7) return;
