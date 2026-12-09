@@ -10,7 +10,7 @@
 // red up where the bark peels, a few dead stubs, branches reaching up to the crown of flat needle
 // clumps high on top, snow on every clump; dk the darker ones further back. Returns the lowest
 // clump, where snow may slide off
-function pine(g, p, by, h, dk) {
+function pineOnce(g, p, by, h, dk) {
   const { F } = pen(g),
     tw = h > 50 ? 2 : 1.5,
     ct = by - h,
@@ -56,6 +56,21 @@ function pine(g, p, by, h, dk) {
     g.fill();
   }
   const low = cs[0] || [p, ct];
+  return low;
+}
+// a pine as above; one whose crown reaches over the layer's edge is drawn again a layer's width
+// over with the same random numbers, so the crown runs on where the layer repeats
+function pine(g, p, by, h, dk) {
+  const s0 = seed,
+    low = pineOnce(g, p, by, h, dk),
+    lw = g.canvas.lw,
+    r = h * 0.4;
+  if (p < r || p > lw - r) {
+    const s1 = seed;
+    seed = s0;
+    pineOnce(g, p < r ? p + lw : p - lw, by, h, dk);
+    seed = s1;
+  }
   return low;
 }
 // a birch: a white trunk with black marks and a dark foot, branches with drooping twigs, snow on
