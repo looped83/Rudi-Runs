@@ -29,7 +29,7 @@ dieser Datei.
   derselben Messung brauchen 1.28.14 ca. 1,25 s und 1.13.1 ca. 1,05 s (frühere Messungen in
   dieser Datei liefen auf einer langsameren Maschine). Körnung und Schnee der Zonen entstehen
   direkt in den Pixeldaten.
-- **Post-Processing (WebGL):** Mondstrahlen in ¼-Auflösung, Nebel- und Frost-Rauschen nur dort,
+- **Post-Processing (WebGL):** Die Spiegelung der nassen Straße rechnet der Shader (1.42.3; vorher bis zu 58 Canvas-Aufrufe pro Frame, das Canvas zeichnet sie nur noch ohne WebGL). Mondstrahlen in ¼-Auflösung, Nebel- und Frost-Rauschen nur dort,
   wo es sichtbar ist, keine Allokationen pro Frame. Beim Drehen oder Ändern der Fenstergröße
   werden die alten Puffer freigegeben. Wo WebGL nicht aufgebaut werden kann, bleibt es beim
   2D-Bild, ohne weitere Versuche.
