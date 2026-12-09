@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.42.2] – 2026-12-09
+
+### Changed
+
+- Code cleanup without visible changes: the flicker of the neon signs creates no garbage per frame any more
+
 ## [1.42.1] – 2026-12-09
 
 ### Fixed
