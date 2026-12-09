@@ -153,44 +153,6 @@ function zMix(tab, out) {
   for (let i = 0; i < out.length; i++) out[i] = a[i] + (b[i] - a[i]) * zP;
   return out;
 }
-function bloom(src) {
-  const w = src.lw,
-    h = src.lh,
-    c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  const g = c.getContext('2d');
-  g.drawImage(src, 0, 0, w, h);
-  const id = g.getImageData(0, 0, w, h),
-    d = id.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const r = d[i],
-      gg = d[i + 1],
-      b = d[i + 2],
-      l = 0.3 * r + 0.59 * gg + 0.11 * b,
-      sat = Math.max(r, gg, b) - Math.min(r, gg, b);
-    d[i + 3] = d[i + 3] > 100 && l > 140 && sat > 38 ? Math.min(255, (l - 140) * 2.4) : 0;
-  }
-  g.putImageData(id, 0, 0);
-  const s1 = document.createElement('canvas');
-  s1.width = Math.max(1, (w / 5) | 0);
-  s1.height = Math.max(1, (h / 5) | 0);
-  const g1 = s1.getContext('2d');
-  g1.drawImage(c, 0, 0, s1.width, s1.height);
-  const s2 = document.createElement('canvas');
-  s2.width = Math.max(1, (w / 2) | 0);
-  s2.height = Math.max(1, (h / 2) | 0);
-  const g2 = s2.getContext('2d');
-  g2.drawImage(s1, 0, 0, s2.width, s2.height);
-  const o = document.createElement('canvas');
-  o.width = w;
-  o.height = h;
-  const go = o.getContext('2d');
-  go.drawImage(s2, 0, 0, w, h);
-  go.globalAlpha = 0.5;
-  go.drawImage(c, 0, 0);
-  return o;
-}
 const GRADE = [
   '#ff9a5a',
   '#5a8aff',
@@ -208,52 +170,6 @@ const GRADE = [
   '#7ac890',
 ];
 const FARY = [1, 0.78, 0.86, 1, 1, 1, 1, 0.9, 1, 1, 1, 1, 1, 0.86];
-// the bottom h px of a layer, pixel for pixel
-function bottomBand(c, h) {
-  const o = document.createElement('canvas');
-  o.width = c.width;
-  o.height = Math.min(c.height, h * S);
-  o.getContext('2d').drawImage(c, 0, o.height - c.height);
-  o.lw = c.lw;
-  o.lh = o.height / S;
-  return o;
-}
-function blurLayer(c, f, keep) {
-  // the layer repeats sideways: blurred with a strip of its other end on each side, so the blur
-  // runs on over the seam where it meets itself
-  const w = c.width,
-    h = c.height,
-    m = Math.ceil(f * 4),
-    ww = w + 2 * m,
-    wr = document.createElement('canvas');
-  wr.width = ww;
-  wr.height = h;
-  const gw = wr.getContext('2d');
-  for (const dx of [m - w, m, m + w]) gw.drawImage(c, dx, 0);
-  const a = document.createElement('canvas');
-  a.width = Math.max(1, (ww / f) | 0);
-  a.height = Math.max(1, (h / f) | 0);
-  const ga = a.getContext('2d');
-  ga.imageSmoothingEnabled = true;
-  ga.imageSmoothingQuality = 'high';
-  ga.drawImage(wr, 0, 0, a.width, a.height);
-  const o = document.createElement('canvas');
-  o.width = w;
-  o.height = h;
-  const go = o.getContext('2d');
-  go.imageSmoothingEnabled = true;
-  go.imageSmoothingQuality = 'high';
-  go.drawImage(a, -m, 0, ww, h);
-  // the helpers' pixels are given back now, not when the garbage is collected
-  wr.width = a.width = 0;
-  if (keep) {
-    go.globalAlpha = keep;
-    go.drawImage(c, 0, 0);
-  }
-  o.lw = c.lw;
-  o.lh = c.lh;
-  return o;
-}
 // the row of houses behind the street (parallax 0.22, blurred a little later): Gründerzeit houses
 // with gables or mansards, dormers and chimneys, 60s slabs with a lit stairwell and a lift house,
 // office blocks with a setback and a red light, now and then a church tower with a lit clock;
@@ -397,8 +313,6 @@ function midFar(z) {
   });
 }
 // the blurred foreground at the bottom edge: its shapes reach about 23 px up, so after the blur
-// only the bottom FGH px are kept (with room for the blur), drawn at H - FGH (js/game/draw.js)
-const FGH = 40;
 function foreG(z) {
   return layer(512, H, (g) => {
     const base = H + 2,
@@ -454,7 +368,7 @@ function foreG(z) {
 }
 // the steps that build zone z, each a short task (yield between them); the result is the zone.
 // The builder itself yields after each of its layers, so no step draws more than one of them
-function* zoneSteps(z) {
+function* zoneSteps(z, j) {
   const Z = yield* ZN[z].b(PORT),
     fy = (G * FARY[z]) | 0;
   yield;
@@ -477,17 +391,7 @@ function* zoneSteps(z) {
   yield;
   yield* texturize(Z.gnd, Z.gnd.lh, Z.gnd.lw * Z.gnd.lh, ['#000', '#fff', '#2a2c48'], 0.12);
   yield;
-  Z.farB = bloom(Z.far);
-  yield;
-  Z.midB = bloom(Z.mid);
-  yield;
-  Z.nearB = bloom(Z.near);
-  yield;
-  Z.far = blurLayer(Z.far, 2.6, 0.25);
-  yield;
-  if (Z.mf) Z.mf = blurLayer(Z.mf, 2, 0.35);
-  yield;
-  Z.fg = bottomBand(blurLayer(Z.fg, 3.5, 0), FGH);
+  yield* zoneFinish(Z, j);
   yield;
   const tw = Z.gnd.width,
     gw = document.createElement('canvas');
@@ -500,7 +404,82 @@ function* zoneSteps(z) {
 }
 // a zone being built: its steps and its own random sequence, kept apart from the game's,
 // so the zone looks the same however its steps are spread over time
-const zoneJob = (z) => ({ z, it: zoneSteps(z), seed: 7 + z * 977 });
+const zoneJob = (z) => {
+  const j = { z, seed: 7 + z * 977, wait: false, sync: false };
+  j.it = zoneSteps(z, j);
+  return j;
+};
+// the zone worker, which finishes the layers of a prebuilt zone off the main thread (null: not
+// started, false: not available, so the page does it in short steps itself)
+let ZW = null,
+  zwId = 0;
+function zWorker() {
+  if (ZW !== null) return ZW;
+  ZW = false;
+  try {
+    if (window.Worker && window.OffscreenCanvas && new OffscreenCanvas(1, 1).getContext('2d')) {
+      ZW = new Worker('js/zone-worker.js');
+      ZW.onerror = () => {
+        ZW.terminate();
+        ZW = false;
+      };
+    }
+  } catch (e) {
+    ZW = false;
+  }
+  return ZW;
+}
+// finishes the zone's layers (FINISH in js/raster.js): for a prebuild in the worker, where the
+// job waits (j.wait) until the result is there; else, or if the worker fails or the zone is
+// needed at once (j.sync), here in one step per layer
+function* zoneFinish(Z, j) {
+  const L = { far: Z.far, mid: Z.mid, near: Z.near, mf: Z.mf, fg: Z.fg };
+  if (j.async && zWorker()) {
+    const id = ++zwId,
+      ks = Object.keys(L).filter((k) => L[k]);
+    let res = null;
+    j.wait = true;
+    const done = (r) => {
+      // a job given up or finished here meanwhile: its pictures go at once
+      if (r && (j.sync || zPre !== j)) {
+        for (const k in r.out) r.out[k].close();
+        r = null;
+      }
+      res = r;
+      j.wait = false;
+      if (j.wake) j.wake();
+    };
+    Promise.all(ks.map((k) => createImageBitmap(L[k])))
+      .then((bm) => {
+        const w = zWorker();
+        if (!w || j.sync) throw 0;
+        const msg = { id, L: {} };
+        ks.forEach((k, i) => (msg.L[k] = { b: bm[i], lw: L[k].lw, lh: L[k].lh }));
+        w.addEventListener('message', function on(e) {
+          if (e.data.id !== id) return;
+          w.removeEventListener('message', on);
+          done(e.data);
+        });
+        w.postMessage(msg, bm);
+      })
+      .catch(() => done(null));
+    while (j.wait && !j.sync) yield;
+    if (res) {
+      for (const k in res.out) {
+        const b = res.out[k];
+        [b.lw, b.lh] = res.dim[k];
+        Z[k] = b;
+      }
+      return;
+    }
+  }
+  const out = {};
+  for (const [k, f] of FINISH) {
+    out[k] = f(L);
+    yield;
+  }
+  Object.assign(Z, out);
+}
 // runs one step; true once the zone is done (then it is cached, zones not needed are dropped)
 function zoneStep(j) {
   const s0 = seed;
@@ -520,6 +499,7 @@ function zone(z) {
   if (!ZC[z]) {
     const j = zPre && zPre.z === z ? zPre : zoneJob(z);
     if (j === zPre) zPre = null;
+    j.sync = true;
     while (!zoneStep(j));
   }
   return ZC[z];
@@ -546,9 +526,12 @@ function zonePre(z) {
           zPre = null;
           return;
         }
-      while (idleMore(t0, dl));
-      onIdle(tick);
+      while (!j.wait && idleMore(t0, dl));
+      // while the worker finishes the layers, the job sleeps until its answer wakes it
+      if (!j.wait) onIdle(tick);
     };
+  j.async = true;
+  j.wake = () => onIdle(tick);
   onIdle(tick);
 }
 function tileB(img, off) {
