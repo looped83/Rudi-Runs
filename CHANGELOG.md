@@ -3,6 +3,18 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.36.0] – 2026-12-09
+
+### Changed
+
+- Level 8, the Mauerpark, is drawn anew, as rich in detail as Kreuzberg:
+  - Beyond the park: the stadium with its stand, the roof lit from the pitch, a scoreboard and two lattice masts of floodlights with their beams; the hall sunk into its bank of snow under four shallow vaults; rows of Gründerzeit houses with lit windows, dormers and chimneys; the Gethsemanekirche in brick with its tall lit windows, the rose window in the gable, clock, pinnacles and spire
+  - The flea market: the old freight shed in brick with lit windows and its sign on the roof, four stalls under striped roofs selling clothes, records, lamps and hot punch with steam rising from the pot, stallholders and people browsing
+  - The hill in snow, its far side in shadow, with drifts, sledge tracks and a trodden path with footprints and lanterns; bare trees and strings of lights on the ridge; the big swing on two frames of round timber, people sledging down both slopes, a child pulled up on a sledge, a snowman; Gründerzeit houses with balconies and window life at the end of the park
+  - The amphitheatre: granite steps under snow full of people, some filming with their phones, and the karaoke on its stage with a cargo bike full of speakers, a lit laptop, a singer under a spotlight
+  - In front: a signpost to the flea market, the karaoke and the swing, a dealer in old things under a small tent with coats, a mirror, a lamp, a typewriter, a globe and records; the graffiti on the inner wall with a piece reading RUDI, a dog's face, letters, tags and drips, a fresh piece half done and someone spraying on a ladder; a fire barrel with two people warming their hands; a busker with guitar, amp and an open case with coins; a bench in the snow, a tree full of lights
+  - The ground: the perforated concrete slabs of the old patrol road with snow in their holes, footprints and Rudi's paws beside them
+
 ## [1.35.0] – 2026-12-09
 
 ### Changed
