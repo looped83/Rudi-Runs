@@ -4,6 +4,23 @@
  */
 'use strict';
 /* ---------- shared scenery helpers ---------- */
+// F a filled rectangle, P a filled polygon (x, y pairs), both in g: the zone builders' pens
+function pen(g) {
+  return {
+    F(a, b, w, h, c) {
+      g.fillStyle = c;
+      g.fillRect(a, b, w, h);
+    },
+    P(p, c) {
+      g.fillStyle = c;
+      g.beginPath();
+      g.moveTo(p[0], p[1]);
+      for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]);
+      g.closePath();
+      g.fill();
+    },
+  };
+}
 function haze(g, w) {
   const hz = g.createLinearGradient(0, G - G * 0.25, 0, G);
   hz.addColorStop(0, 'rgba(242,162,110,0)');

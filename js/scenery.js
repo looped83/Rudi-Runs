@@ -626,6 +626,16 @@ const DYN = {
     x.globalAlpha = 1;
     x.globalCompositeOperation = 'source-over';
   },
+  // a red warning light on a mast or tower, blinking with a soft glow
+  beacon(sx, y, d) {
+    if (((t * 1.2 + d[1] * 0.013) | 0) % 2) return;
+    rect(sx, y, 1, 1, '#ff4a3a');
+    x.globalCompositeOperation = 'lighter';
+    x.globalAlpha = 0.45;
+    x.drawImage(glow, sx - 4.5, y - 4.5, 10, 10);
+    x.globalAlpha = 1;
+    x.globalCompositeOperation = 'source-over';
+  },
   // the U1 crossing the Oberbaumbrücke (js/zones/spreeufer.js): in each 16 s it runs across,
   // one way and back the next time, its headlight ahead and a red light at the back; d[3] the
   // bridge's length, d[4] the train's picture
@@ -771,13 +781,15 @@ function drawSpree(off, img) {
     x.globalAlpha = 1;
   }
 }
+// three kites over the field on long lines: a diamond with its spars and a tail of bows, a delta
+// with two ribbons, another diamond; they bob in the wind and drift with the view
 function drawKites(off) {
   for (let i = 0; i < 3; i++) {
     const span = W + 80,
       kx = ((((90 + i * 130 - off * 0.2 - t * 4) % span) + span) % span) - 40,
       ky = G * 0.16 + i * G * 0.08 + Math.sin(t * 1.3 + i) * 5;
     x.strokeStyle = 'rgba(232,236,255,.3)';
-    x.lineWidth = 1;
+    x.lineWidth = 0.5;
     x.beginPath();
     x.moveTo(kx + 3, ky + 7);
     x.lineTo(kx + 30 + i * 10, G - 26);
@@ -787,12 +799,31 @@ function drawKites(off) {
       ['#5fd3ff', '#ff5fa2'],
       ['#b6ff5f', '#a07fc0'],
     ][i];
+    if (i === 1) {
+      for (let r = 0; r < 5; r++)
+        rect((kx + 3 - r * 1.5) | 0, (ky + 1 + r) | 0, r * 3 + 1, 1, r < 3 ? cs[0] : cs[1]);
+      rect((kx + 3) | 0, (ky + 1) | 0, 1, 5, '#2a2a4a');
+      for (let k = 0; k < 9; k++) {
+        const sw = Math.sin(t * 6 + k * 0.7) * 1.2;
+        rect((kx - 3 + sw) | 0, (ky + 6 + k) | 0, 1, 1, cs[1]);
+        rect((kx + 9 + sw) | 0, (ky + 6 + k) | 0, 1, 1, cs[0]);
+      }
+      continue;
+    }
     for (let r = 0; r < 7; r++) {
       const w = r < 4 ? r * 2 + 1 : (6 - r) * 2 + 1;
       rect((kx + 3 - (w >> 1)) | 0, (ky + r) | 0, w, 1, r < 4 ? cs[0] : cs[1]);
     }
-    for (let k = 0; k < 6; k++)
-      rect((kx + 3 + k * 2) | 0, (ky + 8 + k * 2 + Math.sin(t * 6 + k) * 1.5) | 0, 1, 1, cs[k % 2]);
+    x.globalAlpha = 0.6;
+    rect((kx + 3) | 0, ky | 0, 1, 7, '#2a2a4a');
+    rect(kx | 0, (ky + 3) | 0, 7, 1, '#2a2a4a');
+    x.globalAlpha = 1;
+    for (let k = 0; k < 8; k++) {
+      const tx = (kx + 3 + k * 1.5) | 0,
+        ty = (ky + 8 + k * 2 + Math.sin(t * 6 + k) * 1.5) | 0;
+      rect(tx, ty, 1, 1, '#e8ecff');
+      if (k % 2) rect(tx - 1, ty, 3, 1, cs[(k >> 1) % 2]);
+    }
   }
 }
 function drawWheel(off) {
