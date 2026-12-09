@@ -217,22 +217,33 @@ function bottomBand(c, h) {
   return o;
 }
 function blurLayer(c, f, keep) {
+  // the layer repeats sideways: blurred with a strip of its other end on each side, so the blur
+  // runs on over the seam where it meets itself
   const w = c.width,
     h = c.height,
-    a = document.createElement('canvas');
-  a.width = Math.max(1, (w / f) | 0);
+    m = Math.ceil(f * 4),
+    ww = w + 2 * m,
+    wr = document.createElement('canvas');
+  wr.width = ww;
+  wr.height = h;
+  const gw = wr.getContext('2d');
+  for (const dx of [m - w, m, m + w]) gw.drawImage(c, dx, 0);
+  const a = document.createElement('canvas');
+  a.width = Math.max(1, (ww / f) | 0);
   a.height = Math.max(1, (h / f) | 0);
   const ga = a.getContext('2d');
   ga.imageSmoothingEnabled = true;
   ga.imageSmoothingQuality = 'high';
-  ga.drawImage(c, 0, 0, a.width, a.height);
+  ga.drawImage(wr, 0, 0, a.width, a.height);
   const o = document.createElement('canvas');
   o.width = w;
   o.height = h;
   const go = o.getContext('2d');
   go.imageSmoothingEnabled = true;
   go.imageSmoothingQuality = 'high';
-  go.drawImage(a, 0, 0, w, h);
+  go.drawImage(a, -m, 0, ww, h);
+  // the helpers' pixels are given back now, not when the garbage is collected
+  wr.width = a.width = 0;
   if (keep) {
     go.globalAlpha = keep;
     go.drawImage(c, 0, 0);
@@ -475,6 +486,7 @@ function* zoneSteps(z) {
   if (Z.mf) Z.mf = blurLayer(Z.mf, 2, 0.35);
   yield;
   Z.fg = bottomBand(blurLayer(Z.fg, 3.5, 0), FGH);
+  yield;
   const tw = Z.gnd.width,
     gw = document.createElement('canvas');
   gw.width = tw * Math.ceil((W * S * 2) / tw + 2);
