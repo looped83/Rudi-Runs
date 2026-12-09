@@ -626,6 +626,32 @@ const DYN = {
     x.globalAlpha = 1;
     x.globalCompositeOperation = 'source-over';
   },
+  // the U1 crossing the Oberbaumbrücke (js/zones/spreeufer.js): in each 16 s it runs across,
+  // one way and back the next time, its headlight ahead and a red light at the back; d[3] the
+  // bridge's length, d[4] the train's picture
+  u1(sx, y, d) {
+    const w = d[3],
+      img = d[4],
+      u = (t % 16) / 9.6;
+    if (u >= 1) return;
+    const back = ((t / 16) | 0) % 2,
+      px = back ? w - u * (w + img.lw) : u * (w + img.lw) - img.lw,
+      X = hp(sx + px),
+      Y = y - img.lh;
+    x.save();
+    x.beginPath();
+    x.rect(sx, Y - 4, w, img.lh + 4);
+    x.clip();
+    di(img, X, Y);
+    rect(back ? X : X + img.lw - 0.5, Y + 2, 0.5, 1, '#fff8e0');
+    rect(back ? X + img.lw - 0.5 : X, Y + 3.5, 0.5, 0.5, '#ff4a3a');
+    x.globalCompositeOperation = 'lighter';
+    x.globalAlpha = 0.5;
+    x.drawImage(glow, back ? X - 5 : X + img.lw - 5, Y - 2.5, 10, 10);
+    x.globalAlpha = 1;
+    x.globalCompositeOperation = 'source-over';
+    x.restore();
+  },
   // an owl's eyes in a pine: they blink now and then
   eyes(sx, y, d) {
     if ((t * 0.7 + d[1] * 0.013) % 4 > 3.7) return;
@@ -709,7 +735,9 @@ function drawTram() {
     x.globalCompositeOperation = 'source-over';
   }
 }
-function drawSpree(off) {
+// the Spree's far water: glints drifting, the excursion boat (its picture made with the zone)
+// rocking on its way with smoke from the wheelhouse stove, its mirror image and the bow wave
+function drawSpree(off, img) {
   const B = G - 34;
   for (let i = 0; i < 16; i++) {
     const yy = B + 3 + ((i * 7) % (G - B - 6)),
@@ -725,30 +753,21 @@ function drawSpree(off) {
       const a = (t * 0.5 + i / 4) % 1;
       x.globalAlpha = 0.45 * (1 - a);
       rect(
-        (X + 40 + a * 10) | 0,
-        (Y - 15 - a * 14) | 0,
+        (X + 46 + a * 10) | 0,
+        (Y - 16 - a * 14) | 0,
         2 + ((a * 3) | 0),
         2 + ((a * 2) | 0),
         '#c9ccd6',
       );
     }
+    x.globalAlpha = 0.25;
+    rect(X + 2, Y + 1, 56, 1, '#e9e3d3');
+    rect(X + 6, Y + 2.5, 40, 1, '#ffd27a');
     x.globalAlpha = 1;
-    spr(X, Y, [
-      [0, -4, 56, 5, '#e9e3d3'],
-      [6, -9, 40, 5, '#d8d4c4'],
-      [38, -13, 5, 4, '#c84a4a'],
-    ]);
-    for (let i = 8; i < 44; i += 4) rect(X + i, Y - 8, 2, 2, '#ffd27a');
-    rect(X, Y, 56, 1, '#2b2b3a');
-    rect(X + 6, Y - 10, 40, 1, SN);
-    x.globalAlpha = 0.3;
-    rect(X, Y + 2, 56, 3, '#e9e3d3');
-    x.globalAlpha = 1;
-    for (let i = 0; i < 56; i += 3)
-      rect(X + i, Y - 15 + ((i / 3) % 2), 1, 1, ['#ff5f5f', '#ffd25f', '#5fd3ff'][i % 3]);
+    di(img, X, Y - 14);
     x.globalAlpha = 0.5;
-    rect(X + 56, Y - 1, 6, 1, SN);
-    rect(X + 60, Y, 5, 1, SN);
+    rect(X + 60, Y - 1, 6, 1, SN);
+    rect(X + 63, Y, 5, 1, SN);
     x.globalAlpha = 1;
   }
 }
