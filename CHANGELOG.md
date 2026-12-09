@@ -3,6 +3,18 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.35.0] – 2026-12-09
+
+### Changed
+
+- Level 7, the East Side Gallery, is drawn anew, as rich in detail as Kreuzberg:
+  - The wall has eleven kinds of murals now: rainbow stripes with clouds and birds, a laughing sun, hearts, a word in red with a dove, a little car under the stars, people of all colours holding hands, a sunset with a sailing boat, circles and a triangle, a peace dove under a rainbow, the city's outline under a big moon, a meadow of flowers with a bee; over them tags, stickers, chipped paint and rust, the segments' joints and the rounded top under snow
+  - A gap in the wall looks through to the Spree and the lights of the far bank mirrored in it
+  - Behind the wall: tower blocks with balconies, Christmas stars and candle arches in their windows; the club in red brick with its neon sign, lights on its roof and steam from its chimney; a new glass tower with a blinking light on top; the arena with its LED band and a screen
+  - Across the river: the Oberbaumbrücke with its two towers, the Molecule Man in the water, the Treptowers, the lights mirrored in the Spree
+  - On the street: a souvenir table under a parasol with postcards and painted bits of the wall, the currywurst truck with a striped awning, a menu board, a standing table and customers, bikes in their rack, a photo booth with its lit sign and red curtain, e-scooters in the snow, one fallen over; people taking pictures at the wall
+  - The pavement and the red bike lane with a painted bike, a tyre's track, footprints and Rudi's paws
+
 ## [1.34.0] – 2026-12-09
 
 ### Changed
