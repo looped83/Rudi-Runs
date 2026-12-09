@@ -40,8 +40,30 @@ function initGL() {
     const VS =
       'attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
     const H_ = 'precision mediump float;varying vec2 uv;';
+    // the wet street's reflection, as reflect() in draw.js draws it in 2D: device rows of 2 px
+    // below the street line (RF.x), each mirrored and shifted by a wave (phase RF.z), fading out
+    // over the street's height (RF.y) at the zone's opacity (RF.w). Positions come from
+    // gl_FragCoord (pxs device pixels per target pixel) in high precision where the GPU has it
+    const REFL = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+#define HP highp
+#else
+#define HP mediump
+#endif
+uniform vec4 RF;uniform float pxs;
+vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(py<0.)return col;
+ HP float r=floor(py*.5)*2.;HP float ys=RF.x-r-2.+py-r;if(ys<0.)return col;
+ HP float xs=f.x-sin(r*.3+RF.z)*1.2*(1.+r/RF.y);float p=min(py/RF.y,1.);
+ float a=RF.w*(p<.5?.55-.74*p:.36-.36*p)*step(0.,xs)*step(xs,res.x);
+ return mix(col,texture2D(src,vec2(xs/res.x,1.-ys/res.y)).rgb,a);}`;
     const FS = {
       copy: H_ + 'uniform sampler2D t;void main(){gl_FragColor=texture2D(t,uv);}',
+      // the picture with the street's reflection, for depth of field and bloom
+      copyR:
+        H_ +
+        'uniform sampler2D src;uniform vec2 res;' +
+        REFL +
+        'void main(){gl_FragColor=vec4(refl(texture2D(src,uv).rgb),1.);}',
       bright:
         H_ +
         'uniform sampler2D t;uniform float th;void main(){vec3 c=texture2D(t,uv).rgb;float l=dot(c,vec3(.299,.587,.114));float k=smoothstep(th,th+.22,l);gl_FragColor=vec4(c*k*(.6+l),1.);}',
@@ -57,12 +79,13 @@ function initGL() {
       comp:
         H_ +
         `uniform sampler2D src,blm,wide,dofT,rays;uniform float time,bi,laneY,night,fogA,horiz;uniform vec3 tint,SP;uniform vec2 res;uniform vec4 L0,L1,L2,L3;
+   ${REFL}
    float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
    float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
    float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*vn(p);p*=2.03;a*=.5;}return v;}
    vec3 lampL(vec4 L,vec2 u,float fog){if(L.z<=0.)return vec3(0.);vec2 d=(u-L.xy)*vec2(res.x/res.y,1.);float r=length(d);float dy=max(0.,L.y-u.y);float cone=smoothstep(.0,.02,dy)*exp(-abs(d.x)*14./(1.+dy*6.))*exp(-dy*2.5);return vec3(1.,.78,.5)*L.z*(exp(-r*11.)*.16+cone*.1)*(.35+fog);}
    vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
-   void main(){vec2 c=uv-.5;float r2=dot(c,c);vec3 col;vec2 ca=vec2(c.x,max(c.y,0.))*r2*.012;col.r=texture2D(src,uv+ca).r;col.g=texture2D(src,uv).g;col.b=texture2D(src,uv-ca).b;
+   void main(){vec2 c=uv-.5;float r2=dot(c,c);vec3 col;vec2 ca=vec2(c.x,max(c.y,0.))*r2*.012;col.r=texture2D(src,uv+ca).r;col.g=texture2D(src,uv).g;col.b=texture2D(src,uv-ca).b;col=refl(col);
     float dy=uv.y-laneY;float dof=smoothstep(.2,.55,dy)*.5+smoothstep(.2,.34,-dy)*.2;col=mix(col,texture2D(dofT,uv).rgb,clamp(dof,0.,.85));
     vec3 b=texture2D(blm,uv).rgb,w=texture2D(wide,uv).rgb;col+=b*bi+w*vec3(.5,.68,1.)*.55*bi;
     float l=dot(col,vec3(.299,.587,.114));col=mix(col,col*vec3(.86,.93,1.16),(1.-smoothstep(0.,.45,l))*.4);col=mix(col,col*vec3(1.08,1.,.88),smoothstep(.5,1.,l)*.3);
@@ -161,7 +184,11 @@ function initGL() {
         L2: new Float32Array(4),
         L3: new Float32Array(4),
         SP: new Float32Array(3),
+        RF: new Float32Array(4),
+        pxs: 1,
       },
+      // the reflection in the half-size copy shares the composite's values
+      RU2 = { res: CU.res, RF: CU.RF, pxs: 2 },
       LS = [CU.L0, CU.L1, CU.L2, CU.L3];
     // the passes of one frame [program, target (null: screen), textures, uniforms]: depth of
     // field (half size), bloom with its wide streaks and the moon's light shafts (quarter size),
@@ -193,7 +220,7 @@ function initGL() {
       };
       const blur = (dx, dy, f) => ({ d: new Float32Array([dx / f.w, dy / f.h]) });
       chain = [
-        [P.copy, F.d1, { t: srcT }, {}],
+        [P.copyR, F.d1, { src: srcT }, RU2],
         [P.bright, F.b1, { t: F.d1.t }, BU],
         [P.blur, F.d2, { t: F.d1.t }, blur(1, 0, F.d1)],
         [P.blur, F.d1, { t: F.d2.t }, blur(0, 1, F.d1)],
@@ -216,6 +243,8 @@ function initGL() {
       CU.res[1] = ch;
       CU.laneY = 1 - (G - 10) / H;
       CU.horiz = 1 - (G - G * 0.42) / H;
+      CU.RF[0] = G * S;
+      CU.RF[1] = (H - G) * S;
     }
     function render() {
       if (!cw) return;
@@ -239,6 +268,8 @@ function initGL() {
       CU.night = night;
       CU.tint = zMix(TINT, TNT);
       CU.fogA = 0.6 + night * 0.6 + gust * 0.6;
+      CU.RF[2] = (t * 2.4) % (2 * Math.PI);
+      CU.RF[3] = reflA();
       if (spark) {
         CU.SP[0] = spark.x / W;
         CU.SP[1] = 1 - spark.y / H;

@@ -3,11 +3,17 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
-## [1.42.3] – 2026-12-09
+## [1.42.4] – 2026-12-09
 
 ### Fixed
 
 - The row of power-ups in the menu can be reached and scrolled with the keyboard (Tab, then the arrow keys) and is announced with its heading
+
+## [1.42.3] – 2026-12-09
+
+### Changed
+
+- Less work per frame: the reflection on the wet street is drawn by the WebGL post-processing instead of in up to 58 strips on the canvas each frame; it looks the same. Without WebGL the canvas still draws it
 
 ## [1.42.2] – 2026-12-09
 
