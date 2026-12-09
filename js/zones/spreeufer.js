@@ -134,6 +134,7 @@ function* zSpree(port) {
       F(i, B + 1, w, 0.5 + ((rnd() * 2) | 0) * 0.5, '#c8d4f0');
       i += w;
     }
+    g.globalAlpha = 1;
     // the Molecule Man: three silver figures leaning together in the river, holes in them
     {
       const mx = 398,
