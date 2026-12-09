@@ -3,6 +3,18 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.33.0] – 2026-12-09
+
+### Changed
+
+- Level 5, the Brandenburger Tor, is drawn anew, as rich in detail as Kreuzberg:
+  - The gate stands sharp on Pariser Platz: fluted columns with capitals and bases, passages you see through to the avenue and its lamps, triglyphs and a cornice with dentils, the attic with its relief, all washed by floodlights; on top the Quadriga as the square sees it, from the front: four horses abreast, a foreleg raised, Victoria with her wings spread and the staff with the wreath, the iron cross and the eagle, snow on them
+  - The guard houses at its sides, a hotel with three flags, a garland along its front, a canopy and potted firs, a Christmas tree with baubles and gifts, the glass front of the academy with lit floors and people on its stairs, an embassy with its flags; people on the square, some with their phones raised to the gate
+  - Behind it: the Reichstag with its lit glass dome, the floodlit portico and the flags on its towers, the Siegessäule with its gilded rings and its golden Victoria, the Tiergarten with lamps along its avenue, searchlights sweeping the sky
+  - Where Rudi runs: a chestnut roaster with glowing coals and a smoking pipe, a painted bear on its plinth, a carriage in red lacquer with a coachman in a top hat and a white horse under a red blanket, an info stele with a map of the square, a pedicab with a green cabin, crowd barriers, trees of lights and gas lamps with wreaths and red bows
+  - The square's light granite slabs with snow, carriage tracks, hoof prints, footprints and Rudi's paws
+- At the Alexanderplatz, people in the windows no longer show through the big Christmas tree
+
 ## [1.32.0] – 2026-12-09
 
 ### Changed
