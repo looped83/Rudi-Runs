@@ -542,6 +542,60 @@ function lightTree(g, p, h, dens, col) {
     g.fillRect(lx, ly, 1, 1);
   }
 }
+// the points of a five-pointed star round sx, sy (outer and inner radius), for a polygon
+function starPts(sx, sy, ro, ri) {
+  const p = [];
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5,
+      rr = i % 2 ? ri : ro;
+    p.push(sx + Math.cos(a) * rr, sy + Math.sin(a) * rr);
+  }
+  return p;
+}
+// a Christmas tree th high at tx: tiers of drooping branches lit on the left, snow on their
+// tips, baubles and strings of lights, the star on top; a wooden fence round its foot with gifts
+function xmasTree(g, tx, th) {
+  const { F, P } = pen(g),
+    tt = G - th,
+    n = 7,
+    stp = (th - 14) / n,
+    wm = th * 0.27;
+  F(tx - 1.5, G - 8, 3, 8, '#3a2020');
+  for (let i = 0; i < n; i++) {
+    const yb = tt + 8 + (i + 1) * stp,
+      yt = i ? yb - stp * 1.7 : tt + 2,
+      hw = 3 + ((i + 1) * (wm - 3)) / n,
+      p = [tx, yt];
+    for (let k = -hw; k <= hw + 0.01; k += 2)
+      p.push(tx + k, yb + (Math.round(k / 2) % 2 ? 0 : 1.5));
+    P(p, '#1f5a3c');
+    P([tx, yt, tx - hw, yb, tx - hw * 0.35, yb - 1], '#2a6a48');
+    P([tx, yt, tx + hw, yb, tx + hw * 0.45, yb - 0.5], '#174a30');
+    for (let k = -hw; k <= hw; k += 2) if (rnd() < 0.6) F(tx + k - 0.5, yb - 0.5, 1.5, 0.5, SN);
+    for (let k = -hw + 1; k < hw - 1; k += 1.5)
+      F(tx + k, yb - 1.5 - (1 - (k / hw) * (k / hw)) * 1.5, 0.5, 0.5, '#fff2c0');
+    for (let k = 0; k < 3; k++) {
+      const bq = tx + (rnd() - 0.5) * hw * 1.4,
+        by = yb - 1.5 - rnd() * stp * 0.8;
+      F(bq, by, 1.2, 1.2, ['#d8343a', '#ffd25f', '#c8d8f0', '#5fa8ff'][(rnd() * 4) | 0]);
+      F(bq, by, 0.5, 0.5, '#fff');
+    }
+  }
+  P(starPts(tx, tt + 1, 4, 1.8), '#ffd25f');
+  P(starPts(tx, tt + 1, 2, 0.9), '#fff6d0');
+  F(tx - 9, G - 5, 18, 5, '#6a4430');
+  for (let xx = tx - 8; xx < tx + 9; xx += 2) F(xx, G - 5, 0.5, 5, '#4a2e22');
+  F(tx - 9, G - 5.5, 18, 0.5, SN);
+  for (const [gx, cs] of [
+    [tx - 14, '#d8343a'],
+    [tx + 10, '#2f8f7a'],
+    [tx + 13, '#ffd25f'],
+  ]) {
+    F(gx, G - 3, 3, 3, cs);
+    F(gx + 1.25, G - 3, 0.5, 3, '#f4eee0');
+    F(gx, G - 2, 3, 0.5, '#f4eee0');
+  }
+}
 // portrait mode: the road below the pavement
 function gndRoad(g, w, h, sw, bike) {
   g.fillStyle = '#8a8cab';

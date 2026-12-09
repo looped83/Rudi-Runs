@@ -10,17 +10,7 @@ function zAlex(port) {
     chim = [],
     LC = ['#ff5f5f', '#ffd25f', '#5fd3ff', '#b6ff5f'],
     // a window lit warm or cool by chance p, else dark
-    lit = (p) => (rnd() < p ? (rnd() < 0.72 ? '#e0b060' : '#8aa0e0') : '#2a2660'),
-    // the points of a five-pointed star round sx, sy (outer and inner radius)
-    starP = (sx, sy, ro, ri) => {
-      const p = [];
-      for (let i = 0; i < 10; i++) {
-        const a = -Math.PI / 2 + (i * Math.PI) / 5,
-          rr = i % 2 ? ri : ro;
-        p.push(sx + Math.cos(a) * rr, sy + Math.sin(a) * rr);
-      }
-      return p;
-    };
+    lit = (p) => (rnd() < p ? (rnd() < 0.72 ? '#e0b060' : '#8aa0e0') : '#2a2660');
   // round the square: the old town's roofs, the slab of the travel house with its lit crown, the
   // Marienkirche with its green spire, the hotel tower, the Haus des Lehrers with its mosaic
   // frieze and the domed congress hall, the Rotes Rathaus with its clock tower
@@ -404,7 +394,7 @@ function zAlex(port) {
       pxText(g, sign, mx - tw / 2, G - 21.75, '#ffd27a', 0.5, 'rgba(255,210,122,.2)');
       if (deco === 'star') {
         F(mx - 0.25, pk - 3, 0.5, 2, '#8a8cab');
-        P(starP(mx, pk - 5.5, 3.2, 1.4), '#ffd25f');
+        P(starPts(mx, pk - 5.5, 3.2, 1.4), '#ffd25f');
         F(mx - 0.5, pk - 6, 1, 1, '#fff6d0');
       } else if (deco === 'deer') {
         // a reindeer of lights on the ridge
@@ -638,7 +628,7 @@ function zAlex(port) {
       plate(16, G - 41);
       F(px0 - 9, G - 47.5, 18, 6.5, '#2a1a20');
       for (const k of [-9, 9]) F(px0 + k - 0.5, G - 47.5, 1, 6.5, '#8a5a3a');
-      P(starP(px0, G - 44.5, 2.6, 1.1), '#ffd25f');
+      P(starPts(px0, G - 44.5, 2.6, 1.1), '#ffd25f');
       plate(11, G - 49);
       F(px0 - 0.5, G - 54, 1, 5, GD);
       const tw = txtW('PUNSCH', 0.5);
@@ -654,7 +644,8 @@ function zAlex(port) {
         kw = 126,
         kh = Math.min(G * 0.36, 86) | 0,
         kt = G - kh,
-        gf = G - 21;
+        gf = G - 21,
+        tw = (Math.min(78, G * 0.44) | 0) * 0.27 + 3;
       F(k0, kt, kw, kh, '#46407a');
       F(k0 + 84, kt - 9, 22, 9, '#3a3470');
       F(k0 + 84, kt - 9.5, 22, 0.5, SN);
@@ -667,7 +658,8 @@ function zAlex(port) {
           F(xx, y, 4, 8, on ? '#ffd27a' : '#3b3b78');
           if (on) F(xx, y, 4, 1, '#f0a84a');
           F(xx + 4.5, y - 0.5, 0.5, 9, '#5a5494');
-          wins.push([xx, y, on ? 1 : 0, 4, 8]);
+          // the big tree stands in front of the middle windows: their life would show through it
+          if (Math.abs(xx + 2 - 376) > tw) wins.push([xx, y, on ? 1 : 0, 4, 8]);
         }
         F(k0, y + 9, kw, 1, '#3e3874');
       }
@@ -688,7 +680,7 @@ function zAlex(port) {
         for (let k = 0; k < 5; k++) F(wx + 3.25 + k * 5.5, G - 6, 0.5, 3, '#f4eee0');
         for (let k = 0; k < 4; k++) {
           F(wx + 4.25 + k * 6.5, G - 18, 0.5, 2 + (k % 2) * 2, '#c9a860');
-          P(starP(wx + 4.5 + k * 6.5, G - 14 + (k % 2) * 2, 1.6, 0.7), '#ffc840');
+          P(starPts(wx + 4.5 + k * 6.5, G - 14 + (k % 2) * 2, 1.6, 0.7), '#ffc840');
         }
         F(wx + 13, G - 12, 2, 7, '#8a1a2a');
         F(wx + 13.25, G - 13.5, 1.5, 1.5, '#3a2a2a');
@@ -721,51 +713,8 @@ function zAlex(port) {
       }
       F(sx0 - 1.5, sy0 - 1.5, 3, 3, '#fff6d0');
     }
-    // the big Christmas tree: tiers of drooping branches lit on the left, snow on their tips,
-    // baubles and strings of lights, the star on top; a wooden fence round its foot with gifts
-    {
-      const tx0 = 376,
-        th0 = Math.min(78, G * 0.44) | 0,
-        tt0 = G - th0,
-        n = 7,
-        stp = (th0 - 14) / n;
-      F(tx0 - 1.5, G - 8, 3, 8, '#3a2020');
-      for (let i = 0; i < n; i++) {
-        const yb = tt0 + 8 + (i + 1) * stp,
-          yt = i ? yb - stp * 1.7 : tt0 + 2,
-          hw = 4 + (i + 1) * (16 / n),
-          p = [tx0, yt];
-        for (let k = -hw; k <= hw + 0.01; k += 2)
-          p.push(tx0 + k, yb + (Math.round(k / 2) % 2 ? 0 : 1.5));
-        P(p, '#1f5a3c');
-        P([tx0, yt, tx0 - hw, yb, tx0 - hw * 0.35, yb - 1], '#2a6a48');
-        P([tx0, yt, tx0 + hw, yb, tx0 + hw * 0.45, yb - 0.5], '#174a30');
-        for (let k = -hw; k <= hw; k += 2)
-          if (rnd() < 0.6) F(tx0 + k - 0.5, yb - 0.5, 1.5, 0.5, SN);
-        for (let k = -hw + 1; k < hw - 1; k += 1.5)
-          F(tx0 + k, yb - 3 - (1 - (k / hw) * (k / hw)) * 1.5 + 1.5, 0.5, 0.5, '#fff2c0');
-        for (let k = 0; k < 3; k++) {
-          const qx = tx0 + (rnd() - 0.5) * hw * 1.4,
-            by = yb - 1.5 - rnd() * stp * 0.8;
-          F(qx, by, 1.2, 1.2, ['#d8343a', '#ffd25f', '#c8d8f0', '#5fa8ff'][(rnd() * 4) | 0]);
-          F(qx, by, 0.5, 0.5, '#fff');
-        }
-      }
-      P(starP(tx0, tt0 + 1, 4, 1.8), '#ffd25f');
-      P(starP(tx0, tt0 + 1, 2, 0.9), '#fff6d0');
-      F(tx0 - 9, G - 5, 18, 5, '#6a4430');
-      for (let xx = tx0 - 8; xx < tx0 + 9; xx += 2) F(xx, G - 5, 0.5, 5, '#4a2e22');
-      F(tx0 - 9, G - 5.5, 18, 0.5, SN);
-      for (const [gx, cs] of [
-        [tx0 - 14, '#d8343a'],
-        [tx0 + 10, '#2f8f7a'],
-        [tx0 + 13, '#ffd25f'],
-      ]) {
-        F(gx, G - 3, 3, 3, cs);
-        F(gx + 1.25, G - 3, 0.5, 3, '#f4eee0');
-        F(gx, G - 2, 3, 0.5, '#f4eee0');
-      }
-    }
+    // the big Christmas tree
+    xmasTree(g, 376, Math.min(78, G * 0.44) | 0);
     hut(398, 'MANDELN', nuts, 'tree');
     hut(438, 'CREPES', crepe, 'bell');
     // visitors at the huts, the bar and the carousel
@@ -796,7 +745,7 @@ function zAlex(port) {
         if (i % 2 === 0) F(gx, gy + 0.5, 1, 1, LC[(i / 2) % 4]);
         if (i % 12 === 6) {
           F(gx + 0.25, gy + 1, 0.5, 3, '#8a8cab');
-          P(starP(gx + 0.5, gy + 5.5, 2.5, 1.1), '#ffd25f');
+          P(starPts(gx + 0.5, gy + 5.5, 2.5, 1.1), '#ffd25f');
           F(gx, gy + 5, 1, 1, '#fff6d0');
         }
       }
@@ -817,7 +766,7 @@ function zAlex(port) {
       F(sx + 19, G - 16, 6, 12, '#24307a');
       F(sx + 19, G - 16, 6, 4, '#3a4aa8');
       F(sx + 19, G - 6, 6, 2, '#e8f0ff');
-      P(starP(sx + 22, G - 12.5, 1.8, 0.8), '#ffd25f');
+      P(starPts(sx + 22, G - 12.5, 1.8, 0.8), '#ffd25f');
       F(sx + 18.5, G - 16.5, 7, 0.5, '#3a3d4e');
       F(sx + 18.5, G - 4, 7, 0.5, '#3a3d4e');
       F(sx - 1, G - 19.5, 28, 1.5, '#3a3d4e');
@@ -1042,7 +991,7 @@ function zAlex(port) {
       F(p - 3, LY - 1, 10, 2, '#2a2a50');
       F(p - 2, LY + 1, 8, 0.8, '#ffe2a0');
       F(p - 3, LY - 1.5, 10, 0.6, SN);
-      P(starP(p + 2, G - 22, 3, 1.3), '#ffd25f');
+      P(starPts(p + 2, G - 22, 3, 1.3), '#ffd25f');
       F(p + 1.5, G - 22.5, 1, 1, '#fff6d0');
     }
   });
