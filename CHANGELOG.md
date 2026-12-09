@@ -3,6 +3,19 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.40.0] – 2026-12-09
+
+### Changed
+
+- Level 12, Funkturm & Messe, is drawn anew, as rich in detail as Kreuzberg:
+  - The Funkturm in floodlight: its four steel legs narrowing to the top with crossed braces in every section, the restaurant hung on the tower with lit windows and guests at their tables, the lift going up and down inside, the viewing deck, the mast with its aerials, red lights blinking; the ticket pavilion at its foot with its lit sign
+  - The motorway behind on its piers: lamps, a blue gantry with its signs and cars driving both ways
+  - The trade fair hall with tall lit windows, banners, its sign and the canopy over the doors; the glass bridge over to the ICC
+  - The ICC like a silver ship: its panels, the steel trusses on its side, two bands of windows, the lit lobby with people, ducts and stairs on its roof, its sign; flags waving in front
+  - Beyond: the city and, far away, the hill with the old listening station and its radar domes, where the run ends
+  - In front: an advertising column with posters, the bus shelter with a lit poster and someone waiting under the stop sign, bike stands with a bike under snow, a taxi waiting at its rank with the sign lit and steam from the exhaust, the stairs down to the S-Bahn with its sign, trees in lights, bollards and modern lamps
+  - The forecourt: concrete slabs with a ribbed guiding strip, a manhole cover, snow on the kerb and slush with lights in it
+
 ## [1.39.0] – 2026-12-09
 
 ### Changed
