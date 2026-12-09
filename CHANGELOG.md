@@ -3,6 +3,19 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.39.0] – 2026-12-09
+
+### Changed
+
+- Level 11, Schloss Charlottenburg, is drawn anew, as rich in detail as Kreuzberg:
+  - The palace in floodlight: the Neuer Flügel with its balustrade, vases and statues and a risalit glowing blue; the raised old palace under its mansard with dormers and smoking chimneys, risalits with pediments, the balcony over the portal; tall windows on the main floor under triangles and arcs, some with drapes or a chandelier, arched windows below, mezzanine windows under the cornice
+  - The drum with its windows, the green dome with ribs, little dormers and snow, the lantern, and Fortuna on her globe turning with the wind, her sail arching over her head
+  - The orangery: fifteen tall arched windows with orange trees in their tubs behind the glass, the door with a wreath, a pediment over the balustrade
+  - The Christmas market in front: huts selling mulled wine, paper stars, gingerbread hearts, wooden toys and candles, a sign on every gable, snow and icicles on the roofs, lights along the eaves; the big tree with its fence and presents; the Great Elector on horseback on his pedestal with the four captives
+  - Beyond: the town hall's tall tower with its clocks and copper cap, the power station with two chimneys and red lights, a baroque church tower, far away the Funkturm with its lit restaurant
+  - In front: the gilded fence of the palace garden on its stone base, stone pillars with urns and fir sprigs, the market's sign, the gate between two fighting statues with a crown and a lantern on its arch, box trees in planters, a bench with a forgotten scarf, gas lamps with wreaths, and a carriage waiting with its white horse in a red blanket, the coachman in his top hat and two passengers under a rug; the horse's breath steams in the cold
+  - The forecourt: small setts in segmental arcs behind a granite curb, the ruts of the carriage and hoof prints in the snow
+
 ## [1.38.0] – 2026-12-09
 
 ### Changed
