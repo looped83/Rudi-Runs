@@ -3,6 +3,19 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.31.0] – 2026-12-09
+
+### Changed
+
+- Level 3, the Tempelhofer Feld, is drawn anew, as rich in detail as Kreuzberg:
+  - The old airport stands sharp across the field: the long terminal with its canopy over glass hangar gates, lamps under the canopy and light in some of the hangars, the office floors with stair towers lit floor by floor, the main hall with tall lit windows and three flags waving on its roof, floodlight masts on the apron
+  - In front of it the "Rosinenbomber", a four-engined propeller plane in bare metal with snow on its back; at the end of the terminal the radar tower with its white radome and a blinking red light
+  - The field under snow, with drifts, grass showing through, a trodden path and sledge tracks; the runway with edge stripes, centre line and its numbers; a windsock; people out on the field: someone flying a kite on a long line, walkers, a dog, a cyclist; the community garden with raised beds, a painted shed with fairy lights and dry sunflowers
+  - Beyond the field: low rows of houses, the Schöneberg gasometer as a lattice drum, the Fernsehturm and a line of trees with poplars
+  - Where Rudi runs: the dog run with its sign, a dispenser for bags and a wire fence, a map of the field, raised beds of pallets with kale and a watering can, a park bin, the waffle truck with a lit counter, fairy lights, a gas bottle and a menu board, bikes at a rack, a bench, a hawthorn with red berries and the barbecue area's sign
+  - The old taxiway with grit, sealed cracks, the yellow guide line, white marks, drifted snow and skate tracks
+- The kites over the field: a diamond with its spars and a tail of bows, a delta with two fluttering ribbons
+
 ## [1.30.0] – 2026-12-09
 
 ### Changed
