@@ -3,6 +3,19 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.30.0] – 2026-12-09
+
+### Changed
+
+- Level 2, the Spreeufer, is drawn anew, as rich in detail as Kreuzberg:
+  - The Oberbaumbrücke stands sharp in the middle distance instead of blurred far away: seven brick arches with lighter voussoirs, the far bank showing through them, piers with ice round their feet, the lit arcade under the U1 with lamps hanging in its arches, the two towers with lancet windows, a crenellated top, corner turrets and a stair turret, the steel span between them, lanterns at both ends and the bridge's mirror image in the river
+  - A small U1 crosses the bridge now and then, one way and back the next time, its headlight ahead
+  - On the river: a houseboat frozen in at its moorings (lit windows with someone walking past and a cat on the sill, a smoking stove pipe, a little fir and fairy lights on the roof, a lifebuoy, a bike on deck), the excursion ship "Spreeperle" laid up in the ice with a flag and a string of lights, mooring piles with a blinking red light, ice floes with swans and ducks
+  - The far bank: brick warehouses with stepped gables, glass offices and flats on the quay with its row of lamps, the Treptowers with a lit crown, the Molecule Man in the river; the lights are mirrored in the water, ice lines the bank
+  - The excursion boat on its way across the far water has a lit saloon with people, a sun deck, a flag and a string of lights
+  - The riverside walk: a railing of rings and bars with love locks, gas lamps, a weeping willow, the beach bar with icicles, mugs on the counter, stacked deck chairs, a palm wrapped in fleece and a "Glühwein" board, canoes on their rack, benches under snow, a lifebuoy, a bin, a bike and the gate to the landing stage
+  - The walk is paved with a granite kerb, small setts and big slabs, a dog's tracks in the snow; in portrait the quay wall and the frozen river lie below
+
 ## [1.29.0] – 2026-12-08
 
 ### Changed
