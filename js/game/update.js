@@ -187,10 +187,9 @@ function part(px, py, vx, vy, life, c, g = 110) {
   parts.push(p);
 }
 const TIMED = ['zoom', 'mag', 'dbl', 'inv', 'slow'],
-  // colours of confetti and sparks, of the cars, and the power-ups to draw from
+  // colours of confetti and sparks, and the power-ups to draw from
   CONF = ['#ff5f5f', '#ffd25f', '#5fd3ff', '#b6ff5f', '#a07fc0'],
   CONFW = ['#ffd27a', '#ff5f9f', '#5fd3ff', '#fff'],
-  CARC = ['#9fc3d8', '#e9dcc0', '#c84a4a', '#efe3b0'],
   PUR = ['mantel', 'zoom', 'mag', 'dbl', 'pfeife'];
 function puff(px, py, n, c, up) {
   for (let i = 0; i < n; i++)
@@ -663,9 +662,12 @@ function stepCars(dt) {
   if (PORT && !ZN[zIdx % NZ].noCars) {
     if ((carT -= dt) < 0) {
       carT = 2.5 + rnd() * 5;
+      // one draw for kind and colour: small car, saloon, van or taxi (k, CAR_T) in CARC[ci]
+      const q = rnd();
       cars.push({
         x: W + 40,
-        c: CARC[(rnd() * 4) | 0],
+        k: (q * 4) | 0,
+        ci: ((q * 4 * CARC.length) | 0) % CARC.length,
         v: 80 + rnd() * 60,
         bus: rnd() < 0.3,
       });

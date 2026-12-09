@@ -40,7 +40,7 @@ python3 -m http.server 8000   # or: npx serve .
 | `js/zones/` | One file per zone plus shared drawing helpers |
 | `js/scenery.js` | Zone list, layer cache, parallax, sky and effects |
 | `js/view.js` | WebGL post-processing and layout |
-| `js/sprites/` | Sprite pipeline, Rudi, obstacles, animals and passers-by |
+| `js/sprites/` | Sprite pipeline, Rudi, obstacles, road traffic, animals and passers-by |
 | `js/game/` | Game state and update, drawing, HUD and missions, street life, game loop |
 | `js/audio.js` | Sound effects, chiptune music, haptics |
 | `js/leaderboard.js`, `js/save.js` | Leaderboard and progress backup |
