@@ -787,6 +787,64 @@ const DYN = {
     x.globalAlpha = 1;
     x.globalCompositeOperation = 'source-over';
   },
+  // the wave going round the far stands of the Olympiastadion (js/zones/olympiastadion.js): a
+  // crest of fans with their arms up runs across every few seconds, and now and then a camera
+  // flashes in the crowd; y the near roof the stands reach down to, d[3] their width, d[4] how
+  // high their arc rises; the screen under the roof (d[5] half its width, d[6] its foot) stays
+  // clear
+  ola(sx, y, d) {
+    const w = d[3],
+      u = ((t * 0.2) % 1.5) - 0.2,
+      clear = (p, ry) => Math.abs(p - sx - w / 2) < d[5] && ry < d[6];
+    if (u > -0.05 && u < 1.05)
+      for (let i = -8; i <= 8; i++) {
+        const p = sx + u * w + i * 1.25,
+          f = (p - sx) / w;
+        if (f < 0.02 || f > 0.98 || p < -2 || p > W + 2) continue;
+        const k = 1 - Math.abs(i) / 9,
+          top = y - d[4] * 4 * f * (1 - f) + 3;
+        for (let r = 0; r < 4; r++) {
+          const ry = top + 0.5 + r * 2.5;
+          if (ry > y - 1) break;
+          if (!clear(p, ry))
+            rect(p, ry - 1.5 * k, 0.5, 1.5 * k + 0.5, (i + r) % 3 ? '#f4eee0' : '#ffd25f');
+        }
+      }
+    const fr = (t * 12) | 0;
+    if (hsh(fr + 77) % 100 > 5) return;
+    const p = sx + w * (0.05 + (hsh(fr) % 90) / 100),
+      f = (p - sx) / w,
+      ry = y - d[4] * 4 * f * (1 - f) + 4 + (hsh(fr + 5) % 6);
+    if (clear(p, ry) || p < -4 || p > W + 4) return;
+    rect(p, ry, 0.5, 0.5, '#ffffff');
+    x.globalCompositeOperation = 'lighter';
+    x.globalAlpha = 0.6;
+    x.drawImage(glow, p - 3, ry - 3, 6.5, 6.5);
+    x.globalAlpha = 1;
+    x.globalCompositeOperation = 'source-over';
+  },
+  // the fire in the bowl at the Marathon gate (js/zones/olympiastadion.js): flames licking up
+  // over the rim, a spark rising now and then, the glow breathing with them; y the rim
+  fire(sx, y) {
+    for (let i = 0; i < 5; i++) {
+      const h =
+          2.6 +
+          Math.sin(t * 9 + i * 1.9) * 1.1 +
+          Math.sin(t * 14.3 + i * 0.7) * 0.6 +
+          (i % 4 ? 1.4 : 0),
+        p = sx - 3.6 + i * 1.5;
+      rect(p, y - h, 1.4, h, '#ff7a2a');
+      rect(p + 0.35, y - h * 0.55, 0.7, h * 0.55, '#ffd25f');
+    }
+    const s = (t * 1.3) % 1;
+    x.globalAlpha = 1 - s;
+    rect(sx - 0.5 + Math.sin(t * 3.1) * 2, y - 5 - s * 9, 0.5, 0.5, '#ffb04a');
+    x.globalCompositeOperation = 'lighter';
+    x.globalAlpha = 0.42 + Math.sin(t * 7) * 0.08;
+    x.drawImage(glow, sx - 9, y - 12, 18, 16);
+    x.globalAlpha = 1;
+    x.globalCompositeOperation = 'source-over';
+  },
   // an owl's eyes in a pine: they blink now and then
   eyes(sx, y, d) {
     if ((t * 0.7 + d[1] * 0.013) % 4 > 3.7) return;
