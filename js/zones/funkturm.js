@@ -4,7 +4,7 @@
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
 'use strict';
-function zFunk(port) {
+function* zFunk(port) {
   const bl = [],
     wins = [],
     dyn = [],
@@ -46,6 +46,7 @@ function zFunk(port) {
     }
     haze(g, 640);
   });
+  yield;
   // the motorway behind with its traffic (DYN.cars) under lamps and a blue gantry; the
   // Funkturm: its four legs in steel narrowing to the top, crossed braces in every section,
   // floodlit from its foot; the restaurant hung on the tower with its lit windows and guests,
@@ -401,6 +402,7 @@ function zFunk(port) {
       ]);
     }
   });
+  yield;
   // the forecourt: an advertising column with posters, the bus shelter with a lit poster and
   // someone waiting under the stop sign, bike stands with a bike under snow, a taxi waiting
   // at its rank with the sign lit and steam from the exhaust, the stairs down to the S-Bahn
@@ -603,6 +605,7 @@ function zFunk(port) {
     }
     for (const p of [50, 242]) armLamp(g, p, G - 44);
   });
+  yield;
   // the forecourt: concrete slabs, a ribbed guiding strip, a manhole cover, snow on the kerb
   // and in the joints, slush with lights in it, footprints
   const gnd = layer(64, H - G, (g, w, h) => {

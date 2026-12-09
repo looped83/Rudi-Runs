@@ -3,7 +3,7 @@
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
 'use strict';
-function zMauer(port) {
+function* zMauer(port) {
   const bl = [],
     wins = [],
     dyn = [],
@@ -276,6 +276,7 @@ function zMauer(port) {
     }
     haze(g, 640);
   });
+  yield;
   const hh = Math.min(G * 0.25, 54),
     hy = (xx) => G - 6 - hh * Math.pow(Math.max(0, Math.sin((xx / 480) * Math.PI)), 1.3);
   // the park: the old freight shed of the flea market in brick with its sign on the roof,
@@ -801,6 +802,8 @@ function zMauer(port) {
     ])
       fig(fx, G, coat, cap);
   });
+  yield;
+  yield;
   // in front: a signpost, the stall of a dealer in old things under a small tent, the
   // graffiti on the last bit of the inner wall (a piece, a dog's face, letters, tags, drips) with
   // someone on a ladder spraying, a fire barrel with people warming their hands, a busker with

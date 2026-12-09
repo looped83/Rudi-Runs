@@ -150,7 +150,7 @@ function deer(F, px, f, down) {
   }
 }
 
-function zTeufel(port) {
+function* zTeufel(port) {
   const bl = [],
     dyn = [];
   const hh = Math.min(G * 0.42, 70),
@@ -328,6 +328,7 @@ function zTeufel(port) {
     }
     haze(g, 640);
   });
+  yield;
   // mid: pines far back, the sledging hill with its tracks, children waiting on top and one
   // after the other riding down, straw bales at the end; the feeding rack with two deer, the
   // hunter's high seat, the frozen Teufelssee with reeds, a hole in the ice with ducks, the
@@ -527,6 +528,7 @@ function zTeufel(port) {
   // with a robin, the fence along the path with a sledge leaning on it, a bench with a mitten
   // left behind; now and then snow slides off a branch
   let drop = [0, 0];
+  yield;
   const near = layer(384, H, (g) => {
     const { F, P } = pen(g),
       W8 = '#4a3028';
@@ -697,6 +699,7 @@ function zTeufel(port) {
     F(356, G - 7.6, 1.8, 1.2, '#d8343a');
     F(357.4, G - 8.2, 0.6, 0.8, '#d8343a');
   });
+  yield;
   // the ground: the forest path under trodden snow, sand showing through, sledge tracks,
   // footprints and the trail of a boar, pine needles, cones and twigs; in portrait the snow
   // field below

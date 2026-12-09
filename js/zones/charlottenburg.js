@@ -197,7 +197,7 @@ function topiary(g, p, h, ball) {
   F(p - 1, tp - 0.5, 2, 1, SN);
 }
 
-function zSchloss(port) {
+function* zSchloss(port) {
   const bl = [],
     wins = [],
     dyn = [],
@@ -321,6 +321,7 @@ function zSchloss(port) {
     }
     haze(g, 640);
   });
+  yield;
   // the palace across the tile: the Neuer Flügel with its flat roof, balustrade and statues and
   // a risalit in the middle; the raised old palace under its mansard with dormers and chimneys,
   // risalits at its ends and in the middle under the drum, the green dome with its ribs, the
@@ -889,6 +890,7 @@ function zSchloss(port) {
       F(cx + 6.6, by - 15, 1.6, 0.5, SN);
     }
   });
+  yield;
   // in front of the palace: the wrought-iron fence of the garden with gilded spear tips, a ball
   // on every fourth post and a band of gilded rings, on its stone base under snow; stone pillars
   // with urns and fir sprigs; the market's sign on its posts; the gate between pillars bearing
@@ -1278,6 +1280,7 @@ function zSchloss(port) {
       F(p + 2.2, G - 22, 0.6, 1.4, '#d8343a');
     }
   });
+  yield;
   // the forecourt: small setts laid in segmental arcs behind a granite curb, snow along the curb
   // and in the joints, the ruts of the carriage, hoof prints between them, footprints and paws
   const gnd = layer(64, H - G, (g, w, h) => {

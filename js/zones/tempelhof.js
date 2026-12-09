@@ -3,7 +3,7 @@
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
 'use strict';
-function zFeld(port) {
+function* zFeld(port) {
   // hz the far edge of the field, where the airport stands
   const hz = G - 24,
     bl = [],
@@ -62,6 +62,7 @@ function zFeld(port) {
     }
     haze(g, 640);
   });
+  yield;
   // the far side of the field: the airport's long terminal with its canopy over the hangar
   // gates, the office floors and stair towers above, the main hall, floodlights on the apron,
   // the "Rosinenbomber" in front of it, the radar tower; the field under snow with the runway
@@ -387,6 +388,7 @@ function zFeld(port) {
       F(457, hz + 11.5, 4, 0.5, '#8a8cab');
     }
   });
+  yield;
   // the edge of the field where Rudi runs: the dog run's fence with its sign and a bag
   // dispenser, the map of the field, raised beds of the gardeners, a bin, the waffle truck,
   // bikes in the snow, benches, a hawthorn and a bare tree, the barbecue area's sign
@@ -620,6 +622,7 @@ function zFeld(port) {
       F(sx - 0.5, G - 22.5, 13, 0.5, SN);
     }
   });
+  yield;
   // the old taxiway: asphalt with grit and sealed cracks, the yellow guide line, a white edge
   // mark, snow blown over the edge, the tracks of skates; in portrait the field below
   const gnd = layer(64, H - G, (g, w, h) => {

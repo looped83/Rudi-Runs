@@ -3,7 +3,7 @@
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
 'use strict';
-function zEsg(port) {
+function* zEsg(port) {
   const bl = [],
     wins = [],
     dyn = [],
@@ -108,6 +108,7 @@ function zEsg(port) {
     }
     haze(g, 640);
   });
+  yield;
   // behind the wall: two tower blocks with balconies, stars and candle arches in their windows,
   // the club in red brick with its neon sign, steam from its chimney and lights on its roof,
   // a new glass tower, bare trees, the arena with its LED band and its screen; then the wall: a
@@ -692,6 +693,7 @@ function zEsg(port) {
     ])
       fig(fx, coat, cap, ph);
   });
+  yield;
   // the street side: a souvenir table under a parasol, the currywurst truck with its hatch,
   // menu, lights and customers, a rack of bikes, e-scooters in the snow, a bin, a photo booth
   // and the lamps
@@ -920,6 +922,7 @@ function zEsg(port) {
     }
     for (const p of [70, 262]) gasLamp(g, p, LY);
   });
+  yield;
   // the pavement of slabs in staggered rows, the red bike lane with its white lines and a bike
   // painted on it, snow, a tyre's track, footprints and paws; in portrait the road below
   const gnd = layer(64, H - G, (g, w, h) => {

@@ -4,7 +4,8 @@
  * live in js/zones/*.js and load before this file.
  */
 'use strict';
-// n name, s subtitle, b builder, ob obstacle weights, k short name, fx zone effect;
+// n name, s subtitle, b builder (a generator that yields between its layers, see zoneSteps),
+// ob obstacle weights, k short name, fx zone effect;
 // mf 'hill' / fg 'grass' for the far hills and the grass in front, noCars: no road traffic in
 // portrait, park: joggers and no pigeons on the pavement, fox: the fox may cross
 const ZN = [
@@ -438,9 +439,10 @@ function foreG(z) {
     }
   });
 }
-// the steps that build zone z, each a short task (yield between them); the result is the zone
+// the steps that build zone z, each a short task (yield between them); the result is the zone.
+// The builder itself yields after each of its layers, so no step draws more than one of them
 function* zoneSteps(z) {
-  const Z = ZN[z].b(PORT),
+  const Z = yield* ZN[z].b(PORT),
     fy = (G * FARY[z]) | 0;
   yield;
   Z.mf = midFar(z);

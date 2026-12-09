@@ -3,7 +3,7 @@
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
 'use strict';
-function zPots(port) {
+function* zPots(port) {
   const bl = [],
     wins = [],
     dyn = [],
@@ -156,6 +156,7 @@ function zPots(port) {
     }
     haze(g, 640);
   });
+  yield;
   // the square: the tower in red-brown clinker with its golden bands, piers and lit arcade, the
   // viewing deck on top; the green traffic-light tower with its cabin, clock and lights; the
   // centre under its tent roof, lit offices behind sunshades, the forum open with its Christmas
@@ -462,6 +463,8 @@ function zPots(port) {
     ])
       fig(fx, coat, cap);
   });
+  yield;
+  yield;
   // in front: the entrance to the trains in glass, a Christmas market hut with gingerbread hearts
   // and mulled wine, pieces of the Wall on show, painted, with their plaques and chewing gum, an
   // information board, a tree with blue lights, people with shopping bags, the toboggan run of the

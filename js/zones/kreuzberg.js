@@ -3,7 +3,7 @@
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
 'use strict';
-function zKreuz(port) {
+function* zKreuz(port) {
   let bl = [];
   const CRY = (G - G * 0.46) | 0;
   const far = layer(640, H, (g) => {
@@ -12,6 +12,7 @@ function zKreuz(port) {
     bl.push(crane(g, 470, CRY, FC));
     haze(g, 640);
   });
+  yield;
   const maxH = Math.min(Math.max(G * 0.45, 84), 170),
     minH = maxH * 0.55,
     wins = [],
@@ -718,6 +719,7 @@ function zKreuz(port) {
       prev = ty;
     }
   });
+  yield;
   const near = layer(384, H, (g) => {
     const dy = G - 46;
     for (let p = 68; p < 384; p += 96) {
@@ -944,6 +946,7 @@ function zKreuz(port) {
     g.lineTo(36, 6);
     g.fill();
   });
+  yield;
   const gnd = layer(64, H - G, (g, w, h) => {
     const sw = port ? 30 : h;
     g.fillStyle = '#4a4c6c';

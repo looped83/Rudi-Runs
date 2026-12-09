@@ -114,7 +114,7 @@ function olyStatue(g, F, P, px, pose) {
   F(px - 5, G - 27, 11, 16, ug);
 }
 
-function zOlymp(port) {
+function* zOlymp(port) {
   const bl = [],
     dyn = [],
     neon = [];
@@ -186,6 +186,7 @@ function zOlymp(port) {
     }
     haze(g, 640);
   });
+  yield;
   // mid: the stadium – the far stands seen above the roof, full of fans (they do the wave, flags
   // wave, cameras flash) with the screen under the far roof; the near roof floating over the
   // ring with its floodlights, the fans on the top rows against the light; the colonnade of
@@ -547,6 +548,7 @@ function zOlymp(port) {
       olyFan(F, px, c, coat, k < 0.15 ? 1 : k < 0.27 ? 2 : k < 0.35 ? 3 : 0);
     }
   });
+  yield;
   // near: the forecourt – a signpost to the stadium, the Maifeld and the S-Bahn, a bin full of
   // cups, crowd barriers, the entrance under its canopy with turnstiles and a steward in a
   // high-vis vest, the scarf stand with hats and a vendor, the snack van with its hatch lit and
@@ -809,6 +811,7 @@ function zOlymp(port) {
     }
     for (const p of [60, 252]) armLamp(g, p, G - 46);
   });
+  yield;
   // the ground: granite slabs of the forecourt, each a little lighter or darker, snow in the
   // joints, the kerb stones in front, confetti, footprints, grit
   const gnd = layer(64, H - G, (g, w, h) => {

@@ -28,7 +28,7 @@ function drawStar(off) {
   });
 }
 
-function zKudamm(port) {
+function* zKudamm(port) {
   const bl = [],
     wins = [],
     dyn = [],
@@ -151,6 +151,7 @@ function zKudamm(port) {
     }
     haze(g, 640);
   });
+  yield;
   // the boulevard: Gründerzeit blocks with shops below, their windows dressed for Christmas,
   // signs and canopies; four or five floors over them with framed windows and balconies, a bay
   // window with a little dome up the middle, a corner turret, the cornice and the mansard; the
@@ -670,6 +671,8 @@ function zKudamm(port) {
       0,
     );
   });
+  yield;
+  yield;
   // in front: a planter with a little fir, a pile of giant presents lit by spotlights, the bus
   // shelter with its lit poster and people waiting, the trees wrapped in lights, the kiosk with
   // papers and magazines, a cart roasting chestnuts, a barrel organ and its player in a top hat;
