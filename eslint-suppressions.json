@@ -97,11 +97,6 @@
       "count": 8
     }
   },
-  "js/zones/kudamm.js": {
-    "no-unused-vars": {
-      "count": 1
-    }
-  },
   "js/zones/olympiastadion.js": {
     "no-shadow": {
       "count": 4
