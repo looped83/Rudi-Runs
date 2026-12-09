@@ -758,6 +758,35 @@ const DYN = {
     x.globalAlpha = 1;
     x.globalCompositeOperation = 'source-over';
   },
+  // the traffic on the motorway by the Funkturm (js/zones/funkturm.js): cars with headlights
+  // coming one way and red lights going the other on the deck at y, d[3] long
+  cars(sx, y, d) {
+    const L = d[3];
+    for (let i = 0; i < 8; i++) {
+      const dir = i % 2 ? 1 : -1,
+        cx = sx + ((((i * 41 + t * (16 + ((i * 7) % 9)) * dir) % L) + L) % L);
+      if (cx < -4 || cx > W + 4) continue;
+      rect(cx - 2, y - 1.9, 4, 1.5, '#262850');
+      rect(cx - 1, y - 2.6, 2, 0.8, '#262850');
+      if (dir > 0) rect(cx + 1.5, y - 1.5, 0.6, 0.6, '#fff1c0');
+      else rect(cx - 2.1, y - 1.5, 0.6, 0.6, '#ff4a3a');
+    }
+  },
+  // the lift in the Funkturm (js/zones/funkturm.js): its lit cabin rising to the restaurant
+  // and coming down again, easing in and out and waiting at each end; y the top of its run,
+  // d[3] the run's length
+  lift(sx, y, d) {
+    const u = (t * 0.07) % 1,
+      k = u < 0.4 ? u / 0.4 : u < 0.5 ? 1 : u < 0.9 ? 1 - (u - 0.5) / 0.4 : 0,
+      cy = y + (1 - k * k * (3 - 2 * k)) * d[3];
+    rect(sx, cy, 2, 3, '#ffe2a0');
+    rect(sx, cy, 2, 0.5, '#b8a070');
+    x.globalCompositeOperation = 'lighter';
+    x.globalAlpha = 0.3;
+    x.drawImage(glow, sx - 3, cy - 2.5, 8, 8);
+    x.globalAlpha = 1;
+    x.globalCompositeOperation = 'source-over';
+  },
   // an owl's eyes in a pine: they blink now and then
   eyes(sx, y, d) {
     if ((t * 0.7 + d[1] * 0.013) % 4 > 3.7) return;
