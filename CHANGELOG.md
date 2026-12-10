@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.47.1] – 2026-12-10
+
+### Fixed
+
+- A clean browser console: no more repeated warnings about reading back canvas pixels ("Multiple readback operations using getImageData"). The grain of the scenery is read in bands through one small helper canvas kept on the CPU, and cached sprites keep their finished pixels, so their glow outline and light no longer read them back from the canvas. The picture stays pixel for pixel the same
+
 ## [1.47.0] – 2026-12-10
 
 ### Changed
