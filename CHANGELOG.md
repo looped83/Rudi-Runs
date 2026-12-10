@@ -3,7 +3,7 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
-## [1.53.3] – 2026-12-10
+## [1.54.1] – 2026-12-10
 
 ### Fixed
 
@@ -12,6 +12,12 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 - Potsdamer Platz: the red lights of the clinker tower, the tent roof's mast and the round glass tower sit on them again instead of floating in the sky behind
 - Funkturm: the red light on the ICC's third roof frame sits on it instead of in the air beside it
 - On phones in portrait, with many power-ups running at once, their line no longer runs under the hearts
+
+## [1.53.2] – 2026-12-10
+
+### Fixed
+
+- Holding or double-tapping the game on an iPhone no longer opens the iOS text selection, its loupe or the callout menu: the touch on the game itself is cancelled (buttons and the name field keep theirs), and nothing in or around the game can be selected; the name field still allows copy and paste
 
 ## [1.53.1] – 2026-12-10
 
