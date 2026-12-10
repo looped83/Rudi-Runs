@@ -473,8 +473,12 @@ function layout() {
   ROAD = port || (gmin > 0 && H - 58 >= 140);
   G = ROAD ? H - 58 : H - 22;
   RFH = ROAD ? 28 : H - G;
-  DX = port ? 22 : 34;
+  // phones in portrait (the closer zoom): Rudi further left and a slower pace, so the shorter
+  // view ahead leaves about as much time to react as before the zoom
+  const phone = full && port && w < 200;
+  DX = phone ? 14 : port ? 22 : 34;
   maxSpd = port ? 200 : 235;
+  tempo = phone ? 0.87 : 1;
   cv.width = W * S;
   cv.height = H * S;
   main.imageSmoothingEnabled = false;
