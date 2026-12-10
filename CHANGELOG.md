@@ -8,6 +8,7 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 ### Fixed
 
 - No more glowing white blot on the road at the bottom edge: the blurred heap of snow in the foreground is left out where the road runs in front (portrait and desktop), and so are the two bike stands that looked like bubbles there. Both only stand at the kerb where there is no road
+- The headlight beams of the cars and the bus fade out ahead instead of ending in a hard edge
 
 ## [1.45.0] – 2026-12-10
 
