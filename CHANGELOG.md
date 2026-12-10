@@ -10,6 +10,10 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 - More things cast real light into the scene: the Spätis' and clubs' neon signs, the windows of the U-Bahn and the tram and the sparks under the train, the zones' highlights (Christmas market huts and tree, Quadriga, museum domes, the searchlights at the Brandenburg Gate), cyclists' front and red rear lamps, a bouncing ball, the taxi's roof sign and the cars' red tail lights next to their headlights
 - Up to 12 point lights at once instead of 8
 
+### Fixed
+
+- A clean browser console: no more repeated warnings about reading back canvas pixels ("Multiple readback operations using getImageData"). The grain of the scenery is read in bands through one small helper canvas kept on the CPU, and cached sprites keep their finished pixels, so their glow outline and light no longer read them back from the canvas. The picture stays pixel for pixel the same
+
 ## [1.51.0] – 2026-12-10
 
 ### Changed
