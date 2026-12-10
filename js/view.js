@@ -3,7 +3,9 @@
  * with automatic 2D fallback, plus layout() which sizes the game to the viewport.
  */
 'use strict';
-/* ---------- WebGL post-processing: bloom, anamorphic streaks, tilt-shift DOF, grading, grain ---------- */
+/* ---------- WebGL post-processing: bloom, anamorphic streaks, tilt-shift DOF, grading, grain ----------
+   kept crisp (1.47.0): a fine bloom, light depth of field only towards the bottom edge and a
+   gentle unsharp mask from the half-size blur elsewhere; the lights carry the glow */
 let GLP = null,
   // the post-processing failed to build once (shaders, driver): the 2D picture stays
   glFail = false;
@@ -114,17 +116,17 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
    vec3 lampL(vec4 L,vec2 u,float fog){if(L.z<=0.)return vec3(0.);vec2 d=(u-L.xy)*vec2(res.x/res.y,1.);float r=length(d);float dy=max(0.,L.y-u.y);float cone=smoothstep(.0,.02,dy)*exp(-abs(d.x)*14./(1.+dy*6.))*exp(-dy*2.5);return vec3(1.,.78,.5)*L.z*(exp(-r*11.)*.16+cone*.1)*(.35+fog);}
    vec3 ptL(vec4 L,vec3 C,vec2 u,vec3 col,float fog){if(L.z<=0.)return vec3(0.);vec2 d=(u-L.xy)*vec2(res.x/res.y,1.)/L.w;float r2=dot(d,d);return C*L.z*(col*exp(-r2*2.)*1.4+exp(-sqrt(r2)*3.)*(.03+fog*.08));}
    vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
-   void main(){vec2 c=uv-.5;float r2=dot(c,c);vec3 col;vec2 ca=vec2(c.x,max(c.y,0.))*r2*.012;col.r=texture2D(src,uv+ca).r;col.g=texture2D(src,uv).g;col.b=texture2D(src,uv-ca).b;col=refl(col);
-    float dy=uv.y-laneY;float dof=smoothstep(.2,.55,dy)*.5+smoothstep(.2,.34,-dy)*.2;col=mix(col,texture2D(dofT,uv).rgb,clamp(dof,0.,.85));
-    vec3 b=texture2D(blm,uv).rgb,w=texture2D(wide,uv).rgb;col+=b*bi+w*vec3(.5,.68,1.)*.55*bi;
+   void main(){vec2 c=uv-.5;float r2=dot(c,c);vec3 col=refl(texture2D(src,uv).rgb);
+    float dy=uv.y-laneY;float dof=smoothstep(.2,.55,dy)*.2;vec3 bl=texture2D(dofT,uv).rgb;col+=clamp(col-bl,-.1,.1)*.25*(1.-dof*2.);col=mix(col,bl,dof);
+    vec3 b=texture2D(blm,uv).rgb,w=texture2D(wide,uv).rgb;col+=b*bi+w*vec3(.5,.68,1.)*.3*bi;
     float l=dot(col,vec3(.299,.587,.114));col=mix(col,col*vec3(.86,.93,1.16),(1.-smoothstep(0.,.45,l))*.4);col=mix(col,col*vec3(1.08,1.,.88),smoothstep(.5,1.,l)*.3);
     col=mix(vec3(l),col,1.2);col=(col-.5)*1.08+.5;col+=tint*.03;float fz=smoothstep(laneY-.05,horiz,uv.y)*(1.-smoothstep(horiz,horiz+.25,uv.y));float fog=fz>0.?fbm(uv*vec2(3.,7.)+vec2(time*.03,time*.008))*fz:0.;
     col+=vec3(.55,.5,.75)*fog*fogA*.13;col+=lampL(L0,uv,fog)+lampL(L1,uv,fog)+lampL(L2,uv,fog)+lampL(L3,uv,fog);vec3 pl=col;for(int i=0;i<NPL;i++)col+=ptL(PL[i],PC[i],uv,pl,fog);
     if(SP.z>0.){vec2 d=(uv-SP.xy)*vec2(res.x/res.y,1.);col+=vec3(.55,.75,1.)*SP.z*exp(-length(d)*9.)*.6;}
-    col+=texture2D(rays,uv).rgb*.36*(1.+night);
+    col+=texture2D(rays,uv).rgb*.2*(1.+night);
     float e=max(abs(c.x),max(c.y,0.)*1.1);float fr=e>.41?smoothstep(.41,.5,e)*smoothstep(.45,.75,fbm(uv*vec2(22.,40.))):0.;col=mix(col,vec3(.85,.92,1.),fr*.16);
     col=mix(col,aces(col*1.2),.35);col*=1.-r2*.5;
-    float n=fract(sin(dot(uv*res+time*61.7,vec2(12.9898,78.233)))*43758.5453);col+=(n-.5)*.032;gl_FragColor=vec4(clamp(col,0.,1.),1.);}`,
+    float n=fract(sin(dot(uv*res+time*61.7,vec2(12.9898,78.233)))*43758.5453);col+=(n-.5)*.016;gl_FragColor=vec4(clamp(col,0.,1.),1.);}`,
     };
     const sh = (ty, src) => {
       const s_ = gl.createShader(ty);
@@ -261,11 +263,11 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
         [P.blur, F.d1, { t: F.d2.t }, blur(0, 2, F.d1)],
         [P.blur, F.b2, { t: F.b1.t }, blur(1, 0, F.b1)],
         [P.blur, F.b1, { t: F.b2.t }, blur(0, 1, F.b1)],
-        [P.blur, F.b2, { t: F.b1.t }, blur(2.5, 0, F.b1)],
-        [P.blur, F.b1, { t: F.b2.t }, blur(0, 2.5, F.b1)],
+        [P.blur, F.b2, { t: F.b1.t }, blur(1.5, 0, F.b1)],
+        [P.blur, F.b1, { t: F.b2.t }, blur(0, 1.5, F.b1)],
         [P.copy, F.w1, { t: F.b1.t }, {}],
         [P.blur, F.w2, { t: F.w1.t }, blur(6, 0, F.w1)],
-        [P.blur, F.w1, { t: F.w2.t }, blur(14, 0, F.w1)],
+        [P.blur, F.w1, { t: F.w2.t }, blur(9, 0, F.w1)],
         [P.rays, F.r, { t: F.b1.t }, RU],
         [P.comp, null, { src: srcT, blm: F.b1.t, wide: F.w1.t, dofT: F.d1.t, rays: F.r.t }, CU],
       ];
@@ -284,7 +286,7 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, srcT);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
-      BU.th = 0.62 - night * 0.08;
+      BU.th = 0.68 - night * 0.08;
       // up to four street lamps in view light the fog
       let k = 0;
       LXc.forEach((p, i) => {
@@ -297,7 +299,7 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
       });
       while (k < 4) LS[k++].fill(0);
       CU.time = t % 100;
-      CU.bi = 0.7 + night * 0.45;
+      CU.bi = 0.42 + night * 0.27;
       CU.night = night;
       CU.tint = zMix(TINT, TNT);
       CU.fogA = 0.6 + night * 0.6 + gust * 0.6;
