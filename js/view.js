@@ -24,9 +24,10 @@ const TINT = [
   [0.7, 1, 0.5],
   [0.35, 0.9, 0.6],
 ];
-// light sources besides the lamps that light the scene around them in the composite: glowing
-// power-ups and treats, cars' headlights; colour per item kind
-const NPL = 6,
+// light sources besides the lamps that light the scene around them in the composite: the burst
+// where Rudi takes something, his aura while a power-up runs, glowing power-ups and treats,
+// cars' headlights, red warning lights on towers; colour per kind
+const NPL = 8,
   PLC = {
     treat: [1, 0.8, 0.45],
     ball: [1, 0.75, 0.4],
@@ -38,7 +39,16 @@ const NPL = 6,
     dbl: [1, 0.85, 0.35],
     pfeife: [0.5, 1, 0.6],
     car: [1, 0.9, 0.7],
-  };
+    bcn: [1, 0.22, 0.15],
+  },
+  // the running power-up whose colour Rudi's aura takes, the first one in this order
+  AURA = [
+    ['shield', 'mantel'],
+    ['zoom', 'zoom'],
+    ['mag', 'mag'],
+    ['dbl', 'dbl'],
+    ['slow', 'pfeife'],
+  ];
 function initGL() {
   let gl = null;
   try {
@@ -301,8 +311,8 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
       } else CU.SP.fill(0);
       for (const p of chain) pass(p[0], p[1], p[2], p[3]);
     }
-    // fills the point lights: power-ups first, then cars and treats, as long as there is room;
-    // stronger at night
+    // fills the point lights: the burst and Rudi's aura first, then power-ups, cars, two
+    // warning lights and treats, as long as there is room; stronger at night
     function addL(px, py, r, i, c) {
       if (nL >= NPL || px < -r || px > W + r) return;
       PLv.set([px / W, 1 - py / H, i, r / H], nL * 4);
@@ -313,6 +323,15 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
     function lights() {
       nL = 0;
       const nk = 0.55 + night * 0.6;
+      if (pickL.i > 0) addL(pickL.x, pickL.y, 50, pickL.i * nk, PLC[pickL.k]);
+      for (let i = 0; i < AURA.length; i++) {
+        const v = P_[AURA[i][0]];
+        if (!v) continue;
+        // breathes; fades over a power-up's last second (the coat lasts until a hit)
+        const a = (v === true ? 1 : Math.min(1, v)) * (calm ? 0.85 : 0.75 + 0.15 * Math.sin(t * 5));
+        addL(DX + 13, G + dog.h - 11, 42, a * 1.25 * nk, PLC[AURA[i][1]]);
+        break;
+      }
       for (let i = 0; i < items.length; i++) {
         const b = items[i];
         if (b.k !== 'treat' && b.k !== 'ball') addL(b.x + 4, G + b.y + 3, 26, 0.9 * nk, PLC[b.k]);
@@ -321,6 +340,9 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
       const ps = persp(G + 47);
       for (let i = 0; i < cars.length; i++)
         addL((W / 2) * (1 - ps) + (cars[i].x - 14) * ps, G + 50 - 5 * ps, 30, 0.8 * nk, PLC.car);
+      // red warning lights on towers and masts, lit while they blink on; brighter at night
+      for (let i = 0, n = 0; i < BCN.length && n < 2; i += 2, n++)
+        addL(BCN[i], BCN[i + 1], 12, 2 + night * 3, PLC.bcn);
       for (let i = 0; i < items.length; i++) {
         const b = items[i];
         if (b.k === 'treat' || b.k === 'ball') addL(b.x + 4, G + b.y + 3, 14, 0.45 * nk, PLC[b.k]);

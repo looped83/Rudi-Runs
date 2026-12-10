@@ -137,6 +137,7 @@ function reset() {
   friendT = 0;
   tram.x = 500;
   spark = null;
+  pickL.i = 0;
   resetRA();
   resetRun();
 }
@@ -190,7 +191,10 @@ const TIMED = ['zoom', 'mag', 'dbl', 'inv', 'slow'],
   // colours of confetti and sparks, and the power-ups to draw from
   CONF = ['#ff5f5f', '#ffd25f', '#5fd3ff', '#b6ff5f', '#a07fc0'],
   CONFW = ['#ffd27a', '#ff5f9f', '#5fd3ff', '#fff'],
-  PUR = ['mantel', 'zoom', 'mag', 'dbl', 'pfeife'];
+  PUR = ['mantel', 'zoom', 'mag', 'dbl', 'pfeife'],
+  // the short burst of light where Rudi takes a treat or a power-up (WebGL only): kind, place,
+  // strength; drifts back with the street and fades within a fifth of a second
+  pickL = { k: 'treat', x: 0, y: 0, i: 0 };
 function puff(px, py, n, c, up) {
   for (let i = 0; i < n; i++)
     part(px, py, -15 - rnd() * 35 + (up ? rnd() * 50 : 0), -8 - rnd() * (up ? 40 : 16), 0.4, c);
@@ -433,7 +437,11 @@ function takeItem(b) {
   if (b.x < -12) return false;
   const pu = b.k !== 'treat' && b.k !== 'ball' && b.k !== 'socke';
   if (!(pu ? hit(d, b.x - 2, b.y - 2, 12, 12) : hit(d, b.x, b.y, 7, 5))) return true;
+  pickL.k = b.k;
+  pickL.x = b.x + 4;
+  pickL.y = G + b.y + 3;
   if (pu) {
+    pickL.i = 1.3;
     R.power++;
     sfx('power');
     buzz(15);
@@ -467,6 +475,8 @@ function takeItem(b) {
   comboT = 1.8 * (zfx().combo || 1);
   R.combo = Math.max(R.combo, combo);
   check('combo');
+  // brighter the longer the combo runs
+  pickL.i = Math.min(1.3, 0.6 + combo * 0.07);
   if (b.k === 'socke') {
     R.sock++;
     check('sock');
@@ -525,6 +535,10 @@ function stepTimers(dt) {
   }
   shake = Math.max(0, shake - dt * 14);
   flash = Math.max(0, flash - dt * 1.6);
+  if (pickL.i > 0) {
+    pickL.i = Math.max(0, pickL.i - dt * 6);
+    pickL.x -= spd * dt;
+  }
   stepFlakes(dt);
   squashT = Math.max(0, squashT - dt);
   chompT = Math.max(0, chompT - dt);

@@ -548,6 +548,9 @@ function tileB(img, off) {
 
 /* ---------- zone dynamics ---------- */
 // animated details on the mid layer; entries in Z.dyn are [kind, x, y, ...]
+// the red warning lights lit this frame, as x, y pairs on screen: the WebGL point lights take
+// the first ones in view (filled while the background is drawn, emptied by draw())
+const BCN = [];
 const DYN = {
   flag(sx, y, d) {
     const cs = d[4];
@@ -633,6 +636,7 @@ const DYN = {
   beacon(sx, y, d) {
     if (((t * 1.2 + d[1] * 0.013) | 0) % 2) return;
     rect(sx, y, 1, 1, '#ff4a3a');
+    if (sx > 0 && sx < W) BCN.push(sx + 0.5, y + 0.5);
     x.globalCompositeOperation = 'lighter';
     x.globalAlpha = 0.45;
     x.drawImage(glow, sx - 4.5, y - 4.5, 10, 10);
