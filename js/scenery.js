@@ -550,6 +550,13 @@ function tileB(img, off) {
 // the red warning lights lit this frame, as x, y pairs on screen: the WebGL point lights take
 // the first ones in view (filled while the background is drawn, emptied by draw())
 const BCN = [];
+// more glowing things lit this frame for the WebGL point lights, five numbers each: x, y on
+// screen, reach, strength and a colour key of PLC (neon signs, trains, zone highlights,
+// cyclists' lamps); filled while the scene is drawn, emptied by draw()
+const XL = [];
+function xl(px, py, r, i, c) {
+  if (px > -r && px < W + r) XL.push(px, py, r, i, c);
+}
 const DYN = {
   flag(sx, y, d) {
     const cs = d[4];
@@ -623,7 +630,12 @@ const DYN = {
       rect(bx_ - 1, by - 6, 2, 0.75, ['#ffd25f', '#5fd3ff'][k]);
     }
   },
+  // a market hut's lit opening: only a WebGL light, warm
+  xlit(sx, y) {
+    xl(sx, y, 20, 0.9, 'win');
+  },
   glint(sx, y) {
+    xl(sx, y, 24, 1, 'gold');
     if (((t * 2) | 0) % 3) return;
     x.globalCompositeOperation = 'lighter';
     x.globalAlpha = 0.6;
@@ -903,11 +915,13 @@ function drawTrain(img, beam) {
   x.globalAlpha = 1;
   x.globalCompositeOperation = 'source-over';
   di(img, X, Y);
+  for (let i = 0; i < 3; i++) xl(X + 45 + i * 95, Y + 9, 34, 1.6, 'win');
   const f = (t * 16) | 0,
     h = hsh(f) % 48;
   if (h < 6 && !calm) {
     const sx = X + 2 + (h >> 1) * 44 + (h & 1 ? 35 : 9),
       sy = Y + 16;
+    xl(sx, sy, 20, 2.5, 'spark');
     x.globalCompositeOperation = 'lighter';
     x.globalAlpha = 0.7;
     x.drawImage(glow, sx - 5, sy - 5, 10, 10);
@@ -929,6 +943,7 @@ function drawTram() {
   if (tram.x > W || tram.x < -120) return;
   const ty = G - 24,
     X = tram.x | 0;
+  for (let c = 0; c < 3; c++) xl(X + 17 + c * 36, ty + 6, 22, 0.8, 'win');
   for (let c = 0; c < 3; c++) {
     const cx = X + c * 36;
     rect(cx - 0.5, ty - 0.5, 35, 17, '#1a1206');
@@ -1332,6 +1347,7 @@ function drawLife(Z, off) {
           sx = c + nn[0];
         if (sx < -30 || sx > W) continue;
         if (hsh(((t * 9) | 0) + i * 131) % 60 < 2) rect(sx, nn[1], nn[2], nn[3], '#2a1030');
+        else xl(sx + nn[2] / 2, nn[1] + nn[3] / 2, 14 + nn[2] * 0.5, 1.1, 'neon');
       }
 }
 

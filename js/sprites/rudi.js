@@ -1182,7 +1182,14 @@ const TH_C = [
     [4.5, 1, 4.5],
     [0, 2.5, 5],
   ],
-  TH_OFF = { treat: [1.2, 2], ball: [1.2, 1.5] };
+  TH_OFF = { treat: [1.2, 2], ball: [1.2, 1.5] },
+  TH_GLOW = {
+    treat: '#ffd25f',
+    ball: '#ffa14d',
+    herz: '#ff5f86',
+    socke: '#ff9a9a',
+    mag: '#ff7ab0',
+  };
 function drawThought(hx, hy) {
   const e = 2.2 - thought.t,
     k = Math.min(1, Math.max(0, (e - 0.16) / 0.18)),
@@ -1193,7 +1200,10 @@ function drawThought(hx, hy) {
       [hx + 2.5, hy - 5.5, 1.2, 0],
       [hx + 5, hy - 10, 2, 0.08],
     ];
-  x.globalAlpha = Math.min(1, thought.t * 4);
+  const fa = Math.min(1, thought.t * 4);
+  // a soft shimmer around the cloud once it is up
+  if (k > 0) tglowAt(cx, cy, 14 * s, '#fff1d6', 0.32 * fa);
+  x.globalAlpha = fa;
   for (let o = 1; o >= 0; o--) {
     x.fillStyle = o ? '#14163a' : '#fbf8ef';
     x.beginPath();
@@ -1218,6 +1228,8 @@ function drawThought(hx, hy) {
   if (k === 1) {
     const [ox, oy] = TH_OFF[thought.k] || [0, 0],
       bx = cx - 4 + ox;
+    tglowAt(cx, cy, 7, TH_GLOW[thought.k] || '#ffd25f', 0.5 * fa);
+    x.globalAlpha = fa;
     drawItem({
       x: bx,
       y: cy - 3.5 + oy - G - Math.sin(bx / 9) * 1.5,
@@ -1226,6 +1238,20 @@ function drawThought(hx, hy) {
       bare: 1,
       gold: thought.k === 'treat',
     });
+  }
+  // a few sparks as the cloud pops up
+  if (e > 0.3 && e < 0.75) {
+    const q = (e - 0.3) / 0.45;
+    for (let i = 0; i < 5; i++) {
+      const a = i * 1.257 + 0.4;
+      twinkle(
+        cx + Math.cos(a) * (8 + q * 7),
+        cy + Math.sin(a) * (6 + q * 5),
+        i % 2 ? '#fff' : '#ffe9a0',
+        (1 - q) * fa,
+        q < 0.5,
+      );
+    }
   }
   x.globalAlpha = 1;
 }

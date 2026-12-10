@@ -152,6 +152,10 @@ const SFX = {
       tone(f, 0.08, 'square', 0.11, null, AC.currentTime + i * 0.05),
     );
   },
+  // a bouncing ball touches the pavement: a soft, short thud
+  bump() {
+    tone(180, 0.06, 'triangle', 0.08, 110);
+  },
   power() {
     [523, 659, 784, 1047, 1319].forEach((f, i) =>
       tone(f, 0.12, 'square', 0.12, null, AC.currentTime + i * 0.055),

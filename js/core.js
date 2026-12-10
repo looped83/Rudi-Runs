@@ -13,7 +13,7 @@
 'use strict';
 // release version (SemVer); bump together with CHANGELOG.md and VERSION in sw.js (a new worker,
 // so players get the release), the checks compare all three
-const VERSION = '1.47.0';
+const VERSION = '1.52.0';
 const $ = (id) => document.getElementById(id);
 // numbers as Germans read them: 12.345 (one formatter, the HUD score changes many times a second)
 const NF = new Intl.NumberFormat('de-DE'),
@@ -191,6 +191,21 @@ function rgbOf(c) {
 // never holds up a frame for long.
 const TEX_STEP = 30000, // dots per share
   TEX_BAND = 250000; // pixels per band read or written
+// the bands are read through one small scratch canvas kept on the CPU (willReadFrequently): the
+// layer itself stays on the GPU for drawing, and the browser sees no repeated readback of it
+let texRB = null;
+function texRead(c, y, w, bh) {
+  if (!texRB || texRB.width < w || texRB.height < bh) {
+    texRB = document.createElement('canvas');
+    texRB.width = Math.max(w, texRB ? texRB.width : 0);
+    texRB.height = Math.max(bh, texRB ? texRB.height : 0);
+  }
+  const g = texRB.getContext('2d', { willReadFrequently: true });
+  g.globalCompositeOperation = 'copy';
+  g.imageSmoothingEnabled = false;
+  g.drawImage(c, 0, y, w, bh, 0, 0, w, bh);
+  return g.getImageData(0, 0, w, bh).data;
+}
 function* texturize(c, y1, n, cols, a, snow) {
   const g = c.getContext('2d'),
     w = c.width,
@@ -201,7 +216,7 @@ function* texturize(c, y1, n, cols, a, snow) {
     rgb = cols.map(rgbOf),
     al = Math.round(a * 255) / 255;
   for (let y = 0; y < h; y += band) {
-    d.set(g.getImageData(0, y, w, Math.min(band, h - y)).data, y * w * 4);
+    d.set(texRead(c, y, w, Math.min(band, h - y)), y * w * 4);
     yield;
   }
   for (let i = 0; i < n; i++) {

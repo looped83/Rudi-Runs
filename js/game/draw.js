@@ -658,6 +658,19 @@ function drawItem(b) {
     rect(X + 1, Y + sw, 3, 0.5, '#fff');
     return;
   }
+  if (b.k === 'ball' && b.bh) {
+    // the bouncing ball: its shadow on the pavement shrinks as it rises; squashed on landing
+    const lift = -BALL_G - b.y,
+      sw = Math.max(2, 7 - lift * 0.12);
+    x.globalAlpha = Math.max(0.15, 0.5 - lift * 0.01);
+    x.imageSmoothingEnabled = true;
+    x.drawImage(shadow, hp(b.x + 2 - sw / 2), G - 1.5, sw, 3);
+    x.imageSmoothingEnabled = false;
+    x.globalAlpha = 1;
+    const sq = lift < 1.5 ? 1 : 0;
+    drawHD(BALLS[sq] || (BALLS[sq] = ballHD(sq)), hp(b.x), hp(G + b.y));
+    return;
+  }
   if (b.k === 'ball') {
     const bb = Math.abs(Math.sin(t * 6 + b.x * 0.05)),
       sq = bb < 0.18 ? 1 : 0,
@@ -719,6 +732,60 @@ function drawFlag(fx) {
   x.fillText('REKORD', tx, top - 3);
 }
 const ZOOM_C = ['#ff5f5f', '#ffa14d', '#ffd25f', '#b6ff5f', '#5fd3ff', '#a07fc0'];
+// Turbo's rainbow trail from Rudi out past the left edge (whatever DX the layout sets): a wave
+// that runs away from him, shaded bands with a glossy top line, sparkles and a soft glow
+function drawTrail() {
+  const n = Math.ceil((DX + 4) / 4),
+    x0 = DX + 4 - n * 4,
+    y0 = G + dog.h - 13;
+  // the wave runs away from Rudi and swings a little wider towards the edge
+  const wy = (k) => {
+    const d = n - 1 - k;
+    return hp(y0 + Math.sin(t * 14 + d * 0.9) * (1 + d * 0.03));
+  };
+  // the glow above and below the bands, added on; the bloom spreads it further
+  x.globalCompositeOperation = 'lighter';
+  for (let k = 0; k < n; k++) {
+    const sx = x0 + k * 4,
+      y = wy(k);
+    x.globalAlpha = 0.3;
+    rect(sx, y - 1.5, 4, 1.5, ZOOM_C[0]);
+    rect(sx, y + 6, 4, 1.5, ZOOM_C[5]);
+    x.globalAlpha = 0.12;
+    rect(sx, y - 3.5, 4, 2, ZOOM_C[0]);
+    rect(sx, y + 7.5, 4, 2, ZOOM_C[5]);
+  }
+  x.globalAlpha = 1;
+  x.globalCompositeOperation = 'source-over';
+  for (let k = 0; k < n; k++) {
+    const sx = x0 + k * 4,
+      y = wy(k);
+    for (let i = 0; i < 6; i++) {
+      rect(sx, y + i, 4, 1, ZOOM_C[i]);
+      rect(sx, y + i + 0.5, 4, 0.5, shade(ZOOM_C[i], -0.12));
+    }
+    // a glossy line along the top, flickering a little
+    x.globalAlpha = 0.45 + 0.2 * Math.sin(t * 9 + k);
+    rect(sx, y, 4, 0.5, '#fff');
+    x.globalAlpha = 1;
+  }
+  // sparkles drifting off the trail and twinkling, white or in the trail's colours
+  for (let j = 0; j < 9; j++) {
+    const ph = (t * 1.4 + j * 0.29) % 1,
+      sx = hp(DX - ph * (DX + 8)),
+      sy = hp(y0 - 4 + ((j * 7) % 14) + Math.sin(t * 5 + j) * 1.5),
+      tw = Math.sin(t * 18 + j * 2.3),
+      c = j % 3 ? '#fff' : ZOOM_C[(j * 2) % 6];
+    if (tw < -0.4) continue;
+    x.globalAlpha = Math.min(1, (1 - ph) * 1.5) * (0.6 + 0.4 * tw);
+    rect(sx, sy, 1, 1, c);
+    if (tw > 0.5) {
+      rect(sx - 1, sy + 0.25, 3, 0.5, c);
+      rect(sx + 0.25, sy - 1, 0.5, 3, c);
+    }
+  }
+  x.globalAlpha = 1;
+}
 // the sky with its clouds and stars, a shooting star, the plane, the flock and the moon's rays
 function drawSky(off) {
   const sa = skyOf(zA),
@@ -919,6 +986,195 @@ function drawParts() {
   }
   x.globalAlpha = 1;
 }
+// a soft round glow in a colour, cached per colour; drawn added on, the bloom spreads it further
+const TGLOW = new Map();
+function tglow(c) {
+  let g = TGLOW.get(c);
+  if (!g) {
+    const n = parseInt(c.slice(1), 16),
+      rgb = (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255);
+    g = layer(32, 32, (q) => {
+      const rg = q.createRadialGradient(16, 16, 0, 16, 16, 16);
+      rg.addColorStop(0, 'rgba(' + rgb + ',.7)');
+      rg.addColorStop(0.45, 'rgba(' + rgb + ',.25)');
+      rg.addColorStop(1, 'rgba(' + rgb + ',0)');
+      q.fillStyle = rg;
+      q.fillRect(0, 0, 32, 32);
+    });
+    TGLOW.set(c, g);
+  }
+  return g;
+}
+function tglowAt(cx, cy, r, c, a) {
+  x.globalCompositeOperation = 'lighter';
+  x.globalAlpha = a;
+  x.drawImage(tglow(c), cx - r, cy - r, r * 2, r * 2);
+  x.globalAlpha = 1;
+  x.globalCompositeOperation = 'source-over';
+}
+// a twinkle: a dot, with a small cross while it is bright
+function twinkle(sx, sy, c, a, big) {
+  x.globalAlpha = a;
+  rect(hp(sx), hp(sy), 1, 1, c);
+  if (big) {
+    rect(hp(sx) - 1, hp(sy) + 0.25, 3, 0.5, c);
+    rect(hp(sx) + 0.25, hp(sy) - 1, 0.5, 3, c);
+  }
+  x.globalAlpha = 1;
+}
+// magnet: field lines closing in on Rudi, sparks spiralling to him and a pink glow
+function drawMagFx(cx, cy) {
+  const f = Math.min(1, P_.mag);
+  tglowAt(cx, cy, 26, '#ff7ab0', 0.28 * f);
+  x.strokeStyle = '#ffb3d4';
+  x.lineWidth = 1;
+  for (let i = 0; i < 3; i++) {
+    const ph = (t * 0.9 + i / 3) % 1,
+      r = 34 - ph * 22,
+      a0 = t * 1.5 + i * 2.1;
+    x.globalAlpha = Math.sin(ph * Math.PI) * 0.75 * f;
+    for (let j = 0; j < 4; j++) {
+      x.beginPath();
+      x.arc(cx, cy, r, a0 + j * 1.571, a0 + j * 1.571 + 0.9);
+      x.stroke();
+    }
+  }
+  for (let j = 0; j < 7; j++) {
+    const ph = (t * 1.1 + j * 0.143) % 1,
+      a = j * 0.9 + ph * 2.4,
+      r = 32 * (1 - ph);
+    twinkle(
+      cx + Math.cos(a) * r,
+      cy + Math.sin(a) * r * 0.8,
+      j % 2 ? '#fff' : '#ff9ac4',
+      Math.min(1, Math.sin(ph * Math.PI) * 1.6) * f,
+      ph > 0.4,
+    );
+  }
+  x.lineWidth = 1;
+}
+// double jump ready: two small golden wings on Rudi's back, flapping; a ring when it is used
+const WING = ['...##', '..###', '.####', '####.', '##...'];
+function drawWings(wx, wy) {
+  const fl = Math.sin(t * 10) > 0 ? -1 : 0,
+    f = Math.min(1, P_.dbl);
+  tglowAt(wx + 1, wy + 1, 9, '#ffd25f', 0.45 * f);
+  for (let s = 1; s >= 0; s--) {
+    const ox = wx - s * 3,
+      oy = wy + fl * (1 - s * 0.5) - s;
+    x.globalAlpha = f;
+    for (let r = 0; r < WING.length; r++)
+      for (let c = 0; c < 5; c++)
+        if (WING[r][c] === '#')
+          rect(ox + c, hp(oy + r), 1, 1, r + c < 5 ? '#fff6d0' : s ? '#e8b440' : '#ffd25f');
+  }
+  x.globalAlpha = 1;
+}
+function drawDblRing() {
+  const e = t - dblFx.t;
+  if (e < 0 || e > 0.4) return;
+  const k = e / 0.4,
+    cy = G + dblFx.h + 1;
+  tglowAt(DX + 13, cy, 14 + k * 8, '#ffd25f', 0.4 * (1 - k));
+  x.globalAlpha = 1 - k;
+  x.strokeStyle = '#ffe9a0';
+  x.lineWidth = 1;
+  x.beginPath();
+  x.ellipse(DX + 13, cy, 6 + k * 14, 1.5 + k * 3, 0, 0, 7);
+  x.stroke();
+  x.globalAlpha = 1;
+}
+// dog whistle: blue afterimages trailing Rudi and sound rings from his ears
+const GHO = document.createElement('canvas'),
+  ghx = GHO.getContext('2d');
+function drawSlowFx(px, g0) {
+  const f = Math.min(1, P_.slow);
+  if (RB.width) {
+    if (GHO.width !== RB.width || GHO.height !== RB.height) {
+      GHO.width = RB.width;
+      GHO.height = RB.height;
+    }
+    ghx.globalCompositeOperation = 'copy';
+    ghx.drawImage(RB, 0, 0);
+    ghx.globalCompositeOperation = 'source-atop';
+    ghx.fillStyle = '#6fb8ff';
+    ghx.fillRect(0, 0, GHO.width, GHO.height);
+    GHO.ax = RB.ax;
+    GHO.ay = RB.ay;
+    GHO.lw = RB.lw;
+    GHO.lh = RB.lh;
+    x.globalCompositeOperation = 'lighter';
+    for (let i = 2; i >= 1; i--) {
+      x.globalAlpha = (0.32 / i) * f;
+      drawHD(GHO, px - i * 7, g0);
+    }
+    x.globalAlpha = 1;
+    x.globalCompositeOperation = 'source-over';
+  }
+  x.strokeStyle = '#9fd4ff';
+  x.lineWidth = 1;
+  const hx = px + 22,
+    hy = g0 - 17;
+  for (let i = 0; i < 3; i++) {
+    const ph = (t * 1.2 + i / 3) % 1;
+    x.globalAlpha = (1 - ph) * 0.85 * f;
+    x.beginPath();
+    x.arc(hx, hy, 3 + ph * 16, -0.7, 0.7);
+    x.stroke();
+  }
+  x.globalAlpha = 1;
+  x.lineWidth = 1;
+}
+// coat: a glint sweeping over it now and then, a blue ring bursting when it holds off a hit
+function drawCoatFx(px, g0) {
+  const ph = (t * 0.7) % 1;
+  if (ph > 0.35) return;
+  const k = ph / 0.35,
+    gx = px + 5 + k * 14;
+  x.globalCompositeOperation = 'lighter';
+  x.globalAlpha = Math.sin(k * Math.PI) * 0.7;
+  for (let i = 0; i < 5; i++) rect(hp(gx - i * 0.5), hp(g0 - 14 + i), 1.5, 1, '#cfe6ff');
+  x.globalAlpha = 1;
+  x.globalCompositeOperation = 'source-over';
+}
+function drawCoatBurst() {
+  const e = t - coatFx.t;
+  if (e < 0 || e > 0.5) return;
+  const k = e / 0.5,
+    cy = G + coatFx.h - 10;
+  tglowAt(DX + 13, cy, 18 + k * 14, '#8ccfff', 0.55 * (1 - k));
+  x.globalAlpha = 1 - k;
+  x.strokeStyle = '#cfeaff';
+  x.lineWidth = 1;
+  x.beginPath();
+  x.arc(DX + 13, cy, 8 + k * 22, 0, 7);
+  x.stroke();
+  x.globalAlpha = 1;
+}
+// a dog friend: a glowing pixel heart rises over Rudi with two small ones
+const LOVE_PX = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'];
+function pixHeart(hx, hy, z, a) {
+  x.globalAlpha = a;
+  for (let r = 0; r < LOVE_PX.length; r++)
+    for (let c = 0; c < 7; c++)
+      if (LOVE_PX[r][c] === '#')
+        rect(hx + c * z, hy + r * z, z, z, r < 2 && c < 3 ? '#ffb3c6' : '#ff5f86');
+  x.globalAlpha = 1;
+}
+function drawLove() {
+  if (loveT <= 0) return;
+  const e = 1.2 - loveT,
+    a = Math.min(1, loveT * 3, e * 8),
+    hx = DX + 10,
+    hy = G + dog.h - 32 - e * 10;
+  tglowAt(hx + 3.5, hy + 3, 12, '#ff5f86', 0.55 * a);
+  pixHeart(hp(hx), hp(hy), 1, a);
+  for (let i = 0; i < 2; i++) {
+    const d = Math.max(0, e - 0.15 - i * 0.2);
+    if (d > 0)
+      pixHeart(hp(hx + (i ? 10 : -6) + Math.sin(t * 6 + i) * 1), hp(hy + 6 - d * 14), 0.5, a * 0.8);
+  }
+}
 // Rudi with his shadow and the marks of his power-ups; stars over him after the round
 function drawDog(LX) {
   const lift = -dog.h;
@@ -929,31 +1185,20 @@ function drawDog(LX) {
   x.globalAlpha = 1;
   if (lift < 6) castShadow(DX + 13, 22, LX);
   x.imageSmoothingEnabled = false;
-  if (P_.zoom > 0) {
-    for (let i = 0; i < 6; i++)
-      for (let k = 0; k < 6; k++)
-        rect(
-          DX - 20 + k * 4,
-          (G + dog.h - 13 + i + Math.sin(t * 14 + k) * 1.2) | 0,
-          4,
-          1,
-          ZOOM_C[i],
-        );
-  }
-  if (P_.mag > 0) {
-    x.globalAlpha = 0.18 + 0.08 * Math.sin(t * 8);
-    x.strokeStyle = '#ff9ab0';
-    x.beginPath();
-    x.arc(DX + 14, G + dog.h - 10, 30 + Math.sin(t * 6) * 3, 0, 7);
-    x.stroke();
-    x.globalAlpha = 1;
-  }
+  if (P_.zoom > 0) drawTrail();
+  const gy = hp(G + dog.h);
+  if (P_.mag > 0) drawMagFx(DX + 14, G + dog.h - 10);
+  if (P_.slow > 0 && st === 'run') drawSlowFx(DX, gy);
+  drawDblRing();
   const s = dog.air ? 'air' : 'run';
   if (st === 'dying' || st === 'over')
     rudiRot(DX + 13 + dieX, G + dog.h - 10 + (3 * dieA) / Math.PI, dieA);
   else if ((st !== 'start' || demo) && !(P_.inv > 0 && ((t * 12) | 0) % 2))
     rudi(DX, hp(G + dog.h), s);
-  if (P_.dbl > 0 && !dog.dbl) rect(DX + 8, (G + dog.h - 26) | 0, 3, 2, '#ffd25f');
+  if (P_.dbl > 0 && !dog.dbl) drawWings(DX + 10, G + dog.h - 19);
+  if (P_.shield && st === 'run') drawCoatFx(DX, gy);
+  drawCoatBurst();
+  drawLove();
   if (st === 'over')
     for (let i = 0; i < 3; i++) {
       const a = t * 4 + i * 2.1,
@@ -1049,6 +1294,7 @@ function draw() {
   x.imageSmoothingEnabled = false;
   zoneMix();
   BCN.length = 0;
+  XL.length = 0;
   drawSky(off);
   x.save();
   if (shake > 0 && !calm) x.translate(((rnd() - 0.5) * shake) | 0, ((rnd() - 0.5) * shake) | 0);

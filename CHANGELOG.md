@@ -3,6 +3,49 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.52.0] – 2026-12-10
+
+### Changed
+
+- More things cast real light into the scene: the Spätis' and clubs' neon signs, the windows of the U-Bahn and the tram and the sparks under the train, the zones' highlights (Christmas market huts and tree, Quadriga, museum domes, the searchlights at the Brandenburg Gate), cyclists' front and red rear lamps, a bouncing ball, the taxi's roof sign and the cars' red tail lights next to their headlights
+- Up to 12 point lights at once instead of 8
+
+### Fixed
+
+- A clean browser console: no more repeated warnings about reading back canvas pixels ("Multiple readback operations using getImageData"). The grain of the scenery is read in bands through one small helper canvas kept on the CPU, and cached sprites keep their finished pixels, so their glow outline and light no longer read them back from the canvas. The picture stays pixel for pixel the same
+
+## [1.51.0] – 2026-12-10
+
+### Changed
+
+- Long runs keep getting harder: from 40,000 a new step comes every 20,000, without end, with a little more speed (up to +35 %), more back-to-back obstacles and more moving ones; the spacing still always fits one jump
+- Hearts get rarer from Level 5 to Level 10 (to about a third) and come at most once per level
+- From 40,000 power-ups come a little less often and run a little shorter
+
+## [1.50.0] – 2026-12-10
+
+### Changed
+
+- Balls with the pavement to themselves bounce along it: catch them low in passing or time a jump; a shadow shows where they are, they land with a little dust and a soft thud, no obstacle comes up beside them, and the magnet still pulls them in
+
+## [1.49.0] – 2026-12-10
+
+### Changed
+
+- The power-ups show on Rudi and glow: the magnet draws pink field lines and sparks in towards him, the double jump puts two flapping golden wings on his back and leaves a glowing ring when he uses it, the dog whistle trails blue afterimages and sends out sound rings, and the coat gets a glint sweeping over it and bursts in a blue ring of sparks when it holds off a hit
+- Meeting a dog friend, a glowing pixel heart rises over Rudi with two small ones, instead of a plain ♥
+- Rudi's thought cloud shimmers softly, the wish inside glows, and a few sparks fly as it pops up
+
+## [1.48.0] – 2026-12-10
+
+### Changed
+
+- Turbo's rainbow trail is more detailed and glows: shaded bands with a glossy top line, a wave that runs away from Rudi, twinkling sparkles drifting off it and a soft coloured glow above and below
+
+### Fixed
+
+- With Turbo, Rudi's rainbow trail reaches all the way to the left edge, on desktop and in portrait, instead of ending a little before it
+
 ## [1.47.0] – 2026-12-10
 
 ### Changed

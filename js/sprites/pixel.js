@@ -234,6 +234,8 @@ function pixelize(w, h, ax, ay, pal, fn, opt) {
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, W2, H2);
   g.putImageData(img, 0, 0);
+  // its finished pixels, so the halo and the normal map need no readback from the canvas
+  c._d = img.data;
   c.lw = w;
   c.lh = h;
   c.ax = ax;
@@ -310,7 +312,7 @@ function halo(c) {
   o.width = w;
   o.height = h;
   const g = o.getContext('2d'),
-    s = c.getContext('2d').getImageData(0, 0, w, h).data,
+    s = c._d || c.getContext('2d').getImageData(0, 0, w, h).data,
     id = g.createImageData(w, h),
     d = id.data;
   for (let y = 0; y < h; y++)
@@ -371,7 +373,9 @@ function normalsFor(c) {
   const d =
       B && B.c === c && B.v === c._v
         ? B.out.data
-        : c.getContext('2d').getImageData(0, 0, w, h).data,
+        : !B && c._d
+          ? c._d
+          : c.getContext('2d').getImageData(0, 0, w, h).data,
     n = w * h;
   if (!e || e.w !== w || e.h !== h)
     e = {
