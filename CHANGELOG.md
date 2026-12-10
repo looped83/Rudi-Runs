@@ -25,6 +25,12 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 
 - The U1 in Kreuzberg no longer drags two lights along behind it: the light of its windows sits in its three cars
 
+## [1.52.2] – 2026-12-10
+
+### Changed
+
+- The frame rate is set to 60 Hz by default: on 120 Hz displays the game draws half as many frames, so the phone stays cooler and the battery lasts longer. Anyone who chose 120 Hz in the settings keeps it
+
 ## [1.52.1] – 2026-12-10
 
 ### Changed
