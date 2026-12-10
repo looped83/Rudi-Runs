@@ -48,16 +48,20 @@ jobs:
       - name: Formatting and lint (Prettier, ESLint)
         if: matrix.shard == 1
         run: npm run lint
+      # on the minified copy GitHub Pages publishes (tools/build.js), so it is tested as players get it
       - name: Smoke test (desktop + iPhone, Supabase mocked)
         id: smoke
         env:
+          SITE: dist
           SMOKE_SHARD: ${{ matrix.shard }}/2
           SMOKE_TRACE: '0'
-        run: npm test
+        run: |
+          npm run build
+          npm test
       # the parts that failed once more, now recording traces: npx playwright show-trace <file>.zip
       - name: Failed parts again, with traces
         if: failure() && steps.smoke.outcome == 'failure' && hashFiles('test-results/failed-parts.txt') != ''
-        run: SMOKE_ONLY="$(paste -sd'|' test-results/failed-parts.txt)" npm test || true
+        run: SITE=dist SMOKE_ONLY="$(paste -sd'|' test-results/failed-parts.txt)" npm test || true
       - name: Traces of failed parts
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -3,6 +3,19 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.53.4] – 2026-12-10
+
+### Changed
+
+- Smooth on devices that can only render WebGL in software (no GPU, or a driver the browser blocks): there the game keeps the 2D picture instead of the glow, bloom and reflections, which cost about 200 ms per frame without a GPU. In Lighthouse on mobile (no GPU) the blocking time drops from about 16 s to 0.4 s and, together with the points below, the performance score rises from 70 to 88 and accessibility from 93 to 100
+- The progress bars (next outfit, missions) grow by `transform` instead of `width`, so their animation runs without a layout per frame
+- Zoom is no longer forbidden in the viewport (accessibility checks flag that); pinch and double-tap zoom on the game stay off as before, through `touch-action` and Safari's gesture events
+- GitHub Pages now publishes a minified copy of the game (`npm run build`, `tools/build.js`): about a third less to download on a first visit (scripts and CSS about 312 KB → 204 KB with gzip). The repository stays plain source without a build step; the checks test the minified copy, and it is published only once they have passed
+
+### Fixed
+
+- A second install of the same release that fails (for example when the connection drops) no longer deletes the running release's offline copy
+
 ## [1.53.3] – 2026-12-10
 
 ### Fixed
