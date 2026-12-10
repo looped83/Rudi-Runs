@@ -3,11 +3,15 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
-## [1.47.1] – 2026-12-10
+## [1.48.0] – 2026-12-10
+
+### Changed
+
+- Turbo's rainbow trail is more detailed and glows: shaded bands with a glossy top line, a wave that runs away from Rudi, twinkling sparkles drifting off it and a soft coloured glow above and below
 
 ### Fixed
 
-- With Turbo, Rudi's rainbow trail reaches all the way to the left edge again, on desktop and in portrait, instead of ending a little before it
+- With Turbo, Rudi's rainbow trail reaches all the way to the left edge, on desktop and in portrait, instead of ending a little before it
 
 ## [1.47.0] – 2026-12-10
 

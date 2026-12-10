@@ -719,6 +719,60 @@ function drawFlag(fx) {
   x.fillText('REKORD', tx, top - 3);
 }
 const ZOOM_C = ['#ff5f5f', '#ffa14d', '#ffd25f', '#b6ff5f', '#5fd3ff', '#a07fc0'];
+// Turbo's rainbow trail from Rudi out past the left edge (whatever DX the layout sets): a wave
+// that runs away from him, shaded bands with a glossy top line, sparkles and a soft glow
+function drawTrail() {
+  const n = Math.ceil((DX + 4) / 4),
+    x0 = DX + 4 - n * 4,
+    y0 = G + dog.h - 13;
+  // the wave runs away from Rudi and swings a little wider towards the edge
+  const wy = (k) => {
+    const d = n - 1 - k;
+    return hp(y0 + Math.sin(t * 14 + d * 0.9) * (1 + d * 0.03));
+  };
+  // the glow above and below the bands, added on; the bloom spreads it further
+  x.globalCompositeOperation = 'lighter';
+  for (let k = 0; k < n; k++) {
+    const sx = x0 + k * 4,
+      y = wy(k);
+    x.globalAlpha = 0.3;
+    rect(sx, y - 1.5, 4, 1.5, ZOOM_C[0]);
+    rect(sx, y + 6, 4, 1.5, ZOOM_C[5]);
+    x.globalAlpha = 0.12;
+    rect(sx, y - 3.5, 4, 2, ZOOM_C[0]);
+    rect(sx, y + 7.5, 4, 2, ZOOM_C[5]);
+  }
+  x.globalAlpha = 1;
+  x.globalCompositeOperation = 'source-over';
+  for (let k = 0; k < n; k++) {
+    const sx = x0 + k * 4,
+      y = wy(k);
+    for (let i = 0; i < 6; i++) {
+      rect(sx, y + i, 4, 1, ZOOM_C[i]);
+      rect(sx, y + i + 0.5, 4, 0.5, shade(ZOOM_C[i], -0.12));
+    }
+    // a glossy line along the top, flickering a little
+    x.globalAlpha = 0.45 + 0.2 * Math.sin(t * 9 + k);
+    rect(sx, y, 4, 0.5, '#fff');
+    x.globalAlpha = 1;
+  }
+  // sparkles drifting off the trail and twinkling, white or in the trail's colours
+  for (let j = 0; j < 9; j++) {
+    const ph = (t * 1.4 + j * 0.29) % 1,
+      sx = hp(DX - ph * (DX + 8)),
+      sy = hp(y0 - 4 + ((j * 7) % 14) + Math.sin(t * 5 + j) * 1.5),
+      tw = Math.sin(t * 18 + j * 2.3),
+      c = j % 3 ? '#fff' : ZOOM_C[(j * 2) % 6];
+    if (tw < -0.4) continue;
+    x.globalAlpha = Math.min(1, (1 - ph) * 1.5) * (0.6 + 0.4 * tw);
+    rect(sx, sy, 1, 1, c);
+    if (tw > 0.5) {
+      rect(sx - 1, sy + 0.25, 3, 0.5, c);
+      rect(sx + 0.25, sy - 1, 0.5, 3, c);
+    }
+  }
+  x.globalAlpha = 1;
+}
 // the sky with its clouds and stars, a shooting star, the plane, the flock and the moon's rays
 function drawSky(off) {
   const sa = skyOf(zA),
@@ -929,14 +983,7 @@ function drawDog(LX) {
   x.globalAlpha = 1;
   if (lift < 6) castShadow(DX + 13, 22, LX);
   x.imageSmoothingEnabled = false;
-  if (P_.zoom > 0) {
-    // the rainbow trail runs from Rudi out past the left edge, whatever DX the layout sets
-    const n = Math.ceil((DX + 4) / 4),
-      x0 = DX + 4 - n * 4;
-    for (let i = 0; i < 6; i++)
-      for (let k = 0; k < n; k++)
-        rect(x0 + k * 4, (G + dog.h - 13 + i + Math.sin(t * 14 + k) * 1.2) | 0, 4, 1, ZOOM_C[i]);
-  }
+  if (P_.zoom > 0) drawTrail();
   if (P_.mag > 0) {
     x.globalAlpha = 0.18 + 0.08 * Math.sin(t * 8);
     x.strokeStyle = '#ff9ab0';
