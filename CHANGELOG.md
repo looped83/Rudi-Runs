@@ -3,11 +3,17 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
-## [1.53.2] – 2026-12-10
+## [1.53.3] – 2026-12-10
 
 ### Changed
 
 - Phones in portrait are fair again after the closer zoom: Rudi runs a little further left and the whole run is about 13 % slower there, so there is almost as much time to react to what comes as before the zoom (at the start 1.33 s instead of 1.09 s, at top speed 0.59 s instead of 0.49 s). Scores grow a bit more slowly on the phone in return
+
+## [1.53.2] – 2026-12-10
+
+### Fixed
+
+- Holding or double-tapping the game on an iPhone no longer opens the iOS text selection, its loupe or the callout menu: the touch on the game itself is cancelled (buttons and the name field keep theirs), and nothing in or around the game can be selected; the name field still allows copy and paste
 
 ## [1.53.1] – 2026-12-10
 
