@@ -55,6 +55,16 @@ async function until(cond, ms) {
     await new Promise((r) => setTimeout(r, 50));
   return cond();
 }
+// waits until the game is in state st (start, run, pause, over), up to ms; true once it is
+const stAt = (page, st, ms = 5000) =>
+  page
+    .waitForFunction((s) => document.getElementById('screen').dataset.st === s, st, {
+      timeout: ms,
+    })
+    .then(
+      () => true,
+      () => false,
+    );
 // a trace of each browser context (screens, DOM, network), kept only for a part with a failed
 // check or an error: test-results/<part>.zip, opened with npx playwright show-trace
 const traces = new Map(),
@@ -1064,22 +1074,19 @@ async function offline(p, browser) {
     'pixel font loads offline',
   );
   await page.keyboard.press('Space');
-  await page.waitForTimeout(400);
-  check(
-    (await page.evaluate(() => document.getElementById('screen').dataset.st)) === 'run',
-    'round starts offline',
-  );
+  check(await stAt(page, 'run'), 'round starts offline');
   // held a moment in the pause, "Runde beenden" ends the round like any other (no record here,
   // so the title says it was ended)
   await page.evaluate(() => (best = 1e9));
   await page.keyboard.press('KeyP');
-  await page.waitForTimeout(400);
+  await stAt(page, 'pause');
   await page.hover('#ovE');
   await page.mouse.down();
-  await page.waitForTimeout(1200);
+  // held until the round ends (about a second), at most 5 s
+  const ended = await stAt(page, 'over');
   await page.mouse.up();
   check(
-    (await page.evaluate(() => document.getElementById('screen').dataset.st)) === 'over' &&
+    ended &&
       (await page.textContent('#ovT')) === 'Runde beendet' &&
       !(await page.isVisible('#ovE')),
     'holding "Runde beenden" in the pause ends the round',
@@ -1087,7 +1094,7 @@ async function offline(p, browser) {
   // a round the page does not come back to (here: a reload) is booked at the next start
   await page.waitForTimeout(600);
   await page.evaluate(() => document.getElementById('ovC').click());
-  await page.waitForTimeout(400);
+  await stAt(page, 'run');
   const bank0 = await page.evaluate(() => {
     if (st !== 'run') return -1;
     R.treats = 7;
