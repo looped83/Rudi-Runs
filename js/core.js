@@ -281,10 +281,10 @@ const F5 = {
   H: '101101111101101',
   I: '111010010010111',
   J: '001001001101010',
-  K: '101101110101101',
+  K: '101110100110101',
   L: '100100100100111',
-  M: '101111111101101',
-  N: '110101101101101',
+  M: '1000111011101011000110001',
+  N: '10011101101110011001',
   O: '010101101101010',
   P: '110101110100100',
   Q: '010101101110011',
@@ -293,11 +293,11 @@ const F5 = {
   T: '111010010010010',
   U: '101101101101111',
   V: '101101101101010',
-  W: '101101111111101',
+  W: '1000110001101011101110001',
   X: '101101010101101',
   Y: '101101010010010',
   Z: '111001010100111',
-  Ä: '101010101111101',
+  Ä: '101000010111101',
   Ö: '101000111101111',
   Ü: '101000101101111',
   ' ': '000000000000000',
@@ -321,26 +321,48 @@ const F5 = {
   9: '111101111001110',
   '/': '001001010100100',
 };
+// accents drawn in the row above the capital: Ê and É as in CRÊPES and CAFÉ
+const F5A = { Ê: ['E', '010'], É: ['E', '001'] };
+// a glyph's dots (5 rows, 3 wide, M and W 5 wide, N 4 wide, so they read as capitals) and the
+// row of its accent above it, if any
+const glyph = (c) => {
+  const a = F5A[c],
+    m = F5[a ? a[0] : c] || F5[' '];
+  return [m, m.length / 5, a ? a[1] : ''];
+};
+// pixel text: dots of p, one dot between letters
 function pxText(g, str, x0, y0, col, p, glow) {
   p = p || 0.5;
-  const cw = p * 4;
-  if (glow) {
-    g.fillStyle = glow;
-    for (let i = 0; i < str.length; i++) {
-      const m = F5[str[i]] || F5[' '];
-      for (let k = 0; k < 15; k++)
+  // on whole device pixels, so the dots stay sharp
+  x0 = Math.round(x0 * S) / S;
+  y0 = Math.round(y0 * S) / S;
+  const ga = g.globalAlpha;
+  for (const [c, o] of [
+    [glow, 1],
+    [col, 0],
+  ]) {
+    if (!c) continue;
+    g.fillStyle = c;
+    // the glow at half strength, so it does not fill the gaps between the strokes
+    g.globalAlpha = o ? ga * 0.5 : ga;
+    const d = o ? p * 3 : p;
+    for (let i = 0, cx = x0; i < str.length; i++) {
+      const [m, w, up] = glyph(str[i]);
+      for (let k = 0; k < m.length; k++)
         if (m[k] === '1')
-          g.fillRect(x0 + i * cw + (k % 3) * p - p, y0 + ((k / 3) | 0) * p - p, p * 3, p * 3);
+          g.fillRect(cx + (k % w) * p - o * p, y0 + ((k / w) | 0) * p - o * p, d, d);
+      for (let k = 0; k < up.length; k++)
+        if (up[k] === '1') g.fillRect(cx + k * p - o * p, y0 - p - o * p, d, d);
+      cx += (w + 1) * p;
     }
   }
-  g.fillStyle = col;
-  for (let i = 0; i < str.length; i++) {
-    const m = F5[str[i]] || F5[' '];
-    for (let k = 0; k < 15; k++)
-      if (m[k] === '1') g.fillRect(x0 + i * cw + (k % 3) * p, y0 + ((k / 3) | 0) * p, p, p);
-  }
+  g.globalAlpha = ga;
 }
-const txtW = (s_, p) => s_.length * (p || 0.5) * 4 - (p || 0.5);
+const txtW = (s_, p) => {
+  let n = -1;
+  for (const c of s_) n += glyph(c)[1] + 1;
+  return n * (p || 0.5);
+};
 function spr(X, Y, P) {
   x.globalAlpha = 0.4;
   for (const [a, b, w, h] of P) rect(X + a - 1, Y + b - 1, w + 2, h + 2, C.k);

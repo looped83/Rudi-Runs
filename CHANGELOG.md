@@ -16,6 +16,8 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
   - Funkturm: restaurant at 55 m and viewing deck at 125 m of 150 m, the legs closer together at the foot
   - Gedächtniskirche: in the right order as seen from the Kurfürstendamm – the low octagon on the west, then the ruin, the hexagonal bell tower and the foyer on the east; the octagon is lower than before
   - Olympiastadion: the Olympic rings hang between the gate towers, as on the real Olympic Gate, instead of a "BERLIN" banner
+- Every sign in the scenery reads clearly: M, N and W are drawn wider so they look like capitals (not "n"), K and Ä are clearer, CRÊPES and CAFÉ carry their accents, the letters sit on whole pixels so they stay sharp, and their glow is softer so it no longer fills the gaps between strokes
+- Signs that were too small for their text are as wide as it now (Funkturm pavilion, chestnut stand, landing stage, street signs in Kreuzberg); a tree no longer stands in front of the FLOHMARKT sign, a lamp and a child no longer cover WINTERWELT
 
 ## [1.52.0] – 2026-12-10
 

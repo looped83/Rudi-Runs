@@ -744,7 +744,7 @@ function* zAlex(port) {
     // the big Christmas tree
     xmasTree(g, 376, Math.min(78, G * 0.44) | 0);
     hut(398, 'MANDELN', nuts, 'tree');
-    hut(438, 'CREPES', crepe, 'bell');
+    hut(438, 'CRÊPES', crepe, 'bell');
     // visitors at the huts, the bar and the carousel
     fig(19, '#2f5a8a', '#d8343a');
     fig(24, '#7a3a5a', '#ffd25f');

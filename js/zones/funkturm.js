@@ -220,7 +220,7 @@ function* zFunk(port) {
     for (const d of [-1, 1]) F(fx + d * 11.5 - 1.5, G - 6, 3, 3, '#5a5c88');
     {
       const px = 46,
-        pvw = 36,
+        pvw = 40,
         pt = G - 16;
       F(px, pt, pvw, 16, '#34366a');
       F(px + 3, pt + 7, pvw - 6, 9, '#ffe0a8');
@@ -229,7 +229,15 @@ function* zFunk(port) {
       F(px + 17.75, pt + 9, 0.5, 7, '#34366a');
       F(px - 1, pt, pvw + 2, 1.5, '#4a4c88');
       F(px + 2, pt + 1.5, pvw - 4, 5, '#14163a');
-      pxText(g, 'FUNKTURM', px + 2.5, pt + 2.2, '#9ad0ff', 1, 'rgba(120,190,255,.35)');
+      pxText(
+        g,
+        'FUNKTURM',
+        px + pvw / 2 - txtW('FUNKTURM', 1) / 2,
+        pt + 2.2,
+        '#9ad0ff',
+        1,
+        'rgba(120,190,255,.35)',
+      );
       neon.push([px + 2, pt + 1.5, pvw - 4, 5]);
       snowLine(g, px - 1, pt - 1, pvw + 2);
       bodyShade(g, px, pt, pvw, 16);

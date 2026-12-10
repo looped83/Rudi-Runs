@@ -623,15 +623,7 @@ function* zKudamm(port) {
       }
       F(rx, G - rh + 27, rw, 1, 'rgba(255,255,255,.15)');
       F(rx + 6, G - rh + 4, rw - 12, 6, '#14163a');
-      pxText(
-        g,
-        'CAFE',
-        cx - txtW('CAFE', 1) / 2,
-        G - rh + 4.5,
-        '#ff6aa8',
-        1,
-        'rgba(255,90,160,.35)',
-      );
+      pxText(g, 'CAFÉ', cx - txtW('CAFÉ', 1) / 2, G - rh + 5, '#ff6aa8', 1, 'rgba(255,90,160,.35)');
       neon.push([rx + 6, G - rh + 4, rw - 12, 6]);
       F(rx + 3, G - 10, rw - 6, 10, '#ffcf8a');
       for (let i = rx + 8; i < rx + rw - 3; i += 7) F(i, G - 10, 1, 10, '#4a4070');
@@ -848,8 +840,8 @@ function* zKudamm(port) {
         F(cx0, G - 13, 26, 7, '#8a2a3a');
         F(cx0, G - 13, 26, 0.8, '#c9a24a');
         F(cx0, G - 6.8, 26, 0.6, '#c9a24a');
-        F(cx0 + 12, G - 11.5, 13, 3.6, '#14163a');
-        pxText(g, 'MARONEN', cx0 + 18.5 - txtW('MARONEN', 0.5) / 2, G - 10.6, '#ffd27a', 0.5);
+        F(cx0 + 9, G - 11.5, 17, 3.6, '#14163a');
+        pxText(g, 'MARONEN', cx0 + 17.5 - txtW('MARONEN', 0.5) / 2, G - 10.6, '#ffd27a', 0.5);
         F(nutX - 6, G - 15.5, 10, 2.5, '#3a3a50');
         for (let i = 0; i < 6; i++) F(nutX - 5 + i * 1.5, G - 16.2, 1.2, 0.9, '#7a4a2a');
         const eg = g.createRadialGradient(nutX - 1, G - 14, 0.5, nutX - 1, G - 14, 8);
