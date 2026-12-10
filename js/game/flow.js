@@ -160,10 +160,12 @@ function idleTick() {
 }
 idleOn();
 // frame rate setting: 60 caps at 60 frames per second (every other frame at 120 Hz, 2 of 3 at
-// 90 Hz), 120 renders every frame the display offers. `due` is the ideal time of the last frame;
-// it never runs ahead of the real one, so a display slightly faster than 60 Hz drops nothing
+// 90 Hz), 120 renders every frame the display offers. 60 is the default: half the work on fast
+// displays, so cooler and longer on battery; only an explicit choice of 120 is stored and kept.
+// `due` is the ideal time of the last frame; it never runs ahead of the real one, so a display
+// slightly faster than 60 Hz drops nothing
 const FRAME_60 = 1000 / 60;
-let MIN_FRAME = store.get('rudiFps', 120) === 60 ? FRAME_60 : 0,
+let MIN_FRAME = store.get('rudiFps', 60) === 120 ? 0 : FRAME_60,
   due = 0;
 function loop(ts) {
   if (st !== 'run' && st !== 'dying') return;

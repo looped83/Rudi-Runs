@@ -3,11 +3,17 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
-## [1.53.1] – 2026-12-10
+## [1.52.3] – 2026-12-10
 
 ### Changed
 
 - Closer in on phones in portrait: the scene is zoomed in by about a quarter, so Rudi, the obstacles and the street are larger and easier to make out. The view ahead is a little shorter, so late in a run there is a bit less time to react; the HUD and buttons keep their size
+
+## [1.52.2] – 2026-12-10
+
+### Changed
+
+- The frame rate is set to 60 Hz by default: on 120 Hz displays the game draws half as many frames, so the phone stays cooler and the battery lasts longer. Anyone who chose 120 Hz in the settings keeps it
 
 ## [1.52.1] – 2026-12-10
 
