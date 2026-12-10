@@ -353,7 +353,9 @@ function foreG(z) {
         g.stroke();
         g.fillStyle = 'rgba(232,236,255,.45)';
         g.fillRect(p + 5, base - 12.5, 18, 1);
-      } else {
+      } else if (!ROAD) {
+        // a heap of snow at the kerb; not where the road runs in front, where it would only
+        // glow as a white blot on the tarmac (out of focus, with bloom)
         g.fillStyle = '#c8cee8';
         g.beginPath();
         g.ellipse(p + 14, base, 16, 7, 0, Math.PI, 0);
