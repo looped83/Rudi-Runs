@@ -563,8 +563,12 @@ function litDraw(c, X, Y, far) {
       o[q + 2] = bs[q + 2] * fb + sp * 0.7;
       o[q + 3] = 255;
     }
-  // putImageData replaces the pixels of its rectangle (alpha too, whatever the composite
-  // operation): no clearing before
+  // LT is shared by every lit sprite of a frame. putImageData alone writes its pixels past the
+  // drawing queue: Safari (iOS) can then draw an earlier sprite with the pixels of a later one
+  // (obstacles showing Rudi's silhouette, flickering while he blinks after a hit). Clearing it
+  // with a drawing command first makes the draws before it complete; 200×200 at most, cheap
+  ltx.globalCompositeOperation = 'source-over';
+  ltx.clearRect(0, 0, w, h);
   ltx.putImageData(img, 0, 0);
   x.drawImage(LT, 0, 0, w, h, left, top, c.lw, c.lh);
 }
