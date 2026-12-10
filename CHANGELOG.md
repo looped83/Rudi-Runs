@@ -3,6 +3,19 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.53.0] – 2026-12-10
+
+### Changed
+
+- Berlin's landmarks drawn true to the real buildings:
+  - Fernsehturm (in all seven zones where it stands): real proportions (368 m) – the sphere sits lower (centre at 212 m), the concrete shaft ends at 250 m, and above it the antenna is red and white all the way up, in two steps of width with a thin rod at the tip, instead of a long grey stick with a short striped top
+  - Brandenburger Tor: slender Doric columns (about 8.5 to 1) and a middle passage half as wide again as the others
+  - Siegessäule: the square plinth with its reliefs below and the round hall of columns above it (they were the wrong way round), a thicker fluted column in four drums with the gilded garlands between them, the gallery under Victoria
+  - Berliner Dom: the great dome stands high on its drum with arched windows above the portal, the corner towers rise higher, as on the real Dom
+  - Rotes Rathaus (Alexanderplatz and Museumsinsel): three floors of windows, the clock lower on the tower under the open belfry with its arches, the gallery with four corner turrets
+  - Funkturm: restaurant at 55 m and viewing deck at 125 m of 150 m, the legs closer together at the foot
+  - Gedächtniskirche: in the right order as seen from the Kurfürstendamm – the low octagon on the west, then the ruin, the hexagonal bell tower and the foyer on the east; the octagon is lower than before
+
 ## [1.52.0] – 2026-12-10
 
 ### Changed
