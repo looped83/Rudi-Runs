@@ -794,6 +794,35 @@ async function run(p, browser, options) {
       return Math.max(r.left, r.top, innerWidth - r.right, innerHeight - r.bottom);
     });
     check(gap < 1, `game fills the whole screen, no margins (${gap}px)`);
+    // holding the game opens no iOS selection or callout menu: its touch is cancelled, a button's not
+    const held = await page.evaluate(() => {
+      const touch = (el) => {
+        const r = el.getBoundingClientRect(),
+          t = new Touch({
+            identifier: 1,
+            target: el,
+            clientX: r.left + r.width / 2,
+            clientY: r.top + r.height / 2,
+          }),
+          e = new TouchEvent('touchstart', {
+            bubbles: true,
+            cancelable: true,
+            touches: [t],
+            changedTouches: [t],
+          });
+        el.dispatchEvent(e);
+        return e.defaultPrevented;
+      };
+      return [
+        touch(document.querySelector('#screen canvas')),
+        touch(document.getElementById('tMenu')),
+        getComputedStyle(document.getElementById('screen')).webkitUserSelect,
+      ];
+    });
+    check(
+      held[0] && !held[1] && held[2] === 'none',
+      `holding the game selects nothing, buttons keep their touch (${held})`,
+    );
     const burger = await page.locator('#tMenu').boundingBox();
     // a near miss on the burger: the click may still reach the button, the tap must not start a round
     await page.waitForTimeout(500);

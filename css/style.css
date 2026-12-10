@@ -94,6 +94,11 @@ main {
   margin: 0 auto;
 }
 .cab {
+  /* nothing in or around the game is selected or opens the iOS callout menu when held, except
+     the name field (ui.js also cancels the touch itself on the game) */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   background: var(--case);
   border-radius: 16px;
   padding: clamp(8px, 1.6vw, 16px);
@@ -130,8 +135,6 @@ main {
   overflow: hidden;
   background: var(--panel);
   touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
   cursor: pointer;
 }
 .screen canvas {
@@ -2047,6 +2050,10 @@ button.fc:disabled {
   color: var(--win);
   caret-color: var(--win);
   width: min(252px, 100%);
+  /* the name can be selected, copied and pasted as usual (the game around it cannot) */
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: default;
 }
 .nf input::placeholder {
   color: var(--dis);
