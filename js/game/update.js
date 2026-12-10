@@ -61,7 +61,7 @@ function resetRun() {
   lives = 3;
   renderLives();
   dieT = 0;
-  dieA = 0;
+  dieV = 0;
   dieX = 0;
   squashT = 0;
   chompT = 0;
@@ -346,20 +346,26 @@ function spawnObs() {
       });
 }
 
+// the slide after the last life: speed at its start (px/s) and its braking (px/s²), about 26 px
+const DIE_V = 72,
+  DIE_B = 100;
 function updDying(dt) {
   dieT += dt;
   spd *= Math.pow(0.08, dt);
   dist += spd * dt;
   t += dt;
-  dog.vy += 900 * dt;
-  dog.h += dog.vy * dt;
-  if (dog.h >= 0) {
-    dog.h = 0;
-    dog.vy = Math.abs(dog.vy) > 80 ? -Math.abs(dog.vy) * 0.35 : 0;
-    if (dog.vy) puff(DX + 12, -1, 6, SN, 1);
+  if (dog.h < 0) {
+    // from the air he drops onto his belly, a puff of snow where he lands
+    dog.vy += 900 * dt;
+    dog.h = Math.min(0, dog.h + dog.vy * dt);
+    if (!dog.h) puff(DX + 14, -1, 8, SN, 1);
+  } else if (dieV > 0) {
+    // dieV: his sliding speed; snow sprays up in front of his nose while he slides
+    dieX += dieV * dt;
+    dieV = Math.max(0, dieV - DIE_B * dt);
+    if (rnd() < dieV / 40)
+      part(DX + dieX + 27, -1, dieV * 0.8 + rnd() * 30, -25 - rnd() * 45, 0.35, SN, 320);
   }
-  dieX = Math.min(18, dieX + 40 * dt * Math.max(0, 1 - dieT));
-  dieA = Math.min(Math.PI, dieT * 7);
   stepObs(dt, true);
   for (let i = 0; i < items.length; i++) items[i].x -= spd * dt;
   stepParts(dt);
@@ -369,8 +375,7 @@ function updDying(dt) {
   stepSnow(dt, false);
   shake = Math.max(0, shake - dt * 10);
   flash = Math.max(0, flash - dt * 1.6);
-  animRudi(dt, 'air');
-  if (dieT > 1.15) finish();
+  if (dieT > 1.9) finish();
 }
 /* the hot loops of update and updDying, as small functions of their own: the engine optimises
    them early, while the long update runs unoptimised for a while (its arithmetic then makes
