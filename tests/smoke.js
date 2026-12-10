@@ -724,19 +724,21 @@ async function run(label, options) {
   check(
     await page.evaluate(async () => {
       // the database turns the save away (too many new saves this hour): said, and tried again
+      // waits for the menu text instead of a fixed time: the save goes through the mocked
+      // network, which takes longer than a few hundred ms on a busy CI runner
+      const until = async (pre) => {
+        for (let i = 0; i < 60 && !$('svS').textContent.startsWith(pre); i++)
+          await new Promise((r) => setTimeout(r, 50));
+        return $('svS').textContent.startsWith(pre);
+      };
       const f = sbFetch;
       sbFetch = () => Promise.reject(new Error('busy'));
       bank++;
       cloudSave(0);
-      await new Promise((r) => setTimeout(r, 50));
+      const said = await until('Nicht gesichert: gerade viel los');
       sbFetch = f;
-      const t = $('svS').textContent;
       cloudSave(0);
-      await new Promise((r) => setTimeout(r, 300));
-      return (
-        t.startsWith('Nicht gesichert: gerade viel los') &&
-        $('svS').textContent.startsWith('Zuletzt gesichert: heute, ')
-      );
+      return said && (await until('Zuletzt gesichert: heute, '));
     }),
     'a save turned away is shown and tried again',
   );
