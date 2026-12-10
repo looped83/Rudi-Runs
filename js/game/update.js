@@ -642,11 +642,13 @@ function spawnAll() {
   if (dist >= nextItem) {
     const near = obs.some((o) => o.x > W - 50),
       fx = zfx(),
-      k = rnd() < (fx.sock || 0.025) ? 'socke' : rnd() < (fx.ball || 0.15) ? 'ball' : 'treat',
+      // a ball only comes where it can bounce freely; next to obstacles it is a treat instead
+      r = rnd() < (fx.sock || 0.025) ? 'socke' : rnd() < (fx.ball || 0.15) ? 'ball' : 'treat',
+      k = r === 'ball' && near ? 'treat' : r,
       it = { x: W + 10, y: near || rnd() < 0.4 ? -40 : -13, k, gold: fx.gold };
-    // a ball with the pavement to itself bounces along it: catch it low in passing or time a
-    // jump; no obstacle comes up beside it, so the timing is all that counts
-    if (k === 'ball' && !near && !demo) {
+    // every ball bounces along the pavement: catch it low in passing or time a jump; no
+    // obstacle comes up beside it, so the timing is all that counts
+    if (k === 'ball') {
       it.bh = BOUNCE.h;
       it.b0 = t - rnd() * BOUNCE.p;
       it.lp = 1;
