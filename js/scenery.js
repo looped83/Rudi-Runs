@@ -1728,20 +1728,6 @@ function build() {
     g.fillStyle = rg;
     g.fillRect(0, -16, 32, 32);
   });
-  bokeh = layer(16, 16, (g) => {
-    const rg = g.createRadialGradient(8, 8, 0, 8, 8, 8);
-    rg.addColorStop(0, 'rgba(240,244,255,.9)');
-    rg.addColorStop(0.5, 'rgba(240,244,255,.35)');
-    rg.addColorStop(1, 'rgba(240,244,255,0)');
-    g.fillStyle = rg;
-    g.fillRect(0, 0, 16, 16);
-  });
-  flakes = [0, 1, 2, 3, 4, 5].map(() => ({
-    x: rnd() * W,
-    y: rnd() * H,
-    s: 30 + rnd() * 30,
-    z: 0.6 + rnd() * 0.8,
-  }));
   snow = [];
   for (let i = 0; i < (W * H) / 800; i++)
     snow.push({ x: rnd() * W, y: rnd() * H, s: 8 + rnd() * 18, z: rnd() < 0.25 });

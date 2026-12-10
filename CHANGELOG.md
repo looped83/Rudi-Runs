@@ -8,6 +8,7 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 ### Fixed
 
 - No more dark blots passing over the road at the bottom edge again and again: the blurred foreground (bollards, grass) is left out where the road runs in front (portrait and desktop), and is no longer drawn there at all
+- The soft round light spots (blurred snowflakes over the picture) are gone: they drifted so slowly that they looked stuck
 
 ## [1.46.0] – 2026-12-10
 
