@@ -15,7 +15,7 @@ A pixel-art endless runner through Berlin. Rudi the dog runs through 14 zones, f
 
 ## Tech
 
-Plain HTML, CSS and JavaScript: no framework, no runtime dependencies, no build step. Rendering runs on a 2D canvas with optional WebGL post-processing and a 2D fallback. A service worker makes the game playable offline. The leaderboard and backup use Supabase.
+Plain HTML, CSS and JavaScript: no framework, no runtime dependencies, no build step for development (GitHub Pages gets a minified copy, see [Versioning and releases](#versioning-and-releases)). Rendering runs on a 2D canvas with optional WebGL post-processing and a 2D fallback, which also applies where the browser would only render WebGL in software (`?gl=sw` allows it anyway, for screenshots on machines without a GPU). A service worker makes the game playable offline. The leaderboard and backup use Supabase.
 
 Runs on Safari and iOS 16, Chrome and Edge 105 and Firefox 112 or newer. Those versions are set by the banner text sized in container units (`cqw`) and the menu that makes the game behind it `inert`. Older browsers miss only details: `:has()` (one layout rule, Firefox 121), `lvh` (an iOS fix) and `roundRect` (rounded corners, checked before use).
 
@@ -48,6 +48,7 @@ python3 -m http.server 8000   # or: npx serve .
 | `sw.js` | Service worker for offline play |
 | `supabase/` | Database schema (mirrors the live database) and its tests |
 | `tests/smoke.js` | End-to-end smoke test, network mocked |
+| `tools/build.js` | The minified copy GitHub Pages publishes (`dist/`) |
 
 ### Conventions
 
@@ -72,6 +73,7 @@ npm ci
 npx playwright install chromium
 npm run lint      # formatting (Prettier) and code (ESLint); npm run format fixes the formatting
 npm test          # smoke test: desktop, phone, offline, updates (parts side by side)
+npm run build     # the minified copy in dist/; SITE=dist npm test tests it (as CI does)
 npm run test:db   # database, on a throwaway Postgres (PG* variables)
 ```
 
@@ -85,7 +87,7 @@ The workflows pin each action to a commit, with its version as a comment. Depend
 
 1. Raise `VERSION` in `js/core.js` and in `sw.js`: patch for fixes, minor for new content and features, major for fundamental rework. Players get a release only through the new service worker.
 2. Add a section `## [x.y.z] – YYYY-MM-DD` at the top of `CHANGELOG.md`.
-3. Merge. A workflow creates the GitHub release from the changelog section.
+3. Merge. A workflow creates the GitHub release from the changelog section. Once the checks on `main` pass, the Pages workflow publishes the minified copy (`npm run build`); if they fail, the site stays on the last release. Settings → Pages → Source must be GitHub Actions.
 
 The checks fail if `VERSION`, the one in `sw.js` and the newest changelog entry don't match.
 
