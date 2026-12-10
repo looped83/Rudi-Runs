@@ -3,6 +3,14 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.51.0] – 2026-12-10
+
+### Changed
+
+- Long runs keep getting harder: from 40,000 a new step comes every 20,000, without end, with a little more speed (up to +35 %), more back-to-back obstacles and more moving ones; the spacing still always fits one jump
+- Hearts get rarer from Level 5 to Level 10 (to about a third) and come at most once per level
+- From 40,000 power-ups come a little less often and run a little shorter
+
 ## [1.50.0] – 2026-12-10
 
 ### Changed

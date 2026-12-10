@@ -14,6 +14,8 @@ let st = 'start',
   cbN = 0,
   dog = { h: 0, vy: 0, air: false, dbl: false },
   // moments of the double jump's ring and the coat's burst of sparks (game time, height)
+  // the zone the last heart came in: at most one a zone
+  herzZ = -1,
   dblFx = { t: -9, h: 0 },
   coatFx = { t: -9, h: 0 },
   obs = [],
@@ -141,6 +143,7 @@ function reset() {
   loveT = 0;
   dblFx.t = -9;
   coatFx.t = -9;
+  herzZ = -1;
   tram.x = 500;
   spark = null;
   pickL.i = 0;
@@ -288,18 +291,24 @@ function smash(o, free) {
 // effects of the current zone (ZN[].fx): gravity, spacing, pairs, item odds, hearts (herz),
 // power-up time (dur), combo time (combo), near-miss bonus (near)
 const zfx = () => ZN[zIdx % NZ].fx || FX0;
-// difficulty once the speed cap is near: tension grows from zone 4 to zone 10, and every 40,000
-// distance (ten zones) adds a step, up to three; the spacing never drops below what one jump can
-// handle. Bound to the distance, not to the lap, so more zones leave the balance as it is
-const lap = () => Math.min(3, Math.floor(dist / (10 * ZLEN)));
-const tension = () => Math.min(1, Math.max(0, (dist - 3 * ZLEN) / (6 * ZLEN))) + lap() * 0.25;
+// difficulty once the speed cap is near: tension grows from zone 4 to zone 10; from 40,000
+// distance (ten zones) a step comes every 20,000, without end: a little more speed (up to +35 %),
+// more pairs and more moving obstacles, scarcer and shorter power-ups. The spacing never drops
+// below what one jump can handle. Bound to the distance, so more zones leave the balance as it is
+const lap = () => (dist < 10 * ZLEN ? 0 : 1 + Math.floor((dist - 10 * ZLEN) / (5 * ZLEN)));
+const tension = () => Math.min(1, Math.max(0, (dist - 3 * ZLEN) / (6 * ZLEN)));
+// hearts get rarer from zone 5 to zone 10 (to about a third), and come at most once a zone
+const herzP = () =>
+  (zfx().herz || 0.35) * Math.max(0.35, 1 - (0.65 * Math.max(0, dist - 4 * ZLEN)) / (6 * ZLEN));
 // static ground obstacles: the only ones used for back-to-back pairs
 const lowGround = (k) => !OB[k].fly && !OB[k].sp;
+// late steps weigh obstacles with a speed of their own (runners, flyers) a little more
+const obW = (k, w) => (OB[k].sp ? w * (1 + 0.15 * lap()) : w);
 function pickObs(ent) {
   let tot = 0;
-  for (const [, w] of ent) tot += w;
+  for (const [k, w] of ent) tot += obW(k, w);
   let r = rnd() * tot;
-  for (const [k, w] of ent) if ((r -= w) < 0) return k;
+  for (const [k, w] of ent) if ((r -= obW(k, w)) < 0) return k;
   return ent[0][0];
 }
 function spawnObs() {
@@ -308,7 +317,7 @@ function spawnObs() {
     ent = Object.entries(Z.ob).filter(([k]) => dist >= (OB[k].min || 0)),
     k = pickObs(ent),
     tn = tension(),
-    gap = Math.max(0.7, (1 - 0.22 * Math.min(1, tn) - 0.05 * lap()) * (fx.gap || 1)),
+    gap = Math.max(0.7, (1 - 0.22 * tn - 0.03 * lap()) * (fx.gap || 1)),
     // where the obstacle would be had it come exactly at nextObs: the frame rate decides the rest
     x0 = W + 12 - (dist - nextObs),
     // something with a speed of its own starts further out, so it reaches Rudi when a standing
@@ -318,7 +327,7 @@ function spawnObs() {
   obs.push(o);
   let extra = 0;
   const low = lowGround(k) && ent.filter(([kk]) => lowGround(kk));
-  if (low && low.length && rnd() < 0.18 * Math.min(1, tn) + 0.06 * lap() + (fx.pair || 0)) {
+  if (low && low.length && rnd() < Math.min(0.45, 0.18 * tn + 0.04 * lap()) + (fx.pair || 0)) {
     // second obstacle with just enough room to land and jump again (longer on floaty gravity)
     const k2 = pickObs(low),
       off = OB[k].mw + spdN * 0.6 * Math.max(1, 1 / (fx.g || 1)) + 26,
@@ -461,7 +470,7 @@ function takeItem(b) {
       sfx('life');
     } else if (b.k === 'mantel') P_.shield = true;
     else {
-      const du = zfx().dur || 1;
+      const du = (zfx().dur || 1) * Math.max(0.7, 1 - 0.05 * lap());
       if (b.k === 'zoom') P_.zoom = 4.5 * du;
       else if (b.k === 'mag') P_.mag = 9 * du;
       else if (b.k === 'pfeife') P_.slow = 6 * du;
@@ -510,7 +519,7 @@ function takeItem(b) {
 // speed and distance; a new zone is announced, the next one built ahead
 function advance(dt) {
   // every step (40,000 distance) raises the top speed a little; the attract run keeps the start speed
-  const base = demo ? 120 : Math.min(maxSpd * (1 + 0.07 * lap()), 120 + dist / 140);
+  const base = demo ? 120 : Math.min(maxSpd * Math.min(1.35, 1 + 0.05 * lap()), 120 + dist / 140);
   spdN = base * (P_.zoom > 0 ? 1.35 : 1);
   // dog whistle: slow motion, easing back to full speed over its last second
   spd = spdN * (1 - 0.35 * Math.min(1, P_.slow));
@@ -648,12 +657,12 @@ function spawnAll() {
     nextItem = dist + 180 + rnd() * 280;
   }
   if (dist >= nextPow) {
-    items.push({
-      x: W + 10,
-      y: -36,
-      k: lives < 3 && rnd() < (zfx().herz || 0.35) ? 'herz' : PUR[(rnd() * 5) | 0],
-    });
-    nextPow = dist + (1600 + rnd() * 1600) * (zfx().pow || 1);
+    const zn = Math.floor(dist / ZLEN),
+      herzOK = lives < 3 && herzZ !== zn;
+    const k = herzOK && rnd() < herzP() ? 'herz' : PUR[(rnd() * 5) | 0];
+    if (k === 'herz') herzZ = zn;
+    items.push({ x: W + 10, y: -36, k });
+    nextPow = dist + (1600 + rnd() * 1600) * (zfx().pow || 1) * Math.min(1.5, 1 + 0.08 * lap());
   }
 }
 // tram, its sparks, boat, flock, plane and shooting star
