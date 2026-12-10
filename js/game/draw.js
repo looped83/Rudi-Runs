@@ -14,7 +14,9 @@ function bgBack(Z, off) {
     for (let b = o; b <= o + 640; b += 640)
       for (let i = 0; i < Z.blinks.length; i++) {
         const q = Z.blinks[i];
-        rect((b + q[0]) | 0, q[1] | 0, 1, 2, '#ff4a3a');
+        const qx = (b + q[0]) | 0;
+        rect(qx, q[1] | 0, 1, 2, '#ff4a3a');
+        if (qx > 0 && qx < W) BCN.push(qx + 0.5, q[1] + 1);
       }
   }
   Z.dFar && Z.dFar(off);
@@ -1052,6 +1054,7 @@ function draw() {
   x.setTransform(S, 0, 0, S, 0, 0);
   x.imageSmoothingEnabled = false;
   zoneMix();
+  BCN.length = 0;
   drawSky(off);
   x.save();
   if (shake > 0 && !calm) x.translate(((rnd() - 0.5) * shake) | 0, ((rnd() - 0.5) * shake) | 0);

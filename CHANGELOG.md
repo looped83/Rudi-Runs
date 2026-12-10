@@ -3,6 +3,15 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.46.0] – 2026-12-10
+
+### Added
+
+- More light in the WebGL picture: while a power-up runs, Rudi glows in its colour (coat blue, magnet purple, turbo orange …) and lights up what is around him, breathing gently and fading over the last second
+- Taking a treat or a power-up sets off a short burst of light on the spot, brighter the longer the combo runs
+- The red warning lights on towers and masts (TV tower, Funkturm, cranes …) now cast a red glow into the sky while they blink, stronger at night
+- Room for eight instead of six point lights at once, so the new lights do not push out the cars' headlights or the glowing items
+
 ## [1.45.1] – 2026-12-10
 
 ### Fixed
