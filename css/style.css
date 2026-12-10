@@ -1775,8 +1775,11 @@ button.fc:disabled {
     right: max(12px, env(safe-area-inset-right));
     font-size: 14px;
   }
+  /* the hearts (3 × 20 px and their gaps) reach past the one menu button into the middle
+     column, which the power-up line shares: it wraps before them instead of running under them */
   #pw {
     font-size: 10px;
+    margin-right: 40px;
   }
   #lv svg {
     width: 20px;
