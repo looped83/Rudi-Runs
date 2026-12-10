@@ -382,6 +382,7 @@ function normalsFor(c) {
       ny: new Float32Array(n),
       nz: new Float32Array(n),
       m: new Uint8Array(n),
+      md: new Float32Array(n),
       a: new Float32Array(n),
       b: new Float32Array(n),
     };
@@ -440,6 +441,7 @@ function normalsFor(c) {
       e.nx[i] = X_ / L;
       e.ny[i] = Y_ / L;
       e.nz[i] = 1 / L;
+      e.md[i] = Math.max(0, (X_ * MOON[0] + Y_ * MOON[1] + MOON[2]) / L);
     }
   e.v = c._v;
   e.c = c;
@@ -509,57 +511,60 @@ function litDraw(c, X, Y, far) {
     am = zMix(AMBC, AMM),
     mc = zMix(MOONC, MOM),
     dk = 1 - night * 0.3;
+  // unlit pixels (outline, halo, edges) keep their colour: copied in one go, then only the lit
+  // ones are computed; ambient and moon light are the same for every pixel but for the normal
+  o.set(bs);
+  const m = e.m,
+    md_ = e.md,
+    a0 = am[0] * dk,
+    a1 = am[1] * dk,
+    a2 = am[2] * dk;
   for (let y = 0; y < h; y++)
     for (let x0 = 0; x0 < w; x0++) {
-      const i = y * w + x0,
-        q = i * 4,
-        mm = e.m[i];
-      if (mm !== 1) {
-        o[q] = bs[q];
-        o[q + 1] = bs[q + 1];
-        o[q + 2] = bs[q + 2];
-        o[q + 3] = bs[q + 3];
-        continue;
-      }
-      const nx = e.nx[i],
-        ny = e.ny[i],
-        nz = e.nz[i],
-        md = Math.max(0, nx * MOON[0] + ny * MOON[1] + nz * MOON[2]);
-      let lr = 0,
-        lg = 0,
-        lb = 0,
+      const i = y * w + x0;
+      if (m[i] !== 1) continue;
+      const q = i * 4,
+        md = md_[i];
+      let fr = a0 + md * mc[0],
+        fg = a1 + md * mc[1],
+        fb = a2 + md * mc[2],
         sp = 0;
       if (I > 0) {
+        const nx = e.nx[i],
+          ny = e.ny[i],
+          nz = e.nz[i];
         let Lx = lx - x0,
           Ly = ly - y,
           Lz = lz;
         // sqrt instead of Math.hypot and a power by multiplying: this loop runs per pixel
-        const dist = Math.sqrt(Lx * Lx + Ly * Ly + Lz * Lz);
-        Lx /= dist;
-        Ly /= dist;
-        Lz /= dist;
-        const ld = Math.max(0, nx * Lx + ny * Ly + nz * Lz),
+        const dist = Math.sqrt(Lx * Lx + Ly * Ly + Lz * Lz),
           att = I * Math.max(0, 1 - dist / 420);
-        lr = ld * att * 1.05;
-        lg = ld * att * 0.82;
-        lb = ld * att * 0.5;
-        const hz = Lz + 1,
-          hl = Math.sqrt(Lx * Lx + Ly * Ly + hz * hz),
-          sd = Math.max(0, (nx * Lx + ny * Ly + nz * hz) / hl),
-          s2 = sd * sd,
-          s4 = s2 * s2;
-        sp = s4 * s4 * s4 * s2 * att * 70;
+        if (att > 0) {
+          Lx /= dist;
+          Ly /= dist;
+          Lz /= dist;
+          const ld = Math.max(0, nx * Lx + ny * Ly + nz * Lz) * att;
+          fr += ld * 1.05;
+          fg += ld * 0.82;
+          fb += ld * 0.5;
+          const hz = Lz + 1,
+            hl = Math.sqrt(Lx * Lx + Ly * Ly + hz * hz),
+            sd = Math.max(0, (nx * Lx + ny * Ly + nz * hz) / hl);
+          // the highlight (sd^14) is below a hundredth of a colour step under 0.5
+          if (sd > 0.5) {
+            const s2 = sd * sd,
+              s4 = s2 * s2;
+            sp = s4 * s4 * s4 * s2 * att * 70;
+          }
+        }
       }
-      const fr = am[0] * dk + md * mc[0] + lr,
-        fg = am[1] * dk + md * mc[1] + lg,
-        fb = am[2] * dk + md * mc[2] + lb;
       o[q] = bs[q] * fr + sp;
       o[q + 1] = bs[q + 1] * fg + sp * 0.9;
       o[q + 2] = bs[q + 2] * fb + sp * 0.7;
       o[q + 3] = 255;
     }
-  ltx.globalCompositeOperation = 'source-over';
-  ltx.clearRect(0, 0, w, h);
+  // putImageData replaces the pixels of its rectangle (alpha too, whatever the composite
+  // operation): no clearing before
   ltx.putImageData(img, 0, 0);
   x.drawImage(LT, 0, 0, w, h, left, top, c.lw, c.lh);
 }
