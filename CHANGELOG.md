@@ -9,6 +9,12 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 
 - Holding or double-tapping the game on an iPhone no longer opens the iOS text selection, its loupe or the callout menu: the touch on the game itself is cancelled (buttons and the name field keep theirs), and nothing in or around the game can be selected; the name field still allows copy and paste
 
+## [1.53.1] – 2026-12-10
+
+### Changed
+
+- Closer in on phones in portrait: the scene is zoomed in by about a quarter, so Rudi, the obstacles and the street are larger and easier to make out. The view ahead is a little shorter, so late in a run there is a bit less time to react; the HUD and buttons keep their size
+
 ## [1.53.0] – 2026-12-10
 
 ### Changed
