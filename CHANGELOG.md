@@ -15,6 +15,7 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
   - Rotes Rathaus (Alexanderplatz and Museumsinsel): three floors of windows, the clock lower on the tower under the open belfry with its arches, the gallery with four corner turrets
   - Funkturm: restaurant at 55 m and viewing deck at 125 m of 150 m, the legs closer together at the foot
   - Gedächtniskirche: in the right order as seen from the Kurfürstendamm – the low octagon on the west, then the ruin, the hexagonal bell tower and the foyer on the east; the octagon is lower than before
+  - Olympiastadion: the Olympic rings hang between the gate towers, as on the real Olympic Gate, instead of a "BERLIN" banner
 
 ## [1.52.0] – 2026-12-10
 
