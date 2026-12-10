@@ -347,12 +347,12 @@ function pxText(g, str, x0, y0, col, p, glow) {
     g.globalAlpha = o ? ga * 0.5 : ga;
     const d = o ? p * 3 : p;
     for (let i = 0, cx = x0; i < str.length; i++) {
-      const [m, w, up] = glyph(str[i]);
+      const [m, w, acc] = glyph(str[i]);
       for (let k = 0; k < m.length; k++)
         if (m[k] === '1')
           g.fillRect(cx + (k % w) * p - o * p, y0 + ((k / w) | 0) * p - o * p, d, d);
-      for (let k = 0; k < up.length; k++)
-        if (up[k] === '1') g.fillRect(cx + k * p - o * p, y0 - p - o * p, d, d);
+      for (let k = 0; k < acc.length; k++)
+        if (acc[k] === '1') g.fillRect(cx + k * p - o * p, y0 - p - o * p, d, d);
       cx += (w + 1) * p;
     }
   }
