@@ -353,7 +353,15 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
         if (!v) continue;
         // breathes; fades over a power-up's last second (the coat lasts until a hit)
         const a = (v === true ? 1 : Math.min(1, v)) * (calm ? 0.85 : 0.75 + 0.15 * Math.sin(t * 5));
-        addL(DX + 13, G + dog.h - 11, 42, a * 1.25 * nk, PLC[AURA[i][1]]);
+        // lying after the last life he slides along: the glow goes with him, lower
+        const down = st === 'dying' || st === 'over';
+        addL(
+          DX + 13 + (down ? dieX : 0),
+          G + dog.h - (down ? 6 : 11),
+          42,
+          a * 1.25 * nk,
+          PLC[AURA[i][1]],
+        );
         break;
       }
       for (let i = 0; i < items.length; i++) {

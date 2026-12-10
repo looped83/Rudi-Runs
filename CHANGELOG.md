@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.55.2] – 2026-12-10
+
+### Fixed
+
+- After the last life, the glow of an active power-up slides along with Rudi instead of staying behind where he fell: the light around him, the magnet's rings and the double-jump wings go with him (lower, as he lies flat), and so does his shadow. The turbo's rainbow no longer hangs in the air behind him once he is down
+
 ## [1.55.0] – 2026-12-10
 
 ### Added
