@@ -1691,7 +1691,7 @@ function build() {
     }
   });
   refC.width = W * S;
-  refC.height = Math.max(2, (H - G) * S);
+  refC.height = Math.max(2, RFH * S);
   lane = layer(W, H, (g) => {
     const lg = g.createLinearGradient(0, G - 52, 0, G);
     lg.addColorStop(0, 'rgba(10,10,32,0)');

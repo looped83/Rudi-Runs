@@ -281,7 +281,7 @@ const reflA = () => REFA[zA] + (REFA[zB] - REFA[zA]) * zP;
 let refGr = null,
   refRows = 0;
 function reflect() {
-  const h = H - G,
+  const h = RFH,
     rows = h * S,
     g = refC.getContext('2d');
   g.setTransform(1, 0, 0, 1, 0, 0);

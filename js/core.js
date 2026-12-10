@@ -61,7 +61,10 @@ let W = 0,
   DX = 34,
   maxSpd = 300,
   // the deep foreground with the road and its traffic (portrait, and desktops tall enough)
-  ROAD = false;
+  ROAD = false,
+  // how far the wet street's reflection reaches below the street line: over the pavement only
+  // where the road follows (it mirrored houses and people onto the tarmac)
+  RFH = 22;
 let ray,
   mrays,
   refC = document.createElement('canvas'),

@@ -277,7 +277,7 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
       CU.laneY = 1 - (G - 10) / H;
       CU.horiz = 1 - (G - G * 0.42) / H;
       CU.RF[0] = G * S;
-      CU.RF[1] = (H - G) * S;
+      CU.RF[1] = RFH * S;
     }
     function render() {
       if (!cw) return;
@@ -444,6 +444,7 @@ function layout() {
   // where at least 140 px stay above it (a phone in landscape keeps its whole height for the scene)
   ROAD = port || (gmin > 0 && H - 58 >= 140);
   G = ROAD ? H - 58 : H - 22;
+  RFH = ROAD ? 28 : H - G;
   DX = port ? 22 : 34;
   maxSpd = port ? 200 : 235;
   cv.width = W * S;
