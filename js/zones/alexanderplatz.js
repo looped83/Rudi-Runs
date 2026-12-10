@@ -138,46 +138,63 @@ function* zAlex(port) {
       g.ellipse(kx + kw / 2, kt - 5, 7, 1.2, 0, Math.PI, 0);
       g.fill();
     }
-    // the Rotes Rathaus: brick, two floors of arched windows, corner pavilions, the clock tower
-    // with its turrets and the Berlin flag
+    // the Rotes Rathaus (tower 74 m, the hall about 27 m): brick, three floors of arched windows,
+    // corner pavilions, the square clock tower with its tall windows, the clock under the open
+    // belfry with three arches a side, the gallery with four corner turrets and the Berlin flag
     {
       const x0 = 542,
         bw = 86,
-        tp = G - ((G * 0.14) | 0),
+        tp = G - ((G * 0.15) | 0),
         BR = '#5e2a40',
-        tx0 = 578,
-        tw = 14,
-        tt = G - ((G * 0.32) | 0),
+        BD = '#4a2236',
+        tx0 = 577,
+        tw = 16,
+        tt = G - ((G * 0.36) | 0),
         mx = tx0 + tw / 2;
       F(x0, tp, bw, G - tp, BR);
       F(x0 - 1, tp - 3, 10, 3, BR);
       F(x0 + bw - 9, tp - 3, 10, 3, BR);
-      for (const y of [tp + 4, tp + 11])
+      for (const y of [tp + 3, tp + 10, tp + 17])
         for (let xx = x0 + 3; xx < x0 + bw - 3; xx += 4) {
           const c = lit(0.5);
           F(xx, y, 2, 4, c);
           F(xx + 0.5, y - 0.5, 1, 0.5, c);
         }
-      F(x0, tp - 1, bw, 1, '#4a2236');
+      for (const y of [tp + 8.5, tp + 15.5]) F(x0, y, bw, 0.5, BD);
+      F(x0, tp - 1, bw, 1, BD);
       F(x0, tp - 1.5, bw, 0.5, SN);
       F(x0 - 1, tp - 3.5, 10, 0.5, SN);
       F(x0 + bw - 9, tp - 3.5, 10, 0.5, SN);
       F(tx0, tt, tw, G - tt, BR);
       F(tx0, tt, 1, G - tt, '#7a3a52');
-      for (let y = tt + 12; y < tp - 2; y += 9) {
-        F(tx0 + 3, y, 2, 5, lit(0.6));
-        F(tx0 + 9, y, 2, 5, lit(0.6));
+      F(tx0 + tw - 2, tt, 2, G - tt, BD);
+      for (let y = tt + 22; y < tp - 4; y += 8) {
+        F(tx0 + 4, y, 2, 5, lit(0.6));
+        F(tx0 + 10, y, 2, 5, lit(0.6));
       }
+      // the clock with its frame
+      F(mx - 3.5, tt + 12, 7, 7, BD);
       g.fillStyle = '#ffe2a0';
       g.beginPath();
-      g.arc(mx, tt + 6, 2.5, 0, 7);
+      g.arc(mx, tt + 15.5, 2.75, 0, 7);
       g.fill();
-      F(mx - 0.25, tt + 4.5, 0.5, 1.5, BR);
-      F(mx, tt + 5.75, 1.25, 0.5, BR);
-      F(tx0 + 2, tt - 2, tw - 4, 2, BR);
+      F(mx - 0.25, tt + 13.75, 0.5, 1.75, BR);
+      F(mx, tt + 15.25, 1.5, 0.5, BR);
+      // the belfry: three tall arches, a cornice above and below
+      F(tx0 - 0.5, tt + 10, tw + 1, 1, BD);
+      for (let k = 0; k < 3; k++) {
+        const ax = tx0 + 2.5 + k * 4;
+        F(ax, tt + 3, 3, 6, '#2a1428');
+        F(ax + 0.5, tt + 2.5, 2, 0.5, '#2a1428');
+        F(ax + 0.5, tt + 7, 2, 2, 'rgba(255,190,120,.35)');
+      }
+      F(tx0 - 1, tt, tw + 2, 1.5, BD);
+      // the gallery and its corner turrets with pointed roofs
+      F(tx0 + 2, tt - 2.5, tw - 4, 2.5, BR);
+      for (let xx = tx0 + 3; xx < tx0 + tw - 3; xx += 1.5) F(xx, tt - 2, 0.5, 1.5, BD);
       for (const tx1 of [tx0 - 1, tx0 + tw - 2]) {
-        F(tx1, tt - 4, 3, 4, BR);
-        P([tx1, tt - 4, tx1 + 1.5, tt - 8, tx1 + 3, tt - 4], '#4a2236');
+        F(tx1, tt - 5, 3, 5, BR);
+        P([tx1, tt - 5, tx1 + 1.5, tt - 9, tx1 + 3, tt - 5], BD);
       }
       F(mx - 0.25, tt - 13, 0.5, 11, '#8a8cab');
       F(mx + 0.25, tt - 13, 4.5, 0.75, '#d8343a');
@@ -203,36 +220,42 @@ function* zAlex(port) {
         F(fx + 0.3, G - 10.5, 1.6, 1.8, '#e8b177');
         F(fx + 0.1, G - 11.2, 2, 0.9, cap);
       };
-    // the Fernsehturm: the shaft tapering up from its foot and lit from below, a column of lit
-    // stair windows, the sphere with its steel skin, the moon's sheen and two rings of windows,
-    // the upper shaft and the platform, the antenna in red and white; red lights (they blink)
+    // the Fernsehturm in its real proportions (368 m): the shaft tapering up from its foot (as
+    // wide as the sphere) and lit from below, a column of lit stair windows, the sphere (centre at
+    // 212 m) with its steel skin, the moon's sheen and two rings of windows just below its middle,
+    // the upper shaft to 250 m and its platform, the antenna red and white all the way up in two
+    // steps of width, the thin rod at the tip; red lights (they blink)
     {
       const c = 66.5,
         th = Math.min(G * 0.9, 320) | 0,
         TC = '#5c58a0',
         TL = '#8682c8',
         TD = '#3e3a7c',
-        cy0 = G - th * 0.585,
-        r0 = Math.max(8, Math.round(th * 0.094) / 2),
+        cy0 = G - th * 0.576,
+        r0 = Math.max(8, Math.round(th * 0.087) / 2),
         w0 = th * 0.042,
-        w1 = th * 0.013,
+        w1 = th * 0.015,
         yS = cy0 + r0 * 0.8,
-        ya = G - th * 0.675,
-        yb = G - th * 0.82,
+        ya = hp(G - th * 0.68),
+        yb = hp(G - th * 0.84),
+        yt = hp(G - th * 0.965),
         top = G - th,
-        aw = Math.max(0.75, Math.round(th * 0.009) / 2);
+        aw = Math.max(1, Math.round(th * 0.011) / 2),
+        aw2 = Math.max(0.5, Math.round(th * 0.007) / 2);
       F(c - w1 * 0.8, ya, w1 * 1.6, cy0 - ya, TC);
       F(c - w1 * 0.8, ya, 0.5, cy0 - ya, TL);
+      F(c + w1 * 0.3, ya, w1 * 0.5, cy0 - ya, TD);
       F(c - w1 - 0.5, ya - 1, w1 * 2 + 1, 1.5, TD);
       F(c - w1 - 0.5, ya - 1.5, w1 * 2 + 1, 0.5, SN);
-      F(c - aw, yb, aw * 2, ya - yb, '#77759e');
-      F(c - aw - 0.5, yb - 0.5, aw * 2 + 1, 1, TD);
-      F(c - aw - 0.5, (yb + ya) / 2, aw * 2 + 1, 0.5, TD);
-      const bd = Math.max(2, Math.round(th * 0.04) / 2);
-      for (let y = top, i = 0; y < yb; y += bd, i++) {
-        const nw = y < top + bd * 3 ? 0.5 : aw;
-        F(c - nw, y, nw * 2, Math.min(bd, yb - y), i % 2 ? '#e9e3d3' : '#c84a4a');
+      const bd = Math.max(2, Math.round(th * 0.052) / 2);
+      for (let y = ya - 1.5, i = 0; y > yt; y -= bd, i++) {
+        const nw = y > yb ? aw : aw2,
+          hh = Math.min(bd, y - yt);
+        F(c - nw, y - hh, nw * 2, hh, i % 2 ? '#e9e3d3' : '#c84a4a');
+        F(c + nw - 0.5, y - hh, 0.5, hh, 'rgba(12,10,34,.3)');
       }
+      F(c - aw - 0.5, yb - 0.5, aw * 2 + 1, 0.5, TD);
+      F(c - 0.25, top, 0.5, yt - top, '#c84a4a');
       for (let y = yS; y < G; y += 0.5) {
         const u = (G - y) / (G - yS),
           hw = w1 + (w0 - w1) * Math.pow(1 - u, 1.6);
@@ -285,6 +308,7 @@ function* zAlex(port) {
       dyn.push(
         ['beacon', c - 0.5, top - 1],
         ['beacon', c - 0.5, yb - 1.5],
+        ['beacon', c - 0.5, yt - 1],
         ['beacon', c - w1 - 1, ya - 2.5],
         ['beacon', c + w1, ya - 2.5],
       );
@@ -720,7 +744,7 @@ function* zAlex(port) {
     // the big Christmas tree
     xmasTree(g, 376, Math.min(78, G * 0.44) | 0);
     hut(398, 'MANDELN', nuts, 'tree');
-    hut(438, 'CREPES', crepe, 'bell');
+    hut(438, 'CRÊPES', crepe, 'bell');
     // visitors at the huts, the bar and the carousel
     fig(19, '#2f5a8a', '#d8343a');
     fig(24, '#7a3a5a', '#ffd25f');

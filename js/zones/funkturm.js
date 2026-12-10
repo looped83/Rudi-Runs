@@ -61,7 +61,10 @@ function* zFunk(port) {
       fh = Math.min(G * 0.82, 150) | 0,
       ft = G - fh,
       ST = '#2e3066',
-      hwAt = (y) => 2 + 13 * ((y - ft) / fh);
+      // in its real proportions (150 m to the tip of the mast): the restaurant at 55 m, the
+      // viewing deck at 125 m, the legs 20 m apart at the foot
+      fT = fh + 22,
+      hwAt = (y) => 2 + 10.5 * ((y - ft) / fh);
     // the motorway on its piers behind the tower, lamps and a blue gantry over it; its traffic
     // is drawn by DYN.cars. It comes out from behind the ICC (drawn later), where the layer
     // repeats
@@ -122,9 +125,9 @@ function* zFunk(port) {
     g.strokeStyle = 'rgba(46,48,102,.55)';
     g.lineWidth = 0.9;
     g.beginPath();
-    g.moveTo(fx - 10, G);
+    g.moveTo(fx - 8.5, G);
     g.lineTo(fx - 1.2, ft);
-    g.moveTo(fx + 10, G);
+    g.moveTo(fx + 8.5, G);
     g.lineTo(fx + 1.2, ft);
     g.stroke();
     g.strokeStyle = ST;
@@ -145,19 +148,19 @@ function* zFunk(port) {
     g.stroke();
     g.lineWidth = 1.4;
     g.beginPath();
-    g.moveTo(fx - 15, G);
+    g.moveTo(fx - 12.5, G);
     g.lineTo(fx - 2, ft);
-    g.moveTo(fx + 15, G);
+    g.moveTo(fx + 12.5, G);
     g.lineTo(fx + 2, ft);
     g.stroke();
     g.strokeStyle = 'rgba(160,176,248,.5)';
     g.lineWidth = 0.5;
     g.beginPath();
-    g.moveTo(fx - 15.6, G);
+    g.moveTo(fx - 13.1, G);
     g.lineTo(fx - 2.6, ft);
     g.stroke();
     // the lift shaft
-    const ry = (G - fh * 0.38) | 0;
+    const ry = (G - fT * 0.37 - 4) | 0;
     F(fx - 1.25, ry + 9, 2.5, G - ry - 12, 'rgba(20,22,56,.75)');
     dyn.push(['lift', fx - 1, ry + 10, G - ry - 16]);
     // the restaurant
@@ -190,7 +193,7 @@ function* zFunk(port) {
     }
     // the viewing deck and the mast
     {
-      const dy = (G - fh * 0.86) | 0;
+      const dy = (G - fT * 0.83) | 0;
       F(fx - 8, dy, 16, 1.2, '#3e3e78');
       F(fx - 8, dy - 0.5, 16, 0.5, SN);
       F(fx - 8, dy - 3, 16, 0.4, '#5a5a98');
@@ -214,10 +217,10 @@ function* zFunk(port) {
     // the foot on its plinth, the ticket pavilion
     F(fx - 18, G - 3, 36, 3, '#4a4c78');
     F(fx - 18, G - 3.5, 36, 0.6, SN);
-    for (const d of [-1, 1]) F(fx + d * 14 - 1.5, G - 6, 3, 3, '#5a5c88');
+    for (const d of [-1, 1]) F(fx + d * 11.5 - 1.5, G - 6, 3, 3, '#5a5c88');
     {
       const px = 46,
-        pvw = 36,
+        pvw = 40,
         pt = G - 16;
       F(px, pt, pvw, 16, '#34366a');
       F(px + 3, pt + 7, pvw - 6, 9, '#ffe0a8');
@@ -226,7 +229,15 @@ function* zFunk(port) {
       F(px + 17.75, pt + 9, 0.5, 7, '#34366a');
       F(px - 1, pt, pvw + 2, 1.5, '#4a4c88');
       F(px + 2, pt + 1.5, pvw - 4, 5, '#14163a');
-      pxText(g, 'FUNKTURM', px + 2.5, pt + 2.2, '#9ad0ff', 1, 'rgba(120,190,255,.35)');
+      pxText(
+        g,
+        'FUNKTURM',
+        px + pvw / 2 - txtW('FUNKTURM', 1) / 2,
+        pt + 2.2,
+        '#9ad0ff',
+        1,
+        'rgba(120,190,255,.35)',
+      );
       neon.push([px + 2, pt + 1.5, pvw - 4, 5]);
       snowLine(g, px - 1, pt - 1, pvw + 2);
       bodyShade(g, px, pt, pvw, 16);

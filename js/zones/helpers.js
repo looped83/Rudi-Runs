@@ -40,7 +40,7 @@ function haze(g, w) {
 }
 // the far city between 0 and w on base, front buildings h0…h1 high, in col: a hazy row behind
 // (taller, half transparent), then blocks with roof boxes and aerials, setbacks, gables, now
-// and then a slim tower with a red light or a church spire; rows of faint windows, a touch of
+// and then a church spire, rarely a slim tower with a red light (Berlin is low and even); rows of faint windows, a touch of
 // snow on the roofs. Uses the random sequence of its own and leaves it as the old row did, so
 // what a zone draws after it stays the same
 function skyline(g, w, base, h0, h1, col) {
@@ -67,9 +67,9 @@ function skyline(g, w, base, h0, h1, col) {
   g.globalAlpha = 1;
   for (let px = 0; px < w;) {
     const k = rnd(),
-      tall = k > 0.9,
+      tall = k > 0.965,
       bw = tall ? (8 + rnd() * 5) | 0 : (10 + rnd() * 24) | 0,
-      bh = (tall ? h1 * (1.1 + rnd() * 0.35) : h0 + rnd() * (h1 - h0)) | 0,
+      bh = (tall ? h1 * (1.05 + rnd() * 0.2) : h0 + (0.35 + rnd() * 0.65) * (h1 - h0)) | 0,
       top = base - bh;
     R(px, top, bw, bh, col);
     if (tall) {
@@ -122,10 +122,12 @@ function skyline(g, w, base, h0, h1, col) {
   }
   seed = s1;
 }
-// the Fernsehturm, th high with its foot on base: a shaft that flares at the foot and tapers up
-// to the sphere at two thirds of the height (moonlight on its left, the ring of lit windows a little
-// below its middle), a slim neck, the antenna red and white at the top with warning lights,
-// and the folded roofs of the pavilion at the foot. Returns the light on top (it blinks)
+// the Fernsehturm, th high with its foot on base, in its real proportions (368 m): the concrete
+// shaft, as wide at its flared foot as the sphere (32 m), tapering up through the sphere (centre
+// at 212 m, the ring of windows of the viewing floor and the café just below its middle, moonlight
+// on its left) to its top at 250 m with the platform ring; above it the antenna (118 m), red and
+// white all the way up, in two steps of width and a thin rod at the tip, warning lights; the
+// folded roofs of the pavilion at the foot. Returns the light on top (it blinks)
 function tower(g, tx, th, col, base) {
   base = base || G;
   const R = (a, b, w, h, c) => {
@@ -143,16 +145,18 @@ function tower(g, tx, th, col, base) {
     h2 = (v) => Math.round(v * 2) / 2,
     HL = '#5b52a0',
     c = tx + 0.5,
-    t0 = base - th,
-    cy = h2(base - th * 0.64),
-    r = Math.max(5, h2(th * 0.05)),
-    w0 = Math.max(3, th * 0.03),
-    w1 = Math.max(1.25, th * 0.012),
-    wf = w1 + (w0 - w1) * 0.45,
-    fl = base - th * 0.08,
-    nk = h2(base - th * 0.73),
-    aw = Math.max(0.5, h2(th * 0.005)),
-    st = h2(t0 + (nk - t0) * 0.5);
+    t0 = h2(base - th),
+    cy = h2(base - th * 0.576),
+    r = Math.max(3.5, h2(th * 0.0435)),
+    w0 = Math.max(2.5, th * 0.036),
+    w1 = Math.max(1, th * 0.014),
+    wf = w1 + (w0 - w1) * 0.3,
+    fl = base - th * 0.1,
+    sh = h2(base - th * 0.68),
+    a1 = h2(base - th * 0.84),
+    a2 = h2(base - th * 0.965),
+    aw1 = Math.max(0.5, h2(th * 0.0055)),
+    aw2 = Math.max(0.5, h2(th * 0.0035));
   if (th >= 90) {
     const pw = th * 0.17,
       ph = Math.max(4, th * 0.035),
@@ -161,26 +165,25 @@ function tower(g, tx, th, col, base) {
     p.push(c + pw, base);
     P(p, col);
   }
+  // the shaft, flaring at its foot, and its stub above the sphere up to the platform ring
   P([c - w0, base, c - wf, fl, c - w1, cy, c + w1, cy, c + wf, fl, c + w0, base], col);
+  P([c - w1 * 0.9, cy, c - w1 * 0.75, sh, c + w1 * 0.75, sh, c + w1 * 0.9, cy], col);
+  R(c - w1 - 0.5, sh - 0.5, 2 * w1 + 1, 1, col);
   // moonlight on the left edge, from the sphere down to where the roofs hide the shaft
   const rl = base - th * 0.25,
-    wr = w1 + ((w0 - w1) * (cy - rl)) / (cy - base);
+    wr = w1 + ((wf - w1) * (cy - rl)) / (cy - fl);
   P([c - wr, rl, c - w1, cy, c - w1 + 0.5, cy, c - wr + 0.6, rl], HL);
-  // neck and antenna: grey below, red and white bands above
-  P([c - w1 * 0.7, cy - r + 1, c - aw - 0.5, nk, c + aw + 0.5, nk, c + w1 * 0.7, cy - r + 1], col);
-  R(c - aw - 1, nk, 2 * aw + 2, 1, col);
-  R(c - aw, st, 2 * aw, nk - st, col);
-  const bd = Math.max(2, h2(th * 0.022));
-  for (let y = t0, i = 0; y < st; y += bd, i++)
-    R(
-      c - (y < t0 + bd * 3 ? 0.5 : aw),
-      y,
-      y < t0 + bd * 3 ? 1 : 2 * aw,
-      Math.min(bd, st - y),
-      i % 2 ? '#e9e3d3' : '#c84a4a',
-    );
-  R(c - 0.5, nk - 1, 1, 1, '#ff4a3a');
-  R(c - 0.5, h2((nk + st) / 2), 1, 1, '#ff4a3a');
+  // the antenna: red and white bands, the lower part wider, then the slim top and the rod
+  const bd = Math.max(1.5, h2(th * 0.026));
+  for (let y = sh - 0.5, i = 0; y > a2; y -= bd, i++) {
+    const hw = y > a1 ? aw1 : aw2,
+      hh = Math.min(bd, y - a2);
+    R(c - hw, y - hh, 2 * hw, hh, i % 2 ? '#e9e3d3' : '#c84a4a');
+  }
+  R(c - 0.25, t0, 0.5, a2 - t0, '#c84a4a');
+  R(c - aw1 - 0.5, a1, 2 * aw1 + 1, 0.5, col);
+  R(c - 0.5, t0 - 0.5, 1, 1, '#ff4a3a');
+  R(c - 0.5, h2((sh + a1) / 2), 1, 1, '#ff4a3a');
   // the sphere: a crescent of light, the far side in shade, the seams of its steel skin
   g.fillStyle = HL;
   g.beginPath();
@@ -205,14 +208,14 @@ function tower(g, tx, th, col, base) {
     g.ellipse(c, cy, r * k, r, 0, 0, 7);
     g.stroke();
   }
-  // the ring of windows: a lit row and a dimmer one below
-  const wy = h2(cy + r * 0.15),
+  // the ring of windows just below the middle: a lit row and a dimmer one below
+  const wy = h2(cy + r * 0.1),
     hc = Math.sqrt(r * r - (wy - cy) * (wy - cy)) - 0.75;
-  R(c - hc, wy - 0.5, 2 * hc, 2.5, '#2a2650');
+  R(c - hc, wy - 0.5, 2 * hc, r >= 5 ? 2.5 : 1.5, '#2a2650');
   for (let xx = c - hc + 0.5; xx < c + hc - 0.5; xx += 1.5) R(h2(xx), wy, 1, 1, '#ffd27a');
-  R(c - hc + 0.5, wy + 1.5, 2 * hc - 1, 0.5, 'rgba(255,210,122,.5)');
+  if (r >= 5) R(c - hc + 0.5, wy + 1.5, 2 * hc - 1, 0.5, 'rgba(255,210,122,.5)');
   g.restore();
-  return [tx, t0 - 2];
+  return [tx, t0 - 1];
 }
 // a tower crane: lattice mast, the slewing ring with the lit cab, the peak with ties to the long
 // jib (left, CRJ) and the short counter-jib with concrete weights (right), fairy lights along the

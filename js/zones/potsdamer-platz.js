@@ -475,7 +475,7 @@ function* zPots(port) {
     near = layer(384, H, (g) => {
       const { F, P } = pen(g),
         LY = G - 46;
-      for (const p of [60, 252]) lampGlow(g, p, LY);
+      for (const p of [60, 226]) lampGlow(g, p, LY);
       // the entrance to the trains
       {
         const ux = 4,
@@ -713,12 +713,12 @@ function* zPots(port) {
         F(rx + 12, r0 - 0.6, 26, 0.6, SN);
         P([rx + 10, r0 - 10, rx + 25, r0 - 16, rx + 40, r0 - 10], '#8a1a1a');
         P([rx + 10, r0 - 10.6, rx + 25, r0 - 16.6, rx + 40, r0 - 10.6, rx + 25, r0 - 15], SN);
-        F(rx + 12, r0 - 9.5, 26, 5, '#8a1a1a');
+        F(rx + 12, r0 - 10.5, 26, 5, '#8a1a1a');
         pxText(
           g,
           'WINTERWELT',
           rx + 25 - txtW('WINTERWELT', 0.5) / 2,
-          r0 - 8.3,
+          r0 - 9.3,
           '#ffd27a',
           0.5,
           'rgba(255,210,122,.3)',
@@ -731,9 +731,12 @@ function* zPots(port) {
             0.8,
             ['#ffd25f', '#fff1c0'][i % 2],
           );
-        F(rx + 27, r0 - 5, 2.4, 4.6, '#d8343a');
-        F(rx + 27.2, r0 - 6.6, 2, 1.8, '#e8b177');
-        F(rx + 27, r0 - 7.2, 2.4, 0.8, '#5fd3ff');
+        // a child sitting on its sledge, ready to go (low, so the sign stays readable)
+        F(rx + 26, r0 - 1, 5, 0.8, '#8a5a30');
+        F(rx + 27, r0 - 3.4, 2.4, 2.4, '#d8343a');
+        F(rx + 29.2, r0 - 1.8, 1.6, 0.8, '#d8343a');
+        F(rx + 27.2, r0 - 4.6, 2, 1.4, '#e8b177');
+        F(rx + 27, r0 - 5, 2.4, 0.6, '#5fd3ff');
         g.fillStyle = '#5fd3ff';
         g.beginPath();
         g.ellipse(rx + 31.5, r0 - 1.6, 2.8, 1.1, 0, 0, 7);
@@ -758,7 +761,7 @@ function* zPots(port) {
         F(rx - 2.9, G - 7.6, 0.8, 1.2, '#14163a');
       }
       bareTree(g, 374, 30);
-      for (const p of [60, 252]) {
+      for (const p of [60, 226]) {
         F(p + 1, LY + 2, 1.5, G - LY - 2, '#3a3d4e');
         F(p + 1, LY + 2, 0.5, G - LY - 2, '#5a5e74');
         F(p, G - 3, 3.5, 3, '#3a3d4e');
@@ -812,7 +815,7 @@ function* zPots(port) {
     near,
     gnd,
     blinks: bl,
-    lamps: [60, 252],
+    lamps: [60, 226],
     lampY: G - 46,
     dNear: (off) => nearEach(off, 0.6, 384, steamAt, steam),
     wins,

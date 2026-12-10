@@ -170,10 +170,11 @@ const GRADE = [
   '#7ac890',
 ];
 const FARY = [1, 0.78, 0.86, 1, 1, 1, 1, 0.9, 1, 1, 1, 1, 1, 0.86];
-// the row of houses behind the street (parallax 0.22, blurred a little later): Gründerzeit houses
-// with gables or mansards, dormers and chimneys, 60s slabs with a lit stairwell and a lift house,
-// office blocks with a setback and a red light, now and then a church tower with a lit clock;
-// windows in floors, some lit warm or in TV blue; snow on the roofs. Draws with a random sequence
+// the row of houses behind the street (parallax 0.22, blurred a little later), as a Berlin block:
+// a closed row under one eaves height, by district Gründerzeit houses with mansards, dormers,
+// bay windows and corner turrets, prefab slabs, stone fronts with copper roofs or post-war
+// blocks, a brick church with its green spire; windows in floors, some lit warm or in TV blue;
+// snow on the roofs. Draws with a random sequence
 // of its own and leaves it as the old row did, so the foreground stays as it was
 function midFar(z) {
   if (z === 1) return null;
@@ -214,100 +215,190 @@ function midFar(z) {
       DW = '#383470',
       lit = () => (rnd() < 0.75 ? '#e0b060' : '#8aa0e0');
     seed = s0 ^ 0x2c7e || 1;
-    // windows in floors from y0 down to the ground floor: w × h, every dx and dy, lit by chance
-    const wins = (x0, x1, y0, ww, wh, dx, dy, pl) => {
-      for (let y = y0; y < G - 6; y += dy)
-        for (let xx = x0; xx + ww <= x1; xx += dx) R(xx, y, ww, wh, rnd() < pl ? lit() : DW);
-    };
-    for (let px = 0; px < 560;) {
-      const k = rnd();
-      let bw, top, sh;
-      if (k < 0.42) {
-        // Gründerzeit: five or six floors, a gable roof or a mansard with dormers, chimneys
-        bw = (24 + rnd() * 18) | 0;
-        top = G - ((G * 0.22 + rnd() * G * 0.1) | 0);
-        R(px, top, bw, G - top, col);
-        const man = rnd() < 0.5,
-          rh = man ? 6 : Math.min(10, bw * 0.3);
+    // the Berlin block: one closed row of houses with the same eaves (the Berliner Traufhöhe),
+    // no gaps between them, now and then a firewall where a neighbour is lower, a side street.
+    // What the row is made of depends on the district: Gründerzeit houses (Altbau), in the east
+    // prefab slabs (Plattenbau), in Mitte stone fronts with copper roofs, round Potsdamer Platz a
+    // few towers, in the west quieter post-war blocks among the old ones
+    const TY = [
+        'alt',
+        '',
+        '',
+        'ost',
+        'mitte',
+        'mitte',
+        'ost',
+        '',
+        'city',
+        'west',
+        'west',
+        'west',
+        'west',
+      ][z],
+      ST = 5,
+      eave = G - ((G * 0.19) | 0),
+      CU = '#2f5a52',
+      BR = '#4a2a44',
+      // Altbau: five floors over the shops, tall windows with stucco lintels, a mansard with
+      // dormers or a roof pitched to the street, chimneys; now and then a bay window (Erker), a
+      // corner turret with its little dome, balconies
+      altbau = (px, bw, top, cl) => {
+        R(px, top, bw, G - top, cl);
+        const man = rnd() < 0.55,
+          rh = man ? 6 : 5;
         if (man) {
-          P([px, top, px + 2.5, top - rh, px + bw - 2.5, top - rh, px + bw, top], col);
-          R(px + 2.5, top - rh - 0.5, bw - 5, 0.5, SN);
-          for (let d = px + 5; d < px + bw - 6; d += 7) {
-            R(d, top - rh + 1.5, 3, 3.5, col);
-            R(d + 1, top - rh + 2.5, 1, 1.5, rnd() < 0.3 ? lit() : DW);
-            R(d, top - rh + 1, 3, 0.5, SN);
+          P([px, top, px + 2, top - rh, px + bw - 2, top - rh, px + bw, top], cl);
+          R(px + 2, top - rh - 0.5, bw - 4, 0.5, SN);
+          for (let d = px + 4; d < px + bw - 5; d += 6) {
+            R(d, top - rh + 1.5, 2.5, 3.5, cl);
+            P([d - 0.5, top - rh + 1.5, d + 1.25, top - rh + 0.25, d + 3, top - rh + 1.5], cl);
+            R(d + 0.75, top - rh + 2.5, 1, 1.5, rnd() < 0.25 ? lit() : DW);
           }
         } else {
-          P([px - 0.5, top, px + bw / 2, top - rh, px + bw + 0.5, top], col);
-          g.strokeStyle = SN;
-          g.lineWidth = 0.5;
-          g.beginPath();
-          g.moveTo(px, top - 0.25);
-          g.lineTo(px + bw / 2, top - rh - 0.25);
-          g.lineTo(px + bw, top - 0.25);
-          g.stroke();
+          P([px, top, px + 2, top - rh, px + bw, top - rh, px + bw, top], cl);
+          R(px + 2, top - rh - 0.5, bw - 2, 0.5, SN);
         }
         for (let i = 0, n = 1 + ((rnd() * 3) | 0); i < n; i++) {
-          const cx = px + 3 + ((rnd() * (bw - 8)) | 0);
-          R(cx, top - rh - 2, 2, rh + 2, col);
-          R(cx, top - rh - 2.5, 2, 0.5, SN);
+          const cx = px + 2 + ((rnd() * (bw - 5)) | 0);
+          R(cx, top - rh - 3, 1.5, 3, cl);
+          R(cx - 0.25, top - rh - 3.5, 2, 0.5, SN);
         }
-        wins(px + 3, px + bw - 2, top + 3, 1.5, 2.5, 4, 4.5, 0.24);
-      } else if (k < 0.72) {
-        // 60s slab: a tight grid, one stairwell lit from top to bottom, the lift house on top
-        bw = (28 + rnd() * 20) | 0;
-        top = G - ((G * 0.3 + rnd() * G * 0.14) | 0);
-        R(px, top, bw, G - top, col);
-        R(px + bw * 0.3, top - 4, 6, 4, col);
-        R(px + bw * 0.3, top - 4.5, 6, 0.5, SN);
-        if (rnd() < 0.5) R(px + bw - 6, top - 9, 0.5, 9, col);
-        wins(px + 2, px + bw - 2, top + 2.5, 1.5, 1.5, 3, 3.5, 0.2);
-        if (rnd() < 0.6) {
-          const sx = px + 2 + 3 * ((1 + rnd() * ((bw - 6) / 3 - 1)) | 0);
-          for (let y = top + 2.5; y < G - 6; y += 3.5) R(sx, y, 1.5, 1.5, '#c8a060');
+        R(px, top - 0.5, bw, 1, 'rgba(232,236,255,.18)');
+        // floors: tall windows with lintels, the ground floor a row of shop windows
+        const fl = Math.round((G - 7 - top) / ST);
+        for (let f = 0; f < fl; f++) {
+          const y = top + 2 + f * ST;
+          for (let xx = px + 2; xx + 1.5 <= px + bw - 1.5; xx += 3.5) {
+            R(xx, y + 1, 1.5, 2.5, rnd() < 0.26 ? lit() : DW);
+            R(xx - 0.25, y + 0.5, 2, 0.5, 'rgba(232,236,255,.12)');
+          }
+          if (f === 0 || f === 2) R(px, y + 4.25, bw, 0.5, 'rgba(232,236,255,.08)');
         }
-      } else if (k < 0.92) {
-        // office block: window bands, a setback storey, a red light on top
-        bw = (18 + rnd() * 14) | 0;
-        top = G - ((G * 0.34 + rnd() * G * 0.14) | 0);
-        R(px, top, bw, G - top, col);
-        const iw = (bw * 0.6) | 0,
-          ix = px + ((bw - iw) >> 1);
-        R(ix, top - 5, iw, 5, col);
-        R(ix, top - 5.5, iw, 0.5, SN);
-        R(ix + (iw >> 1), top - 11, 0.5, 6, col);
-        R(ix + (iw >> 1) - 0.25, top - 11.5, 1, 1, '#ff4a3a');
-        for (let y = top + 3; y < G - 6; y += 3.5) {
-          R(px + 1.5, y, bw - 3, 1, DW);
-          for (let xx = px + 2; xx < px + bw - 3; xx += 2)
-            if (rnd() < 0.18) R(xx, y, 1.5, 1, rnd() < 0.5 ? '#c8d8ff' : '#e0b060');
+        for (let xx = px + 1.5; xx < px + bw - 3; xx += 5)
+          R(xx, G - 5, 3.5, 3.5, rnd() < 0.4 ? '#c8a060' : '#2a2650');
+        if (bw > 24 && rnd() < 0.45) {
+          // a bay window up the middle, from the first floor to the roof
+          const ex = px + ((bw / 2 - 3) | 0);
+          R(ex, top + 6, 6, G - top - 13, cl);
+          R(ex, top + 6, 0.5, G - top - 13, 'rgba(255,255,255,.1)');
+          R(ex + 5.5, top + 6, 0.5, G - top - 13, 'rgba(0,0,0,.2)');
+          for (let y = top + 8; y < G - 9; y += ST)
+            R(ex + 1.5, y, 3, 2.5, rnd() < 0.3 ? lit() : DW);
+        } else if (rnd() < 0.4)
+          for (let y = top + 6.5; y < G - 9; y += ST) R(px + 3, y + 3, bw - 6, 0.5, '#1e1c48');
+      },
+      // the corner of a block: a turret with a little copper dome and spike
+      corner = (px, top, cl) => {
+        R(px, top - 6, 8, G - top + 6, cl);
+        g.fillStyle = CU;
+        g.beginPath();
+        g.ellipse(px + 4, top - 6, 4, 5, 0, Math.PI, 0);
+        g.fill();
+        R(px + 3.75, top - 14, 0.5, 3, CU);
+        R(px + 2, top - 10.5, 1.5, 0.5, SN);
+        for (let y = top - 3; y < G - 8; y += ST) R(px + 3, y, 2, 2.5, rnd() < 0.3 ? lit() : DW);
+      },
+      // a prefab slab (WBS 70): a flat roof with the lift house, the grid of panels, loggias,
+      // a lit stairwell
+      platte = (px, bw, top, cl) => {
+        R(px, top, bw, G - top, cl);
+        R(px + bw * 0.4, top - 3.5, 7, 3.5, cl);
+        R(px + bw * 0.4, top - 4, 7, 0.5, SN);
+        R(px, top - 0.5, bw, 0.5, SN);
+        for (let y = top + 1.5; y < G - 4; y += 3.5) {
+          R(px, y + 2.75, bw, 0.25, 'rgba(0,0,0,.2)');
+          for (let xx = px + 1.5; xx + 1.5 <= px + bw - 1; xx += 3)
+            R(xx, y, 1.5, 1.5, rnd() < 0.2 ? lit() : DW);
         }
+        for (let xx = px + 6; xx < px + bw - 3; xx += 12)
+          R(xx, top + 1, 0.25, G - top - 1, 'rgba(0,0,0,.18)');
+        const sx = px + 3 + 3 * ((rnd() * ((bw - 6) / 3)) | 0);
+        for (let y = top + 1.5; y < G - 4; y += 3.5) R(sx, y, 1.5, 1.5, '#c8a060');
+      },
+      // a stone front in Mitte: even rows of windows, a cornice, a copper roof
+      stone = (px, bw, top, cl) => {
+        R(px, top, bw, G - top, cl);
+        P([px, top, px + 2.5, top - 5, px + bw - 2.5, top - 5, px + bw, top], CU);
+        R(px + 2.5, top - 5.5, bw - 5, 0.5, SN);
+        R(px - 0.5, top - 0.5, bw + 1, 1, 'rgba(232,236,255,.25)');
+        for (let f = 0, fl = Math.round((G - 6 - top) / ST); f < fl; f++)
+          for (let xx = px + 2; xx + 1.5 <= px + bw - 1.5; xx += 3.5)
+            R(xx, top + 2 + f * ST, 1.5, 3, rnd() < 0.22 ? lit() : DW);
+        R(px, G - 5, bw, 0.5, 'rgba(232,236,255,.12)');
+      },
+      // a quiet post-war block: a flat or low roof, window bands
+      nachkrieg = (px, bw, top, cl) => {
+        R(px, top, bw, G - top, cl);
+        R(px, top - 0.5, bw, 0.5, SN);
+        for (let y = top + 2; y < G - 5; y += 4) {
+          R(px + 1, y, bw - 2, 2, DW);
+          for (let xx = px + 1.5; xx < px + bw - 2; xx += 2.5)
+            if (rnd() < 0.2) R(xx, y, 2, 2, lit());
+        }
+      },
+      // a brick church of the 1890s: its tower with the belfry, a lit clock and the green
+      // copper spire, the nave behind the houses
+      church = (px) => {
+        const tt = G - ((G * 0.34) | 0);
+        R(px, tt, 9, G - tt, BR);
+        R(px, tt, 0.5, G - tt, 'rgba(255,255,255,.08)');
+        R(px - 0.5, tt - 0.5, 10, 1, '#5a3452');
+        P([px - 0.5, tt - 0.5, px + 4.5, tt - 20, px + 9.5, tt - 0.5], CU);
+        P([px + 4.5, tt - 20, px + 4.5, tt - 0.5, px + 9.5, tt - 0.5], '#24463f');
+        R(px + 4.25, tt - 24, 0.5, 4, '#c9a24a');
+        R(px + 3.25, tt - 23, 2.5, 0.5, '#c9a24a');
+        for (const k of [1.5, 6]) R(px + k, tt + 3, 1.5, 4, '#1c1838');
+        R(px + 3, tt + 9, 3, 3, '#e0b060');
+        R(px + 4.25, tt + 9.5, 0.5, 1.5, BR);
+        for (let y = tt + 15; y < G - 8; y += 7)
+          R(px + 3.75, y, 1.5, 4, rnd() < 0.5 ? '#b08850' : '#1c1838');
+      };
+    let lastCh = -1e3;
+    for (let px = 0; px < 560;) {
+      const k = rnd();
+      let bw,
+        top = eave - ((rnd() * 3) | 0),
+        cl = col;
+      if (TY === 'ost' && k < 0.5) {
+        bw = (50 + rnd() * 40) | 0;
+        top = G - ((G * (rnd() < 0.5 ? 0.2 : 0.3)) | 0);
+        platte(px, bw, top, '#2c2a5e');
+      } else if (TY === 'city' && k < 0.3) {
+        bw = (16 + rnd() * 10) | 0;
+        top = G - ((G * (0.32 + rnd() * 0.1)) | 0);
+        nachkrieg(px, bw, top, '#2a2c66');
+      } else if (TY === 'west' && k < 0.35) {
+        bw = (24 + rnd() * 24) | 0;
+        top = G - ((G * (0.15 + rnd() * 0.05)) | 0);
+        nachkrieg(px, bw, top, cl);
+      } else if (TY === 'mitte' && k < 0.7) {
+        bw = (26 + rnd() * 20) | 0;
+        stone(px, bw, top, '#34306a');
+      } else if (k > 0.93 && TY !== 'mitte' && px - lastCh > 150) {
+        bw = 9;
+        lastCh = px;
+        church(px);
+      } else if (k > 0.86) {
+        bw = 8;
+        corner(px, top, cl);
       } else {
-        // a church: the nave with its tall windows and a steep roof, the tower at its end
-        // with the belfry, a clock lit warm and the spire with its cross
-        bw = 30;
-        top = G - ((G * 0.36 + rnd() * G * 0.06) | 0);
-        sh = G - ((G * 0.2) | 0);
-        R(px + 9, sh, bw - 9, G - sh, col);
-        P([px + 9, sh, px + 11, sh - 7, px + bw - 2, sh - 7, px + bw, sh], col);
-        R(px + 11, sh - 7.5, bw - 13, 0.5, SN);
-        for (let wx = px + 13; wx < px + bw - 3; wx += 5)
-          R(wx, sh + 4, 1.5, 5, rnd() < 0.5 ? '#b08850' : DW);
-        R(px, top, 10, G - top, col);
-        P([px - 0.5, top, px + 5, top - 18, px + 10.5, top], col);
-        R(px + 4.75, top - 22, 0.5, 4, col);
-        R(px + 3.75, top - 21, 2.5, 0.5, col);
-        R(px - 0.5, top - 0.5, 11, 0.5, SN);
-        R(px + 3, top + 4, 4, 4, '#e0b060');
-        R(px + 4.75, top + 4.5, 0.5, 1.5, col);
-        R(px + 3.5, top + 11, 1, 3.5, DW);
-        R(px + 5.5, top + 11, 1, 3.5, DW);
+        bw = (20 + rnd() * 14) | 0;
+        if (rnd() < 0.2) {
+          // a lower neighbour: the bare firewall of the next house shows above it
+          R(px + bw - 3, top - 8, 3, 8, '#27245a');
+          R(px + bw - 3, top - 8.5, 3, 0.5, SN);
+          top += 6;
+        }
+        altbau(px, bw, top, cl);
       }
-      R(px, top, 0.5, G - top, 'rgba(255,255,255,.06)');
-      sh = sh || top;
-      R(px + bw - 2, sh, 2, G - sh, 'rgba(0,0,0,.12)');
-      if (k < 0.92) R(px, top - 0.5, bw, 0.5, SN);
-      px += bw + 2 + ((rnd() * 6) | 0);
+      R(px + bw - 1, top, 1, G - top, 'rgba(0,0,0,.14)');
+      px += bw;
+      // a side street now and then: a gap that shows the houses further down it
+      if (rnd() < 0.08) {
+        R(px, eave + 8, 6, G - eave - 8, '#26235a');
+        for (let y = eave + 10; y < G - 5; y += ST) R(px + 1.5, y, 1, 2, rnd() < 0.3 ? lit() : DW);
+        px += 6;
+      }
     }
     seed = s1;
   });
@@ -920,7 +1011,8 @@ function drawTrain(img, beam) {
   x.globalAlpha = 1;
   x.globalCompositeOperation = 'source-over';
   di(img, X, Y);
-  for (let i = 0; i < 3; i++) xl(X + 45 + i * 95, Y + 9, 34, 1.6, 'win');
+  // one glow in the middle of each of the three cars (44 apart), none beyond the train
+  for (let i = 0; i < 3; i++) xl(X + 24 + i * 44, Y + 9, 28, 1.6, 'win');
   const f = (t * 16) | 0,
     h = hsh(f) % 48;
   if (h < 6 && !calm) {
