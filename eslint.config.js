@@ -42,7 +42,7 @@ const base = {
   'no-unused-expressions': ['error', { allowShortCircuit: true, allowTernary: true }],
 };
 module.exports = [
-  { ignores: ['node_modules/', 'test-results/'] },
+  { ignores: ['node_modules/', 'test-results/', 'dist/'] },
   {
     files: ['js/**/*.js'],
     languageOptions: {
@@ -72,7 +72,7 @@ module.exports = [
   },
   {
     // the smoke test also runs code in the page, which sees the game's globals
-    files: ['tests/**/*.js', 'eslint.config.js'],
+    files: ['tests/**/*.js', 'tools/**/*.js', 'eslint.config.js'],
     languageOptions: {
       sourceType: 'commonjs',
       globals: { ...globals.node, ...globals.browser, ...shared },

@@ -13,7 +13,10 @@
 'use strict';
 // release version (SemVer); bump together with CHANGELOG.md and VERSION in sw.js (a new worker,
 // so players get the release), the checks compare all three
-const VERSION = '1.54.1';
+const VERSION = '1.55.1';
+// developer mode (js/dev.js, loaded only once unlocked in the menu, js/ui.js): null in every
+// normal game. While set, a round saves and sends nothing (no Top 5, record, treats, missions)
+let DEV = null;
 const $ = (id) => document.getElementById(id);
 // numbers as Germans read them: 12.345 (one formatter, the HUD score changes many times a second)
 const NF = new Intl.NumberFormat('de-DE'),
@@ -60,6 +63,8 @@ let W = 0,
   G = 0,
   DX = 34,
   maxSpd = 300,
+  // speed factor: phones in portrait see less ahead (closer zoom), so everything runs a bit slower
+  tempo = 1,
   // the deep foreground with the road and its traffic (portrait, and desktops tall enough)
   ROAD = false,
   // how far the wet street's reflection reaches below the street line: over the pavement only
@@ -71,7 +76,7 @@ let ray,
   lane,
   fogL,
   dieT = 0,
-  dieA = 0,
+  dieV = 0,
   dieX = 0,
   flock = null,
   sky,

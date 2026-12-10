@@ -63,14 +63,29 @@ function initGL() {
   try {
     const gc = document.createElement('canvas');
     gc.className = 'glc';
-    gl =
-      gc.getContext('webgl', {
+    // no WebGL where the browser only renders it in software (no GPU, or a blocked driver):
+    // there every frame of the post-processing costs ~200 ms, the 2D picture stays smooth.
+    // Browsers flag it unreliably, so the renderer's name decides too. ?gl=sw allows it anyway,
+    // for screenshots on machines without a GPU
+    const noSW = !/[?&]gl=sw\b/.test(location.search),
+      opt = {
         alpha: false,
         antialias: false,
         premultipliedAlpha: false,
         preserveDrawingBuffer: false,
-      }) || gc.getContext('experimental-webgl');
+        failIfMajorPerformanceCaveat: noSW,
+      };
+    gl = gc.getContext('webgl', opt) || gc.getContext('experimental-webgl', opt);
     if (!gl) return null;
+    if (noSW) {
+      const ri = gl.getExtension('WEBGL_debug_renderer_info'),
+        rn = gl.getParameter(ri ? ri.UNMASKED_RENDERER_WEBGL : gl.RENDERER) + '';
+      if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(rn)) {
+        const lc = gl.getExtension('WEBGL_lose_context');
+        if (lc) lc.loseContext();
+        return null;
+      }
+    }
     const VS =
       'attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
     const H_ = 'precision mediump float;varying vec2 uv;';
@@ -473,8 +488,12 @@ function layout() {
   ROAD = port || (gmin > 0 && H - 58 >= 140);
   G = ROAD ? H - 58 : H - 22;
   RFH = ROAD ? 28 : H - G;
-  DX = port ? 22 : 34;
+  // phones in portrait (the closer zoom): Rudi further left and a slower pace, so the shorter
+  // view ahead leaves about as much time to react as before the zoom
+  const phone = full && port && w < 200;
+  DX = phone ? 14 : port ? 22 : 34;
   maxSpd = port ? 200 : 235;
+  tempo = phone ? 0.87 : 1;
   cv.width = W * S;
   cv.height = H * S;
   main.imageSmoothingEnabled = false;

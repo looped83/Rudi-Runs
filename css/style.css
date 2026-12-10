@@ -65,7 +65,8 @@ html {
 body {
   margin: 0;
   background: radial-gradient(1100px 520px at 50% -8%, #2c2f78, transparent 70%), var(--bg);
-  /* scrolling only: no pinch or double-tap zoom (the viewport also says user-scalable=no) */
+  /* scrolling only: no pinch or double-tap zoom. The viewport allows zoom (accessibility checks
+     flag a ban), the browsers keep to this instead, Safari also to the gesture events in ui.js */
   touch-action: pan-x pan-y;
   color: var(--ink);
   font:
@@ -1334,9 +1335,11 @@ button.fc:disabled {
 .bar i {
   display: block;
   height: 100%;
-  width: 0;
+  /* grows by transform, so the 0.4 s change runs on the compositor without a layout per frame */
+  transform: scaleX(0);
+  transform-origin: left;
   background: var(--win);
-  transition: width 0.4s;
+  transition: transform 0.4s;
 }
 /* tiles: cards like the outfits (icon above one line of title and text); power-ups in
    2 columns on phones, 3 on tablets and one row of 6 on desktops */
@@ -2080,10 +2083,10 @@ button.fc:disabled {
     400 9px/1 'Press Start 2P',
     monospace;
 }
-/* new release ready (sw.js): reload offer in the overlay */
-/* new release: at the bottom edge of the screen, out of the way of title, missions and start
-   button; while it shows, the overlay keeps room for it below its content. Arcade look: pixel
-   font, square frame and the hard shadow of the start button, but quieter */
+/* new release ready (sw.js): reload offer in the overlay, at the bottom edge of the screen, out of
+   the way of title, missions and start button. It lies above the overlay's content and takes no
+   room of its own: when it appears, nothing moves (no padding for it, see 1.53.6). Arcade look:
+   pixel font, square frame and the hard shadow of the start button, but quieter */
 .ov #upd {
   pointer-events: auto;
   position: absolute;
@@ -2105,11 +2108,19 @@ button.fc:disabled {
 .ov #upd:active {
   box-shadow: 0 1px 0 #a5520f;
 }
-.ov:has(> #upd:not([hidden])) {
-  padding-bottom: calc(max(12px, env(safe-area-inset-bottom)) + 60px);
-}
 .ov #upd[hidden] {
   display: none;
+}
+/* phones in landscape: the overlay's content reaches down to the bottom edge, so the offer moves
+   to the bottom right corner beside it, a little smaller */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  .ov #upd {
+    left: auto;
+    right: max(12px, env(safe-area-inset-right));
+    margin: 0;
+    padding: 0 10px;
+    font-size: 8px;
+  }
 }
 /* game over: points and treats of the round in big type, side by side; a record glows */
 .ov .res {
@@ -2636,4 +2647,17 @@ button.lnk:active {
   border: 2px solid var(--win);
   border-radius: 4px;
   box-shadow: 0 4px 0 #a5520f;
+}
+/* developer mode's passphrase, below the version (js/ui.js) */
+.below > .dvf {
+  justify-content: center;
+}
+.dvf input {
+  width: 14em;
+}
+.dvf p {
+  flex-basis: 100%;
+  margin: 0;
+  text-align: center;
+  color: var(--mut2);
 }
