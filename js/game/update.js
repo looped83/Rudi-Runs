@@ -382,12 +382,26 @@ function stepObs(dt, dying) {
     if (!dying && ob.upd) ob.upd(o, dt);
   }
 }
-// treats and balls drift to Rudi with the sausage (mag)
+// a bouncing ball: apex above the pavement and the time of one hop; BALL_G puts it on the ground
+const BOUNCE = { h: 52, p: 1 },
+  BALL_G = 4;
+// treats and balls drift to Rudi with the sausage (mag); a bouncing ball hops along
 function stepItems(dt) {
   for (let i = 0; i < items.length; i++) {
     const b = items[i];
     b.x -= spd * dt;
+    if (b.bh) {
+      const p = ((t - b.b0) / BOUNCE.p) % 1;
+      b.y = -BALL_G - b.bh * 4 * p * (1 - p);
+      // it lands: a little dust and a soft bump while it is in view
+      if (p < b.lp && b.x < W && b.x > -8) {
+        puff(b.x + 2, -1, 3, SN);
+        sfx('bump');
+      }
+      b.lp = p;
+    }
     if (P_.mag > 0 && (b.k === 'treat' || b.k === 'ball') && b.x < DX + 140 && b.x > DX - 10) {
+      b.bh = 0;
       b.x += (DX + 14 - b.x) * 6 * dt;
       b.y += (dog.h - 10 - b.y) * 6 * dt;
     }
@@ -618,13 +632,19 @@ function spawnAll() {
   if (dist >= nextObs) spawnObs();
   if (dist >= nextItem) {
     const near = obs.some((o) => o.x > W - 50),
-      fx = zfx();
-    items.push({
-      x: W + 10,
-      y: near || rnd() < 0.4 ? -40 : -13,
-      k: rnd() < (fx.sock || 0.025) ? 'socke' : rnd() < (fx.ball || 0.15) ? 'ball' : 'treat',
-      gold: fx.gold,
-    });
+      fx = zfx(),
+      k = rnd() < (fx.sock || 0.025) ? 'socke' : rnd() < (fx.ball || 0.15) ? 'ball' : 'treat',
+      it = { x: W + 10, y: near || rnd() < 0.4 ? -40 : -13, k, gold: fx.gold };
+    // a ball with the pavement to itself bounces along it: catch it low in passing or time a
+    // jump; no obstacle comes up beside it, so the timing is all that counts
+    if (k === 'ball' && !near && !demo) {
+      it.bh = BOUNCE.h;
+      it.b0 = t - rnd() * BOUNCE.p;
+      it.lp = 1;
+      it.y = -BALL_G;
+      nextObs = Math.max(nextObs, dist + W * 0.5 + 120);
+    }
+    items.push(it);
     nextItem = dist + 180 + rnd() * 280;
   }
   if (dist >= nextPow) {

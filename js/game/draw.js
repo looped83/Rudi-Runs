@@ -658,6 +658,19 @@ function drawItem(b) {
     rect(X + 1, Y + sw, 3, 0.5, '#fff');
     return;
   }
+  if (b.k === 'ball' && b.bh) {
+    // the bouncing ball: its shadow on the pavement shrinks as it rises; squashed on landing
+    const lift = -BALL_G - b.y,
+      sw = Math.max(2, 7 - lift * 0.12);
+    x.globalAlpha = Math.max(0.15, 0.5 - lift * 0.01);
+    x.imageSmoothingEnabled = true;
+    x.drawImage(shadow, hp(b.x + 2 - sw / 2), G - 1.5, sw, 3);
+    x.imageSmoothingEnabled = false;
+    x.globalAlpha = 1;
+    const sq = lift < 1.5 ? 1 : 0;
+    drawHD(BALLS[sq] || (BALLS[sq] = ballHD(sq)), hp(b.x), hp(G + b.y));
+    return;
+  }
   if (b.k === 'ball') {
     const bb = Math.abs(Math.sin(t * 6 + b.x * 0.05)),
       sq = bb < 0.18 ? 1 : 0,

@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.50.0] – 2026-12-10
+
+### Changed
+
+- Balls with the pavement to themselves bounce along it: catch them low in passing or time a jump; a shadow shows where they are, they land with a little dust and a soft thud, no obstacle comes up beside them, and the magnet still pulls them in
+
 ## [1.49.0] – 2026-12-10
 
 ### Changed
