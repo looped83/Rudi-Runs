@@ -107,8 +107,7 @@ function reset() {
   prints = [];
   thought = null;
   thinkT = 8;
-  spd = 120;
-  spdN = 120;
+  spd = spdN = 120 * tempo;
   dist = 0;
   dOff = 0;
   t = 0;
@@ -519,7 +518,8 @@ function takeItem(b) {
 // speed and distance; a new zone is announced, the next one built ahead
 function advance(dt) {
   // every step (40,000 distance) raises the top speed a little; the attract run keeps the start speed
-  const base = demo ? 120 : Math.min(maxSpd * Math.min(1.35, 1 + 0.05 * lap()), 120 + dist / 140);
+  const base =
+    tempo * (demo ? 120 : Math.min(maxSpd * Math.min(1.35, 1 + 0.05 * lap()), 120 + dist / 140));
   spdN = base * (P_.zoom > 0 ? 1.35 : 1);
   // dog whistle: slow motion, easing back to full speed over its last second
   spd = spdN * (1 - 0.35 * Math.min(1, P_.slow));

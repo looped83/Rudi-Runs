@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.53.5] – 2026-12-10
+
+### Changed
+
+- Phones in portrait are fair again after the closer zoom: Rudi runs a little further left and the whole run is about 13 % slower there, so there is almost as much time to react to what comes as before the zoom (at the start 1.33 s instead of 1.09 s, at top speed 0.59 s instead of 0.49 s). Scores grow a bit more slowly on the phone in return
+
 ## [1.53.4] – 2026-12-10
 
 ### Changed
