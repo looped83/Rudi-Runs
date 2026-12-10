@@ -13,6 +13,9 @@ let st = 'start',
   shown = -1,
   cbN = 0,
   dog = { h: 0, vy: 0, air: false, dbl: false },
+  // moments of the double jump's ring and the coat's burst of sparks (game time, height)
+  dblFx = { t: -9, h: 0 },
+  coatFx = { t: -9, h: 0 },
   obs = [],
   items = [],
   parts = [],
@@ -135,6 +138,9 @@ function reset() {
   flock = null;
   gpig = null;
   friendT = 0;
+  loveT = 0;
+  dblFx.t = -9;
+  coatFx.t = -9;
   tram.x = 500;
   spark = null;
   pickL.i = 0;
@@ -551,6 +557,8 @@ function stepJump(dt) {
       dog.vy = -235;
       holdT = 0.12;
       jq = 0;
+      dblFx.t = t;
+      dblFx.h = dog.h;
       for (let i = 0; i < 10; i++)
         part(
           DX + 12,
@@ -716,6 +724,19 @@ function collide() {
         flash = 0.5;
         P_.shield = false;
         P_.inv = 1.2;
+        coatFx.t = t;
+        coatFx.h = dog.h;
+        for (let j = 0; j < 14; j++) {
+          const a = j * 0.449;
+          part(
+            DX + 13,
+            dog.h - 10,
+            Math.cos(a) * 70,
+            Math.sin(a) * 70,
+            0.5,
+            j % 2 ? '#8ccfff' : '#fff',
+          );
+        }
         smash(o);
         pop('Mantel hat gehalten!', DX - 6, dog.h - 30, '#8ccfff');
         continue;

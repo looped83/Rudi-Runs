@@ -338,7 +338,9 @@ function drawWalk(ws, off, s, side) {
     x.globalAlpha = 1;
   }
 }
-let friendT = 0;
+let friendT = 0,
+  // Rudi's glowing heart for a dog friend, counting down from 1.2 s
+  loveT = 0;
 function updCharm(dt) {
   if (thought) {
     thought.t -= dt;
@@ -348,13 +350,14 @@ function updCharm(dt) {
     thought = { t: 2.2, k: ['treat', 'ball', 'herz', 'socke', 'mag'][(rnd() * 5) | 0] };
   }
   friendT = Math.max(0, friendT - dt);
+  loveT = Math.max(0, loveT - dt);
   const span = W + 80;
   for (const w of walkSet(zIdx)) {
     if (!w.dog) continue;
     const sx = ((((w.x0 + t * w.v - (dist + dOff) * 0.6) % span) + span) % span) - 40;
     if (Math.abs(sx - (DX + 14)) < 22) {
       if (friendT <= 0) {
-        pop('♥', DX + 8, dog.h - 30, '#ff6a8a');
+        loveT = 1.2;
         sfx('near');
       }
       friendT = 1.2;

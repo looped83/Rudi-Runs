@@ -3,6 +3,14 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.49.0] – 2026-12-10
+
+### Changed
+
+- The power-ups show on Rudi and glow: the magnet draws pink field lines and sparks in towards him, the double jump puts two flapping golden wings on his back and leaves a glowing ring when he uses it, the dog whistle trails blue afterimages and sends out sound rings, and the coat gets a glint sweeping over it and bursts in a blue ring of sparks when it holds off a hit
+- Meeting a dog friend, a glowing pixel heart rises over Rudi with two small ones, instead of a plain ♥
+- Rudi's thought cloud shimmers softly, the wish inside glows, and a few sparks fly as it pops up
+
 ## [1.48.0] – 2026-12-10
 
 ### Changed
