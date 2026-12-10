@@ -270,10 +270,10 @@ function start() {
 function over() {
   st = 'dying';
   dieT = 0;
-  dieA = 0;
   dieX = 0;
-  dog.vy = -240;
-  dog.air = true;
+  // no launch: from the air he drops straight down, on the ground he goes on sliding
+  dog.vy = Math.max(0, dog.vy);
+  dieV = DIE_V;
   musicStop();
   sfx('hit');
   buzz([70, 50, 110]);

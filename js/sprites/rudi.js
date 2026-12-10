@@ -1291,17 +1291,3 @@ function rudiLie(px, g0, k) {
   drawHD(RB, px, g0);
   fitFx(px, g0);
 }
-const sb = document.createElement('canvas');
-sb.width = 88;
-sb.height = 88;
-const sbx = sb.getContext('2d');
-sbx.scale(2, 2);
-function rudiRot(cx, cy, ang) {
-  sbx.clearRect(0, 0, 44, 44);
-  onCanvas(sbx, null, () => rudi(9, 34, 'air', 0));
-  x.save();
-  x.translate(cx | 0, cy | 0);
-  x.rotate(ang);
-  x.drawImage(sb, -22, -24, 44, 44);
-  x.restore();
-}

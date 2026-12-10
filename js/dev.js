@@ -186,7 +186,7 @@
     c.getContext('2d').drawImage(document.querySelector(`canvas[data-k="${k}"]`), 0, 0);
     b.append(c);
   }
-  const bK = btn('', 'Tempo', () => tempo()),
+  const bK = btn('', 'Tempo', () => pace()),
     bHold = btn('II', 'Standbild', () => still()),
     bGo = btn('▶', 'Weiter', () => still(), 'go');
   bHold.title = bGo.title = 'Standbild (F)';
@@ -215,7 +215,7 @@
     sfx('power');
     pop(PU_NAME[k], DX - 10, dog.h - 30, '#8ccfff');
   }
-  function tempo() {
+  function pace() {
     o.k = TEMPI[(TEMPI.indexOf(o.k) + 1) % TEMPI.length];
     kTxt();
     syncAll();
@@ -242,7 +242,7 @@
     if (e.target?.tagName === 'INPUT' || e.repeat || document.body.classList.contains('mo')) return;
     const n = '123456'.indexOf(e.key);
     if (n >= 0) pu(PUS[n]);
-    else if (e.code === 'KeyT') tempo();
+    else if (e.code === 'KeyT') pace();
     else if (e.code === 'KeyF' && st === 'run') still();
     else if (e.code === 'KeyN' && hold) steps++;
     else if (e.code === 'KeyG') o.god = o.god ? 0 : 1;

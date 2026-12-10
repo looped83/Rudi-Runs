@@ -3,7 +3,7 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
-## [1.54.0] – 2026-12-10
+## [1.55.0] – 2026-12-10
 
 ### Added
 
@@ -12,6 +12,47 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
   - In a run: a bar in the bottom left corner with the six power-ups at a tap, tempo, a still frame (a tap on the game moves it on by one frame) and the info line; on a desktop also keys: 1–6 power-ups, T tempo, F still frame, N next frame, G invulnerable, B autopilot, I info
   - Marked throughout: a pink frame round the game, "DEV" in place of the record, "Entwicklermodus · Start in Level …" above the start button, "Entwicklerlauf – Zählt nicht für Rekord und Top 5" at game over
   - A developer run saves and sends nothing: it is never registered with the database (`rudi_start`), so even a run sent by mistake would be refused there; no Top 5 entry, record, farthest run, treats, missions, cloud save, and a run cut off is not booked at the next start. Nothing changes on the server: unlocking it by hand in the console gains nobody anything
+
+## [1.54.0] – 2026-12-10
+
+### Changed
+
+- When Rudi loses his last life he no longer flies off and turns upside down: he drops flat on his belly, slides a little way along the pavement with snow spraying up in front of his nose and stays lying there dazed, three stars circling above his head (the ones behind it smaller and dimmer). The game-over screen comes a little later, so the stars show before it
+
+## [1.53.6] – 2026-12-10
+
+### Fixed
+
+- When "Neue Version laden" (load new version) appears, the start, pause and game-over screens no longer jump up: the offer lies over the bottom edge of the screen and takes no room of its own, so title, missions and buttons stay where they were. On phones in landscape it sits in the bottom right corner, beside the content
+
+## [1.53.5] – 2026-12-10
+
+### Changed
+
+- Phones in portrait are fair again after the closer zoom: Rudi runs a little further left and the whole run is about 13 % slower there, so there is almost as much time to react to what comes as before the zoom (at the start 1.33 s instead of 1.09 s, at top speed 0.59 s instead of 0.49 s). Scores grow a bit more slowly on the phone in return
+
+## [1.53.4] – 2026-12-10
+
+### Changed
+
+- Smooth on devices that can only render WebGL in software (no GPU, or a driver the browser blocks): there the game keeps the 2D picture instead of the glow, bloom and reflections, which cost about 200 ms per frame without a GPU. In Lighthouse on mobile (no GPU) the blocking time drops from about 16 s to 0.4 s and, together with the points below, the performance score rises from 70 to 88 and accessibility from 93 to 100
+- The progress bars (next outfit, missions) grow by `transform` instead of `width`, so their animation runs without a layout per frame
+- Zoom is no longer forbidden in the viewport (accessibility checks flag that); pinch and double-tap zoom on the game stay off as before, through `touch-action` and Safari's gesture events
+- GitHub Pages now publishes a minified copy of the game (`npm run build`, `tools/build.js`): about a third less to download on a first visit (scripts and CSS about 312 KB → 204 KB with gzip). The repository stays plain source without a build step; the checks test the minified copy, and it is published only once they have passed
+
+### Fixed
+
+- A second install of the same release that fails (for example when the connection drops) no longer deletes the running release's offline copy
+
+## [1.53.3] – 2026-12-10
+
+### Fixed
+
+- A change made while the progress was being saved, such as the name entered right after a round, is now saved as well. Before, it could count as saved without ever reaching the database, until the next change
+
+### Changed
+
+- The automatic checks take about half as long: the parts of the smoke test run side by side, on two machines, Chromium is kept between runs, and an older run of a pull request stops when a newer push arrives. Checks that waited a fixed time now wait for what they check, so a slow machine no longer fails them
 
 ## [1.53.2] – 2026-12-10
 

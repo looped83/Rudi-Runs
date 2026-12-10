@@ -82,7 +82,7 @@ for (const ev of ['pointerup', 'touchend', 'click', 'keydown'])
     capture: true,
     passive: true,
   });
-// no zoom: Safari ignores user-scalable=no and fires its own pinch events (iPhone, Mac trackpad)
+// no zoom: Safari fires its own pinch events (iPhone, Mac trackpad) beside touch-action
 for (const ev of ['gesturestart', 'gesturechange']) addEventListener(ev, (e) => e.preventDefault());
 document.querySelector('.hb').addEventListener('pointerdown', (e) => e.stopPropagation());
 // start button: same as tapping the screen, but reachable by keyboard and screen readers
