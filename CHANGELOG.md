@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.54.0] – 2026-12-10
+
+### Changed
+
+- When Rudi loses his last life he no longer flies off and turns upside down: he drops flat on his belly, slides a little way along the pavement with snow spraying up in front of his nose and stays lying there dazed, three stars circling above his head (the ones behind it smaller and dimmer). The game-over screen comes a little later, so the stars show before it
+
 ## [1.53.1] – 2026-12-10
 
 ### Changed

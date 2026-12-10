@@ -1204,22 +1204,41 @@ function drawDog(LX) {
   if (P_.slow > 0 && st === 'run') drawSlowFx(DX, gy);
   drawDblRing();
   const s = dog.air ? 'air' : 'run';
-  if (st === 'dying' || st === 'over')
-    rudiRot(DX + 13 + dieX, G + dog.h - 10 + (3 * dieA) / Math.PI, dieA);
+  if (st === 'dying' || st === 'over') rudiLie(DX + dieX, G + dog.h, 'daze');
   else if ((st !== 'start' || demo) && !(P_.inv > 0 && ((t * 12) | 0) % 2))
     rudi(DX, hp(G + dog.h), s);
   if (P_.dbl > 0 && !dog.dbl) drawWings(DX + 10, G + dog.h - 19);
   if (P_.shield && st === 'run') drawCoatFx(DX, gy);
   drawCoatBurst();
   drawLove();
-  if (st === 'over')
-    for (let i = 0; i < 3; i++) {
-      const a = t * 4 + i * 2.1,
-        sx = (DX + 13 + dieX + Math.cos(a) * 8) | 0,
-        sy = (G - 22 + Math.sin(a) * 2) | 0;
-      rect(sx, sy, 1, 1, '#ffd27a');
-      rect(sx - 1, sy, 3, 1, 'rgba(255,210,122,.5)');
+  // once he lies still, stars circle above his head
+  if ((st === 'dying' && !dieV && !dog.h) || st === 'over') dazeStars(DX + dieX);
+}
+// three stars on a flat ring over Rudi's head as he lies there; the ones behind it dimmer and
+// smaller, so the ring turns in depth
+function dazeStars(px) {
+  const k = st === 'over' ? 1 : Math.min(1, (dieT - 0.85) * 4);
+  if (k <= 0) return;
+  const hx = px + 21,
+    hy = G - 15;
+  for (let i = 0; i < 3; i++) {
+    const a = t * 4.5 + i * 2.09,
+      sx = hp(hx + Math.cos(a) * 7),
+      sy = hp(hy + Math.sin(a) * 2),
+      front = Math.sin(a) > 0;
+    x.globalAlpha = k * (front ? 1 : 0.55);
+    x.fillStyle = '#ffd25f';
+    if (front) {
+      x.fillRect(sx - 1.5, sy, 4, 1);
+      x.fillRect(sx, sy - 1.5, 1, 4);
+      x.fillStyle = '#fff6c8';
+      x.fillRect(sx, sy, 1, 1);
+    } else {
+      x.fillRect(sx - 0.5, sy, 2, 0.5);
+      x.fillRect(sx, sy - 0.5, 0.5, 2);
     }
+  }
+  x.globalAlpha = 1;
 }
 // falling snow, the flakes near a lamp lit
 function drawSnow(LX) {
