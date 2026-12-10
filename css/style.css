@@ -2645,3 +2645,16 @@ button.lnk:active {
   border-radius: 4px;
   box-shadow: 0 4px 0 #a5520f;
 }
+/* developer mode's passphrase, below the version (js/ui.js) */
+.below > .dvf {
+  justify-content: center;
+}
+.dvf input {
+  width: 14em;
+}
+.dvf p {
+  flex-basis: 100%;
+  margin: 0;
+  text-align: center;
+  color: var(--mut2);
+}

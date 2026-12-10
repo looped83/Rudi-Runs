@@ -1211,7 +1211,114 @@ async function swUpdate(p, browser) {
   check(csp.flat().length === 0, `no CSP violations ${csp.flat().join(' | ')}`);
 }
 
-// longest first, so the short ones fill in beside them
+// longest first, so the short ones fill in beside them// developer mode: the passphrase is checked, unlocked it starts any level, Rudi cannot lose, and
+// the run reaches neither the database nor the progress (the passphrase itself is not in the repo:
+// here the mode is unlocked as a developer would by hand, in sessionStorage)
+async function devMode(p, browser) {
+  const { check } = p;
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 800 },
+    serviceWorkers: 'block',
+  });
+  await trace(context, p);
+  const csp = await cspWatch(context);
+  const page = await context.newPage();
+  const errors = [],
+    posts = [],
+    saves = [],
+    calls = {},
+    devJs = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('request', (r) => r.url().includes('/js/dev.js') && devJs.push(r.url()));
+  await mockNetwork(page, p.missing, posts, saves, calls);
+  await page.goto(`${HOST}/`);
+  await page.waitForTimeout(800);
+  check(devJs.length === 0 && (await page.evaluate(() => DEV === null)), 'dev.js not loaded');
+  await page.click('#mMore');
+  // five quick taps on the version (at one spot: the menu may still move while it fills)
+  await page.locator('#ver').scrollIntoViewIfNeeded();
+  const vb = await page.locator('#ver').boundingBox();
+  for (let i = 0; i < 5; i++) await page.mouse.click(vb.x + vb.width / 2, vb.y + vb.height / 2);
+  await page.fill('#devF input', 'nicht das Passwort');
+  await page.press('#devF input', 'Enter');
+  await page.waitForTimeout(300);
+  check(
+    (await page.textContent('#devF p')) === 'Falsch.' &&
+      devJs.length === 0 &&
+      (await page.evaluate(() => sessionStorage.getItem('rudiDev'))) === null,
+    'a wrong passphrase is refused',
+  );
+  await page.evaluate(() => sessionStorage.setItem('rudiDev', '1'));
+  await page.reload();
+  // past the cloud save every start makes (js/save.js), so a later one would be the run's
+  await page.waitForTimeout(3600);
+  check(
+    (await page.evaluate(() => typeof DEV?.start === 'function')) &&
+      (await page.textContent('#hi')) === 'DEV' &&
+      (await page.isVisible('.dvs')),
+    'unlocked: dev.js loaded, menu section and DEV mark shown',
+  );
+  const before = await page.evaluate(() => {
+    best = 4321;
+    bestD = 1234;
+    store.set('rudiBest', best);
+    store.set('rudiBestD', bestD);
+    return JSON.stringify([bank, best, bestD, store.get('rudiMis', null)]);
+  });
+  const saves0 = saves.length;
+  // a tap on Level 8 starts there, at tempo 4 without the autopilot: every obstacle is hit
+  await page.click('.dvz button:nth-child(8)');
+  await page.keyboard.press('KeyT');
+  await page.keyboard.press('KeyT');
+  await page.waitForTimeout(400);
+  check(
+    (await page.evaluate(() => st === 'run' && zIdx === 7)) &&
+      (await page.textContent('#zbK')) === 'LEVEL 8/14',
+    'a tap on a level starts the run there',
+  );
+  await page.waitForTimeout(3000);
+  check(
+    await page.evaluate(() => st === 'run' && lives === 3 && dist > 7 * ZLEN + 1500),
+    'invulnerable: obstacles cost no life, tempo 4 runs on',
+  );
+  await page.keyboard.press('Digit1');
+  check(await page.evaluate(() => P_.shield), 'a power-up at a key');
+  await page.keyboard.press('KeyP');
+  await page.waitForTimeout(400);
+  await page.hover('#ovE');
+  await page.mouse.down();
+  await page.waitForTimeout(1200);
+  await page.mouse.up();
+  await page.waitForTimeout(400);
+  check(
+    (await page.textContent('#ovT')) === 'Entwicklerlauf' &&
+      (await page.textContent('#ovR')) === 'Zählt nicht für Rekord und Top 5',
+    'game over names the developer run',
+  );
+  const after = await page.evaluate(() =>
+    JSON.stringify([bank, best, bestD, store.get('rudiMis', null)]),
+  );
+  check(
+    !calls.rudi_start && posts.length === 0 && saves.length === saves0 && after === before,
+    'the run is neither registered, sent nor booked (Top 5, record, treats, missions, cloud save)',
+  );
+  check(
+    (await page.evaluate(() => store.get('rudiOpen', null))) === null,
+    'the run is not kept for booking',
+  );
+  await page.click('.dvs .sh .chip');
+  await page.waitForTimeout(1200);
+  check(
+    (await page.evaluate(() => DEV === null && sessionStorage.getItem('rudiDev') === null)) &&
+      (await page.textContent('#hi')).startsWith('REKORD'),
+    'turned off: back to a normal game',
+  );
+  check(errors.length === 0, `no JavaScript errors ${errors.join(' | ')}`);
+  check(csp.length === 0, `no CSP violations ${csp.join(' | ')}`);
+  await traceEnd(context);
+  await context.close();
+}
+
 const PARTS = [
   ['Desktop 1280×800', (p, b) => run(p, b, { viewport: { width: 1280, height: 800 } })],
   ['Desktop 1024×768', (p, b) => run(p, b, { viewport: { width: 1024, height: 768 } })],
@@ -1219,6 +1326,7 @@ const PARTS = [
   ['Pixel 7 landscape', (p, b) => run(p, b, { ...devices['Pixel 7 landscape'] })],
   ['Update (service worker)', swUpdate],
   ['Offline (service worker)', offline],
+  ['Developer mode', devMode],
 ];
 
 (async () => {

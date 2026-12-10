@@ -177,7 +177,9 @@ function loop(ts) {
   }
   const dt = Math.max(0, Math.min(0.033, (ts - last) / 1000));
   last = ts;
-  update(dt);
+  // the developer mode steps the world itself: tempo, still frame (js/dev.js)
+  if (DEV) DEV.run(dt);
+  else update(dt);
   if (st === 'run' || st === 'dying') draw();
 }
 // leaving the start or game-over screen, the overlay fades out while the round already runs;
@@ -247,6 +249,8 @@ function rollMissions() {
   store.set('rudiMis', act);
 }
 function start() {
+  // a developer run starts in the zone chosen in the menu, unregistered with the database
+  if (DEV) return DEV.start();
   lbStart();
   rollMissions();
   if (demo) handover();
@@ -310,6 +314,7 @@ function book() {
 // a round the page may not come back to (app in the background, reload, closed tab): kept until
 // it ends, and booked at the next start if it never does (js/ui.js)
 function keepOpen() {
+  if (DEV) return;
   if (st === 'run' || st === 'pause' || st === 'dying')
     store.set('rudiOpen', {
       score,
@@ -328,23 +333,29 @@ function finish(quit) {
   cancelAnimationFrame(raf);
   draw();
   audioIdle();
-  const rec = score > best;
+  const rec = !DEV && score > best;
   // a Top-5 run without a name waits locally: never sent as an anonymous entry
-  pend = !nick && lbFits(score) && runOK !== false;
-  lbSubmit(score, R.zone | 0, R.treats | 0);
-  book();
+  pend = !DEV && !nick && lbFits(score) && runOK !== false;
+  // a developer run is neither sent nor booked
+  if (DEV) DEV.over();
+  else {
+    lbSubmit(score, R.zone | 0, R.treats | 0);
+    book();
+  }
   renderFits();
   heroMood(rec ? 'joy' : quit ? 'sit' : 'daze');
-  ovT.textContent = rec
-    ? 'Neuer Rekord!'
-    : quit
-      ? 'Runde beendet'
-      : [
-          'Rudi ist gestolpert!',
-          'Autsch, Rudi!',
-          "Platt wie 'ne Stulle!",
-          "Rudi braucht 'ne Pause.",
-        ][(rnd() * 4) | 0];
+  ovT.textContent = DEV
+    ? 'Entwicklerlauf'
+    : rec
+      ? 'Neuer Rekord!'
+      : quit
+        ? 'Runde beendet'
+        : [
+            'Rudi ist gestolpert!',
+            'Autsch, Rudi!',
+            "Platt wie 'ne Stulle!",
+            "Rudi braucht 'ne Pause.",
+          ][(rnd() * 4) | 0];
   // the result in big type (a record glows)
   $('ovGS').textContent = fmt(score);
   $('ovGT').textContent = fmt(R.treats);

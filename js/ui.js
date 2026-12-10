@@ -309,6 +309,65 @@ updBtn.addEventListener('click', async () => {
   w.postMessage('skipWaiting');
 });
 $('ver').textContent = 'Rudi Runs ' + VERSION;
+/* developer mode: five taps on the version within three seconds ask for the passphrase, which is
+   kept here only as its SHA-256. It unlocks the mode for this tab (sessionStorage), then
+   js/dev.js is loaded: normal players never load it. This is no lock (the code is public, the
+   console reaches every global); what keeps the mode harmless is that a developer run saves and
+   sends nothing, and the database takes only runs registered with rudi_start */
+const DEV_H = 'ca5720452864d3cdd56a3f0d5d99717a365b0de7ee831871cac639ff5d5f4fcb';
+function devLoad() {
+  if (DEV || $('devJs')) return;
+  const s = document.createElement('script');
+  s.id = 'devJs';
+  s.src = 'js/dev.js?v=' + VERSION;
+  document.head.append(s);
+}
+{
+  const ver = $('ver');
+  let taps = [];
+  ver.addEventListener('click', () => {
+    const now = performance.now();
+    taps = taps.filter((v) => now - v < 3000).concat(now);
+    if (taps.length < 5 || DEV || $('devF')) return;
+    taps = [];
+    const f = document.createElement('form'),
+      i = document.createElement('input'),
+      b = document.createElement('button'),
+      m = document.createElement('p');
+    f.id = 'devF';
+    f.className = 'svf dvf ex';
+    f.autocomplete = 'off';
+    i.type = 'password';
+    i.setAttribute('aria-label', 'Passphrase');
+    i.placeholder = 'Passphrase';
+    b.type = 'submit';
+    b.className = 'chip';
+    b.textContent = 'OK';
+    m.setAttribute('role', 'status');
+    f.append(i, b, m);
+    ver.after(f);
+    i.focus();
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!crypto.subtle) return (m.textContent = 'Nur über https möglich.');
+      const h = new Uint8Array(
+        await crypto.subtle.digest('SHA-256', new TextEncoder().encode(i.value.trim())),
+      );
+      if ([...h].map((v) => v.toString(16).padStart(2, '0')).join('') !== DEV_H) {
+        i.value = '';
+        return (m.textContent = 'Falsch.');
+      }
+      try {
+        sessionStorage.setItem('rudiDev', '1');
+      } catch (err) {}
+      f.remove();
+      devLoad();
+    });
+  });
+  try {
+    if (sessionStorage.getItem('rudiDev') === '1') devLoad();
+  } catch (err) {}
+}
 // a round cut off by a reload or by the system closing the app is booked as if it had been ended
 // with "Runde beenden": leaderboard (its run id is known to the database), record, missions, treats
 {
