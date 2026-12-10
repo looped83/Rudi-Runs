@@ -22,8 +22,8 @@ dieser Datei.
   Game-over-Bildschirm ruhen nach einer Minute ohne Eingabe. Das HUD ändert das DOM nur bei neuen
   Werten. Partikel kommen aus Pools, Schleifen pro Frame legen keine Objekte an: Eine Runde
   fordert ca. 60 KB Speicher pro Frame an (vorher ca. 130 KB), meist für das Auslesen der
-  Live-Sprites. Wählbar sind 60 Hz (echte Begrenzung) oder die volle Bildrate, voreingestellt ist die
-  volle.
+  Live-Sprites. Wählbar sind 60 Hz (echte Begrenzung) oder die volle Bildrate, voreingestellt sind seit
+  1.52.2 60 Hz (halbe Arbeit auf 120-Hz-Displays). Wer 120 Hz ausdrücklich gewählt hat, behält es.
 - **Start:** spielbereit nach ca. 1,3 s (Median aus 7 Läufen: iPhone-Format, 4× gedrosselte CPU,
   ohne Service Worker, Software-Rendering in einem Container). Auf derselben Maschine mit
   derselben Messung brauchen 1.28.14 ca. 1,25 s und 1.13.1 ca. 1,05 s (frühere Messungen in
