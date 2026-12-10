@@ -502,12 +502,15 @@ async function run(label, options) {
     }),
     'own entry recognised by the id the database confirmed, not by the name',
   );
-  await page.waitForTimeout(1800);
+  // the backup goes out a moment after the round (debounced): waited for, up to 10 s, so a slow
+  // runner does not fail it
+  const saved = () => {
+    const v = saves[saves.length - 1];
+    return !!v && /^[A-Z2-9]{12}$/.test(v.p_code) && v.p_data.nick === 'Zoë' && v.p_data.best > 0;
+  };
+  for (let w = 0; w < 10000 && !saved(); w += 200) await page.waitForTimeout(200);
   const sv = saves[saves.length - 1];
-  check(
-    !!sv && /^[A-Z2-9]{12}$/.test(sv.p_code) && sv.p_data.nick === 'Zoë' && sv.p_data.best > 0,
-    'progress is backed up under the save code',
-  );
+  check(saved(), 'progress is backed up under the save code');
   check(
     (await page.locator('#ovM li').count()) === 3 &&
       !!sv.p_data.mb &&
