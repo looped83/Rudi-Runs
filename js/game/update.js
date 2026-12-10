@@ -657,9 +657,9 @@ function stepBackdrop(dt) {
     shoot = { x: W * 0.3 + rnd() * W * 0.7, y: 4 + rnd() * G * 0.25, life: 0.6 };
   if (shoot && (shoot.life -= dt) < 0) shoot = null;
 }
-// traffic on the road in front (portrait only, not where the zone has none)
+// traffic on the road in front (only where it is shown, see ROAD, and not where the zone has none)
 function stepCars(dt) {
-  if (PORT && !ZN[zIdx % NZ].noCars) {
+  if (ROAD && !ZN[zIdx % NZ].noCars) {
     if ((carT -= dt) < 0) {
       carT = 2.5 + rnd() * 5;
       // one draw for kind and colour: small car, saloon, van or taxi (k, CAR_T) in CARC[ci]

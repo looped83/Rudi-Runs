@@ -621,7 +621,7 @@ function xmasTree(g, tx, th) {
     F(gx, G - 2, 3, 0.5, '#f4eee0');
   }
 }
-// portrait mode: the road below the pavement
+// the road below the pavement, where it is shown (ROAD: portrait and tall desktop windows)
 function gndRoad(g, w, h, sw, bike) {
   g.fillStyle = '#8a8cab';
   g.fillRect(0, sw, w, 3);

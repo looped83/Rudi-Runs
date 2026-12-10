@@ -1,5 +1,5 @@
 /*
- * Rudi Runs – the traffic on the road in front (portrait): small car, saloon, van, taxi and the
+ * Rudi Runs – the traffic on the road in front (portrait and tall desktop windows, see ROAD): small car, saloon, van, taxi and the
  * double-decker bus, each drawn once into its own canvas at the road's scale and kept.
  */
 'use strict';

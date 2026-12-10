@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.45.0] – 2026-12-10
+
+### Added
+
+- Desktop in landscape: the road in front with its traffic (cars, taxis, vans and the double-decker bus) now shows below the street too, as in portrait. The scene moves up a little to make room. Only where the window is tall enough to keep the scene above it; phones in landscape and very wide, low windows stay as they were
+
 ## [1.44.1] – 2026-12-10
 
 ### Fixed

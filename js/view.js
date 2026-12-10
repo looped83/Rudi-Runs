@@ -317,7 +317,7 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
         const b = items[i];
         if (b.k !== 'treat' && b.k !== 'ball') addL(b.x + 4, G + b.y + 3, 26, 0.9 * nk, PLC[b.k]);
       }
-      // cars only drive in portrait, on the lane below the street (see drawCars)
+      // cars only drive where the road is shown (ROAD), on the lane below the street (see drawCars)
       const ps = persp(G + 47);
       for (let i = 0; i < cars.length; i++)
         addL((W / 2) * (1 - ps) + (cars[i].x - 14) * ps, G + 50 - 5 * ps, 30, 0.8 * nk, PLC.car);
@@ -418,8 +418,10 @@ function layout() {
   if (st === 'run') pause();
   W = w;
   H = h;
-  PORT = port;
-  G = port ? H - 58 : H - 22;
+  // the road in front needs 58 px below the street: portrait, and desktop windows in landscape
+  // where at least 140 px stay above it (a phone in landscape keeps its whole height for the scene)
+  ROAD = port || (gmin > 0 && H - 58 >= 140);
+  G = ROAD ? H - 58 : H - 22;
   DX = port ? 22 : 34;
   maxSpd = port ? 200 : 235;
   cv.width = W * S;
