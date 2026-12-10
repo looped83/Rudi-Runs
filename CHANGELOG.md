@@ -3,11 +3,21 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
-## [1.53.3] – 2026-12-10
+## [1.53.4] – 2026-12-10
 
 ### Changed
 
 - Phones in portrait are fair again after the closer zoom: Rudi runs a little further left and the whole run is about 13 % slower there, so there is almost as much time to react to what comes as before the zoom (at the start 1.33 s instead of 1.09 s, at top speed 0.59 s instead of 0.49 s). Scores grow a bit more slowly on the phone in return
+
+## [1.53.3] – 2026-12-10
+
+### Fixed
+
+- A change made while the progress was being saved, such as the name entered right after a round, is now saved as well. Before, it could count as saved without ever reaching the database, until the next change
+
+### Changed
+
+- The automatic checks take about half as long: the parts of the smoke test run side by side, on two machines, Chromium is kept between runs, and an older run of a pull request stops when a newer push arrives. Checks that waited a fixed time now wait for what they check, so a slow machine no longer fails them
 
 ## [1.53.2] – 2026-12-10
 

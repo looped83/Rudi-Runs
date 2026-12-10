@@ -104,7 +104,11 @@ addEventListener('online', () => cloudSave());
 // reached. Not during a round (records and the flag must not move mid-run): the next save brings it
 function cloudTake(r) {
   if (!r || typeof r !== 'object' || (st !== 'start' && st !== 'over')) return;
-  const n = (v) => Math.max(0, Math.floor(+v) || 0);
+  // a change made while the save was on its way (a name entered, an outfit chosen) is not in the
+  // database yet: then nothing counts as saved, and the save that change asked for sends it all
+  const before = saveData(),
+    sent = before === store.get('rudiSaved', ''),
+    n = (v) => Math.max(0, Math.floor(+v) || 0);
   if (n(r.bank) > bank) store.set('rudiBank', (bank = n(r.bank)));
   if (n(r.best) > best) {
     store.set('rudiBest', (best = n(r.best)));
@@ -120,10 +124,8 @@ function cloudTake(r) {
   if (!medal && (r.md === 1 || medFrom(mGot, r.v !== 2))) store.set('rudiMed', (medal = true));
   // taken over: the next save sends it back only if something changes again
   const d = saveData();
-  if (d !== store.get('rudiSaved', '')) {
-    store.set('rudiSaved', d);
-    renderFits();
-  }
+  if (sent) store.set('rudiSaved', d);
+  if (d !== before) renderFits();
 }
 
 $('svCp').addEventListener('click', async () => {
