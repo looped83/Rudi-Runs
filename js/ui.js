@@ -17,6 +17,20 @@ const nearBtn = (x, y) => {
   }
   return false;
 };
+// no iOS text selection, loupe or callout menu from holding or double-tapping the game: Safari
+// starts them on the touch itself, user-select and preventDefault on pointerdown alone do not
+// stop it. Buttons, links and the name field keep their touch (and so their click), and outside
+// a round so does a near miss beside a button, which touch adjustment may still send there
+scr.addEventListener(
+  'touchstart',
+  (e) => {
+    const pt = e.changedTouches[0];
+    if (e.target.closest('button, a, input, label, select, textarea')) return;
+    if (st !== 'run' && nearBtn(pt.clientX, pt.clientY)) return;
+    e.preventDefault();
+  },
+  { passive: false },
+);
 scr.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   if (st === 'run') press();

@@ -9,6 +9,12 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 
 - When Rudi loses his last life he no longer flies off and turns upside down: he drops flat on his belly, slides a little way along the pavement with snow spraying up in front of his nose and stays lying there dazed, three stars circling above his head (the ones behind it smaller and dimmer). The game-over screen comes a little later, so the stars show before it
 
+## [1.53.2] – 2026-12-10
+
+### Fixed
+
+- Holding or double-tapping the game on an iPhone no longer opens the iOS text selection, its loupe or the callout menu: the touch on the game itself is cancelled (buttons and the name field keep theirs), and nothing in or around the game can be selected; the name field still allows copy and paste
+
 ## [1.53.1] – 2026-12-10
 
 ### Changed
