@@ -206,7 +206,7 @@ function seamGround(A, B, off, s) {
   gr.addColorStop(1, 'rgba(0,0,0,1)');
   viaBuf(drawGround, B, off, lo, W, G, H, gr, 'destination-in');
 }
-const PK = () => (PORT ? 0.85 : 0.45);
+const PK = () => (ROAD ? 0.85 : 0.45);
 function drawGround(Z, off) {
   const gw = Z.gw,
     tw = Z.gnd.width,

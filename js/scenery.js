@@ -369,7 +369,7 @@ function foreG(z) {
 // the steps that build zone z, each a short task (yield between them); the result is the zone.
 // The builder itself yields after each of its layers, so no step draws more than one of them
 function* zoneSteps(z, j) {
-  const Z = yield* ZN[z].b(PORT),
+  const Z = yield* ZN[z].b(ROAD),
     fy = (G * FARY[z]) | 0;
   yield;
   Z.mf = midFar(z);
