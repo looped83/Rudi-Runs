@@ -343,6 +343,8 @@ function foreG(z) {
         g.fillStyle = 'rgba(232,236,255,.55)';
         g.fillRect(p + 1, base - 23, 7, 1.5);
       } else if (k < 0.7 && z !== 1) {
+        // two bike stands; out of focus they read as bubbles on the road, so only at the kerb
+        if (ROAD) continue;
         g.strokeStyle = md;
         g.lineWidth = 2.5;
         g.beginPath();
@@ -353,7 +355,9 @@ function foreG(z) {
         g.stroke();
         g.fillStyle = 'rgba(232,236,255,.45)';
         g.fillRect(p + 5, base - 12.5, 18, 1);
-      } else {
+      } else if (!ROAD) {
+        // a heap of snow at the kerb; not where the road runs in front, where it would only
+        // glow as a white blot on the tarmac (out of focus, with bloom)
         g.fillStyle = '#c8cee8';
         g.beginPath();
         g.ellipse(p + 14, base, 16, 7, 0, Math.PI, 0);

@@ -823,17 +823,26 @@ function drawCars() {
   x.save();
   x.translate((W / 2) * (1 - ps), Y * (1 - ps));
   x.scale(ps, ps);
-  x.fillStyle = 'rgba(255,240,190,' + (0.1 + night * 0.1).toFixed(3) + ')';
+  // the beam fades out ahead: one gradient per frame from the lamp (0) to its reach (-40), moved
+  // to each car
+  const a = 0.1 + night * 0.1,
+    bg = x.createLinearGradient(0, 0, -40, 0);
+  bg.addColorStop(0, 'rgba(255,240,190,' + a.toFixed(3) + ')');
+  bg.addColorStop(0.5, 'rgba(255,240,190,' + (a * 0.45).toFixed(3) + ')');
+  bg.addColorStop(1, 'rgba(255,240,190,0)');
+  x.fillStyle = bg;
   for (let ci = 0; ci < cars.length; ci++) {
     const c = cars[ci],
       X = c.x | 0,
       sp = carSprite(c.bus ? 4 : c.k, c.ci, S * ps),
       hy = c.bus ? 5 : c.k === 2 ? 7.5 : 6.5;
+    x.translate(X, 0);
     x.beginPath();
-    x.moveTo(X, Y - hy);
-    x.lineTo(X - 40, Y - hy - 4);
-    x.lineTo(X - 40, Y + 2);
+    x.moveTo(0, Y - hy);
+    x.lineTo(-40, Y - hy - 4);
+    x.lineTo(-40, Y + 2);
     x.fill();
+    x.translate(-X, 0);
     x.drawImage(sp, X - sp.ax, Y - sp.ay, sp.lw, sp.lh);
   }
   x.restore();
