@@ -16,7 +16,7 @@ function bgBack(Z, off) {
         const q = Z.blinks[i];
         const qx = (b + q[0]) | 0;
         rect(qx, q[1] | 0, 1, 2, '#ff4a3a');
-        if (qx > 0 && qx < W) BCN.push(qx + 0.5, q[1] + 1);
+        if (qx > 0 && qx < W && inLC(qx)) BCN.push(qx + 0.5, q[1] + 1);
       }
   }
   Z.dFar && Z.dFar(off);
@@ -151,12 +151,18 @@ function seam(fn, A, B, off, s) {
   viaBuf(fn, B, off, l, r, 0, H, gr, 'destination-in');
 }
 function clipX(fn, Z, off, a, b) {
+  const la = LCa,
+    lb = LCb;
+  LCa = Math.max(la, a);
+  LCb = Math.min(lb, b);
   x.save();
   x.beginPath();
   x.rect(a, -8, b - a, H + 16);
   x.clip();
   fn(Z, off);
   x.restore();
+  LCa = la;
+  LCb = lb;
 }
 // draws fn for zone Z into the buffer within x a…b, y y0…y1, masks it with gr (op) and puts it
 // on the canvas; only that strip is cleared, drawn and copied
@@ -178,7 +184,13 @@ function viaBuf(fn, Z, off, a, b, y0, y1, gr, op) {
   bx.rect(ga, gb, gw, gh);
   bx.clip();
   bx.clearRect(ga, gb, gw, gh);
+  const la = LCa,
+    lb = LCb;
+  LCa = Math.max(la, a);
+  LCb = Math.min(lb, b);
   fn(Z, off);
+  LCa = la;
+  LCb = lb;
   bx.globalAlpha = 1;
   bx.globalCompositeOperation = op;
   bx.fillStyle = gr;
@@ -918,11 +930,12 @@ function drawCars() {
   }
   x.restore();
 }
-// the glow around treats and power-ups
+// the glow around treats and power-ups; a ball has none, so it reads clearly as it bounces
 function itemGlows() {
   x.globalCompositeOperation = 'lighter';
   for (let i = 0; i < items.length; i++) {
     const b = items[i];
+    if (b.k === 'ball') continue;
     const big = b.k !== 'treat' && b.k !== 'ball';
     x.globalAlpha = big ? 0.5 : 0.28;
     const r = big ? 28 : 16;

@@ -19,6 +19,17 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 - Every sign in the scenery reads clearly: M, N and W are drawn wider so they look like capitals (not "n"), K and Ä are clearer, CRÊPES and CAFÉ carry their accents, the letters sit on whole pixels so they stay sharp, and their glow is softer so it no longer fills the gaps between strokes
 - Signs that were too small for their text are as wide as it now (Funkturm pavilion, chestnut stand, landing stage, street signs in Kreuzberg); a tree no longer stands in front of the FLOHMARKT sign, a lamp and a child no longer cover WINTERWELT
 
+## [1.52.1] – 2026-12-10
+
+### Changed
+
+- Balls only come bouncing along the pavement, never floating beside obstacles: where one would come next to an obstacle, a treat comes instead
+- A ball has no glow or light of its own any more, so it is easy to see as it bounces
+
+### Fixed
+
+- No more red glow floating in the sky without a source at a level change: the warning lights and other lights of a level only shine where that level is already (or still) shown
+
 ## [1.52.0] – 2026-12-10
 
 ### Changed

@@ -554,8 +554,13 @@ const BCN = [];
 // screen, reach, strength and a colour key of PLC (neon signs, trains, zone highlights,
 // cyclists' lamps); filled while the scene is drawn, emptied by draw()
 const XL = [];
+// the strip of the screen a zone is drawn in while two zones meet at a seam (clipX, viaBuf): a
+// light is only taken where its zone is actually shown, so no glow floats without its source
+let LCa = -1e9,
+  LCb = 1e9;
+const inLC = (px) => px >= LCa && px <= LCb;
 function xl(px, py, r, i, c) {
-  if (px > -r && px < W + r) XL.push(px, py, r, i, c);
+  if (px > -r && px < W + r && inLC(px)) XL.push(px, py, r, i, c);
 }
 const DYN = {
   flag(sx, y, d) {
@@ -647,7 +652,7 @@ const DYN = {
   beacon(sx, y, d) {
     if (((t * 1.2 + d[1] * 0.013) | 0) % 2) return;
     rect(sx, y, 1, 1, '#ff4a3a');
-    if (sx > 0 && sx < W) BCN.push(sx + 0.5, y + 0.5);
+    if (sx > 0 && sx < W && inLC(sx)) BCN.push(sx + 0.5, y + 0.5);
     x.globalCompositeOperation = 'lighter';
     x.globalAlpha = 0.45;
     x.drawImage(glow, sx - 4.5, y - 4.5, 10, 10);
