@@ -7,6 +7,7 @@
 // beam, all of them (dFar)
 const BEAMS = [[218], [262]];
 function searchlight(sx, it) {
+  xl(sx, G - 30, 22, 1.4, 'beam');
   x.save();
   x.translate(sx, G - 30);
   x.rotate(Math.PI + Math.sin(t * 0.35 + it[0]) * 0.45);

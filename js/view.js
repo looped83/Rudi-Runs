@@ -29,7 +29,7 @@ const TINT = [
 // light sources besides the lamps that light the scene around them in the composite: the burst
 // where Rudi takes something, his aura while a power-up runs, glowing power-ups and treats,
 // cars' headlights, red warning lights on towers; colour per kind
-const NPL = 8,
+const NPL = 12,
   PLC = {
     treat: [1, 0.8, 0.45],
     ball: [1, 0.75, 0.4],
@@ -42,6 +42,13 @@ const NPL = 8,
     pfeife: [0.5, 1, 0.6],
     car: [1, 0.9, 0.7],
     bcn: [1, 0.22, 0.15],
+    neon: [1, 0.35, 0.6],
+    win: [1, 0.8, 0.5],
+    spark: [0.55, 0.75, 1],
+    gold: [1, 0.82, 0.45],
+    beam: [0.8, 0.88, 1],
+    bike: [1, 0.95, 0.8],
+    taxi: [1, 0.85, 0.35],
   },
   // the running power-up whose colour Rudi's aura takes, the first one in this order
   AURA = [
@@ -340,11 +347,34 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
       }
       // cars only drive where the road is shown (ROAD), on the lane below the street (see drawCars)
       const ps = persp(G + 47);
-      for (let i = 0; i < cars.length; i++)
-        addL((W / 2) * (1 - ps) + (cars[i].x - 14) * ps, G + 50 - 5 * ps, 30, 0.8 * nk, PLC.car);
+      // headlights ahead (cars face left) and red tail lights at the back
+      for (let i = 0; i < cars.length; i++) {
+        const c = cars[i],
+          cx = (W / 2) * (1 - ps) + c.x * ps;
+        addL(cx - 14 * ps, G + 50 - 5 * ps, 30, 0.9 * nk, PLC.car);
+        addL(cx + CAR_T[c.bus ? 4 : c.k][0] * ps, G + 50 - 7 * ps, 14, 1.3 * nk, PLC.bcn);
+      }
       // red warning lights on towers and masts, lit while they blink on; brighter at night
       for (let i = 0, n = 0; i < BCN.length && n < 2; i += 2, n++)
         addL(BCN[i], BCN[i + 1], 12, 2 + night * 3, PLC.bcn);
+      // a bouncing ball carries its own small light, which helps to time the catch
+      for (let i = 0; i < items.length; i++) {
+        const b = items[i];
+        if (b.bh) addL(b.x + 2, G + b.y + 1, 30, 2 * nk, PLC.ball);
+      }
+      // the taxi's roof sign
+      for (let i = 0; i < cars.length; i++)
+        if (cars[i].k === 3 && !cars[i].bus)
+          addL(
+            (W / 2) * (1 - ps) + (cars[i].x + 16.5) * ps,
+            G + 50 - 15 * ps,
+            12,
+            1.5 * nk,
+            PLC.taxi,
+          );
+      // neon signs, trains, zone highlights and cyclists' lamps, as far as there is room
+      for (let i = 0; i < XL.length; i += 5)
+        addL(XL[i], XL[i + 1], XL[i + 2], XL[i + 3] * nk, PLC[XL[i + 4]]);
       for (let i = 0; i < items.length; i++) {
         const b = items[i];
         if (b.k === 'treat' || b.k === 'ball') addL(b.x + 4, G + b.y + 3, 14, 0.45 * nk, PLC[b.k]);

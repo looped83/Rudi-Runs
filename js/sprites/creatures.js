@@ -572,6 +572,8 @@ for (const k in LV) {
   ob.draw = function (X, Y, o) {
     // the cyclist's lamp lights the street ahead
     if (k === 'rad') {
+      xl(X + 2, Y - 9, 16, 1.6, 'bike');
+      xl(X + 15, Y - 8, 8, 1.6, 'bcn');
       x.fillStyle = 'rgba(255,240,190,.13)';
       x.beginPath();
       x.moveTo(X + 2, Y - 9);

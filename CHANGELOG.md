@@ -3,6 +3,13 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.52.0] – 2026-12-10
+
+### Changed
+
+- More things cast real light into the scene: the Spätis' and clubs' neon signs, the windows of the U-Bahn and the tram and the sparks under the train, the zones' highlights (Christmas market huts and tree, Quadriga, museum domes, the searchlights at the Brandenburg Gate), cyclists' front and red rear lamps, a bouncing ball, the taxi's roof sign and the cars' red tail lights next to their headlights
+- Up to 12 point lights at once instead of 8
+
 ## [1.51.0] – 2026-12-10
 
 ### Changed

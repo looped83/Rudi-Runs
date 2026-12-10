@@ -1294,6 +1294,7 @@ function draw() {
   x.imageSmoothingEnabled = false;
   zoneMix();
   BCN.length = 0;
+  XL.length = 0;
   drawSky(off);
   x.save();
   if (shake > 0 && !calm) x.translate(((rnd() - 0.5) * shake) | 0, ((rnd() - 0.5) * shake) | 0);

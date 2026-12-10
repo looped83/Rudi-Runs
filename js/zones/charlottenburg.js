@@ -790,7 +790,10 @@ function* zSchloss(port) {
       F(oc - 0.5, top - 15.4, 1, 0.5, SN);
     }
     // the market: huts, the big tree, the Great Elector
-    for (const [hx, w, r, k] of huts) marketHut(g, hx, w, r, k);
+    for (const [hx, w, r, k] of huts) {
+      marketHut(g, hx, w, r, k);
+      dyn.push(['xlit', hx + w / 2, G - 8]);
+    }
     chim.push([huts[5][0] + 6, G - 25]);
     F(huts[5][0] + 5, G - 25, 1.5, 7, '#2a2a3a');
     F(huts[5][0] + 4.5, G - 25.5, 2.5, 0.8, '#2a2a3a');
