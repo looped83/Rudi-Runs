@@ -8,10 +8,23 @@ on:
 permissions:
   contents: read
 
+# a newer push to the same pull request makes its older runs pointless: they are stopped.
+# Runs on main always finish
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   checks:
+    # the smoke test's parts on two machines side by side (tests/smoke.js, SMOKE_SHARD);
+    # formatting and lint on the first
+    name: checks (${{ matrix.shard }}/2)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -20,19 +33,40 @@ jobs:
           cache: npm
       # the exact versions from package-lock.json
       - name: Install tools
-        run: |
-          npm ci --no-audit --no-fund
-          npx playwright install --with-deps chromium
+        run: npm ci --no-audit --no-fund
+      # Playwright's headless Chromium, kept between runs for the version in package-lock.json.
+      # Its system libraries are already on the runner (it carries Google Chrome), so no apt step
+      - name: Browser cache
+        id: browser
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install browser
+        if: steps.browser.outputs.cache-hit != 'true'
+        run: npx playwright install --only-shell chromium
       - name: Formatting and lint (Prettier, ESLint)
+        if: matrix.shard == 1
         run: npm run lint
+      # on the minified copy GitHub Pages publishes (tools/build.js), so it is tested as players get it
       - name: Smoke test (desktop + iPhone, Supabase mocked)
-        run: npm test
-      # the parts that failed, as Playwright traces: npx playwright show-trace <file>.zip
+        id: smoke
+        env:
+          SITE: dist
+          SMOKE_SHARD: ${{ matrix.shard }}/2
+          SMOKE_TRACE: '0'
+        run: |
+          npm run build
+          npm test
+      # the parts that failed once more, now recording traces: npx playwright show-trace <file>.zip
+      - name: Failed parts again, with traces
+        if: failure() && steps.smoke.outcome == 'failure' && hashFiles('test-results/failed-parts.txt') != ''
+        run: SITE=dist SMOKE_ONLY="$(paste -sd'|' test-results/failed-parts.txt)" npm test || true
       - name: Traces of failed parts
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: smoke-traces
+          name: smoke-traces-${{ matrix.shard }}
           path: test-results/
           if-no-files-found: ignore
           retention-days: 7

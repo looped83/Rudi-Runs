@@ -60,6 +60,8 @@ let W = 0,
   G = 0,
   DX = 34,
   maxSpd = 300,
+  // speed factor: phones in portrait see less ahead (closer zoom), so everything runs a bit slower
+  tempo = 1,
   // the deep foreground with the road and its traffic (portrait, and desktops tall enough)
   ROAD = false,
   // how far the wet street's reflection reaches below the street line: over the pavement only
