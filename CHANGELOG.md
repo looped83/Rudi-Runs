@@ -3,7 +3,7 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
-## [1.54.2] – 2026-12-10
+## [1.53.4] – 2026-12-10
 
 ### Changed
 
@@ -11,6 +11,20 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 - The progress bars (next outfit, missions) grow by `transform` instead of `width`, so their animation runs without a layout per frame
 - Zoom is no longer forbidden in the viewport (accessibility checks flag that); pinch and double-tap zoom on the game stay off as before, through `touch-action` and Safari's gesture events
 - GitHub Pages now publishes a minified copy of the game (`npm run build`, `tools/build.js`): about a third less to download on a first visit (scripts and CSS about 312 KB → 204 KB with gzip). The repository stays plain source without a build step; the checks test the minified copy, and it is published only once they have passed
+
+### Fixed
+
+- A second install of the same release that fails (for example when the connection drops) no longer deletes the running release's offline copy
+
+## [1.53.3] – 2026-12-10
+
+### Fixed
+
+- A change made while the progress was being saved, such as the name entered right after a round, is now saved as well. Before, it could count as saved without ever reaching the database, until the next change
+
+### Changed
+
+- The automatic checks take about half as long: the parts of the smoke test run side by side, on two machines, Chromium is kept between runs, and an older run of a pull request stops when a newer push arrives. Checks that waited a fixed time now wait for what they check, so a slow machine no longer fails them
 
 ## [1.53.2] – 2026-12-10
 

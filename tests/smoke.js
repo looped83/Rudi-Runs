@@ -1,9 +1,14 @@
 // Smoke test: loads the game in Chromium (desktop + phone), plays a round until game over,
 // enters a name, checks pause/sound/menu and the leaderboard. Supabase is mocked, nothing is sent.
+// The parts run side by side in one browser (SMOKE_JOBS at a time, default: one per CPU core);
+// each part's lines are printed together, in order, once it is done. SMOKE_SHARD=k/n runs every
+// n-th part from the k-th (CI splits them across machines), SMOKE_ONLY only the parts named
+// (separated by |), SMOKE_TRACE=0 records no traces (the checks run faster): the
+// names of failed parts are written to test-results/failed-parts.txt, to run them again with traces.
 // Run locally: npm ci && npx playwright install chromium && npm test
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
-const missing = [];
 // lets context.route() also answer requests made by the service worker (offline check)
 process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = '1';
 const { chromium, devices } = require('playwright');
@@ -36,28 +41,50 @@ const SAVE = {
   pid: '11111111-2222-4333-8444-555555555555',
 };
 
-let failures = 0;
-const check = (ok, label) => {
-  console.log(`${ok ? '✓' : '✗'} ${label}`);
-  if (!ok) failures++;
-};
+// a part of the test: its own lines, failed checks and missing files, so parts can run side by side
+function part(title) {
+  const p = { title, out: [`\n— ${title}`], failed: 0, missing: [] };
+  p.log = (s) => p.out.push(s);
+  p.check = (ok, label) => {
+    p.log(`${ok ? '✓' : '✗'} ${label}`);
+    if (!ok) p.failed++;
+  };
+  return p;
+}
+// waits for a condition in the test itself (not in the page), up to ms
+async function until(cond, ms) {
+  for (const end = Date.now() + ms; !cond() && Date.now() < end;)
+    await new Promise((r) => setTimeout(r, 50));
+  return cond();
+}
+// waits until the game is in state st (start, run, pause, over), up to ms; true once it is
+const stAt = (page, st, ms = 5000) =>
+  page
+    .waitForFunction((s) => document.getElementById('screen').dataset.st === s, st, {
+      timeout: ms,
+    })
+    .then(
+      () => true,
+      () => false,
+    );
 // a trace of each browser context (screens, DOM, network), kept only for a part with a failed
 // check or an error: test-results/<part>.zip, opened with npx playwright show-trace
-const traces = new Map();
-async function trace(context, name) {
+const traces = new Map(),
+  TRACE = process.env.SMOKE_TRACE !== '0';
+async function trace(context, p, name = p.title) {
+  if (!TRACE) return;
   await context.tracing.start({ screenshots: true, snapshots: true });
-  traces.set(context, { name, f0: failures });
+  traces.set(context, { name, p, f0: p.failed });
 }
 async function traceEnd(context, crashed) {
   const t = traces.get(context);
   if (!t) return;
   traces.delete(context);
-  const file = path.join(ROOT, 'test-results', t.name.replace(/[^\w]+/g, '-') + '.zip');
+  const keep = crashed || t.p.failed > t.f0,
+    file = path.join(ROOT, 'test-results', t.name.replace(/[^\w]+/g, '-') + '.zip');
   await context.tracing
-    .stop(crashed || failures > t.f0 ? { path: file } : undefined)
-    .then(
-      () => (crashed || failures > t.f0) && console.log(`  trace: ${path.relative(ROOT, file)}`),
-    )
+    .stop(keep ? { path: file } : undefined)
+    .then(() => keep && t.p.log(`  trace: ${path.relative(ROOT, file)}`))
     .catch(() => {});
 }
 // every Content-Security-Policy violation of a context's pages, across reloads
@@ -73,20 +100,21 @@ async function cspWatch(context) {
 }
 
 // release version: js/core.js and the newest CHANGELOG.md entry must match
+const head = part('Release version');
 const VERSION = fs
   .readFileSync(path.join(ROOT, 'js/core.js'), 'utf8')
   .match(/const VERSION = '([^']+)'/)[1];
 const LOGGED = (fs
   .readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8')
   .match(/^## \[([^\]]+)\]/m) || [])[1];
-check(VERSION === LOGGED, `version ${VERSION} matches CHANGELOG.md (${LOGGED})`);
+head.check(VERSION === LOGGED, `version ${VERSION} matches CHANGELOG.md (${LOGGED})`);
 // a release reaches players only through a new service worker, so sw.js carries the version too
 const SW_VERSION = (fs
   .readFileSync(path.join(ROOT, 'sw.js'), 'utf8')
   .match(/const VERSION = '([^']+)'/) || [])[1];
-check(VERSION === SW_VERSION, `version ${VERSION} matches sw.js (${SW_VERSION})`);
+head.check(VERSION === SW_VERSION, `version ${VERSION} matches sw.js (${SW_VERSION})`);
 
-async function mockNetwork(page, posts, saves = [], calls = {}) {
+async function mockNetwork(page, missing, posts, saves = [], calls = {}) {
   await page.route('**/*', (route) => {
     const req = route.request();
     const url = new URL(req.url());
@@ -142,11 +170,10 @@ async function mockNetwork(page, posts, saves = [], calls = {}) {
   });
 }
 
-async function run(label, options) {
-  console.log(`\n— ${label}`);
-  const browser = await chromium.launch();
+async function run(p, browser, options) {
+  const { check } = p;
   const context = await browser.newContext({ ...options, serviceWorkers: 'block' });
-  await trace(context, label);
+  await trace(context, p);
   const csp = await cspWatch(context);
   const page = await context.newPage();
   const errors = [];
@@ -159,7 +186,7 @@ async function run(label, options) {
     const h = new URL(r.url()).host;
     if (h !== 'rudi.test' && !h.endsWith('supabase.co')) external.push(h);
   });
-  await mockNetwork(page, posts, saves, calls);
+  await mockNetwork(page, p.missing, posts, saves, calls);
   await page.goto(`${HOST}/index.html`);
   // the policy is in force: an injected inline script is refused and reported
   await page.evaluate(() => {
@@ -167,7 +194,7 @@ async function run(label, options) {
     s.textContent = 'window.cspT = 1';
     document.head.append(s);
   });
-  await page.waitForTimeout(150);
+  await until(() => csp.length > 0, 3000);
   check(
     csp.length === 1 && !(await page.evaluate(() => window.cspT)),
     'Content-Security-Policy blocks inline scripts',
@@ -510,7 +537,7 @@ async function run(label, options) {
     const v = saves[saves.length - 1];
     return !!v && /^[A-Z2-9]{12}$/.test(v.p_code) && v.p_data.nick === 'Zoë' && v.p_data.best > 0;
   };
-  for (let w = 0; w < 10000 && !saved(); w += 200) await page.waitForTimeout(200);
+  await until(saved, 10000);
   const sv = saves[saves.length - 1];
   check(saved(), 'progress is backed up under the save code');
   check(
@@ -725,22 +752,52 @@ async function run(label, options) {
   );
   check(
     await page.evaluate(async () => {
-      // the database turns the save away (too many new saves this hour): said, and tried again
-      const f = sbFetch;
+      // the database turns the save away (too many new saves this hour): said, and tried again.
+      // Waited for, up to 10 s each, so a slow runner does not fail it
+      const until = async (f) => {
+        for (let t = performance.now() + 10000; !f() && performance.now() < t;)
+          await new Promise((r) => setTimeout(r, 20));
+      };
+      const f = sbFetch,
+        shown = (s) => $('svS').textContent.startsWith(s);
       sbFetch = () => Promise.reject(new Error('busy'));
       bank++;
       cloudSave(0);
-      await new Promise((r) => setTimeout(r, 50));
+      await until(() => shown('Nicht gesichert'));
       sbFetch = f;
-      const t = $('svS').textContent;
+      const busy = shown('Nicht gesichert: gerade viel los');
       cloudSave(0);
-      await new Promise((r) => setTimeout(r, 300));
-      return (
-        t.startsWith('Nicht gesichert: gerade viel los') &&
-        $('svS').textContent.startsWith('Zuletzt gesichert: heute, ')
-      );
+      await until(() => shown('Zuletzt gesichert'));
+      return busy && shown('Zuletzt gesichert: heute, ');
     }),
     'a save turned away is shown and tried again',
+  );
+  check(
+    await page.evaluate(async () => {
+      // a change while a save is on its way (here: the name, on a slow line) is sent after it
+      const until = async (f) => {
+        for (let t = performance.now() + 10000; !f() && performance.now() < t;)
+          await new Promise((r) => setTimeout(r, 20));
+      };
+      const f = sbFetch,
+        n = nick;
+      let answer = null;
+      sbFetch = (p, b) => new Promise((r) => (answer = () => r(b.p_data)));
+      bank++;
+      cloudSave(0);
+      await until(() => answer);
+      sbFetch = f;
+      setNick('Zoë2');
+      answer();
+      await new Promise((r) => setTimeout(r, 0));
+      const open = store.get('rudiSaved', '') !== saveData();
+      await until(() => store.get('rudiSaved', '') === saveData());
+      const ok = open && JSON.parse(store.get('rudiSaved', '')).nick === 'Zoë2';
+      setNick(n);
+      await until(() => store.get('rudiSaved', '') === saveData());
+      return ok;
+    }),
+    'a change made while a save is on its way is sent after it',
   );
 
   if (mobile) {
@@ -918,14 +975,24 @@ async function run(label, options) {
     `restore errors: wrong form, own code, unknown, throttled, offline ${wrong.join(', ')}`,
   );
 
-  // restore from a code (dialog confirmed), then the page reloads with the saved progress
-  page.once('dialog', (d) => d.accept());
-  await page.evaluate(() => {
+  // a step that reloads the page (dialog confirmed): waited for until the reloaded page shows
+  // the treats it should, so a slow runner does not check the old page
+  const reloadBy = async (step, treats) => {
+    const loaded = page.waitForEvent('load', { timeout: 20000 }).catch(() => {});
+    page.once('dialog', (d) => d.accept());
+    await page.evaluate(step);
+    await loaded;
+    await page
+      .waitForFunction((t) => document.getElementById('stK').textContent === t, treats, {
+        timeout: 5000,
+      })
+      .catch(() => {});
+  };
+  // restore from a code, then the page reloads with the saved progress
+  await reloadBy(() => {
     document.getElementById('svI').value = 'rudi-abcd-2345';
     document.getElementById('svF').requestSubmit();
-  });
-  await page.waitForLoadState('load');
-  await page.waitForTimeout(800);
+  }, '1.234');
   check(
     (await page.textContent('#stK')) === '1.234' &&
       (await page.evaluate(
@@ -934,14 +1001,11 @@ async function run(label, options) {
     'save code restores treats, player id and name; the old entry id is dropped',
   );
 
-  // privacy: "Meine Daten löschen" (dialog confirmed) deletes in the database, then resets the device
-  page.once('dialog', (d) => d.accept());
-  await page.evaluate(() => {
+  // privacy: "Meine Daten löschen" deletes in the database, then resets the device
+  await reloadBy(() => {
     document.querySelector('input[name=calm][value="1"]').click();
     document.getElementById('prD').click();
-  });
-  await page.waitForLoadState('load');
-  await page.waitForTimeout(800);
+  }, '0');
   check(
     (calls.rudi_forget || []).some(
       (c) => c.p_player === '11111111-2222-4333-8444-555555555555' && c.p_code === 'ABCD2345',
@@ -956,27 +1020,33 @@ async function run(label, options) {
   // easter egg: a tap wakes the sleeping Rudi above the version, he dozes off again
   await page.evaluate(() => document.getElementById('egg').click());
   const woke = await page.evaluate(() => document.getElementById('egg').classList.contains('up'));
-  await page.waitForTimeout(1800);
   check(
-    woke && !(await page.evaluate(() => document.getElementById('egg').classList.contains('up'))),
+    woke &&
+      (await page
+        .waitForFunction(() => !document.getElementById('egg').classList.contains('up'), null, {
+          timeout: 5000,
+        })
+        .then(
+          () => true,
+          () => false,
+        )),
     'a tap wakes Rudi above the version, then he sleeps again',
   );
 
   check(external.length === 0, `no third-party requests ${external.join(', ')}`);
-  check(missing.length === 0, `all files found ${missing.join(', ')}`);
+  check(p.missing.length === 0, `all files found ${p.missing.join(', ')}`);
   check(errors.length === 0, `no JavaScript errors ${errors.join(' | ')}`);
   check(csp.length === 0, `no CSP violations ${csp.join(' | ')}`);
   await traceEnd(context);
-  await browser.close();
+  await context.close();
 }
 
 // Offline: first visit installs the service worker, then every request fails and the game
 // must still load completely from its cache.
-async function offline() {
-  console.log('\n— Offline (service worker)');
-  const browser = await chromium.launch();
+async function offline(p, browser) {
+  const { check } = p;
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-  await trace(context, 'offline');
+  await trace(context, p, 'offline');
   const csp = await cspWatch(context);
   const errors = [];
   let online = true;
@@ -1006,22 +1076,19 @@ async function offline() {
     'pixel font loads offline',
   );
   await page.keyboard.press('Space');
-  await page.waitForTimeout(400);
-  check(
-    (await page.evaluate(() => document.getElementById('screen').dataset.st)) === 'run',
-    'round starts offline',
-  );
+  check(await stAt(page, 'run'), 'round starts offline');
   // held a moment in the pause, "Runde beenden" ends the round like any other (no record here,
   // so the title says it was ended)
   await page.evaluate(() => (best = 1e9));
   await page.keyboard.press('KeyP');
-  await page.waitForTimeout(400);
+  await stAt(page, 'pause');
   await page.hover('#ovE');
   await page.mouse.down();
-  await page.waitForTimeout(1200);
+  // held until the round ends (about a second), at most 5 s
+  const ended = await stAt(page, 'over');
   await page.mouse.up();
   check(
-    (await page.evaluate(() => document.getElementById('screen').dataset.st)) === 'over' &&
+    ended &&
       (await page.textContent('#ovT')) === 'Runde beendet' &&
       !(await page.isVisible('#ovE')),
     'holding "Runde beenden" in the pause ends the round',
@@ -1029,7 +1096,7 @@ async function offline() {
   // a round the page does not come back to (here: a reload) is booked at the next start
   await page.waitForTimeout(600);
   await page.evaluate(() => document.getElementById('ovC').click());
-  await page.waitForTimeout(400);
+  await stAt(page, 'run');
   const bank0 = await page.evaluate(() => {
     if (st !== 'run') return -1;
     R.treats = 7;
@@ -1046,7 +1113,7 @@ async function offline() {
   check(errors.length === 0, `no JavaScript errors ${errors.join(' | ')}`);
   check(csp.length === 0, `no CSP violations ${csp.join(' | ')}`);
   await traceEnd(context);
-  await browser.close();
+  await context.close();
 }
 
 // Update: a release that adds a script. It is offered only once every file of it is loaded, a
@@ -1054,8 +1121,8 @@ async function offline() {
 // whose files cannot all be loaded is never offered, and the old one keeps working offline.
 // The browser's own update check for sw.js bypasses Playwright's routing, so the test starts the
 // new worker by registering sw.js under a new URL; everything after that is the real flow.
-async function swUpdate() {
-  console.log('\n— Update (service worker)');
+async function swUpdate(p, browser) {
+  const { check } = p;
   const NEXT = VERSION + '-next',
     read = (f) => fs.readFileSync(path.join(SITE, f), 'utf8'),
     // also in the minified copy, which writes const VERSION="…"
@@ -1070,12 +1137,11 @@ async function swUpdate() {
       'js/added.js': 'window.addedFile = true;',
     };
   check(RELEASE['index.html'].includes('js/added.js'), 'test release adds a script');
-  const browser = await chromium.launch();
   const errors = [];
   const csp = [];
   for (const broken of [false, true]) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-    await trace(context, broken ? 'update broken' : 'update');
+    await trace(context, p, broken ? 'update broken' : 'update');
     csp.push(await cspWatch(context));
     let mode = 'old';
     await context.route('**/*', (route) => {
@@ -1143,22 +1209,73 @@ async function swUpdate() {
   }
   check(errors.length === 0, `no JavaScript errors ${errors.join(' | ')}`);
   check(csp.flat().length === 0, `no CSP violations ${csp.flat().join(' | ')}`);
-  await browser.close();
 }
 
+// longest first, so the short ones fill in beside them
+const PARTS = [
+  ['Desktop 1280×800', (p, b) => run(p, b, { viewport: { width: 1280, height: 800 } })],
+  ['Desktop 1024×768', (p, b) => run(p, b, { viewport: { width: 1024, height: 768 } })],
+  ['iPhone 13', (p, b) => run(p, b, { ...devices['iPhone 13'] })],
+  ['Pixel 7 landscape', (p, b) => run(p, b, { ...devices['Pixel 7 landscape'] })],
+  ['Update (service worker)', swUpdate],
+  ['Offline (service worker)', offline],
+];
+
 (async () => {
-  // an error that stops the test keeps the traces of the parts it cut short
+  // an error outside the parts stops the test and keeps the traces it cut short
   process.on('unhandledRejection', async (e) => {
     console.error(e);
     for (const c of traces.keys()) await traceEnd(c, true);
     process.exit(1);
   });
-  await run('Desktop 1280×800', { viewport: { width: 1280, height: 800 } });
-  await run('Desktop 1024×768', { viewport: { width: 1024, height: 768 } });
-  await run('iPhone 13', { ...devices['iPhone 13'] });
-  await run('Pixel 7 landscape', { ...devices['Pixel 7 landscape'] });
-  await offline();
-  await swUpdate();
-  console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
-  process.exit(failures ? 1 : 0);
+  const t0 = Date.now(),
+    jobs = Math.max(1, +process.env.SMOKE_JOBS || os.availableParallelism()),
+    browser = await chromium.launch(),
+    only = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split('|') : null,
+    [k, n] = (process.env.SMOKE_SHARD || '1/1').split('/').map(Number),
+    parts = PARTS.filter(([title], i) => (only ? only.includes(title) : i % n === k - 1)).map(
+      ([title, fn]) => Object.assign(part(title), { fn }),
+    );
+  // an error stops only its part: said as a failed check, its traces are kept
+  const one = async (p) => {
+    const t = Date.now();
+    try {
+      await p.fn(p, browser);
+    } catch (e) {
+      p.check(false, `stopped by an error: ${e.message}`);
+      for (const [c, x] of traces) if (x.p === p) await traceEnd(c, true);
+    }
+    p.out[0] += ` (${Math.round((Date.now() - t) / 1000)} s)`;
+  };
+  // printed in order, each part as soon as it and the ones before it are done
+  const ends = parts.map(() => {
+    let end;
+    return { at: new Promise((r) => (end = r)), end };
+  });
+  let next = 0;
+  const workers = Array.from({ length: Math.min(jobs, parts.length) }, async () => {
+    while (next < parts.length) {
+      const i = next++;
+      await one(parts[i]);
+      ends[i].end();
+    }
+  });
+  console.log(head.out.slice(1).join('\n'));
+  for (let i = 0; i < parts.length; i++) {
+    await ends[i].at;
+    console.log(parts[i].out.join('\n'));
+  }
+  await Promise.all(workers);
+  await browser.close();
+  const failed = [head, ...parts].reduce((n, p) => n + p.failed, 0),
+    names = parts.filter((p) => p.failed).map((p) => p.title);
+  if (names.length) {
+    fs.mkdirSync(path.join(ROOT, 'test-results'), { recursive: true });
+    fs.writeFileSync(path.join(ROOT, 'test-results', 'failed-parts.txt'), names.join('\n') + '\n');
+  }
+  console.log(
+    (failed ? `\n${failed} check(s) failed` : '\nAll checks passed') +
+      ` (${parts.length} parts, ${Math.min(jobs, parts.length)} at a time, ${Math.round((Date.now() - t0) / 1000)} s)`,
+  );
+  process.exit(failed ? 1 : 0);
 })();

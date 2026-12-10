@@ -72,12 +72,12 @@ The tools for the checks are pinned in `package.json` (the game itself loads non
 npm ci
 npx playwright install chromium
 npm run lint      # formatting (Prettier) and code (ESLint); npm run format fixes the formatting
-npm test          # smoke test: desktop, phone, offline, updates
+npm test          # smoke test: desktop, phone, offline, updates (parts side by side)
 npm run build     # the minified copy in dist/; SITE=dist npm test tests it (as CI does)
 npm run test:db   # database, on a throwaway Postgres (PG* variables)
 ```
 
-All three run automatically on every pull request and push to `main`. When a part of the smoke test fails, its Playwright trace lands in `test-results/` (in CI: the artifact `smoke-traces`); `npx playwright show-trace test-results/<part>.zip` replays it. ESLint fails only on new problems: the places from before it are listed in `eslint-suppressions.json`. After fixing some of them, `npx eslint --prune-suppressions` removes them from the list.
+All three run automatically on every pull request and push to `main`. The smoke test runs its parts side by side, one per CPU core (`SMOKE_JOBS` sets how many); CI splits them across two machines (`SMOKE_SHARD=1/2`, `2/2`) and stops a pull request's older runs when a newer push arrives. When a part fails, its Playwright trace lands in `test-results/`; CI runs without traces for speed and runs the failed parts once more with them (artifact `smoke-traces-1` or `-2`). `npx playwright show-trace test-results/<part>.zip` replays it. ESLint fails only on new problems: the places from before it are listed in `eslint-suppressions.json`. After fixing some of them, `npx eslint --prune-suppressions` removes them from the list.
 
 The workflows pin each action to a commit, with its version as a comment. Dependabot opens a pull request once a month for newer actions and npm tools.
 
