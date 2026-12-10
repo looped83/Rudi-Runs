@@ -998,10 +998,6 @@ function* zKreuz(port) {
         g.fillRect((rnd() * w) | 0, (sw + 4 + rnd() * (h - sw - 5)) | 0, 1, 1);
       g.fillStyle = '#d8d4c4';
       g.fillRect(8, sw + 15, 24, 2);
-      g.fillStyle = '#34354f';
-      g.fillRect(46, sw + 8, 9, 3);
-      g.fillStyle = '#1c1d30';
-      g.fillRect(47, sw + 9, 7, 1);
     }
   });
   return {

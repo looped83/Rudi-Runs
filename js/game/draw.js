@@ -222,6 +222,8 @@ function drawGround(Z, off) {
   }
 }
 function tileFG(off) {
+  // empty where the road runs in front (see foreG): nothing to draw
+  if (ROAD) return;
   x.globalAlpha = 0.92;
   if (zX) seam(bgFG, zone(zX.a), zone(zX.b), off, seamX(1.45));
   else bgFG(zone(zA), off);
@@ -279,7 +281,7 @@ const reflA = () => REFA[zA] + (REFA[zB] - REFA[zA]) * zP;
 let refGr = null,
   refRows = 0;
 function reflect() {
-  const h = H - G,
+  const h = RFH,
     rows = h * S,
     g = refC.getContext('2d');
   g.setTransform(1, 0, 0, 1, 0, 0);
@@ -995,16 +997,8 @@ function drawSnow(LX) {
     x.globalAlpha = 1;
   }
 }
-// over the whole picture: gusts, bokeh flakes, the zone's colour grade, turbo streaks, vignette and flash
+// over the whole picture: gusts, the zone's colour grade, turbo streaks, vignette and flash
 function screenFx() {
-  x.imageSmoothingEnabled = true;
-  x.globalAlpha = 0.35;
-  for (let i = 0; i < flakes.length; i++) {
-    const f = flakes[i];
-    x.drawImage(bokeh, f.x | 0, f.y | 0, 16 * f.z, 16 * f.z);
-  }
-  x.globalAlpha = 1;
-  x.imageSmoothingEnabled = false;
   {
     x.globalCompositeOperation = 'soft-light';
     x.globalAlpha = 0.35 * (1 - zP);

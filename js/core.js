@@ -13,7 +13,7 @@
 'use strict';
 // release version (SemVer); bump together with CHANGELOG.md and VERSION in sw.js (a new worker,
 // so players get the release), the checks compare all three
-const VERSION = '1.46.0';
+const VERSION = '1.46.1';
 const $ = (id) => document.getElementById(id);
 // numbers as Germans read them: 12.345 (one formatter, the HUD score changes many times a second)
 const NF = new Intl.NumberFormat('de-DE'),
@@ -61,7 +61,10 @@ let W = 0,
   DX = 34,
   maxSpd = 300,
   // the deep foreground with the road and its traffic (portrait, and desktops tall enough)
-  ROAD = false;
+  ROAD = false,
+  // how far the wet street's reflection reaches below the street line: over the pavement only
+  // where the road follows (it mirrored houses and people onto the tarmac)
+  RFH = 22;
 let ray,
   mrays,
   refC = document.createElement('canvas'),
@@ -76,8 +79,6 @@ let ray,
   vig,
   fog,
   shadow,
-  bokeh,
-  flakes = [],
   shake = 0,
   flash = 0,
   clouds = [],

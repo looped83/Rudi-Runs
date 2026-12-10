@@ -3,6 +3,15 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.46.1] – 2026-12-10
+
+### Fixed
+
+- No more dark blots passing over the road at the bottom edge again and again: the blurred foreground (bollards, grass) is left out where the road runs in front (portrait and desktop), and is no longer drawn there at all
+- The soft round light spots (blurred snowflakes over the picture) are gone: they drifted so slowly that they looked stuck
+- The wet street's reflection stays on the pavement where the road runs in front, instead of mirroring houses and people faintly onto the tarmac
+- Kreuzberg: the small drain below the kerb is gone, it could not be told for one and repeated along the road
+
 ## [1.46.0] – 2026-12-10
 
 ### Added

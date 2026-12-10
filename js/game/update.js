@@ -417,18 +417,6 @@ function stepSnow(dt, drift) {
     if (drift && f.x < -2) f.x += W + 4;
   }
 }
-function stepFlakes(dt) {
-  for (let i = 0; i < flakes.length; i++) {
-    const f = flakes[i];
-    f.y += f.s * dt * 0.6;
-    f.x -= (f.s + spd * 0.9) * dt;
-    if (f.x < -20) {
-      f.x = W + 10 + rnd() * 40;
-      f.y = rnd() * H;
-    }
-    if (f.y > H + 10) f.y = -10;
-  }
-}
 const keepCar = (c) => c.x > -80,
   keepOb = (o) => o.x > -40 && o.x < W + 400 && o.fy > -H;
 // an item Rudi reaches is taken (false: drop it from the list), one he passed is dropped
@@ -539,7 +527,6 @@ function stepTimers(dt) {
     pickL.i = Math.max(0, pickL.i - dt * 6);
     pickL.x -= spd * dt;
   }
-  stepFlakes(dt);
   squashT = Math.max(0, squashT - dt);
   chompT = Math.max(0, chompT - dt);
   if ((comboT -= dt) <= 0) combo = 0;
