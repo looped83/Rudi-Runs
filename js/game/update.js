@@ -260,7 +260,7 @@ function zbShow(a, b, lvl) {
   zb.classList.add('show');
 }
 function check(k) {
-  if (demo) return;
+  if (demo || DEV) return;
   for (let i = 0; i < act.length; i++) {
     const id = act[i];
     const [txt, kk, n] = MS[id];
@@ -743,8 +743,9 @@ function collide() {
         continue;
       }
       if (P_.inv > 0 || demo) continue;
-      // an obstacle left over from the attract run never costs a life
-      if (o.dm) {
+      // an obstacle left over from the attract run never costs a life, nor any in the developer
+      // mode's invulnerability (both smash it without points)
+      if (o.dm || DEV?.god) {
         smash(o, 1);
         continue;
       }
@@ -803,7 +804,7 @@ function collide() {
 }
 // passing the flag of the farthest run so far
 function passBest() {
-  if (!bestPassed && !demo && bestD >= 300 && dist > bestD) {
+  if (!bestPassed && !demo && !DEV && bestD >= 300 && dist > bestD) {
     bestPassed = true;
     sfx('mission');
     buzz([30, 40, 30]);
@@ -857,6 +858,7 @@ function update(dt) {
   if (st === 'dying') return updDying(dt);
   t += dt;
   if (auto) autoBot();
+  else if (DEV) DEV.bot();
   advance(dt);
   stepTimers(dt);
   stepJump(dt);

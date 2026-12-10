@@ -45,6 +45,7 @@ python3 -m http.server 8000   # or: npx serve .
 | `js/audio.js` | Sound effects, chiptune music, haptics |
 | `js/leaderboard.js`, `js/save.js` | Leaderboard and progress backup |
 | `js/ui.js` | Input, settings, menu, start |
+| `js/dev.js` | Developer mode, loaded only once unlocked (five taps on the version, passphrase) |
 | `sw.js` | Service worker for offline play |
 | `supabase/` | Database schema (mirrors the live database) and its tests |
 | `tests/smoke.js` | End-to-end smoke test, network mocked |

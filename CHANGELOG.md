@@ -3,6 +3,16 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.54.0] – 2026-12-10
+
+### Added
+
+- Developer mode, for the developer only: five taps on the version number at the bottom of the menu ask for a passphrase (only its SHA-256 is in the code; it needs https). It stays on until the tab is closed or "Ausschalten" ("turn off") is pressed, which reloads the page. Its code (`js/dev.js`) is loaded only once unlocked, so normal players never download it
+  - Menu section "Entwickler" ("developer"): a tap on any of the 14 levels starts a run there, in lap 1, 2 or 3; switches for invulnerable (obstacles burst, no life lost), autopilot (Rudi jumps by himself, the player can still jump), tempo 0.5×, 1×, 2×, 4× and an info line (frame rate, level, lap, distance, speed, difficulty step, WebGL, lives)
+  - In a run: a bar in the bottom left corner with the six power-ups at a tap, tempo, a still frame (a tap on the game moves it on by one frame) and the info line; on a desktop also keys: 1–6 power-ups, T tempo, F still frame, N next frame, G invulnerable, B autopilot, I info
+  - Marked throughout: a pink frame round the game, "DEV" in place of the record, "Entwicklermodus · Start in Level …" above the start button, "Entwicklerlauf – Zählt nicht für Rekord und Top 5" at game over
+  - A developer run saves and sends nothing: it is never registered with the database (`rudi_start`), so even a run sent by mistake would be refused there; no Top 5 entry, record, farthest run, treats, missions, cloud save, and a run cut off is not booked at the next start. Nothing changes on the server: unlocking it by hand in the console gains nobody anything
+
 ## [1.53.0] – 2026-12-10
 
 ### Changed
