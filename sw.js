@@ -11,7 +11,7 @@
  * are never touched.
  */
 'use strict';
-const VERSION = '1.53.5';
+const VERSION = '1.53.6';
 const CACHE = 'rudi-' + VERSION;
 // referenced only from the manifests, the CSS and js/ui.js, not from index.html
 const EXTRA = [
