@@ -488,7 +488,7 @@ function* zMauer(port) {
       F(px + (i % 2) - 0.5, py - 0.4, 0.8, 0.5, 'rgba(60,60,110,.5)');
     }
     // bare trees on the slopes and strings of lights between them
-    for (const tp of [70, 136, 178, 300, 334, 462]) {
+    for (const tp of [100, 136, 178, 300, 334, 462]) {
       const th = 14 + rnd() * 10,
         tb = hy(tp) + 2;
       bareTree(g, tp, th, tb, true);

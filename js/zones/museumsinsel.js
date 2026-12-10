@@ -137,34 +137,52 @@ function* zDom(port) {
       }
       F(k0, ky - 0.5, kw, 0.5, SN);
     }
-    // the Rotes Rathaus
+    // the Rotes Rathaus: the brick hall with three floors of windows, the square tower with its
+    // tall windows, the clock under the belfry with its arches, the gallery with four corner
+    // turrets, the flagpole
     {
       const rx = 560,
-        rh = (G * 0.42) | 0;
-      F(rx - 30, G - rh * 0.4, 70, rh * 0.4, '#4a2e48');
-      for (let y = G - rh * 0.4 + 3; y < G - 3; y += 4)
-        for (let xx = rx - 28; xx < rx + 38; xx += 4)
-          F(xx, y, 2, 2, rnd() < 0.35 ? '#e0b060' : '#5a3a5a');
-      F(rx, G - rh, 12, rh, '#4a2e48');
-      F(rx, G - rh, 1, rh, '#5e3e5c');
-      F(rx - 2, G - rh + 8, 16, 3, '#4a2e48');
-      F(rx + 3, G - rh - 6, 6, 6, '#4a2e48');
-      F(rx + 5.5, G - rh - 10, 1, 4, '#4a2e48');
-      const cg = g.createRadialGradient(rx + 6, G - rh + 18, 1, rx + 6, G - rh + 18, 8);
+        rh = (G * 0.42) | 0,
+        rCol = '#4a2e48',
+        RD = '#3a2238',
+        hb = G - rh * 0.37;
+      F(rx - 30, hb, 72, G - hb, rCol);
+      for (let y = hb + 3; y < G - 3; y += 4)
+        for (let xx = rx - 28; xx < rx + 40; xx += 4)
+          if (xx < rx - 2 || xx > rx + 13) F(xx, y, 2, 2, rnd() < 0.35 ? '#e0b060' : '#5a3a5a');
+      F(rx - 1, G - rh, 14, rh, rCol);
+      F(rx - 1, G - rh, 1, rh, '#5e3e5c');
+      F(rx + 11, G - rh, 2, rh, RD);
+      for (let y = G - rh + 22; y < hb - 2; y += 6) {
+        F(rx + 2.5, y, 1.5, 3, lit(0.5));
+        F(rx + 7, y, 1.5, 3, lit(0.5));
+      }
+      // the clock
+      const cy = G - rh + 15,
+        cg = g.createRadialGradient(rx + 6, cy, 1, rx + 6, cy, 8);
       cg.addColorStop(0, 'rgba(255,240,200,.4)');
       cg.addColorStop(1, 'rgba(255,240,200,0)');
       g.fillStyle = cg;
-      g.fillRect(rx - 2, G - rh + 10, 16, 16);
+      g.fillRect(rx - 2, cy - 8, 16, 16);
       g.fillStyle = '#e8ecff';
       g.beginPath();
-      g.arc(rx + 6, G - rh + 18, 3, 0, 7);
+      g.arc(rx + 6, cy, 2.75, 0, 7);
       g.fill();
-      F(rx + 5.5, G - rh + 16, 0.75, 2.5, '#4a2e48');
-      F(rx + 6, G - rh + 18, 2, 0.75, '#4a2e48');
-      for (let y = G - rh + 25; y < G - rh * 0.4 - 2; y += 6) F(rx + 4.5, y, 3, 3, lit(0.5));
-      bl.push([rx + 6, G - rh - 11]);
-      F(rx - 30, G - rh * 0.4 - 1, 70, 1, SN);
-      F(rx + 3, G - rh - 6.5, 6, 0.75, SN);
+      F(rx + 5.75, cy - 2, 0.5, 2, rCol);
+      F(rx + 6, cy - 0.25, 1.75, 0.5, rCol);
+      // the belfry with three arches, the gallery, the corner turrets, the flagpole
+      F(rx - 1.5, G - rh + 10, 15, 1, RD);
+      for (let k = 0; k < 3; k++) F(rx + 1.5 + k * 3.5, G - rh + 3, 2, 6, '#241430');
+      F(rx - 2, G - rh, 16, 1.5, RD);
+      F(rx + 1, G - rh - 2.5, 10, 2.5, rCol);
+      for (const tx of [rx - 2, rx + 11]) {
+        F(tx, G - rh - 4, 3, 4, rCol);
+        P([tx, G - rh - 4, tx + 1.5, G - rh - 8, tx + 3, G - rh - 4], RD);
+      }
+      F(rx + 5.75, G - rh - 13, 0.5, 10.5, '#4a3e5c');
+      bl.push([rx + 5.5, G - rh - 14]);
+      F(rx - 30, hb - 1, 72, 1, SN);
+      F(rx + 1, G - rh - 3, 10, 0.5, SN);
     }
     haze(g, 640);
   });
@@ -370,7 +388,7 @@ function* zDom(port) {
         dh = Math.min(84, Math.max(56, G * 0.42)) | 0,
         dT = G - dh,
         dr = 30,
-        dby = dT - 18,
+        dby = dT - 30,
         sY = G - 30,
         ST = '#d8c8cc',
         stoneG = (y0) => flood(g, y0, G, '#a894b0', '#8a7298', '#b08a7a');
@@ -439,15 +457,21 @@ function* zDom(port) {
         F(i - 0.5, dT - 13.9, 1.5, 0.5, SN);
         F(i - 2.5, dT - 14.6, 1, 0.4, SN);
       }
-      // the drum with paired columns and lit windows, the great dome with its gilded ribs and
+      // the tall drum with paired columns and lit arched windows (above the portal's attic, as
+      // on the real Dom the dome stands high over the front), the great dome with its gilded ribs and
       // dormers, the lantern with the cupola, the orb and the cross
       F(cx - dr + 3, dby, dr * 2 - 6, dT - dby, flood(g, dby, dT, '#9a88a8', '#8a7898', '#a08888'));
       for (let k = cx - dr + 5; k < cx + dr - 8; k += 7) {
         F(k, dby + 2, 1.2, dT - dby - 2, ST);
         F(k + 1.6, dby + 2, 1.2, dT - dby - 2, ST);
-        F(k + 3.4, dby + 5, 2.6, 10, '#2e2850');
-        F(k + 3.8, dby + 5.5, 1.8, 9.5, rnd() < 0.75 ? '#ffd27a' : '#3e3a6a');
+        const wc = rnd() < 0.75 ? '#ffd27a' : '#3e3a6a';
+        F(k + 3.4, dby + 5, 2.6, 11, '#2e2850');
+        F(k + 3.8, dby + 5.5, 1.8, 10.5, wc);
+        F(k + 3.9, dby + 4.5, 1.6, 0.5, '#2e2850');
+        F(k + 4.2, dby + 5, 1, 0.5, wc);
       }
+      F(cx - dr + 3, dby + 17, dr * 2 - 6, 1, ST);
+      F(cx - dr + 3, dby + 18, dr * 2 - 6, 0.5, 'rgba(0,0,0,.25)');
       F(cx - dr + 2, dby - 1, dr * 2 - 4, 2, ST);
       F(cx - dr + 3, dby + 1, dr * 2 - 6, 0.6, GD);
       dome(cx, dby - 1, dr - 2, dr * 0.95);
@@ -587,11 +611,12 @@ function* zDom(port) {
       }
       // the corner towers: arched windows, the lantern drum, the copper dome, the cross
       for (const tx of [dx0 - 3, dx0 + dw - 15]) {
-        const tT = dT - 24;
+        const tT = dT - 36;
         F(tx, tT, 18, G - tT, stoneG(tT));
         bodyShade(g, tx, tT, 18, G - tT);
         F(tx, tT, 1, G - tT, ST);
-        for (const wy of [tT + 6, sY + 4]) {
+        F(tx, tT + 21, 18, 1, ST);
+        for (const wy of [tT + 6, tT + 27, sY + 4]) {
           const c = rnd() < 0.6 ? '#ffcf8a' : '#3e3a6a';
           F(tx + 6, wy, 6, 13, '#2e2850');
           g.fillStyle = '#2e2850';

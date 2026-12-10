@@ -1,7 +1,7 @@
 /*
  * Rudi Runs – zone 13/14 (ZN[12]): Olympiastadion on a winter match night – the stone ring of
  * pillars under the floating roof and its floodlights, the crowd doing the wave, the Marathon
- * gate open on the pitch with the fire bowl, the gate towers with the banner and the bell tower
+ * gate open on the pitch with the fire bowl, the gate towers with the Olympic rings and the bell tower
  * on the Maifeld.
  * Zone layers follow one model: far 640, mid 480, near 384, ground tile 64 (see js/scenery.js).
  */
@@ -192,7 +192,7 @@ function* zOlymp(port) {
   // ring with its floodlights, the fans on the top rows against the light; the colonnade of
   // stone pillars lit from below, the gallery above, the numbered gates below; the Marathon
   // gate open on the pitch with the fire bowl on its pier; two bronze athletes on plinths; the
-  // ticket office; the gate towers with the banner, flags and red lights; fans on their way
+  // ticket office; the gate towers with the Olympic rings, flags and red lights; fans on their way
   const mid = layer(480, H, (g) => {
     const { F, P } = pen(g),
       sx = 12,
@@ -489,8 +489,8 @@ function* zOlymp(port) {
       neon.push([kx + 1.5, G - 22.5, 15, 4]);
       bodyShade(g, kx, G - 15, 18, 15);
     }
-    // the gate: two towers, the banner on cables between them in two spotlights, the gates
-    // below; flags and red lights on the towers' masts
+    // the gate: two towers, the Olympic rings on cables between them in two spotlights, the
+    // gates below; flags and red lights on the towers' masts
     {
       const gx = 378,
         tw = 18,
@@ -514,13 +514,53 @@ function* zOlymp(port) {
       g.moveTo(g2, top + 4);
       g.lineTo(g2 - 4, by);
       g.stroke();
-      F(gx + tw + 4, by, gap - 8, 15, '#2a4a98');
-      for (let p = gx + tw + 7; p < g2 - 4; p += 5) F(p, by, 1, 15, 'rgba(0,0,0,.12)');
-      F(gx + tw + 4, by, gap - 8, 1, '#e9e3d3');
-      F(gx + tw + 4, by + 11, gap - 8, 1.5, '#d8343a');
-      F(gx + tw + 4, by + 14, gap - 8, 1, '#e9e3d3');
-      pxText(g, 'BERLIN', gx + tw + gap / 2 - txtW('BERLIN', 1) / 2, by + 3.5, '#ffd25f', 1);
-      F(gx + tw + 4, by - 0.6, gap - 8, 0.6, SN);
+      // the Olympic rings hung on cables between the towers, as on the real gate: blue, black
+      // and red above, yellow and green below, interlaced; a soft glow from the spotlights
+      {
+        const rcx = gx + tw + gap / 2,
+          rr = 5,
+          rcy = by + 6,
+          RG = [
+            [-2.25, 0, '#1f6fd0'],
+            [0, 0, '#2a2a34'],
+            [2.25, 0, '#e0303a'],
+            [-1.125, 1, '#f2b81c'],
+            [1.125, 1, '#1f9a4a'],
+          ],
+          ring = (k, a0, a1) => {
+            const [dx, dy, c] = RG[k];
+            g.strokeStyle = c;
+            g.lineWidth = 1;
+            g.beginPath();
+            g.arc(rcx + dx * rr, rcy + dy * rr, rr, a0, a1);
+            g.stroke();
+          },
+          gl = g.createRadialGradient(rcx, rcy + 2, 1, rcx, rcy + 2, 18);
+        gl.addColorStop(0, 'rgba(255,240,200,.18)');
+        gl.addColorStop(1, 'rgba(255,240,200,0)');
+        g.fillStyle = gl;
+        g.fillRect(rcx - 18, rcy - 16, 36, 36);
+        g.strokeStyle = '#5a5c7a';
+        g.lineWidth = 0.4;
+        g.beginPath();
+        g.moveTo(gx + tw + 4, by);
+        g.lineTo(rcx - 2.25 * rr, rcy - rr);
+        g.moveTo(g2 - 4, by);
+        g.lineTo(rcx + 2.25 * rr, rcy - rr);
+        g.stroke();
+        // lower rings first, then the upper ones, then the lower rings' arcs that pass in front
+        ring(3, 0, 7);
+        ring(4, 0, 7);
+        for (let k = 0; k < 3; k++) ring(k, 0, 7);
+        g.lineWidth = 0.5;
+        g.strokeStyle = 'rgba(232,236,255,.35)';
+        g.beginPath();
+        g.arc(rcx, rcy, rr + 0.5, Math.PI * 1.1, Math.PI * 1.6);
+        g.stroke();
+        ring(3, -0.9, -0.2);
+        ring(4, -0.9, -0.2);
+        for (const k of [0, 1, 2]) F(rcx + RG[k][0] * rr - 1.5, rcy - rr - 0.9, 3, 0.4, SN);
+      }
       for (let p = gx + tw; p < g2; p += 1.5)
         if (Math.abs(p - gx - tw - gap / 2) > 5) F(p, G - 10, 0.4, 10, '#4a4c6a');
       F(gx + tw, G - 10, 13, 0.8, '#5a5c7a');

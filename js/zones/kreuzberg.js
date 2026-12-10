@@ -683,18 +683,16 @@ function* zKreuz(port) {
           g.fillRect(pxx + 0.5, gf + 6, 2, 1);
         }
         if (rnd() < 0.45) {
+          // the street sign on the corner, as long as its name: a white rim, the blue plate,
+          // the letters with a pixel of room all round
+          const nm = ['ORANIEN', 'ADALBERT', 'SKALITZER', 'WRANGEL'][(rnd() * 4) | 0],
+            sw = txtW(nm, 0.5) + 2,
+            sx = px + 2;
           g.fillStyle = '#ffffff';
-          g.fillRect(px + 2, gf - 6, 12, 3);
+          g.fillRect(sx - 0.5, gf - 7, sw + 1, 5);
           g.fillStyle = '#1f3a6a';
-          g.fillRect(px + 2.25, gf - 5.75, 11.5, 2.5);
-          pxText(
-            g,
-            ['ORANIEN', 'ADALBERT', 'SKALITZER', 'WRANGEL'][(rnd() * 4) | 0],
-            px + 2.75,
-            gf - 5.25,
-            '#ffffff',
-            0.5,
-          );
+          g.fillRect(sx, gf - 6.5, sw, 4);
+          pxText(g, nm, sx + 1, gf - 5.75, '#ffffff', 0.5);
         }
       }
     }

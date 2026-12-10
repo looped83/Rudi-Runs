@@ -3,6 +3,28 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.53.0] – 2026-12-10
+
+### Changed
+
+- Berlin's landmarks drawn true to the real buildings:
+  - Fernsehturm (in all seven zones where it stands): real proportions (368 m) – the sphere sits lower (centre at 212 m), the concrete shaft ends at 250 m, and above it the antenna is red and white all the way up, in two steps of width with a thin rod at the tip, instead of a long grey stick with a short striped top
+  - Brandenburger Tor: slender Doric columns (about 8.5 to 1) and a middle passage half as wide again as the others
+  - Siegessäule: the square plinth with its reliefs below and the round hall of columns above it (they were the wrong way round), a thicker fluted column in four drums with the gilded garlands between them, the gallery under Victoria
+  - Berliner Dom: the great dome stands high on its drum with arched windows above the portal, the corner towers rise higher, as on the real Dom
+  - Rotes Rathaus (Alexanderplatz and Museumsinsel): three floors of windows, the clock lower on the tower under the open belfry with its arches, the gallery with four corner turrets
+  - Funkturm: restaurant at 55 m and viewing deck at 125 m of 150 m, the legs closer together at the foot
+  - Gedächtniskirche: in the right order as seen from the Kurfürstendamm – the low octagon on the west, then the ruin, the hexagonal bell tower and the foyer on the east; the octagon is lower than before
+  - Olympiastadion: the Olympic rings hang between the gate towers, as on the real Olympic Gate, instead of a "BERLIN" banner
+- Every sign in the scenery reads clearly: M, N and W are drawn wider so they look like capitals (not "n"), K and Ä are clearer, CRÊPES and CAFÉ carry their accents, the letters sit on whole pixels so they stay sharp, and their glow is softer so it no longer fills the gaps between strokes
+- Signs that were too small for their text are as wide as it now (Funkturm pavilion, chestnut stand, landing stage, street signs in Kreuzberg); a tree no longer stands in front of the FLOHMARKT sign, a lamp and a child no longer cover WINTERWELT
+- The row of houses behind the street looks like Berlin: a closed block under one eaves height instead of loose towers of different heights; Gründerzeit houses with mansards, dormers, bay windows and corner turrets with copper domes, firewalls and side streets, a brick church with its green spire; prefab slabs in the east, stone fronts with copper roofs in Mitte, post-war blocks in the west, a few towers only at Potsdamer Platz. The far skyline has fewer tall towers
+- Street signs in Kreuzberg have room round their names
+
+### Fixed
+
+- The U1 in Kreuzberg no longer drags two lights along behind it: the light of its windows sits in its three cars
+
 ## [1.52.2] – 2026-12-10
 
 ### Changed

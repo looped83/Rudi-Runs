@@ -115,40 +115,57 @@ function* zTor(port) {
       );
       F(mx - 16, ry0 - 2.5, 32, 1, '#c9a860');
     }
-    // the Siegessäule: the lit colonnade hall round its foot, the plinth, the floodlit column
-    // with three gilded rings, the gallery and Victoria in gold with wings and laurel wreath
+    // the Siegessäule (66.9 m): the square plinth with its bronze reliefs, on it the round hall
+    // of columns lit gold by its mosaic, the floodlit fluted column in four drums with the gilded
+    // garlands of cannon barrels between them, the capital and its gallery, Victoria in gold
+    // (8.3 m) with wings and laurel wreath
     {
       const cx = 330.5,
         sh = (G * 0.48) | 0,
         tp = G - sh,
         GD = '#e8c060',
+        hy = G - 19,
         lg = g.createRadialGradient(cx, tp, 1, cx, tp, 16);
       lg.addColorStop(0, 'rgba(255,214,120,.4)');
       lg.addColorStop(1, 'rgba(255,214,120,0)');
       g.fillStyle = lg;
       g.fillRect(cx - 16, tp - 16, 32, 32);
-      F(cx - 13, G - 9, 26, 9, '#3a3474');
-      for (let xx = cx - 12; xx < cx + 12; xx += 3) F(xx, G - 8, 1.5, 7, '#c8a060');
-      F(cx - 14, G - 10, 28, 1.2, '#4a4288');
-      F(cx - 14, G - 10.5, 28, 0.5, SN);
-      F(cx - 7, G - 17, 14, 7, '#3e3878');
-      F(cx - 6, G - 15, 12, 3, 'rgba(200,170,110,.4)');
-      F(cx - 7, G - 17.5, 14, 0.5, SN);
-      F(cx - 2, tp + 8, 4, G - 17 - tp - 8, '#4a4290');
-      F(cx - 2, tp + 8, 1, G - 17 - tp - 8, '#7a70c0');
-      const sg = g.createLinearGradient(0, G - 17, 0, tp + 8);
+      // the plinth: steps, the block with its relief band
+      F(cx - 16, G - 2, 32, 2, '#3a3474');
+      F(cx - 14, G - 9, 28, 7, '#443e80');
+      F(cx - 12, G - 7.5, 24, 3.5, 'rgba(120,96,70,.55)');
+      for (let xx = cx - 11.5; xx < cx + 11.5; xx += 2)
+        F(xx, G - 7, 1, 2.5, 'rgba(220,190,130,.35)');
+      F(cx - 14.5, G - 9.5, 29, 1, '#5a52a0');
+      F(cx - 14.5, G - 10, 29, 0.5, SN);
+      // the hall: columns before the gold of the mosaic, its cornice
+      F(cx - 10, hy + 1, 20, 8.5, '#c89848');
+      F(cx - 10, hy + 1, 20, 3, '#e8c070');
+      for (let xx = cx - 10; xx < cx + 10; xx += 2.5) F(xx, hy + 1, 1, 8.5, '#3e3878');
+      F(cx + 6, hy + 1, 4, 8.5, 'rgba(20,16,50,.35)');
+      F(cx - 11, hy, 22, 1.5, '#4a4288');
+      F(cx - 11, hy - 0.5, 22, 0.5, SN);
+      // the column: four fluted drums, lit from below, the gilded garlands between them
+      F(cx - 3, tp + 8, 6, hy - tp - 8, '#4a4290');
+      F(cx - 3, tp + 8, 1.5, hy - tp - 8, '#7a70c0');
+      F(cx + 1.5, tp + 8, 1.5, hy - tp - 8, '#3a3478');
+      for (let xx = cx - 1; xx < cx + 2; xx += 1.5)
+        F(xx, tp + 8, 0.5, hy - tp - 8, 'rgba(20,16,50,.3)');
+      const sg = g.createLinearGradient(0, hy, 0, tp + 8);
       sg.addColorStop(0, 'rgba(255,214,150,.35)');
       sg.addColorStop(1, 'rgba(255,214,150,.05)');
       g.fillStyle = sg;
-      g.fillRect(cx - 2, tp + 8, 4, G - 17 - tp - 8);
-      for (const k of [0.3, 0.48, 0.66]) {
-        const y = G - sh * k;
-        F(cx - 3, y, 6, 2.5, '#b8902a');
-        F(cx - 3, y, 6, 0.8, GD);
-        for (let xx = cx - 2.5; xx < cx + 3; xx += 1) F(xx, y + 0.8, 0.5, 1.7, '#8a6a20');
+      g.fillRect(cx - 3, tp + 8, 6, hy - tp - 8);
+      for (let k = 1; k < 4; k++) {
+        const y = hp(hy - ((hy - tp - 8) * k) / 4);
+        F(cx - 3.5, y, 7, 2.5, '#b8902a');
+        F(cx - 3.5, y, 7, 0.8, GD);
+        for (let xx = cx - 3; xx < cx + 3.5; xx += 1) F(xx, y + 0.8, 0.5, 1.7, '#8a6a20');
+        F(cx - 3.5, y + 2.5, 7, 0.5, 'rgba(232,192,96,.45)');
       }
-      F(cx - 3, tp + 6, 6, 2, '#4a4290');
-      F(cx - 3.5, tp + 5.5, 7, 0.8, '#6a62b0');
+      F(cx - 3.5, tp + 6, 7, 2, '#4a4290');
+      F(cx - 4.5, tp + 5.5, 9, 0.8, '#6a62b0');
+      for (let xx = cx - 4; xx < cx + 4.5; xx += 1.5) F(xx, tp + 4.5, 0.5, 1, '#6a62b0');
       P([cx - 1.5, tp + 5.5, cx, tp - 1, cx + 1.5, tp + 5.5], GD);
       F(cx - 0.5, tp - 2.2, 1, 1.2, GD);
       P([cx - 0.5, tp + 0.5, cx - 4, tp - 3, cx - 1, tp + 2.5], GD);
@@ -262,11 +279,14 @@ function* zTor(port) {
     F(gx - 2, G - 5, gw + 4, 5, '#5a4050');
     F(gx - 2, G - 5, gw + 4, 1, '#7a5a5a');
     F(gx - 2, G - 2.5, gw + 4, 0.5, '#6a4a54');
-    const cols = [6, 30, 54, 88, 112, 136];
+    // six slender columns (15 m high, 1.75 m thick: about 8.5 to 1), the middle passage half as
+    // wide again as the four others (5.65 m to 3.8 m)
+    const CW = 6,
+      cols = [3, 29, 55, 89, 115, 141];
     // the passages: the gate's depth in shade, a coffered ceiling, and through them the avenue
     // beyond: the night, bare trees, its lamps, light on the ground
     for (let i = 0; i < 5; i++) {
-      const a = gx + cols[i] + 8,
+      const a = gx + cols[i] + CW,
         b = gx + cols[i + 1],
         ox0 = a + 2.5,
         ow = b - a - 5,
@@ -300,14 +320,14 @@ function* zTor(port) {
     for (const c of cols) {
       const cx = gx + c;
       g.fillStyle = warm(g, ct, G - 5);
-      g.fillRect(cx, ct + 3, 8, ch - 4);
-      for (let k = 1; k < 8; k += 1.5) F(cx + k, ct + 4, 0.5, ch - 6, 'rgba(120,70,40,.35)');
-      F(cx + 1, ct + 4, 0.75, ch - 6, 'rgba(255,240,200,.25)');
-      F(cx + 6.5, ct + 4, 1.5, ch - 6, 'rgba(0,0,0,.3)');
-      F(cx - 0.5, ct + 1.5, 9, 1.5, '#c8b496');
-      F(cx - 1, ct, 10, 1.5, '#dcc8a8');
-      F(cx - 1, G - 7, 10, 2, '#b08058');
-      F(cx - 0.5, G - 7.5, 9, 0.5, '#c9a070');
+      g.fillRect(cx, ct + 3, CW, ch - 4);
+      for (let k = 1; k < CW; k += 1.5) F(cx + k, ct + 4, 0.5, ch - 6, 'rgba(120,70,40,.35)');
+      F(cx + 0.5, ct + 4, 0.75, ch - 6, 'rgba(255,240,200,.25)');
+      F(cx + CW - 1.5, ct + 4, 1.5, ch - 6, 'rgba(0,0,0,.3)');
+      F(cx - 0.5, ct + 1.5, CW + 1, 1.5, '#c8b496');
+      F(cx - 1, ct, CW + 2, 1.5, '#dcc8a8');
+      F(cx - 1, G - 7, CW + 2, 2, '#b08058');
+      F(cx - 0.5, G - 7.5, CW + 1, 0.5, '#c9a070');
     }
     // the entablature: architrave, the frieze of triglyphs and metopes, the cornice with dentils
     g.fillStyle = warm(g, et, ct);

@@ -157,7 +157,7 @@ function* zKudamm(port) {
   // the boulevard: Gründerzeit blocks with shops below, their windows dressed for Christmas,
   // signs and canopies; four or five floors over them with framed windows and balconies, a bay
   // window with a little dome up the middle, a corner turret, the cornice and the mansard; the
-  // church's broken old tower in floodlight, the blue glass of the bell tower and the octagon,
+  // church's broken old tower in floodlight between the blue glass of the octagon and the bell tower,
   // the Christmas market at their feet; the café in its rotunda under the striped canopy
   const mid = layer(480, H, (g) => {
     const { F, P } = pen(g),
@@ -396,7 +396,7 @@ function* zKudamm(port) {
         bodyShade(g, x0, top, w, h);
       };
     block(0, 140, hp_, '#4e4270', ['MODE', 'JUWELIER', 'SCHUHE', 'PARFUM', 'UHREN', 'MODE'], 1);
-    // the bell tower of blue glass
+    // the blue glass of the new church (Eiermann, 1961)
     const blueGlass = (x0, w, h, red) => {
       F(x0, G - h, w, h, '#20244a');
       for (let y = G - h + 2; y < G - 2; y += 2.5)
@@ -429,16 +429,14 @@ function* zKudamm(port) {
       bg.addColorStop(0, 'rgba(90,130,255,.25)');
       bg.addColorStop(1, 'rgba(90,130,255,0)');
       g.fillStyle = bg;
-      g.fillRect(x0 - 26, G - h - 26, w + 52, h + 26);
+      g.fillRect(x0 + w / 2 - w - 20, G - h / 2 - w - 20, 2 * w + 40, Math.min(G, h / 2 + w + 20));
       F(x0 - 1, G - h - 1.5, w + 2, 2, '#2a2e50');
       snowLine(g, x0 - 1, G - h - 2.5, w + 2);
     };
-    {
-      const bh = Math.min(G * 0.5, 92) | 0;
-      blueGlass(150, 18, bh, false);
-      F(158.5, G - bh - 8, 1, 7, '#c9a24a');
-      F(156.5, G - bh - 6, 5, 0.8, '#c9a24a');
-    }
+    // as on Breitscheidplatz seen from the Kurfürstendamm, west to east: the low octagon of the
+    // new church (about 20 m), the ruin of the old tower (71 m), the hexagonal bell tower
+    // (53 m) with its cross and the low foyer beside it
+    blueGlass(141, 44, Math.min(G * 0.2, 36) | 0, true);
     // the broken old tower in floodlight
     {
       const cx = 200,
@@ -550,7 +548,13 @@ function* zKudamm(port) {
       g.fillRect(cx - 13, tt + 10, 26, th - 10);
       bodyShade(g, cx - 13, tt + 10, 26, th - 10);
     }
-    blueGlass(222, 44, Math.min(G * 0.28, 52) | 0, true);
+    {
+      const bh = Math.min(G * 0.5, 88) | 0;
+      blueGlass(217, 18, bh, false);
+      F(225.5, G - bh - 8, 1, 7, '#c9a24a');
+      F(223.5, G - bh - 6, 5, 0.8, '#c9a24a');
+      blueGlass(236, 22, Math.min(G * 0.1, 18) | 0, false);
+    }
     // the Christmas market at the church's feet
     for (const [hx, c] of [
       [146, '#8a1a1a'],
@@ -619,15 +623,7 @@ function* zKudamm(port) {
       }
       F(rx, G - rh + 27, rw, 1, 'rgba(255,255,255,.15)');
       F(rx + 6, G - rh + 4, rw - 12, 6, '#14163a');
-      pxText(
-        g,
-        'CAFE',
-        cx - txtW('CAFE', 1) / 2,
-        G - rh + 4.5,
-        '#ff6aa8',
-        1,
-        'rgba(255,90,160,.35)',
-      );
+      pxText(g, 'CAFÉ', cx - txtW('CAFÉ', 1) / 2, G - rh + 5, '#ff6aa8', 1, 'rgba(255,90,160,.35)');
       neon.push([rx + 6, G - rh + 4, rw - 12, 6]);
       F(rx + 3, G - 10, rw - 6, 10, '#ffcf8a');
       for (let i = rx + 8; i < rx + rw - 3; i += 7) F(i, G - 10, 1, 10, '#4a4070');
@@ -844,8 +840,8 @@ function* zKudamm(port) {
         F(cx0, G - 13, 26, 7, '#8a2a3a');
         F(cx0, G - 13, 26, 0.8, '#c9a24a');
         F(cx0, G - 6.8, 26, 0.6, '#c9a24a');
-        F(cx0 + 12, G - 11.5, 13, 3.6, '#14163a');
-        pxText(g, 'MARONEN', cx0 + 18.5 - txtW('MARONEN', 0.5) / 2, G - 10.6, '#ffd27a', 0.5);
+        F(cx0 + 9, G - 11.5, 17, 3.6, '#14163a');
+        pxText(g, 'MARONEN', cx0 + 17.5 - txtW('MARONEN', 0.5) / 2, G - 10.6, '#ffd27a', 0.5);
         F(nutX - 6, G - 15.5, 10, 2.5, '#3a3a50');
         for (let i = 0; i < 6; i++) F(nutX - 5 + i * 1.5, G - 16.2, 1.2, 0.9, '#7a4a2a');
         const eg = g.createRadialGradient(nutX - 1, G - 14, 0.5, nutX - 1, G - 14, 8);
