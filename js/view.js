@@ -447,10 +447,11 @@ function layout() {
       scr.style.height = (port ? Math.max : Math.min)(screen.width, screen.height) + 'px';
     }
     // logical size follows the screen's aspect ratio exactly, so nothing is stretched:
-    // portrait keeps ~216 px width, landscape keeps ~180 px height (taller where minW asks more)
+    // portrait keeps ~176 px width (closer in, Rudi and the obstacles a quarter larger than the
+    // 216 px of the framed portrait view), landscape keeps ~180 px height (taller where minW asks more)
     const r = scr.clientHeight / scr.clientWidth;
     if (port) {
-      h = Math.round(Math.min(520, Math.max(300, 216 * r)));
+      h = Math.round(Math.min(520, Math.max(300, 176 * r)));
       w = Math.round(h / r);
     } else {
       w = Math.round(Math.min(480, Math.max(minW, 180 / r)));

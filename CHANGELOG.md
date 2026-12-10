@@ -13,6 +13,18 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
   - Marked throughout: a pink frame round the game, "DEV" in place of the record, "Entwicklermodus · Start in Level …" above the start button, "Entwicklerlauf – Zählt nicht für Rekord und Top 5" at game over
   - A developer run saves and sends nothing: it is never registered with the database (`rudi_start`), so even a run sent by mistake would be refused there; no Top 5 entry, record, farthest run, treats, missions, cloud save, and a run cut off is not booked at the next start. Nothing changes on the server: unlocking it by hand in the console gains nobody anything
 
+## [1.53.2] – 2026-12-10
+
+### Fixed
+
+- Holding or double-tapping the game on an iPhone no longer opens the iOS text selection, its loupe or the callout menu: the touch on the game itself is cancelled (buttons and the name field keep theirs), and nothing in or around the game can be selected; the name field still allows copy and paste
+
+## [1.53.1] – 2026-12-10
+
+### Changed
+
+- Closer in on phones in portrait: the scene is zoomed in by about a quarter, so Rudi, the obstacles and the street are larger and easier to make out. The view ahead is a little shorter, so late in a run there is a bit less time to react; the HUD and buttons keep their size
+
 ## [1.53.0] – 2026-12-10
 
 ### Changed
