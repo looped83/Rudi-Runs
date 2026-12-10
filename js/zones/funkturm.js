@@ -396,7 +396,7 @@ function* zFunk(port) {
         'rgba(120,190,255,.4)',
       );
       neon.push([ix + iw / 2 - 11, it + 3, 22, 7]);
-      dyn.push(['beacon', ix + 47, it - 11], ['beacon', ix + 227, it - 11]);
+      dyn.push(['beacon', ix + 47, it - 11], ['beacon', ix + 207, it - 11]);
     }
     // flags in front of the halls
     for (let k = 0; k < 7; k++) {

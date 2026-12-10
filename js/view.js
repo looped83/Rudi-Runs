@@ -355,8 +355,8 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
         addL(cx + CAR_T[c.bus ? 4 : c.k][0] * ps, G + 50 - 7 * ps, 14, 1.3 * nk, PLC.bcn);
       }
       // red warning lights on towers and masts, lit while they blink on; brighter at night
-      for (let i = 0, n = 0; i < BCN.length && n < 2; i += 2, n++)
-        addL(BCN[i], BCN[i + 1], 12, 2 + night * 3, PLC.bcn);
+      for (let i = 0, n = 0; i < BCN.length && n < 2; i += 3, n++)
+        addL(BCN[i], BCN[i + 1], 12, (2 + night * 3) * BCN[i + 2], PLC.bcn);
       // the taxi's roof sign
       for (let i = 0; i < cars.length; i++)
         if (cars[i].k === 3 && !cars[i].bus)

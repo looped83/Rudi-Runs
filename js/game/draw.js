@@ -7,6 +7,9 @@
 // what moves with the far layer (dFar: the crane's hook, the red lights …) is drawn with it,
 // behind the row of houses (mf); dBack stands between that row and the street front
 function bgBack(Z, off) {
+  OCZ = Z;
+  OCO = off;
+  OCD = 0;
   tile(Z.far, off * 0.12, 0);
   tileB(Z.farB, off * 0.12);
   if (((t * 1.5) | 0) % 2) {
@@ -16,7 +19,7 @@ function bgBack(Z, off) {
         const q = Z.blinks[i];
         const qx = (b + q[0]) | 0;
         rect(qx, q[1] | 0, 1, 2, '#ff4a3a');
-        if (qx > 0 && qx < W && inLC(qx)) BCN.push(qx + 0.5, q[1] + 1);
+        bcn(qx + 0.5, q[1] + 1);
       }
   }
   Z.dFar && Z.dFar(off);
@@ -24,11 +27,17 @@ function bgBack(Z, off) {
     diBand(fogL);
     tile(Z.mf, off * 0.22, 0);
   }
+  OCD = 1;
   Z.dBack && Z.dBack(off);
+  OCZ = null;
 }
 function bgMid(Z, off) {
   tile(Z.mid, off * 0.35, 0);
+  OCZ = Z;
+  OCO = off;
+  OCD = 2;
   drawLife(Z, off);
+  OCZ = null;
   tileB(Z.midB, off * 0.35);
 }
 function bgNear(Z, off) {
@@ -188,7 +197,12 @@ function viaBuf(fn, Z, off, a, b, y0, y1, gr, op) {
     lb = LCb;
   LCa = Math.max(la, a);
   LCb = Math.min(lb, b);
+  // the soft edge of a seam (seam): zone A fades out across it, zone B in. The street's slanted
+  // edge (seamGround) has no lights, so the straight edge is enough here
+  LCd = op === 'destination-out' ? -1 : 1;
+  LCs = (a + b) / 2;
   fn(Z, off);
+  LCd = 0;
   LCa = la;
   LCb = lb;
   bx.globalAlpha = 1;

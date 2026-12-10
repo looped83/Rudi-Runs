@@ -225,7 +225,7 @@ function* zPots(port) {
       for (let i = kx + 14; i <= kx + kw - 14; i += 3) F(i, kt - 4, 0.4, 3, '#8a8cab');
       for (let i = kx + 16; i < kx + kw - 14; i += 6) F(i, kt - 4.8, 0.8, 0.8, '#fff1c0');
       F(kx + kw / 2 - 0.3, kt - 14, 0.6, 10, '#8a8cab');
-      bl.push([kx + kw / 2, kt - 15]);
+      dyn.push(['beacon', kx + kw / 2, kt - 15]);
       // the arcade
       F(kx, G - 15, kw, 15, BD);
       for (let k = 0; k < 5; k++) {
@@ -385,7 +385,7 @@ function* zPots(port) {
         g.lineTo(ex, s0 + 1);
         g.stroke();
       }
-      bl.push([cx, r0 - 24]);
+      dyn.push(['beacon', cx, r0 - 24]);
       dyn.push(['tent', cx, r0, sw + 8, s0 + 2 - r0]);
       for (let i = 0; i < 40; i++) {
         const ex = sx + rnd() * sw,
@@ -419,7 +419,7 @@ function* zPots(port) {
       F(dx + 6, d0 - 5, 10, 3, '#3a3e68');
       F(dx + 6, d0 - 5.6, 10, 0.6, SN);
       F(dx + dw / 2, d0 - 12, 1, 10, '#c9ccd6');
-      bl.push([dx + dw / 2, d0 - 13]);
+      dyn.push(['beacon', dx + dw / 2, d0 - 13]);
       snowLine(g, dx - 1, d0 - 3, dw + 2);
       F(dx + 2, G - 12, dw - 4, 12, '#ffcf8a');
       for (let i = dx + 6; i < dx + dw - 2; i += 5) F(i, G - 12, 0.8, 12, '#2a3a70');

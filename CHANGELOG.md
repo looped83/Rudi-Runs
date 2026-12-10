@@ -3,6 +3,16 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.53.3] – 2026-12-10
+
+### Fixed
+
+- No more lights without a source: a red warning light on a tower in the distance no longer glows on a building in front of it (as on the Brandenburger Tor's attic) when its tower is hidden behind that building; only where the top of its mast shows does it light its surroundings. Neon signs and lit windows behind something in front fade out with it, and a lamp post passing in front no longer puts them out
+- At a level change the lights of the zone going and the zone coming fade with them across the soft seam instead of shining at full strength from a place you can barely see (the red light over the Spree in the sky when Tempelhof comes in)
+- Potsdamer Platz: the red lights of the clinker tower, the tent roof's mast and the round glass tower sit on them again instead of floating in the sky behind
+- Funkturm: the red light on the ICC's third roof frame sits on it instead of in the air beside it
+- On phones in portrait, with many power-ups running at once, their line no longer runs under the hearts
+
 ## [1.53.1] – 2026-12-10
 
 ### Changed
