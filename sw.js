@@ -11,9 +11,9 @@
  * are never touched.
  */
 'use strict';
-const VERSION = '1.43.0';
+const VERSION = '1.44.0';
 const CACHE = 'rudi-' + VERSION;
-// referenced only from the manifests, the CSS and the scripts, not from index.html
+// referenced only from the manifests, the CSS and js/ui.js, not from index.html
 const EXTRA = [
   'manifest.webmanifest',
   'manifest-light.webmanifest',
@@ -26,8 +26,6 @@ const EXTRA = [
   'icon-maskable-512.png',
   'icon-light-maskable-512.png',
   'fonts/dm-sans-latin-600-normal.woff2',
-  // started by js/scenery.js
-  'js/zone-worker.js',
 ];
 
 self.addEventListener('install', (e) => {

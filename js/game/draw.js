@@ -814,64 +814,29 @@ function nightShade(off) {
     x.globalCompositeOperation = 'source-over';
   }
 }
-// cars and the bus on the road in front, smaller with the distance
+// cars and the bus on the road in front, larger the nearer the road (sprites from js/sprites/
+// cars.js at that scale); their headlights reach ahead, brighter at night
 function drawCars() {
+  if (!cars.length) return;
+  const Y = G + 50,
+    ps = persp(Y - 3);
+  x.save();
+  x.translate((W / 2) * (1 - ps), Y * (1 - ps));
+  x.scale(ps, ps);
+  x.fillStyle = 'rgba(255,240,190,' + (0.1 + night * 0.1).toFixed(3) + ')';
   for (let ci = 0; ci < cars.length; ci++) {
-    const c = cars[ci];
-    const X = c.x | 0,
-      Y = G + 50,
-      ps = persp(Y - 3);
-    x.save();
-    x.translate((W / 2) * (1 - ps), Y * (1 - ps));
-    x.scale(ps, ps);
-    if (c.bus) {
-      x.fillStyle = 'rgba(255,240,190,.12)';
-      x.beginPath();
-      x.moveTo(X, Y - 5);
-      x.lineTo(X - 40, Y - 9);
-      x.lineTo(X - 40, Y + 2);
-      x.fill();
-      spr(X, Y, [
-        [0, -17, 46, 15, '#f5c400'],
-        [3, -3, 6, 3, '#111'],
-        [36, -3, 6, 3, '#111'],
-      ]);
-      for (let i = 0; i < 8; i++) {
-        rect(X + 5 + i * 5, Y - 15.5, 4, 3.5, '#fff3c4');
-        rect(X + 5 + i * 5, Y - 9.5, 4, 3.5, i === 5 ? '#3a3d4e' : '#fff3c4');
-      }
-      rect(X, Y - 15.5, 3, 3.5, '#9ad0ff');
-      rect(X, Y - 9.5, 3, 5, '#9ad0ff');
-      rect(X, Y - 17, 46, 0.5, '#e8ecff');
-      rect(X + 0.5, Y - 4.5, 2, 1, '#fff6c0');
-      rect(X + 45, Y - 5, 1, 2, '#ff4a3a');
-      rect(X + 7, Y - 12, 36, 0.5, '#d8a800');
-      x.fillStyle = '#14163a';
-      x.fillRect(X + 1, Y - 19.5, 9, 2.5);
-      pxText(x, 'M29', X + 2, Y - 19, '#ff9a2e', 0.5);
-      x.restore();
-      continue;
-    }
-    x.fillStyle = 'rgba(255,240,190,.12)';
+    const c = cars[ci],
+      X = c.x | 0,
+      sp = carSprite(c.bus ? 4 : c.k, c.ci, S * ps),
+      hy = c.bus ? 5 : c.k === 2 ? 7.5 : 6.5;
     x.beginPath();
-    x.moveTo(X, Y - 6);
-    x.lineTo(X - 40, Y - 10);
+    x.moveTo(X, Y - hy);
+    x.lineTo(X - 40, Y - hy - 4);
     x.lineTo(X - 40, Y + 2);
     x.fill();
-    spr(X, Y, [
-      [0, -7, 30, 5, c.c],
-      [6, -12, 16, 5, c.c],
-      [2, -2, 6, 2, '#111'],
-      [21, -2, 6, 2, '#111'],
-    ]);
-    rect(X + 8, Y - 11, 5, 3, '#5b7fb0');
-    rect(X + 15, Y - 11, 5, 3, '#5b7fb0');
-    rect(X + 8, Y - 11, 1, 1, '#9ad0ff');
-    rect(X, Y - 6, 2, 2, '#fff6c0');
-    rect(X + 29, Y - 6, 1, 2, '#ff4a3a');
-    rect(X + 6, Y - 13, 16, 1, SN);
-    x.restore();
+    x.drawImage(sp, X - sp.ax, Y - sp.ay, sp.lw, sp.lh);
   }
+  x.restore();
 }
 // the glow around treats and power-ups
 function itemGlows() {

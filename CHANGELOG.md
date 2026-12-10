@@ -3,6 +3,13 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.44.0] – 2026-12-10
+
+### Changed
+
+- The traffic on the road in front (portrait) is more detailed and more varied: small car, saloon, van with a coloured stripe, Berlin taxi with its roof sign and a double-decker bus with lit windows, passengers and doors. The cars have shaped bodies with tinted, mirroring windows, round wheels in their arches, door seams, mirrors, lights and bumpers
+- Less work per frame: each vehicle is drawn once into its own picture at the road's scale and kept, instead of from dozens of rectangles each frame (about 4× faster in a quick measurement). The headlights reach a little further at night
+
 ## [1.43.0] – 2026-12-09
 
 ### Added
