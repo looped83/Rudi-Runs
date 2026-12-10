@@ -25,8 +25,11 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Formatting and lint (Prettier, ESLint)
         run: npm run lint
+      # on the minified copy GitHub Pages publishes (tools/build.js), so it is tested as players get it
       - name: Smoke test (desktop + iPhone, Supabase mocked)
-        run: npm test
+        run: |
+          npm run build
+          SITE=dist npm test
       # the parts that failed, as Playwright traces: npx playwright show-trace <file>.zip
       - name: Traces of failed parts
         if: failure()

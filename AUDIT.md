@@ -8,9 +8,10 @@ dieser Datei.
 
 ## Stand
 
-- **Schlank:** keine Frameworks, keine Abhängigkeiten zur Laufzeit, kein Build-Schritt. JavaScript
-  ca. 280 KB gzip über die Leitung (32 einzeln komprimierte Skripte, davon 14 Zonen und ihr
-  Helfer; 1.28.14: ca. 180 KB, der Zuwachs kommt von den detailreicher gezeichneten Zonen),
+- **Schlank:** keine Frameworks, keine Abhängigkeiten zur Laufzeit, kein Build-Schritt in der
+  Entwicklung. GitHub Pages bekommt seit 1.54.2 eine minifizierte Kopie (esbuild, `tools/build.js`):
+  Skripte und CSS ca. 204 KB gzip über die Leitung statt ca. 312 KB (32 einzeln komprimierte
+  Skripte, davon 14 Zonen und ihr Helfer; 1.28.14: ca. 180 KB unminifiziert),
   Schriften selbst gehostet (40 KB). Die einzigen Anfragen außerhalb der eigenen Seite gehen an
   Supabase.
 - **Sparsam:** Die nächste Zone entsteht ab knapp der Hälfte der aktuellen im Hintergrund, in
@@ -63,6 +64,17 @@ dieser Datei.
   Datenbanktests auf Postgres 17. Alles läuft in jeder Pull Request; fällt ein Teil durch, gibt
   es einen Playwright-Trace. Die Actions sind auf Commits festgelegt, Dependabot meldet Updates
   monatlich. Releases entstehen automatisch aus `VERSION` und CHANGELOG.
+
+## PageSpeed Insights (1.54.2)
+
+Lighthouse 13 mobil auf 1.53.2: Performance 70, Barrierefreiheit 93, Best Practices 96, SEO 92;
+FCP/LCP 0,9 s, CLS 0. Fast der ganze Abzug kam von Total Blocking Time (16 s): Der Testrechner hat
+keine GPU, WebGL lief in Software, jeder Frame des Attract-Laufs kostete ca. 200 ms. Umgesetzt in
+1.54.2: Software-WebGL (Renderername oder `failIfMajorPerformanceCaveat`) fällt aufs 2D-Bild
+zurück (Performance 85, TBT 0,6 s), Fortschrittsbalken per `transform`, Zoom im Viewport erlaubt
+(Barrierefreiheit 100), minifizierte Kopie auf Pages. Danach: Performance 88, TBT 0,4 s. Bewusst nicht umgesetzt: Cache-Lebensdauer
+(GitHub Pages setzt fest 10 min, der Service Worker deckt Wiederbesuche ab), CSS inline (nur
+Erstbesuch, kostet Caching), robots.txt/llms.txt (gehören auf die Domain-Wurzel).
 
 ## Offene Punkte
 

@@ -273,7 +273,7 @@ function renderFits() {
     if (ni >= 0) fitThumb(c, FITS[ni][0]);
   }
   const pc = ni < 0 ? 100 : ((bank - pr) / (FITS[ni][2] - pr)) * 100;
-  $('pgB').style.width = pc + '%';
+  $('pgB').style.transform = 'scaleX(' + Math.min(1, Math.max(0, pc / 100)) + ')';
   // the same words in the menu and on the start screen
   const nx =
     ni < 0
@@ -663,7 +663,7 @@ function renderBadges() {
     left = MK.length - n,
     ms = left + (left === 1 ? ' Mission' : ' Missionen');
   $('msN').textContent = n + '/' + MK.length;
-  $('msB').style.width = (n / MK.length) * 100 + '%';
+  $('msB').style.transform = 'scaleX(' + n / MK.length + ')';
   $('msT').textContent = !left
     ? 'Alle Missionen geschafft, die Medaille ist frei'
     : medal

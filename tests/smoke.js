@@ -9,6 +9,8 @@ process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = '1';
 const { chromium, devices } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '..');
+// the files the browser gets: the source, or with SITE=dist the published copy (npm run build)
+const SITE = process.env.SITE ? path.resolve(ROOT, process.env.SITE) : ROOT;
 const HOST = 'https://rudi.test';
 const CORS = {
   'access-control-allow-origin': '*',
@@ -89,7 +91,7 @@ async function mockNetwork(page, posts, saves = [], calls = {}) {
     const req = route.request();
     const url = new URL(req.url());
     if (url.origin === HOST) {
-      const file = path.join(ROOT, url.pathname.slice(1) || 'index.html');
+      const file = path.join(SITE, url.pathname.slice(1) || 'index.html');
       if (!fs.existsSync(file)) {
         missing.push(url.pathname);
         return route.fulfill({ status: 404, body: '' });
@@ -981,7 +983,7 @@ async function offline() {
   await context.route('**/*', (route) => {
     const url = new URL(route.request().url());
     if (!online || url.origin !== HOST) return route.abort('internetdisconnected');
-    const file = path.join(ROOT, url.pathname.slice(1) || 'index.html');
+    const file = path.join(SITE, url.pathname.slice(1) || 'index.html');
     return fs.existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404 });
   });
   const page = await context.newPage();
@@ -1055,8 +1057,9 @@ async function offline() {
 async function swUpdate() {
   console.log('\n— Update (service worker)');
   const NEXT = VERSION + '-next',
-    read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8'),
-    bump = (s) => s.replace(`const VERSION = '${VERSION}'`, `const VERSION = '${NEXT}'`),
+    read = (f) => fs.readFileSync(path.join(SITE, f), 'utf8'),
+    // also in the minified copy, which writes const VERSION="…"
+    bump = (s) => s.replace(/(const VERSION ?= ?)(['"])[^'"]+\2/, `$1$2${NEXT}$2`),
     RELEASE = {
       'sw.js': bump(read('sw.js')),
       'js/core.js': bump(read('js/core.js')),
@@ -1086,7 +1089,7 @@ async function swUpdate() {
               body: RELEASE[f],
               contentType: f.endsWith('.html') ? 'text/html' : 'text/javascript',
             });
-      const file = path.join(ROOT, f);
+      const file = path.join(SITE, f);
       return fs.existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404 });
     });
     const page = await context.newPage();
