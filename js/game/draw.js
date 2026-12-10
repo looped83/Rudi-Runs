@@ -930,15 +930,12 @@ function drawDog(LX) {
   if (lift < 6) castShadow(DX + 13, 22, LX);
   x.imageSmoothingEnabled = false;
   if (P_.zoom > 0) {
+    // the rainbow trail runs from Rudi out past the left edge, whatever DX the layout sets
+    const n = Math.ceil((DX + 4) / 4),
+      x0 = DX + 4 - n * 4;
     for (let i = 0; i < 6; i++)
-      for (let k = 0; k < 6; k++)
-        rect(
-          DX - 20 + k * 4,
-          (G + dog.h - 13 + i + Math.sin(t * 14 + k) * 1.2) | 0,
-          4,
-          1,
-          ZOOM_C[i],
-        );
+      for (let k = 0; k < n; k++)
+        rect(x0 + k * 4, (G + dog.h - 13 + i + Math.sin(t * 14 + k) * 1.2) | 0, 4, 1, ZOOM_C[i]);
   }
   if (P_.mag > 0) {
     x.globalAlpha = 0.18 + 0.08 * Math.sin(t * 8);
