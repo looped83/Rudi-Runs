@@ -3,6 +3,14 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.47.0] – 2026-12-10
+
+### Changed
+
+- A crisper picture with the same night mood: the glow around bright areas is finer and weaker, the wide light streaks and the moon's light shafts are softer, and the coloured fringes at the edges are gone
+- The houses in the back and the row behind the street are only slightly blurred, the depth blur stays only towards the bottom edge, and a gentle sharpening brings out the pixel edges; the film grain is halved
+- Street lamps, cars' headlights, Rudi's aura, the burst of light and the warning lights shine as before
+
 ## [1.46.1] – 2026-12-10
 
 ### Fixed

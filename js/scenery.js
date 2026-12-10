@@ -539,7 +539,7 @@ function zonePre(z) {
 }
 function tileB(img, off) {
   x.globalCompositeOperation = 'lighter';
-  x.globalAlpha = 0.75;
+  x.globalAlpha = 0.45;
   tile(img, off, 0);
   x.globalAlpha = 1;
   x.globalCompositeOperation = 'source-over';

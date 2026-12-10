@@ -20,8 +20,8 @@ const FINISH = [
   ['farB', (L) => bloom(L.far)],
   ['midB', (L) => bloom(L.mid)],
   ['nearB', (L) => bloom(L.near)],
-  ['far', (L) => blurLayer(L.far, 2.6, 0.25)],
-  ['mf', (L) => L.mf && blurLayer(L.mf, 2, 0.35)],
+  ['far', (L) => blurLayer(L.far, 1.3, 0.5)],
+  ['mf', (L) => L.mf && blurLayer(L.mf, 1, 0.6)],
   ['fg', (L) => bottomBand(blurLayer(L.fg, 3.5, 0), FGH)],
 ];
 // the glow of a layer: its bright, saturated pixels, blurred
