@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.52.2] – 2026-12-10
+
+### Changed
+
+- The frame rate is set to 60 Hz by default: on 120 Hz displays the game draws half as many frames, so the phone stays cooler and the battery lasts longer. Anyone who chose 120 Hz in the settings keeps it
+
 ## [1.52.1] – 2026-12-10
 
 ### Changed
