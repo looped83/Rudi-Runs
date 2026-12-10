@@ -40,7 +40,7 @@ function haze(g, w) {
 }
 // the far city between 0 and w on base, front buildings h0…h1 high, in col: a hazy row behind
 // (taller, half transparent), then blocks with roof boxes and aerials, setbacks, gables, now
-// and then a slim tower with a red light or a church spire; rows of faint windows, a touch of
+// and then a church spire, rarely a slim tower with a red light (Berlin is low and even); rows of faint windows, a touch of
 // snow on the roofs. Uses the random sequence of its own and leaves it as the old row did, so
 // what a zone draws after it stays the same
 function skyline(g, w, base, h0, h1, col) {
@@ -67,9 +67,9 @@ function skyline(g, w, base, h0, h1, col) {
   g.globalAlpha = 1;
   for (let px = 0; px < w;) {
     const k = rnd(),
-      tall = k > 0.9,
+      tall = k > 0.965,
       bw = tall ? (8 + rnd() * 5) | 0 : (10 + rnd() * 24) | 0,
-      bh = (tall ? h1 * (1.1 + rnd() * 0.35) : h0 + rnd() * (h1 - h0)) | 0,
+      bh = (tall ? h1 * (1.05 + rnd() * 0.2) : h0 + (0.35 + rnd() * 0.65) * (h1 - h0)) | 0,
       top = base - bh;
     R(px, top, bw, bh, col);
     if (tall) {

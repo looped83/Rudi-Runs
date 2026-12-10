@@ -18,6 +18,12 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
   - Olympiastadion: the Olympic rings hang between the gate towers, as on the real Olympic Gate, instead of a "BERLIN" banner
 - Every sign in the scenery reads clearly: M, N and W are drawn wider so they look like capitals (not "n"), K and Ä are clearer, CRÊPES and CAFÉ carry their accents, the letters sit on whole pixels so they stay sharp, and their glow is softer so it no longer fills the gaps between strokes
 - Signs that were too small for their text are as wide as it now (Funkturm pavilion, chestnut stand, landing stage, street signs in Kreuzberg); a tree no longer stands in front of the FLOHMARKT sign, a lamp and a child no longer cover WINTERWELT
+- The row of houses behind the street looks like Berlin: a closed block under one eaves height instead of loose towers of different heights; Gründerzeit houses with mansards, dormers, bay windows and corner turrets with copper domes, firewalls and side streets, a brick church with its green spire; prefab slabs in the east, stone fronts with copper roofs in Mitte, post-war blocks in the west, a few towers only at Potsdamer Platz. The far skyline has fewer tall towers
+- Street signs in Kreuzberg have room round their names
+
+### Fixed
+
+- The U1 in Kreuzberg no longer drags two lights along behind it: the light of its windows sits in its three cars
 
 ## [1.52.1] – 2026-12-10
 
