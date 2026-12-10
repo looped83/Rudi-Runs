@@ -321,6 +321,9 @@ function foreG(z) {
     for (let i = 0; i < 7; i++) {
       const p = (rnd() * 500) | 0,
         k = rnd();
+      // where the road runs in front, the blurred shapes only read as blots repeating on the
+      // tarmac (bollards, bike stands, snow, grass): none there; the draws above keep the sequence
+      if (ROAD) continue;
       if (z === 2 || ZN[z].fg === 'grass') {
         for (let j = 0; j < 14; j++) {
           g.fillStyle = j % 2 ? dk : md;
@@ -343,8 +346,6 @@ function foreG(z) {
         g.fillStyle = 'rgba(232,236,255,.55)';
         g.fillRect(p + 1, base - 23, 7, 1.5);
       } else if (k < 0.7 && z !== 1) {
-        // two bike stands; out of focus they read as bubbles on the road, so only at the kerb
-        if (ROAD) continue;
         g.strokeStyle = md;
         g.lineWidth = 2.5;
         g.beginPath();
@@ -355,9 +356,7 @@ function foreG(z) {
         g.stroke();
         g.fillStyle = 'rgba(232,236,255,.45)';
         g.fillRect(p + 5, base - 12.5, 18, 1);
-      } else if (!ROAD) {
-        // a heap of snow at the kerb; not where the road runs in front, where it would only
-        // glow as a white blot on the tarmac (out of focus, with bloom)
+      } else {
         g.fillStyle = '#c8cee8';
         g.beginPath();
         g.ellipse(p + 14, base, 16, 7, 0, Math.PI, 0);

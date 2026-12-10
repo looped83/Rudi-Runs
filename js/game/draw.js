@@ -222,6 +222,8 @@ function drawGround(Z, off) {
   }
 }
 function tileFG(off) {
+  // empty where the road runs in front (see foreG): nothing to draw
+  if (ROAD) return;
   x.globalAlpha = 0.92;
   if (zX) seam(bgFG, zone(zX.a), zone(zX.b), off, seamX(1.45));
   else bgFG(zone(zA), off);
