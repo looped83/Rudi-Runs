@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.44.1] – 2026-12-10
+
+### Fixed
+
+- After a hit, only Rudi blinks again: obstacles and figures no longer flicker along with him or show his silhouette (Safari/iPhone). The shared buffer of the sprite lighting is cleared before each sprite again, as before 1.43.0
+
 ## [1.44.0] – 2026-12-10
 
 ### Changed
