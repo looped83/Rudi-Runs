@@ -918,11 +918,12 @@ function drawCars() {
   }
   x.restore();
 }
-// the glow around treats and power-ups
+// the glow around treats and power-ups; a ball has none, so it reads clearly as it bounces
 function itemGlows() {
   x.globalCompositeOperation = 'lighter';
   for (let i = 0; i < items.length; i++) {
     const b = items[i];
+    if (b.k === 'ball') continue;
     const big = b.k !== 'treat' && b.k !== 'ball';
     x.globalAlpha = big ? 0.5 : 0.28;
     const r = big ? 28 : 16;

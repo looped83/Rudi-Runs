@@ -357,11 +357,6 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
       // red warning lights on towers and masts, lit while they blink on; brighter at night
       for (let i = 0, n = 0; i < BCN.length && n < 2; i += 2, n++)
         addL(BCN[i], BCN[i + 1], 12, 2 + night * 3, PLC.bcn);
-      // a bouncing ball carries its own small light, which helps to time the catch
-      for (let i = 0; i < items.length; i++) {
-        const b = items[i];
-        if (b.bh) addL(b.x + 2, G + b.y + 1, 30, 2 * nk, PLC.ball);
-      }
       // the taxi's roof sign
       for (let i = 0; i < cars.length; i++)
         if (cars[i].k === 3 && !cars[i].bus)
@@ -377,7 +372,7 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
         addL(XL[i], XL[i + 1], XL[i + 2], XL[i + 3] * nk, PLC[XL[i + 4]]);
       for (let i = 0; i < items.length; i++) {
         const b = items[i];
-        if (b.k === 'treat' || b.k === 'ball') addL(b.x + 4, G + b.y + 3, 14, 0.45 * nk, PLC[b.k]);
+        if (b.k === 'treat') addL(b.x + 4, G + b.y + 3, 14, 0.45 * nk, PLC.treat);
       }
       PLv.fill(0, nL * 4);
     }

@@ -3,6 +3,13 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.52.1] – 2026-12-10
+
+### Changed
+
+- Balls only come bouncing along the pavement, never floating beside obstacles: where one would come next to an obstacle, a treat comes instead
+- A ball has no glow or light of its own any more, so it is easy to see as it bounces
+
 ## [1.52.0] – 2026-12-10
 
 ### Changed
