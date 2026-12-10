@@ -343,6 +343,8 @@ function foreG(z) {
         g.fillStyle = 'rgba(232,236,255,.55)';
         g.fillRect(p + 1, base - 23, 7, 1.5);
       } else if (k < 0.7 && z !== 1) {
+        // two bike stands; out of focus they read as bubbles on the road, so only at the kerb
+        if (ROAD) continue;
         g.strokeStyle = md;
         g.lineWidth = 2.5;
         g.beginPath();
