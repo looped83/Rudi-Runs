@@ -11,7 +11,7 @@
  * are never touched.
  */
 'use strict';
-const VERSION = '1.53.4';
+const VERSION = '1.53.6';
 const CACHE = 'rudi-' + VERSION;
 // referenced only from the manifests, the CSS and js/ui.js, not from index.html
 const EXTRA = [
@@ -31,6 +31,9 @@ const EXTRA = [
 self.addEventListener('install', (e) => {
   e.waitUntil(
     (async () => {
+      // a worker of the same release can install again (sw.js changed without a new VERSION, or
+      // registered under another URL): its failure must not take the running release's cache
+      const had = await caches.has(CACHE);
       try {
         const res = await fetch('./', { cache: 'no-cache' });
         if (!res.ok) throw new Error('index.html: ' + res.status);
@@ -42,7 +45,7 @@ self.addEventListener('install', (e) => {
         await cache.addAll([...urls].map((u) => new Request(u, { cache: 'no-cache' })));
         await cache.put('./', res);
       } catch (err) {
-        await caches.delete(CACHE);
+        if (!had) await caches.delete(CACHE);
         throw err;
       }
     })(),

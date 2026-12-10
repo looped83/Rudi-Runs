@@ -65,7 +65,8 @@ html {
 body {
   margin: 0;
   background: radial-gradient(1100px 520px at 50% -8%, #2c2f78, transparent 70%), var(--bg);
-  /* scrolling only: no pinch or double-tap zoom (the viewport also says user-scalable=no) */
+  /* scrolling only: no pinch or double-tap zoom. The viewport allows zoom (accessibility checks
+     flag a ban), the browsers keep to this instead, Safari also to the gesture events in ui.js */
   touch-action: pan-x pan-y;
   color: var(--ink);
   font:
@@ -1334,9 +1335,11 @@ button.fc:disabled {
 .bar i {
   display: block;
   height: 100%;
-  width: 0;
+  /* grows by transform, so the 0.4 s change runs on the compositor without a layout per frame */
+  transform: scaleX(0);
+  transform-origin: left;
   background: var(--win);
-  transition: width 0.4s;
+  transition: transform 0.4s;
 }
 /* tiles: cards like the outfits (icon above one line of title and text); power-ups in
    2 columns on phones, 3 on tablets and one row of 6 on desktops */
@@ -2079,7 +2082,7 @@ button.fc:disabled {
 }
 /* new release ready (sw.js): reload offer in the overlay, at the bottom edge of the screen, out of
    the way of title, missions and start button. It lies above the overlay's content and takes no
-   room of its own: when it appears, nothing moves (no padding for it, see 1.53.4). Arcade look:
+   room of its own: when it appears, nothing moves (no padding for it, see 1.53.6). Arcade look:
    pixel font, square frame and the hard shadow of the start button, but quieter */
 .ov #upd {
   pointer-events: auto;
