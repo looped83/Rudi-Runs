@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.53.2] – 2026-12-10
+
+### Fixed
+
+- Holding or double-tapping the game on an iPhone no longer opens the iOS text selection, its loupe or the callout menu: the touch on the game itself is cancelled (buttons and the name field keep theirs), and nothing in or around the game can be selected; the name field still allows copy and paste
+
 ## [1.53.0] – 2026-12-10
 
 ### Changed
