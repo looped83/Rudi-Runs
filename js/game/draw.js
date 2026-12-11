@@ -1204,29 +1204,33 @@ function drawLove() {
 }
 // Rudi with his shadow and the marks of his power-ups; stars over him after the round
 function drawDog(LX) {
-  const lift = -dog.h;
+  // after the last life he slides along on his belly: his shadow and power-up glow go with him
+  const down = st === 'dying' || st === 'over',
+    rx = down ? DX + dieX : DX,
+    lift = -dog.h;
   const sw = Math.max(10, 28 - lift * 0.3);
   x.imageSmoothingEnabled = true;
   x.globalAlpha = Math.max(0.35, 1 - lift / 60);
-  x.drawImage(shadow, DX + 13 - sw / 2, G - 2, sw, 7);
+  x.drawImage(shadow, rx + 13 - sw / 2, G - 2, sw, 7);
   x.globalAlpha = 1;
-  if (lift < 6) castShadow(DX + 13, 22, LX);
+  if (lift < 6) castShadow(rx + 13, 22, LX);
   x.imageSmoothingEnabled = false;
-  if (P_.zoom > 0) drawTrail();
+  // the turbo's rainbow trails a running Rudi only
+  if (P_.zoom > 0 && !down) drawTrail();
   const gy = hp(G + dog.h);
-  if (P_.mag > 0) drawMagFx(DX + 14, G + dog.h - 10);
+  if (P_.mag > 0) drawMagFx(rx + 14, G + dog.h - (down ? 5 : 10));
   if (P_.slow > 0 && st === 'run') drawSlowFx(DX, gy);
   drawDblRing();
   const s = dog.air ? 'air' : 'run';
-  if (st === 'dying' || st === 'over') rudiLie(DX + dieX, G + dog.h, 'daze');
+  if (down) rudiLie(rx, G + dog.h, 'daze');
   else if ((st !== 'start' || demo) && !(P_.inv > 0 && ((t * 12) | 0) % 2))
     rudi(DX, hp(G + dog.h), s);
-  if (P_.dbl > 0 && !dog.dbl) drawWings(DX + 10, G + dog.h - 19);
+  if (P_.dbl > 0 && !dog.dbl) drawWings(rx + 10, G + dog.h - (down ? 11 : 19));
   if (P_.shield && st === 'run') drawCoatFx(DX, gy);
   drawCoatBurst();
   drawLove();
   // once he lies still, stars circle above his head
-  if ((st === 'dying' && !dieV && !dog.h) || st === 'over') dazeStars(DX + dieX);
+  if ((st === 'dying' && !dieV && !dog.h) || st === 'over') dazeStars(rx);
 }
 // three stars on a flat ring over Rudi's head as he lies there; the ones behind it dimmer and
 // smaller, so the ring turns in depth
