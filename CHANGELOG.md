@@ -3,6 +3,17 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.55.3] – 2026-12-11
+
+### Changed
+
+- The score pops ("+250", "KNAPP! +10", "SOCKE! +100" …) are sharp: drawn at the screen's own resolution above the picture, with whole pixels of the font, a dark outline and drop shadow and a two-tone fill like an arcade score. They pop up a step bigger for a moment, and a new one no longer covers one still showing but sits a line above it
+- Shorter texts, all in capitals: "SOCKE! +100" instead of "SOCKE GEKLAUT! +100" (no longer cut off on phones), "MANTEL HÄLT!" (coat held), "AUTSCH! NOCH 2 LEBEN" (ouch, 2 lives left)
+
+### Fixed
+
+- With the WebGL picture the pops are no longer mirrored in the wet street, blurred by the glow or crossed by the scanlines
+
 ## [1.55.2] – 2026-12-10
 
 ### Fixed

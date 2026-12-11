@@ -146,6 +146,11 @@ main {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
+/* the score pops (drawPops) above the picture and its scanlines, below banners and the HUD */
+#popC {
+  z-index: 1;
+  pointer-events: none;
+}
 .hud {
   z-index: 2;
   position: absolute;
