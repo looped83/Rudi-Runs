@@ -1321,20 +1321,70 @@ function screenFx() {
     x.globalAlpha = 1;
   }
 }
-// the score pops
-function drawPops() {
-  x.font = '8px "Press Start 2P", monospace';
-  for (let i = 0; i < pops.length; i++) {
-    const p = pops[i];
-    x.globalAlpha = Math.min(1, p.life * 3);
-    const tw = x.measureText(p.txt).width,
-      px = Math.max(2, Math.min(W - tw - 2, p.x)) | 0;
-    x.fillStyle = '#0c0d26';
-    x.fillText(p.txt, px + 1, (G + p.y + 1) | 0);
-    x.fillStyle = p.life > 0.78 ? '#fff' : p.c;
-    x.fillText(p.txt, px, (G + p.y) | 0);
+/* the score pops: on their own layer above the picture (popC) at the screen's own pixels, so
+   neither the WebGL pass (bloom, the street's reflection) nor the scanlines soften them. The
+   font's pixels are a whole number of device pixels wide (u), outlined and shadowed like an
+   arcade score; drawn only while pops show, cleared once after the last */
+const popC = $('popC'),
+  popX = popC.getContext('2d'),
+  // fill per colour and size: the colour on top, a shade deeper below (made once each)
+  POPG = new Map(),
+  POPF = [];
+let popOn = false;
+new ResizeObserver(() => {
+  popC.width = Math.round(scr.clientWidth * devicePixelRatio);
+  popC.height = Math.round(scr.clientHeight * devicePixelRatio);
+  popOn = false;
+}).observe(scr);
+function popFill(c, fs) {
+  let m = POPG.get(c);
+  if (!m) POPG.set(c, (m = new Map()));
+  let g = m.get(fs);
+  if (!g) {
+    const n = parseInt(c.slice(1), 16),
+      d = (b) => (((n >> b) & 255) * 0.78) | 0;
+    g = popX.createLinearGradient(0, -fs, 0, 0);
+    g.addColorStop(0.5, c);
+    g.addColorStop(0.5, 'rgb(' + d(16) + ',' + d(8) + ',' + d(0) + ')');
+    m.set(fs, g);
   }
-  x.globalAlpha = 1;
+  return g;
+}
+function drawPops() {
+  const w = popC.width;
+  if (popOn) popX.clearRect(0, 0, w, popC.height);
+  popOn = pops.length > 0;
+  if (!popOn) return;
+  const k = w / W,
+    u = Math.max(1, Math.round(k));
+  popX.lineJoin = 'miter';
+  popX.lineWidth = 2 * u;
+  popX.strokeStyle = '#0c0d26';
+  for (let i = 0; i < pops.length; i++) {
+    const p = pops[i],
+      age = p.t - p.life,
+      n = p.txt.length,
+      // it pops up: one step bigger for its first tenth of a second, growing from its middle
+      bu = u + Math.max(1, Math.round(u / 3)),
+      su = age < 0.1 && n * 8 * bu < w - 4 * u ? bu : u,
+      fs = 8 * su,
+      // Press Start 2P is monospaced: every glyph is one em wide
+      tw = n * fs,
+      X = Math.max(
+        2 * u,
+        Math.min(w - tw - 2 * u, Math.round(p.x * k) - ((n * 8 * (su - u)) >> 1)),
+      ),
+      Y = Math.round((G + p.y) * k);
+    popX.font = POPF[su] || (POPF[su] = fs + 'px "Press Start 2P", monospace');
+    popX.globalAlpha = Math.min(1, p.life * 3);
+    popX.setTransform(1, 0, 0, 1, X, Y);
+    popX.strokeText(p.txt, 0, u);
+    popX.strokeText(p.txt, 0, 0);
+    popX.fillStyle = age < 0.12 ? '#fff' : popFill(p.c, fs);
+    popX.fillText(p.txt, 0, 0);
+  }
+  popX.setTransform(1, 0, 0, 1, 0, 0);
+  popX.globalAlpha = 1;
 }
 function draw() {
   const off = dist + dOff;

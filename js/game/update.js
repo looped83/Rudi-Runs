@@ -207,13 +207,30 @@ function puff(px, py, n, c, up) {
   for (let i = 0; i < n; i++)
     part(px, py, -15 - rnd() * 35 + (up ? rnd() * 50 : 0), -8 - rnd() * (up ? 40 : 16), 0.4, c);
 }
-function pop(txt, px, py, c) {
-  const q = QPOOL.pop() || { x: 0, y: 0, txt: '', life: 0, c: '' };
+// a score pop: capitals, short; a newer one sits a line above any young one it would cover
+function pop(txt, px, py, c, life = 0.9) {
+  const q = QPOOL.pop() || { x: 0, y: 0, txt: '', life: 0, t: 0, c: '' };
   q.x = px == null ? DX + 4 : px;
   q.y = py == null ? dog.h - 26 : py;
-  q.txt = txt;
-  q.life = 0.9;
+  q.txt = txt.toUpperCase();
+  q.life = q.t = life;
   q.c = c || '#ffd27a';
+  const qw = q.txt.length * 8;
+  for (let n = 0, busy = true; busy && n < 4; n++) {
+    busy = false;
+    for (let i = 0; i < pops.length; i++) {
+      const o = pops[i];
+      if (
+        o.life > 0.3 &&
+        Math.abs(o.y - q.y) < 10 &&
+        q.x < o.x + o.txt.length * 8 &&
+        o.x < q.x + qw
+      ) {
+        q.y = o.y - 11;
+        busy = true;
+      }
+    }
+  }
   pops.push(q);
 }
 // zone banners carry a small "LEVEL n/14" kicker and show at once; other banners (missions,
@@ -517,7 +534,7 @@ function takeItem(b) {
   check('treats');
   for (let i = 0; i < 8; i++)
     part(b.x + 3, b.y + 2, Math.cos(i * 0.785) * 50, Math.sin(i * 0.785) * 50, 0.3, '#ffd27a');
-  pop(b.k === 'socke' ? 'SOCKE GEKLAUT! +' + v : '+' + v, b.x - 4, b.y - 4);
+  pop(b.k === 'socke' ? 'SOCKE! +' + v : '+' + v, b.x - 4, b.y - 4);
   return false;
 }
 // speed and distance; a new zone is announced, the next one built ahead
@@ -775,7 +792,7 @@ function collide() {
           );
         }
         smash(o);
-        pop('Mantel hat gehalten!', DX - 6, dog.h - 30, '#8ccfff');
+        pop('MANTEL HÄLT!', DX - 6, dog.h - 30, '#8ccfff');
         continue;
       }
       if (hurt(o)) return true;
@@ -800,7 +817,7 @@ function collide() {
         sfx('near');
         R.near++;
         bonus += nb;
-        pop('Knapp! +' + nb, DX - 4, dog.h - 30, '#b6ff5f');
+        pop('KNAPP! +' + nb, DX - 4, dog.h - 30, '#b6ff5f');
         check('near');
       }
     }
@@ -813,8 +830,7 @@ function passBest() {
     bestPassed = true;
     sfx('mission');
     buzz([30, 40, 30]);
-    pop('WEITER ALS JE ZUVOR!', DX - 14);
-    pops[pops.length - 1].life = 1.6;
+    pop('WEITER ALS JE ZUVOR!', DX - 14, null, null, 1.6);
     for (let i = 0; i < 16; i++)
       part(
         DX + 30,

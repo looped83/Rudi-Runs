@@ -440,7 +440,7 @@ function hurt(o) {
   dog.air = true;
   dog.dbl = false;
   pop(
-    lives === 1 ? 'Autsch! Letztes Leben' : 'Autsch! Noch ' + lives + ' Leben',
+    lives === 1 ? 'AUTSCH! LETZTES LEBEN' : 'AUTSCH! NOCH ' + lives + ' LEBEN',
     DX - 8,
     dog.h - 30,
     '#ff6a7a',
