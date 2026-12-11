@@ -270,9 +270,8 @@ async function run(p, browser, options) {
     'three mission cards with pictures, a short form for every mission',
   );
   check(
-    (await page.textContent('#lbMeB')) === '0' &&
-      (await page.isVisible('#ovS')) === (!burger && !wide),
-    'own record above the Top 5; record and treats on the start screen only beside no menu',
+    (await page.textContent('#lbMeB')) === '0' && (burger || wide),
+    'own record above the Top 5; every window has the burger menu or the menu column',
   );
   check(
     await page.evaluate(() => {
@@ -983,7 +982,7 @@ async function run(p, browser, options) {
     await page.evaluate(step);
     await loaded;
     await page
-      .waitForFunction((t) => document.getElementById('stK').textContent === t, treats, {
+      .waitForFunction((t) => document.getElementById('bankN').textContent === t, treats, {
         timeout: 5000,
       })
       .catch(() => {});
@@ -994,7 +993,7 @@ async function run(p, browser, options) {
     document.getElementById('svF').requestSubmit();
   }, '1.234');
   check(
-    (await page.textContent('#stK')) === '1.234' &&
+    (await page.textContent('#bankN')) === '1.234' &&
       (await page.evaluate(
         () => PID === '11111111-2222-4333-8444-555555555555' && nick === 'Rudi' && !lbId,
       )),
@@ -1010,7 +1009,7 @@ async function run(p, browser, options) {
     (calls.rudi_forget || []).some(
       (c) => c.p_player === '11111111-2222-4333-8444-555555555555' && c.p_code === 'ABCD2345',
     ) &&
-      (await page.textContent('#stK')) === '0' &&
+      (await page.textContent('#bankN')) === '0' &&
       (await page.evaluate(
         () => PID !== '11111111-2222-4333-8444-555555555555' && !nick && calm === 1,
       )),

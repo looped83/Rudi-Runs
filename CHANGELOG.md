@@ -3,6 +3,16 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.55.6] – 2026-12-11
+
+### Fixed
+
+- Wide windows on devices without touch and without hover (pen tablets, TVs, some preview renderers) show the menu as the column on the right instead of below the game: every window now has either the column or the burger menu
+
+### Removed
+
+- The old framed layout, which no window used any more: the frame around the game, the record and treats row on the start screen and the key hints below the game (record and treats stand in the menu, the keys in "So spielst du"). The page is a little smaller
+
 ## [1.55.5] – 2026-12-11
 
 ### Fixed

@@ -297,7 +297,6 @@ function book() {
     best = score;
     store.set('rudiBest', best);
     hi.textContent = 'REKORD ' + fmt(best);
-    $('stB').textContent = fmt(best);
     lbMe();
   }
   if (dist > bestD) {
