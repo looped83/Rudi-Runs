@@ -1651,10 +1651,12 @@ button.fc:disabled {
     --gmin: 320;
   }
 }
-/* wide desktops: the game fills the window left of the menu, which stands as a column on the
-   right: leaderboard, outfits and missions; the gear swaps them for the rest (.ex).
+/* wide windows without touch: the game fills the window left of the menu, which stands as a
+   column on the right: leaderboard, outfits and missions; the gear swaps them for the rest (.ex).
+   The exact opposite of the burger query (also BURGER in js/game/hud.js), so windows without
+   hover (pen tablets, TVs, preview renderers) get the column too, never the menu below the game.
    --gmin: the game keeps at least 320 px view ahead (see layout()) */
-@media (hover: hover) and (pointer: fine) and (min-width: 1100px) {
+@media (not (pointer: coarse)) and (min-width: 1100px) {
   :root {
     --sb: 400px;
     --hudT: 8px;
