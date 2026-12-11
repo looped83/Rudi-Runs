@@ -9,6 +9,16 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 
 - After the last life, the glow of an active power-up slides along with Rudi instead of staying behind where he fell: the light around him, the magnet's rings and the double-jump wings go with him (lower, as he lies flat), and so does his shadow. The turbo's rainbow no longer hangs in the air behind him once he is down
 
+## [1.55.1] – 2026-12-10
+
+### Fixed
+
+- No more lights without a source: a red warning light on a tower in the distance no longer glows on a building in front of it (as on the Brandenburger Tor's attic) when its tower is hidden behind that building; only where the top of its mast shows does it light its surroundings. Neon signs and lit windows behind something in front fade out with it, and a lamp post passing in front no longer puts them out
+- At a level change the lights of the zone going and the zone coming fade with them across the soft seam instead of shining at full strength from a place you can barely see (the red light over the Spree in the sky when Tempelhof comes in)
+- Potsdamer Platz: the red lights of the clinker tower, the tent roof's mast and the round glass tower sit on them again instead of floating in the sky behind
+- Funkturm: the red light on the ICC's third roof frame sits on it instead of in the air beside it
+- On phones in portrait, with many power-ups running at once, their line no longer runs under the hearts
+
 ## [1.55.0] – 2026-12-10
 
 ### Added

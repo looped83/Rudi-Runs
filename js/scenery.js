@@ -470,6 +470,11 @@ function* zoneSteps(z, j) {
   yield;
   Z.fg = foreG(z);
   yield;
+  // before the layers are finished (blurred): where they cover the lights behind them
+  Z.mfM = coverMask(Z.mf);
+  Z.midM = coverMask(Z.mid);
+  Z.nearM = coverMask(Z.near);
+  yield;
   yield* texturize(
     Z.far,
     fy,
@@ -638,8 +643,8 @@ function tileB(img, off) {
 
 /* ---------- zone dynamics ---------- */
 // animated details on the mid layer; entries in Z.dyn are [kind, x, y, ...]
-// the red warning lights lit this frame, as x, y pairs on screen: the WebGL point lights take
-// the first ones in view (filled while the background is drawn, emptied by draw())
+// the red warning lights lit this frame, as x, y on screen and their share (see bcn): the WebGL
+// point lights take the first ones in view (filled while the background is drawn, emptied by draw())
 const BCN = [];
 // more glowing things lit this frame for the WebGL point lights, five numbers each: x, y on
 // screen, reach, strength and a colour key of PLC (neon signs, trains, zone highlights,
@@ -648,10 +653,74 @@ const XL = [];
 // the strip of the screen a zone is drawn in while two zones meet at a seam (clipX, viaBuf): a
 // light is only taken where its zone is actually shown, so no glow floats without its source
 let LCa = -1e9,
-  LCb = 1e9;
+  LCb = 1e9,
+  // on a seam's soft edge (viaBuf) the zone fades: LCd -1 zone A going, 1 zone B coming, 0 none;
+  // LCs the seam. A light there takes the share its zone is shown with, so it fades with it
+  LCd = 0,
+  LCs = 0;
 const inLC = (px) => px >= LCa && px <= LCb;
-function xl(px, py, r, i, c) {
-  if (px > -r && px < W + r && inLC(px)) XL.push(px, py, r, i, c);
+const lcW = (px) => (LCd ? (LCd > 0 ? seamW(px, LCs) : 1 - seamW(px, LCs)) : 1);
+// what stands in front of a light: the zone being drawn (OCZ), its offset (OCO) and the first of
+// its layers in front (OCD: 0 behind the row of houses, 1 behind the street front, 2 on the mid
+// layer, 3 nothing). A light takes the share of five spots around it (4 px apart) that are not
+// covered there: no glow floats on a facade with its tower or sign hidden behind it, a lamp post
+// in front does not put it out, and it fades as an edge passes over it
+const OCP = [
+  ['mfM', 0.22],
+  ['midM', 0.35],
+  ['nearM', 0.6],
+];
+let OCZ = null,
+  OCO = 0,
+  OCD = 3;
+function hidAt(px, ly) {
+  for (let i = OCD; i < 3; i++) {
+    const m = OCZ[OCP[i][0]];
+    if (!m || ly < 0 || ly >= m.h) continue;
+    const lx = ((((px + OCO * OCP[i][1]) | 0) % m.w) + m.w) % m.w,
+      k = ly * m.w + lx;
+    if (m.b[k >> 3] & (1 << (k & 7))) return true;
+  }
+  return false;
+}
+function inView(px, py) {
+  if (!OCZ || OCD > 2) return 1;
+  const ly = py | 0;
+  let n = 0;
+  for (let d = -4; d <= 4; d += 2) if (!hidAt(px + d, ly)) n++;
+  return n / 5;
+}
+// a light for the WebGL point lights, with the share of it in view (seam, cover);
+// free: never hidden (a searchlight's beam rises over the roofs)
+function xl(px, py, r, i, c, free) {
+  if (px <= -r || px >= W + r || !inLC(px)) return;
+  const k = lcW(px) * (free ? 1 : inView(px, py));
+  if (k > 0.05) XL.push(px, py, r, i * k, c);
+}
+// a red warning light at x, y, if it is in view: x, y and its share. Its glow is only taken
+// where the top of its mast shows too (the spots 0–12 px below it), not where a tip peeks out
+// over a roof in front: there it would shine on that roof as if it were its own
+function bcn(px, py) {
+  if (px <= 0 || px >= W || !inLC(px)) return;
+  let n = 5;
+  if (OCZ && OCD < 3) for (let d = 0; d <= 12; d += 3) if (hidAt(px, (py + d) | 0)) n--;
+  const k = lcW(px) * (n < 4 ? 0 : n / 5);
+  if (k > 0.05) BCN.push(px, py, k);
+}
+// which pixels of a layer cover what lies behind it, one bit per layer pixel (see covered)
+function coverMask(c) {
+  if (!c) return null;
+  const w = Math.round(c.lw || c.width),
+    h = Math.round(c.lh || c.height),
+    m = document.createElement('canvas');
+  m.width = w;
+  m.height = h;
+  const g = m.getContext('2d', { willReadFrequently: true });
+  g.drawImage(c, 0, 0, w, h);
+  const d = g.getImageData(0, 0, w, h).data,
+    b = new Uint8Array((w * h + 7) >> 3);
+  for (let i = 0, p = 3; i < w * h; i++, p += 4) if (d[p] > 160) b[i >> 3] |= 1 << (i & 7);
+  return { w, h, b };
 }
 const DYN = {
   flag(sx, y, d) {
@@ -743,7 +812,7 @@ const DYN = {
   beacon(sx, y, d) {
     if (((t * 1.2 + d[1] * 0.013) | 0) % 2) return;
     rect(sx, y, 1, 1, '#ff4a3a');
-    if (sx > 0 && sx < W && inLC(sx)) BCN.push(sx + 0.5, y + 0.5);
+    bcn(sx + 0.5, y + 0.5);
     x.globalCompositeOperation = 'lighter';
     x.globalAlpha = 0.45;
     x.drawImage(glow, sx - 4.5, y - 4.5, 10, 10);
