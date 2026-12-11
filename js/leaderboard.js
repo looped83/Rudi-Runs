@@ -1,5 +1,5 @@
 /*
- * Rudi Runs – leaderboard: Supabase REST calls (read the Top 5, submit records via rudi_run RPC,
+ * Rudi Runs – leaderboard: Supabase REST calls (read the Bestenliste, submit records via rudi_run RPC,
  * rename via rudi_nick),
  * offline queue for unsent records and the name prompt in the game-over overlay.
  * The publishable key is meant to be public; the database only allows reads + the RPCs.
@@ -63,57 +63,108 @@ if (!/^[0-9a-f-]{36}$/.test(PID)) {
 const lbL = $('lbL'),
   lbM = $('lbM'),
   lbS = $('lbS'),
+  lbN = $('lbN'),
   ZNM = ZN.map((z) => z.n),
   // an entry keeps the zone count of its run; until 1.19.0 (released 2026-12-07) Berlin had ten
   // zones, so entries from before then are named after that lap (14 zones since)
   ZN10_AT = Date.parse('2026-12-07T17:00:00Z');
+// the level an entry's run ended in (0–13)
 function lbZone(v) {
   const z = Number(v.zone) | 0,
     n = Date.parse(v.created_at) < ZN10_AT ? 10 : NZ;
-  return ZNM[((z % n) + n) % n];
+  return ((z % n) + n) % n;
 }
-function lbRender(rows) {
-  lbL.textContent = '';
-  const el = (t, c, v) => {
-    const e = document.createElement(t);
-    e.className = c;
-    e.textContent = v;
-    return e;
-  };
-  rows.forEach((v, i) => {
-    const sc = Number(v.score) | 0,
-      li = el('li', '', '');
-    li.append(
-      el('b', '', String(i + 1)),
-      el('span', 'n', cleanNick(v.nick) || '–'),
-      el('span', 'z', lbZone(v)),
-      el('span', 'p', fmt(sc)),
-    );
-    lbL.append(li);
-  });
-  for (let i = rows.length; i < TOP; i++) {
-    const li = el('li', 'free', '');
-    li.append(
-      el('b', '', String(i + 1)),
-      el('span', 'n', i ? 'noch frei' : 'noch frei – hol dir Platz 1!'),
-    );
-    lbL.append(li);
+let lbErr = false;
+const lbEl = (t, c, v) => {
+  const e = document.createElement(t);
+  e.className = c;
+  e.textContent = v;
+  return e;
+};
+// one row: place, name (the player's own with Rudi's head, framed in gold), the landmark of the
+// level the run ended in, points
+function lbRow(pl, name, z, sc, you) {
+  const li = lbEl('li', you ? 'you' : '', ''),
+    n = lbEl('span', 'n', name),
+    ic = lvIcon(z);
+  ic.className = 'z';
+  ic.title = 'Level ' + (z + 1) + ' · ' + ZNM[z];
+  if (you) {
+    const h = document.createElement('canvas');
+    h.width = 23;
+    h.height = 19;
+    h.className = 'rh';
+    h.setAttribute('aria-hidden', 'true');
+    h.getContext('2d').drawImage($('mHead'), 0, 0);
+    n.prepend(h);
   }
+  li.append(
+    lbEl('b', '', pl),
+    n,
+    ic,
+    lbEl('span', 'sr', ', Level ' + (z + 1) + ', ' + ZNM[z] + ', '),
+    lbEl('span', 'p', fmt(sc)),
+  );
+  return li;
 }
-// the player's own record above the list: its place in it, the place it would reach (not sent,
-// e.g. from before the name), or how far it is to the last place
-function lbMe() {
+// the list and the line under the title: the player's place and how far to the next one, the
+// place the record would reach (not sent, e.g. from before the name, with a name field), how far
+// it is to the last place (the record then below the list), or why there is no list
+function lbRender() {
   const rows = lbRows || [],
     pl = lbOthers().filter((r) => (Number(r.score) | 0) > best).length + 1,
-    mine = rows.some((r) => (Number(r.score) | 0) === best && lbMine(r));
-  $('lbMeB').textContent = fmt(best);
-  $('lbMeR').textContent = !best
-    ? 'Noch keiner – lauf los!'
-    : !lbRows
-      ? ''
-      : pl > TOP
-        ? 'noch ' + fmt((Number(rows[TOP - 1].score) | 0) - best + 1) + ' bis Platz ' + TOP
-        : (mine ? 'Platz ' : 'reicht für Platz ') + pl;
+    mi = rows.findIndex((r) => (Number(r.score) | 0) === best && lbMine(r)),
+    scAt = (i) => Number(rows[i].score) | 0,
+    me = (s) => [lbEl('b', '', s)];
+  let line;
+  if (lbRows) {
+    lbL.textContent = '';
+    rows.forEach((v, i) =>
+      lbL.append(lbRow(String(i + 1), cleanNick(v.nick) || '–', lbZone(v), scAt(i), i === mi)),
+    );
+    for (let i = rows.length; i < TOP; i++) {
+      const li = lbEl('li', 'free', '');
+      li.append(lbEl('b', '', String(i + 1)), lbEl('span', 'n', 'noch frei'));
+      lbL.append(li);
+    }
+    if (best && mi < 0 && pl > TOP) {
+      lbL.append(lbEl('li', 'sep', '· · ·'));
+      lbL.append(lbRow('–', nick || 'Du', Math.min(NZ - 1, Math.floor(bestD / ZLEN)), best, true));
+    }
+  } else if (lbErr && !lbL.querySelector('.n')) {
+    // no list yet and none to load: five empty places
+    lbL.textContent = '';
+    for (let i = 0; i < TOP; i++) {
+      const li = lbEl('li', 'free off', '');
+      li.append(lbEl('b', '', String(i + 1)));
+      lbL.append(li);
+    }
+  }
+  if (lbErr && !lbRows) line = ['Gerade nicht erreichbar'];
+  else if (!best) line = ['Noch kein Rekord – lauf los!'];
+  else if (!lbRows) line = ['Dein Rekord ', ...me(fmt(best))];
+  else if (mi === 0)
+    line = [
+      'Du bist auf ',
+      ...me('Platz 1'),
+      rows.length > 1 ? ' · ' + fmt(best - scAt(1)) + ' vor Platz 2' : '',
+    ];
+  else if (mi > 0)
+    line = [
+      'Du bist auf ',
+      ...me('Platz ' + (mi + 1)),
+      ' · noch ' + fmt(scAt(mi - 1) - best + 1) + ' bis Platz ' + mi,
+    ];
+  else if (pl > TOP)
+    line = [
+      'Dein Rekord ',
+      ...me(fmt(best)),
+      ' · noch ' + fmt(scAt(TOP - 1) - best + 1) + ' bis Platz ' + TOP,
+    ];
+  else line = ['Dein Rekord ', ...me(fmt(best)), ' · reicht für Platz ' + pl];
+  lbS.replaceChildren(...line);
+  // a record that would make the list but has no name yet: the name field right below it
+  lbN.hidden = !(lbRows && best && !nick && mi < 0 && pl <= TOP);
 }
 async function lbLoad() {
   try {
@@ -121,12 +172,11 @@ async function lbLoad() {
       'rudi_runs?select=id,nick,score,zone,created_at&order=score.desc,created_at.asc&limit=' + TOP,
     );
     lbAt = Date.now();
-    lbRender(lbRows);
-    lbMe();
-    lbS.textContent = '';
+    lbErr = false;
   } catch (e) {
-    lbS.textContent = 'gerade nicht erreichbar';
+    lbErr = true;
   }
+  lbRender();
 }
 // reloads the list only when it is older than `age` ms (menu, return to the app)
 function lbFresh(age) {
@@ -215,7 +265,7 @@ function lbSubmit(sc, zone, treats) {
   lbWas = lbOthers().filter((r) => (Number(r.score) | 0) >= best);
   ovR.textContent =
     lbFits(sc) && runOK === false
-      ? 'Ohne Verbindung gestartet – zählt nicht für die Top 5'
+      ? 'Ohne Verbindung gestartet – zählt nicht für die Bestenliste'
       : lbGap(sc);
   lbRetry();
 }
@@ -271,7 +321,7 @@ async function lbRetry() {
   if (sent) lbLoad();
 }
 addEventListener('online', lbRetry);
-/* name prompt in game-over overlay: pend = a Top-5 run is waiting for a name */
+/* name prompt in game-over overlay: pend = a run for the Bestenliste is waiting for a name */
 const ovR = $('ovR'),
   nf = $('nf'),
   nfI = $('nfI'),
@@ -296,12 +346,13 @@ function nfDone() {
   lbRetry();
 }
 nf.addEventListener('pointerdown', (e) => e.stopPropagation());
-// the player's entry follows the name. Asked for after the first Top-5 run, changed in the
-// menu under "Spielstand"
+// the player's entry follows the name. Asked for after the first run that makes the list, given
+// below the list (a record from before) and changed in the menu under "Spielstand"
 function setNick(v) {
   nick = svNI.value = v;
   store.set('rudiNick', v);
   cloudSave();
+  lbRender();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 }
 nf.addEventListener('submit', (e) => {
@@ -311,21 +362,24 @@ nf.addEventListener('submit', (e) => {
   nfDone();
 });
 nfS.addEventListener('click', nfDone);
-$('svN').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const v = cleanNick(svNI.value);
-  svNI.blur();
-  if (!v) return (svNM.textContent = 'Bitte gib einen Namen ein.');
-  if (v === nick) return (svNM.textContent = 'So heißt du schon.');
-  setNick(v);
-  lbMe();
-  // renames the entry at once; offline, the next run sent takes the name along
-  sbFetch('rpc/rudi_nick', { p_player: PID, p_nick: v }).then(lbLoad, () => {});
-  lbRetry();
-  svNM.textContent = 'Gespeichert. In der Top 5 stehst du jetzt als „' + v + '“.';
-});
-lbS.textContent = 'lädt …';
-lbMe();
+// the name fields under "Spielstand" and below the list (msg: where the answer shows)
+function nickForm(f, inp, msg) {
+  f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = cleanNick(inp.value);
+    inp.blur();
+    if (!v) return (msg.textContent = 'Bitte gib einen Namen ein.');
+    if (v === nick) return (msg.textContent = 'So heißt du schon.');
+    setNick(v);
+    // renames the entry at once; offline, the next run sent takes the name along
+    sbFetch('rpc/rudi_nick', { p_player: PID, p_nick: v }).then(lbLoad, () => {});
+    lbRetry();
+    msg.textContent = 'Gespeichert. In der Bestenliste stehst du jetzt als „' + v + '“.';
+  });
+}
+nickForm($('svN'), svNI, svNM);
+nickForm(lbN, $('lbNI'), lbM);
+lbRender();
 lbLoad();
 lbRetry();
 // back in the foreground: reload the list only when it is older than a minute

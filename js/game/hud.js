@@ -167,18 +167,6 @@ const FITS = [
 ];
 const fitOk = (f) => (f[2] < 0 ? medal : bank >= f[2]);
 if (!FITS.some((f) => f[0] === fit && fitOk(f))) fit = 'none';
-const FART = {
-  muetze: 'zur Mütze',
-  schal: 'zum Schal',
-  brille: 'zur Sonnenbrille',
-  krone: 'zur Krone',
-  fliege: 'zur Fliege',
-  cap: 'zur Basecap',
-  kopfhoerer: 'zum Kopfhörer',
-  partyhut: 'zum Partyhut',
-  flieger: 'zur Fliegerkappe',
-  schein: 'zum Heiligenschein',
-};
 // an outfit's menu tile: Rudi sitting, always at the same moment (THUMB_T), chosen so the eyes
 // are open, the head is up, the note has just left the headphones and the crown, the halo and
 // the medal twinkle
@@ -201,8 +189,7 @@ const TOUCH = matchMedia('(pointer: coarse)'),
   BURGER = matchMedia('(pointer: coarse), (max-width: 1099px)');
 // outfits unlocked that the player has seen in the menu; one more shows a dot on the burger
 const fitsOpen = () => FITS.filter(fitOk).length;
-let fitSeen = +store.get('rudiFitSeen', -1),
-  pgI = -2;
+let fitSeen = +store.get('rudiFitSeen', -1);
 if (fitSeen < 0) store.set('rudiFitSeen', (fitSeen = fitsOpen()));
 function fitDot() {
   const nw = fitsOpen() > fitSeen,
@@ -210,15 +197,12 @@ function fitDot() {
   b.classList.toggle('dot', nw);
   b.setAttribute('aria-label', nw ? 'Menü öffnen, neues Outfit' : 'Menü öffnen');
 }
-// the menu opens: new outfits are seen, and the row (phones: scrolls sideways) starts at the
-// last one unlocked, the next one beside it
+// the menu opens: new outfits are seen (the dot on the burger goes), the stage shows the outfit
+// worn, the badges and levels are brought up to date
 function fitsShown() {
   store.set('rudiFitSeen', (fitSeen = fitsOpen()));
   fitDot();
-  const el = $('fits');
-  let i = FITS.length - 1;
-  while (!fitOk(FITS[i])) i--;
-  el.scrollLeft = el.children[i].offsetLeft - el.firstChild.offsetLeft;
+  fitStage(fit);
   renderBadges();
 }
 // a treat on a 44 × 44 canvas
@@ -228,8 +212,50 @@ function treatIcon(c) {
   g.setTransform(4, 0, 0, 4, 0, 12);
   onCanvas(g, 0, () => drawItem({ x: 2, y: -G, k: 'treat', bare: 1 }));
 }
-const FLOCK =
-  '<svg viewBox="0 0 7 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h3v1h1v2H5V1H2v2H1V1h1zM0 3h7v5H0z"/><path fill="#23265c" d="M3 5h1v2H3z"/></svg>';
+// outfits unlocked since the menu last showed them: marked new (an orange square, like the dot on
+// the burger) until tried on or worn. rudiFitHad: the ones unlocked then; none at first, so
+// nothing counts as new for saves from before the mark
+let fitHad = store.get('rudiFitHad', null),
+  fitNew = store.get('rudiFitNew', []);
+if (!Array.isArray(fitNew)) fitNew = [];
+function fitNewUpd() {
+  const open = FITS.filter(fitOk).map((f) => f[0]),
+    nw = fitNew.filter((id) => open.includes(id) && id !== fit);
+  if (Array.isArray(fitHad))
+    for (const id of open) if (!fitHad.includes(id) && !nw.includes(id) && id !== fit) nw.push(id);
+  if (String(open) !== String(fitHad)) store.set('rudiFitHad', (fitHad = open));
+  if (String(nw) !== String(fitNew)) store.set('rudiFitNew', (fitNew = nw));
+}
+// tried on (hover) or worn: no longer new
+function fitTried(id) {
+  if (!fitNew.includes(id)) return;
+  store.set('rudiFitNew', (fitNew = fitNew.filter((k) => k !== id)));
+  $('fits')
+    .querySelector('[data-f="' + id + '"]')
+    .classList.remove('nw');
+}
+// the stage above the tiles: Rudi in outfit id, its name and what it takes. The outfit worn, one
+// tried on (hover, keyboard) or a locked one looked at (a tap), dimmed, with its price
+const stgC = $('stgC');
+let stgF = '';
+function fitStage(id) {
+  const f = FITS.find((g) => g[0] === id),
+    ok = fitOk(f);
+  if (stgF !== id) fitThumb(stgC, (stgF = id));
+  $('stgN').textContent = f[1];
+  $('stg').classList.toggle('lk', !ok);
+  $('stgS').textContent =
+    id === fit
+      ? 'Angezogen'
+      : ok
+        ? 'Klick zum Anziehen'
+        : f[2] < 0
+          ? 'Für alle ' + MK.length + ' Missionen · noch ' + (MK.length - mGot.length)
+          : 'Ab ' + fmt(f[2]) + ' Leckerlis · noch ' + fmt(f[2] - bank);
+  for (const b of $('fits').children) b.classList.toggle('pv', b.dataset.f === id && id !== fit);
+}
+// the tiles: Rudi's head in each outfit (cut from his picture), worn in gold, locked ones as a
+// shadow with their price (the medal: missions done), the next one with how far it is to it
 function renderFits() {
   if (!eggB.classList.contains('up')) eggPic(false);
   const el = $('fits');
@@ -238,46 +264,51 @@ function renderFits() {
     treatIcon($('bankC'));
     treatIcon($('ovGC'));
     el.innerHTML = FITS.map(
-      ([id, n]) =>
+      ([id, n, p]) =>
         '<button type="button" class="fc" data-f="' +
         id +
-        '"><canvas width="64" height="60"></canvas><b>' +
+        '"><canvas width="24" height="40" aria-hidden="true"></canvas><small aria-hidden="true">' +
+        (p < 0 ? '' : '<canvas width="44" height="44"></canvas>' + fmt(p)) +
+        '</small><i class="b3" aria-hidden="true"><u></u></i><span class="sr">' +
         n +
-        '</b><small></small></button>',
+        '</span><span class="sr"></span></button>',
     ).join('');
-    el.querySelectorAll('canvas').forEach((c, i) => fitThumb(c, FITS[i][0]));
+    const tmp = document.createElement('canvas');
+    tmp.width = 64;
+    tmp.height = 60;
+    FITS.forEach(([id], i) => {
+      const cs = el.children[i].querySelectorAll('canvas');
+      fitThumb(tmp, id);
+      cs[0].getContext('2d').drawImage(tmp, 34, 2, 24, 40, 0, 0, 24, 40);
+      if (cs[1]) cs[1].getContext('2d').drawImage($('bankC'), 0, 0);
+    });
   }
-  FITS.forEach(([id, , c], i) => {
-    const b = el.children[i],
-      lk = !fitOk(FITS[i]);
-    b.disabled = lk;
-    b.setAttribute('aria-pressed', fit === id);
-    // locked: a lock and the price (the medal: missions done); unlocked: what a tap does
-    if (lk)
-      b.lastChild.innerHTML =
-        FLOCK +
-        (c < 0
-          ? mGot.length + '/' + MK.length + '<span class="sr"> Missionen geschafft'
-          : fmt(c) + '<span class="sr"> Leckerlis') +
-        ', noch nicht freigeschaltet</span>';
-    else b.lastChild.textContent = fit === id ? 'Angezogen' : 'Anziehen';
+  fitNewUpd();
+  const ni = FITS.findIndex((f) => f[2] > bank);
+  FITS.forEach((f, i) => {
+    const [id, , p] = f,
+      b = el.children[i],
+      lk = !fitOk(f);
+    b.classList.toggle('on', id === fit);
+    b.classList.toggle('lk', lk);
+    b.classList.toggle('nx', i === ni);
+    b.classList.toggle('nw', fitNew.includes(id));
+    b.setAttribute('aria-pressed', id === fit);
+    if (p < 0) b.querySelector('small').textContent = lk ? mGot.length + '/' + MK.length : '';
+    if (i === ni)
+      b.querySelector('u').style.transform =
+        'scaleX(' + Math.max(0, (bank - FITS[i - 1][2]) / (p - FITS[i - 1][2])) + ')';
+    b.lastChild.textContent =
+      id === fit
+        ? ', angezogen'
+        : lk
+          ? ', noch nicht freigeschaltet, ' + (p < 0 ? 'für alle Missionen' : fmt(p) + ' Leckerlis')
+          : fitNew.includes(id)
+            ? ', neu'
+            : '';
   });
   $('bankN').textContent = fmt(bank);
-  const ni = FITS.findIndex((f) => f[2] > bank),
-    pr = ni > 0 ? FITS[ni - 1][2] : 0;
-  // Rudi in the next outfit beside the progress
-  if (ni !== pgI) {
-    const c = $('pgC');
-    pgI = ni;
-    c.hidden = ni < 0;
-    if (ni >= 0) fitThumb(c, FITS[ni][0]);
-  }
-  const pc = ni < 0 ? 100 : ((bank - pr) / (FITS[ni][2] - pr)) * 100;
-  $('pgB').style.transform = 'scaleX(' + Math.min(1, Math.max(0, pc / 100)) + ')';
-  $('pgT').textContent =
-    ni < 0
-      ? 'Alle Outfits gekauft'
-      : 'Noch ' + fmt(FITS[ni][2] - bank) + ' Leckerlis bis ' + FART[FITS[ni][0]];
+  fitStage(fit);
   // desktops have no burger: the menu is always on the page, so new outfits count as seen and
   // the mission badges are kept current
   if (BURGER.matches) fitDot();
@@ -287,6 +318,9 @@ function renderFits() {
   }
 }
 function puIcons() {
+  // the point tiles: treat, ball and sock as on their missions
+  for (const c of document.querySelectorAll('canvas[data-i]'))
+    c.getContext('2d').drawImage(icon(c.dataset.i), 0, 0);
   for (const c of document.querySelectorAll('canvas[data-k]')) {
     const g = c.getContext('2d');
     g.setTransform(4, 0, 0, 4, 0, 0);
@@ -464,6 +498,11 @@ function misShort(id) {
   const [, k, n] = MS[id];
   return k === 'zone' && n < NZ ? ['LEVEL', String(n + 1), ZN[n].n] : ['', ...MSH[id]];
 }
+// a mission's best value outside a round. A zone goal's best is also the farthest run ever
+// (bestD), so runs from before the mission came up count as well; a goal the record already beat
+// (it still comes up until done once, rollMissions) counts its rounds only
+const misB = (id) =>
+  Math.max(mBest[id] | 0, MS[id][1] === 'zone' && !misBeaten(id) ? Math.floor(bestD / ZLEN) : 0);
 // one card: goal, label, progress v of n and reward; cls marks done (ok, new) or just in (fresh).
 // i is its place on screen, s its slot in act
 function misCard(id, i, live, cls, s = i) {
@@ -471,11 +510,7 @@ function misCard(id, i, live, cls, s = i) {
     [kick, w, lb] = misShort(id),
     rw = misRw(id),
     ok = !!mDone[id],
-    // a zone goal's best is also the farthest run ever (bestD), so runs from before the mission
-    // came up count as well; a goal the record already beat (it still comes up until done once,
-    // rollMissions) counts its rounds only
-    b = Math.max(mBest[id] | 0, k === 'zone' && !misBeaten(id) ? Math.floor(bestD / ZLEN) : 0),
-    v = ok ? n : Math.min(n, (live ? R[k] : b) | 0),
+    v = ok ? n : Math.min(n, (live ? R[k] : misB(id)) | 0),
     // zones reached count in levels too (Kreuzberg is level 1); the lap (z10) in zones
     lv = (k === 'zone' || k === 'clean') && n < NZ ? 1 : 0,
     // on the start screen a level goal never reached shows no "1/n": Kreuzberg is no progress
@@ -589,34 +624,62 @@ function misBest() {
 }
 /* ---------- badges in the menu: every mission, done ones in colour ---------- */
 // built when the menu first opens (one small picture each), then only their state changes. A tab
-// per area shows its badges; the tab stays while the page is open
+// per area shows its badges, the details of the chosen one below them (at first the area's
+// active mission); the tab stays while the page is open
 const bdg = $('msL'),
   bdgI = $('msI'),
-  BDG_HINT = 'Geschaffte Missionen leuchten. Tipp eins an für Details.';
+  // digits 0–9 in 3 × 5 pixels, row by row
+  DIG3 = [
+    '111101101101111',
+    '010110010010111',
+    '111001111100111',
+    '111001011001111',
+    '101101111001001',
+    '111100111001111',
+    '111100111101111',
+    '111001010010010',
+    '111101111101111',
+    '111101111001111',
+  ];
 let bdgSel = '',
   bdgTab = 0;
-function bdgText(id) {
-  return (
-    MS[id][0] +
-    ' · ' +
-    (mGot.includes(id) ? 'Geschafft' : act.includes(id) ? 'Gerade aktiv' : 'Noch offen')
-  );
-}
-// one badge: short enough for its size, zone goals as LV n, clean runs as "Sauber" (the level is
-// in the details), so they never look like a second level goal
-function bdgItem(id) {
-  const [kick, w] = misShort(id);
-  return (
-    '<li><button type="button" data-m="' +
-    id +
-    '"><canvas width="22" height="22" aria-hidden="true"></canvas><b aria-hidden="true">' +
-    (kick ? 'LV ' + (MS[id][2] + 1) : w) +
-    '</b><span class="sr"></span></button></li>'
-  );
+const bdgState = (id) =>
+  mGot.includes(id) ? 'Geschafft' : act.includes(id) ? 'Gerade aktiv' : 'Noch offen';
+// a badge's picture; the shield of a clean run carries its level in a tag at the lower right,
+// so the two never look alike (levels 2–10: one digit)
+function bdgArt(c, id) {
+  misArt(c, id);
+  if (MS[id][1] !== 'clean') return;
+  const g = c.getContext('2d'),
+    d = DIG3[(MS[id][2] + 1) % 10];
+  g.fillStyle = '#0c0d26';
+  g.fillRect(14, 13, 7, 9);
+  g.fillStyle = '#fff6d0';
+  for (let i = 0; i < 15; i++) if (d[i] === '1') g.fillRect(16 + (i % 3), 15 + ((i / 3) | 0), 1, 1);
 }
 // the areas as tabs (radio buttons, so arrow keys switch them), each with how many are done; below
 // them the badges of the chosen one
-const bdgArea = (i) => MORD.filter((id) => misArea(id) === i);
+const bdgArea = (i) => MORD.filter((id) => misArea(id) === i),
+  bdgFirst = (i) => bdgArea(i).find((id) => act.includes(id)) || bdgArea(i)[0];
+// below the badges: the whole mission, its state (active ones with the best so far, as on the
+// start screen) and its reward
+function bdgShow() {
+  const id = bdgSel,
+    [txt, k, n] = MS[id],
+    lv = (k === 'zone' || k === 'clean') && n < NZ ? 1 : 0,
+    v = Math.min(n, misB(id)),
+    state = mGot.includes(id)
+      ? 'Geschafft'
+      : act.includes(id)
+        ? '<em>Gerade aktiv</em>' +
+          (lv && !v
+            ? ''
+            : ' · bisher ' + (k === 'score' ? fmt(v) + '/' + fmt(n) : v + lv + '/' + (n + lv)))
+        : 'Noch offen';
+  bdgI.innerHTML =
+    '<b>' + txt + ':</b> <span class="nw">' + state + ' · +' + fmt(misRw(id)) + ' Leckerlis</span>';
+  for (const b of bdg.querySelectorAll('button')) b.classList.toggle('sel', b.dataset.m === id);
+}
 function renderBadges() {
   if (!bdg.firstChild) {
     bdg.innerHTML =
@@ -637,50 +700,108 @@ function renderBadges() {
           '<ul class="bdg' +
           (i === bdgTab ? ' cur' : '') +
           '">' +
-          bdgArea(i).map(bdgItem).join('') +
+          bdgArea(i)
+            .map(
+              (id) =>
+                '<li><button type="button" data-m="' +
+                id +
+                '"><canvas width="22" height="22" aria-hidden="true"></canvas><span class="sr"></span></button></li>',
+            )
+            .join('') +
           '</ul>',
       ).join('');
-    bdg.querySelectorAll('canvas').forEach((c, i) => misArt(c, MORD[i]));
-    fitThumb($('msC'), 'medaille');
+    bdg.querySelectorAll('canvas').forEach((c, i) => bdgArt(c, MORD[i]));
+    bdgSel = bdgFirst(bdgTab);
   }
   bdg.querySelectorAll('.bdt b').forEach((b, i) => {
     const ids = bdgArea(i);
     b.textContent = ids.filter((id) => mGot.includes(id)).length + '/' + ids.length;
   });
   for (const b of bdg.querySelectorAll('button')) {
-    const id = b.dataset.m,
-      ok = mGot.includes(id);
-    b.className = (ok ? 'ok' : act.includes(id) ? 'on' : '') + (id === bdgSel ? ' sel' : '');
-    b.querySelector('.sr').textContent = bdgText(id);
+    const id = b.dataset.m;
+    b.className = mGot.includes(id) ? 'ok' : act.includes(id) ? 'on' : '';
+    b.querySelector('.sr').textContent = MS[id][0] + ' · ' + bdgState(id);
   }
-  // beside the medal: missions to it, or once earned the ones added since
-  const n = mGot.length,
-    left = MK.length - n,
-    ms = left + (left === 1 ? ' Mission' : ' Missionen');
-  $('msN').textContent = n + '/' + MK.length;
-  $('msB').style.transform = 'scaleX(' + n / MK.length + ')';
-  $('msT').textContent = !left
-    ? 'Alle Missionen geschafft, die Medaille ist frei'
-    : medal
-      ? 'Medaille frei, noch ' + ms + ' offen'
-      : 'Noch ' + ms + ' bis zur Medaille';
-  if (!bdgSel) bdgI.textContent = BDG_HINT;
+  $('msN').textContent = mGot.length + '/' + MK.length;
+  bdgShow();
+  lvRender();
 }
-// another tab: its area's badges, the details of a badge in the last one go
+// another tab: its area's badges, its active mission (or its first) chosen
 bdg.addEventListener('change', (e) => {
   bdgTab = +e.target.value;
   bdg.querySelectorAll('.bdg').forEach((u, i) => u.classList.toggle('cur', i === bdgTab));
-  bdg.querySelector('.sel')?.classList.remove('sel');
-  bdgSel = '';
-  bdgI.textContent = BDG_HINT;
+  bdgSel = bdgFirst(bdgTab);
+  bdgShow();
 });
 // a tap shows the whole mission and its state below the badges
 bdg.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   bdgSel = b.dataset.m;
-  bdgI.textContent = bdgText(bdgSel);
-  for (const o of bdg.querySelectorAll('button')) o.classList.toggle('sel', o === b);
+  bdgShow();
+});
+/* ---------- help in the menu: power-ups and levels, a tap shows the details ---------- */
+// a bold lead and the text right after it, in the boxes below the tiles
+function dtSet(el, lead, txt) {
+  const b = document.createElement('b');
+  b.textContent = lead + ':';
+  el.replaceChildren(b, ' ' + txt);
+}
+const puL = $('puL');
+puL.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  for (const o of puL.children) o.setAttribute('aria-pressed', o === b);
+  dtSet($('puI'), b.querySelector('.sr').textContent, b.dataset.p);
+});
+// every level's landmark (Kreuzberg its own, the others their level goal's), as a canvas of its own
+const lvIcon = (i) => {
+  const c = document.createElement('canvas');
+  c.width = c.height = 22;
+  c.setAttribute('aria-hidden', 'true');
+  c.getContext('2d').drawImage(icon(i ? (i < 10 ? 'z' + i : 'lv' + (i + 1)) : 'kb'), 0, 0);
+  return c;
+};
+// "Level": the levels not reached yet dimmed, their effect hidden; the farthest reached is chosen
+// until the player picks another (and again once a run goes farther)
+const lvL = $('lvL');
+let lvFar = -1,
+  lvSel = 0;
+function lvRender() {
+  const far = Math.min(NZ - 1, Math.floor(bestD / ZLEN));
+  if (!lvL.firstChild)
+    ZN.forEach((z, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.l = i;
+      b.append(lvIcon(i), document.createElement('span'));
+      b.lastChild.className = 'sr';
+      lvL.append(b);
+    });
+  if (far !== lvFar) lvSel = lvFar = far;
+  [...lvL.children].forEach((b, i) => {
+    b.classList.toggle('no', i > far);
+    b.setAttribute('aria-pressed', i === lvSel);
+    b.lastChild.textContent =
+      'Level ' + (i + 1) + ', ' + ZN[i].n + (i > far ? ', noch nicht erreicht' : '');
+  });
+  const z = ZN[lvSel],
+    f = lvSel > far ? null : z.fx;
+  dtSet(
+    $('lvI'),
+    'Level ' + (lvSel + 1) + ' · ' + z.n + (f ? ' · ' + f.t : ''),
+    lvSel > far
+      ? 'Noch nicht erreicht.'
+      : f
+        ? f.d + '.'
+        : 'Hier geht es los, noch ohne Besonderheit.',
+  );
+}
+lvL.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  lvSel = +b.dataset.l;
+  lvRender();
 });
 /* ---------- progress to the next zone ---------- */
 const zp = $('zp'),

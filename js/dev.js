@@ -90,7 +90,11 @@
   sh.append(dvT, off);
   sec.append(
     sh,
-    el('p', '', 'Diese Läufe zählen nicht: keine Top 5, kein Rekord, keine Leckerlis, Missionen.'),
+    el(
+      'p',
+      '',
+      'Diese Läufe zählen nicht: keine Bestenliste, kein Rekord, keine Leckerlis, Missionen.',
+    ),
   );
   // a tap on a level starts a run there at once
   const grid = el('div', 'dvz');
@@ -356,9 +360,9 @@
       if (hold) still();
       ovRk.hidden = true;
       ovR.classList.remove('up');
-      ovR.textContent = 'Zählt nicht für Rekord und Top 5';
+      ovR.textContent = 'Zählt nicht für Rekord und Bestenliste';
     },
   };
   pick();
-  console.info('Rudi Runs: Entwicklermodus aktiv. Läufe zählen nicht für Rekord und Top 5.');
+  console.info('Rudi Runs: Entwicklermodus aktiv. Läufe zählen nicht für Rekord und Bestenliste.');
 }

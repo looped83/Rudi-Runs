@@ -3,6 +3,22 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.56.0] – 2026-12-11
+
+### Changed
+
+- The menu, redone throughout, in the column beside the game and in the burger menu alike:
+  - "Top 5" is now the "Bestenliste" (leaderboard): a line under the title says where you stand and how far it is to the next place ("Du bist auf Platz 3 · noch 4.721 bis Platz 2"), or how far your record is from the list. Each row shows the landmark of the level the run ended in, and your own row is framed in gold with Rudi's head. Places nobody holds yet read "noch frei". A record that would make the list but has no name gets the name field right there
+  - Outfits: Rudi stands big on a small stage in the outfit you wear. Below him the outfits are tiles of his head, six to a row. Hovering tries one on, a click puts it on; on touch a tap puts it on, or shows a locked one dimmed with what it takes. Locked tiles show their price (the medal: missions done), the next one a bar towards it, and a new one an orange square until you try it on
+  - Missionen: larger badges without labels, the active ones framed in orange. Below them the mission chosen, at first the active one of the tab, with its state, the best so far and its reward. The two "Sauber" shields carry their level number
+  - "So spielst du", "Power-ups", "Punkte" and the new "Level" card: tiles and strips of icons, with a box below that tells about the one chosen. "Level" shows every level's landmark and what it does, the levels not reached yet dimmed
+  - Settings as rows with what each one does; "Spielstand" with the code in a box and the field for another device's code folded away; "Meine Daten löschen" in red
+- "Rückenwind!" (tailwind) on the level banner is now "Rückenwind", like the other level effects
+
+### Removed
+
+- The bars to the next outfit and to the medal above the outfits and missions: the outfit tiles and the mission count show the same
+
 ## [1.55.6] – 2026-12-11
 
 ### Fixed
