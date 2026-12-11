@@ -136,7 +136,7 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
    float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
    float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*vn(p);p*=2.03;a*=.5;}return v;}
    vec3 lampL(vec4 L,vec2 u,float fog){if(L.z<=0.)return vec3(0.);vec2 d=(u-L.xy)*vec2(res.x/res.y,1.);float r=length(d);float dy=max(0.,L.y-u.y);float cone=smoothstep(.0,.02,dy)*exp(-abs(d.x)*14./(1.+dy*6.))*exp(-dy*2.5);return vec3(1.,.78,.5)*L.z*(exp(-r*11.)*.16+cone*.1)*(.35+fog);}
-   vec3 ptL(vec4 L,vec3 C,vec2 u,vec3 col,float fog){if(L.z<=0.)return vec3(0.);vec2 d=(u-L.xy)*vec2(res.x/res.y,1.)/L.w;float r2=dot(d,d);return C*L.z*(col*exp(-r2*2.)*1.4+exp(-sqrt(r2)*3.)*(.03+fog*.08));}
+   vec3 ptL(vec4 L,vec3 C,vec2 u,vec3 col,float fog){if(L.z<=0.)return vec3(0.);vec2 d=(u-L.xy)*vec2(res.x/res.y,1.)/abs(L.w);float r2=dot(d,d);vec3 k=L.w<0.?col*(1.-smoothstep(.25,.75,dot(col,vec3(.299,.587,.114)))):col;return C*L.z*(k*exp(-r2*2.)*1.4+exp(-sqrt(r2)*3.)*(.03+fog*.08));}
    vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
    void main(){vec2 c=uv-.5;float r2=dot(c,c);vec3 col=refl(texture2D(src,uv).rgb);
     float dy=uv.y-laneY;float dof=smoothstep(.2,.55,dy)*.2;vec3 bl=texture2D(dofT,uv).rgb;col+=clamp(col-bl,-.1,.1)*.25*(1.-dof*2.);col=mix(col,bl,dof);
@@ -336,10 +336,12 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
       for (const p of chain) pass(p[0], p[1], p[2], p[3]);
     }
     // fills the point lights: the burst and Rudi's aura first, then power-ups, cars, two
-    // warning lights and treats, as long as there is room; stronger at night
-    function addL(px, py, r, i, c) {
+    // warning lights and treats, as long as there is room; stronger at night. A soft light
+    // (negative radius for the shader) brightens dark parts fully and bright ones hardly: Rudi's
+    // aura sits on his light fur, which would otherwise burn out yellow next to a street lamp
+    function addL(px, py, r, i, c, soft) {
       if (nL >= NPL || px < -r || px > W + r) return;
-      PLv.set([px / W, 1 - py / H, i, r / H], nL * 4);
+      PLv.set([px / W, 1 - py / H, i, (soft ? -r : r) / H], nL * 4);
       PCv.set(c, nL * 3);
       nL++;
     }
@@ -361,6 +363,7 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
           42,
           a * 1.25 * nk,
           PLC[AURA[i][1]],
+          true,
         );
         break;
       }
