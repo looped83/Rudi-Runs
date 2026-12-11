@@ -3,6 +3,13 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.55.4] – 2026-12-11
+
+### Fixed
+
+- The double jump's wings grow from Rudi's shoulders instead of floating above his back: two golden feathered wings (the far one darker, behind him) that sweep up and back, flap up, middle and down, quicker in the air, and ride along with his gallop; lying after the last life they rest on his back
+- A long pop such as "QUIETSCHE-ENTE!" no longer jumps aside as it appears, which read as the text showing twice: a pop grows around its own middle, and one too wide for that keeps its size
+
 ## [1.55.3] – 2026-12-11
 
 ### Changed

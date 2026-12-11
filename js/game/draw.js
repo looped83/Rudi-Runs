@@ -1080,21 +1080,50 @@ function drawMagFx(cx, cy) {
   }
   x.lineWidth = 1;
 }
-// double jump ready: two small golden wings on Rudi's back, flapping; a ring when it is used
-const WING = ['...##', '..###', '.####', '####.', '##...'];
-function drawWings(wx, wy) {
-  const fl = Math.sin(t * 10) > 0 ? -1 : 0,
-    f = Math.min(1, P_.dbl);
-  tglowAt(wx + 1, wy + 1, 9, '#ffd25f', 0.45 * f);
-  for (let s = 1; s >= 0; s--) {
-    const ox = wx - s * 3,
-      oy = wy + fl * (1 - s * 0.5) - s;
-    x.globalAlpha = f;
-    for (let r = 0; r < WING.length; r++)
-      for (let c = 0; c < 5; c++)
-        if (WING[r][c] === '#')
-          rect(ox + c, hp(oy + r), 1, 1, r + c < 5 ? '#fff6d0' : s ? '#e8b440' : '#ffd25f');
-  }
+/* double jump ready: two golden feathered wings grow from Rudi's shoulders and flap; a ring
+   when it is used. HD sprites (outlined, edge-lit) per frame and side, made once: the root of
+   each sits at the sprite's anchor, the wing sweeps up and back from it (Rudi faces right).
+   The far wing is darker and goes behind him */
+const WING_A = [1.25, 0.75, 0.3],
+  WING_C = [
+    ['#fff6d6', '#ffd25f', '#e09a28'],
+    ['#e9bd5a', '#c8902c', '#9a641a'],
+  ],
+  WINGS = [],
+  WING_SEQ = [0, 1, 2, 1];
+function wingHD(f, far) {
+  const i = far * 3 + f;
+  return (WINGS[i] ||= hd('wing' + i, 13, 12, 11, 9, null, (g) => {
+    const WC = WING_C[far];
+    g.rotate(WING_A[f]);
+    g.scale(1.15, 1.15);
+    // the flight feathers hang back and down from the arm, fanning out, the outer ones longest
+    for (let j = 3; j >= 0; j--)
+      V.el(
+        g,
+        -2.9 - j * 1.05,
+        1 + j * 0.55,
+        2.3 + j * 0.15,
+        0.75,
+        j % 2 ? WC[2] : WC[1],
+        -0.2 - j * 0.22,
+      );
+    // the arm with its coverts: a bright rounded band along the leading edge
+    V.el(g, -3, -0.2, 3.5, 1.1, WC[0], 0.03);
+    V.el(g, -0.5, 0.2, 1.4, 1.3, WC[0]);
+  }));
+}
+// flap: up, middle, down, middle; quicker in the air
+function wingF() {
+  return WING_SEQ[((t * (dog.air ? 16 : 11)) | 0) % 4];
+}
+// f: fades over the power-up's last second
+function drawWings(wx, wy, far) {
+  const f = Math.min(1, P_.dbl),
+    fr = wingF();
+  if (!far) tglowAt(wx - 3, wy - 3, 9, '#ffd25f', 0.4 * f);
+  x.globalAlpha = f;
+  drawHD(wingHD(fr, far ? 1 : 0), hp(wx + (far ? 2 : 0)), hp(wy - (far ? 1 : 0)));
   x.globalAlpha = 1;
 }
 function drawDblRing() {
@@ -1221,11 +1250,16 @@ function drawDog(LX) {
   if (P_.mag > 0) drawMagFx(rx + 14, G + dog.h - (down ? 5 : 10));
   if (P_.slow > 0 && st === 'run') drawSlowFx(DX, gy);
   drawDblRing();
-  const s = dog.air ? 'air' : 'run';
+  const s = dog.air ? 'air' : 'run',
+    // the wings' root: on his shoulder, riding the gallop's bob (RA.by); lying, on his back
+    wings = P_.dbl > 0 && !dog.dbl,
+    wx = rx + 13,
+    wy = G + dog.h + (down ? -6 : RA.by - 3);
+  if (wings) drawWings(wx, wy, true);
   if (down) rudiLie(rx, G + dog.h, 'daze');
   else if ((st !== 'start' || demo) && !(P_.inv > 0 && ((t * 12) | 0) % 2))
     rudi(DX, hp(G + dog.h), s);
-  if (P_.dbl > 0 && !dog.dbl) drawWings(rx + 10, G + dog.h - (down ? 11 : 19));
+  if (wings) drawWings(wx, wy, false);
   if (P_.shield && st === 'run') drawCoatFx(DX, gy);
   drawCoatBurst();
   drawLove();
@@ -1364,17 +1398,18 @@ function drawPops() {
     const p = pops[i],
       age = p.t - p.life,
       n = p.txt.length,
-      // it pops up: one step bigger for its first tenth of a second, growing from its middle
+      // where it rests, kept on screen; Press Start 2P is monospaced (every glyph one em wide)
+      X0 = Math.max(2 * u, Math.min(w - n * 8 * u - 2 * u, Math.round(p.x * k))),
+      Y0 = Math.round((G + p.y) * k),
+      // it pops up: one step bigger for its first tenth of a second, around the same middle, so
+      // it never jumps aside; a text too wide for that stays at its size
       bu = u + Math.max(1, Math.round(u / 3)),
-      su = age < 0.1 && n * 8 * bu < w - 4 * u ? bu : u,
+      dx = (n * 8 * (bu - u)) >> 1,
+      big = age < 0.1 && X0 - dx >= 0 && X0 + n * 8 * u + dx <= w,
+      su = big ? bu : u,
       fs = 8 * su,
-      // Press Start 2P is monospaced: every glyph is one em wide
-      tw = n * fs,
-      X = Math.max(
-        2 * u,
-        Math.min(w - tw - 2 * u, Math.round(p.x * k) - ((n * 8 * (su - u)) >> 1)),
-      ),
-      Y = Math.round((G + p.y) * k);
+      X = big ? X0 - dx : X0,
+      Y = big ? Y0 + 4 * (bu - u) : Y0;
     popX.font = POPF[su] || (POPF[su] = fs + 'px "Press Start 2P", monospace');
     popX.globalAlpha = Math.min(1, p.life * 3);
     popX.setTransform(1, 0, 0, 1, X, Y);
