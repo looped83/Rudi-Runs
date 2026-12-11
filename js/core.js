@@ -117,7 +117,6 @@ let best = +store.get('rudiBest', 0) || 0,
 let calm = store.get('rudiCalm', +matchMedia('(prefers-reduced-motion: reduce)').matches);
 document.documentElement.classList.toggle('calm', !!calm);
 hi.textContent = 'REKORD ' + fmt(best);
-$('stB').textContent = fmt(best);
 // attract mode: Rudi runs by himself behind the start screen (js/game/flow.js)
 let demo = false;
 

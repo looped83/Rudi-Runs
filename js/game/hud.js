@@ -274,15 +274,10 @@ function renderFits() {
   }
   const pc = ni < 0 ? 100 : ((bank - pr) / (FITS[ni][2] - pr)) * 100;
   $('pgB').style.transform = 'scaleX(' + Math.min(1, Math.max(0, pc / 100)) + ')';
-  // the same words in the menu and on the start screen
-  const nx =
+  $('pgT').textContent =
     ni < 0
       ? 'Alle Outfits gekauft'
       : 'Noch ' + fmt(FITS[ni][2] - bank) + ' Leckerlis bis ' + FART[FITS[ni][0]];
-  $('pgT').textContent = nx;
-  $('stK').textContent = fmt(bank);
-  $('stN').textContent = nx;
-  $('stP').style.transform = 'scaleX(' + pc / 100 + ')';
   // desktops have no burger: the menu is always on the page, so new outfits count as seen and
   // the mission badges are kept current
   if (BURGER.matches) fitDot();

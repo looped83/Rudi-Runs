@@ -443,49 +443,31 @@ const IOS_APP =
 // the caller draws, outside a round)
 function layout() {
   const cs = getComputedStyle(scr),
-    // touch devices: the screen is fixed to the viewport (see CSS) and always fills it; wide
-    // desktops: it fills the viewport left of the menu column
-    full = cs.position === 'fixed',
-    // wide desktops (--gmin set): at least the framed game's 320 px view ahead, and portrait
-    // follows the screen's own shape, which is narrower than the window there
+    // the screen is fixed to the viewport (see CSS) and always fills it; wide windows: left of
+    // the menu column (--gmin set: at least 320 px view ahead, and portrait follows the screen's
+    // own shape, which is narrower than the window there)
     gmin = parseInt(cs.getPropertyValue('--gmin')),
     minW = gmin || 240,
-    port = gmin ? scr.clientHeight > scr.clientWidth * 1.1 : innerHeight > innerWidth * 1.1,
-    cab = scr.parentNode,
-    chrome = cab.offsetHeight - scr.offsetHeight,
-    avail = innerHeight - chrome - cab.offsetTop - (innerWidth > 600 ? 20 : 0);
-  let w = 320,
-    h = 180;
+    port = gmin ? scr.clientHeight > scr.clientWidth * 1.1 : innerHeight > innerWidth * 1.1;
   scr.style.bottom = scr.style.height = '';
-  if (full || port) {
-    cab.style.maxWidth = '';
-    document.documentElement.style.setProperty('--gw', 'none');
+  // iOS home-screen app: the fixed viewport ends one status bar above the bottom edge,
+  // so always size the screen to the whole display. Independent of when the viewport
+  // settles (instant loads from the service worker measure too early).
+  if (IOS_APP) {
+    scr.style.bottom = 'auto';
+    scr.style.height = (port ? Math.max : Math.min)(screen.width, screen.height) + 'px';
   }
-  if (full) {
-    // iOS home-screen app: the fixed viewport ends one status bar above the bottom edge,
-    // so always size the screen to the whole display. Independent of when the viewport
-    // settles (instant loads from the service worker measure too early).
-    if (IOS_APP) {
-      scr.style.bottom = 'auto';
-      scr.style.height = (port ? Math.max : Math.min)(screen.width, screen.height) + 'px';
-    }
-    // logical size follows the screen's aspect ratio exactly, so nothing is stretched:
-    // portrait keeps ~176 px width (closer in, Rudi and the obstacles a quarter larger than the
-    // 216 px of the framed portrait view), landscape keeps ~180 px height (taller where minW asks more)
-    const r = scr.clientHeight / scr.clientWidth;
-    if (port) {
-      h = Math.round(Math.min(520, Math.max(300, 176 * r)));
-      w = Math.round(h / r);
-    } else {
-      w = Math.round(Math.min(480, Math.max(minW, 180 / r)));
-      h = Math.round(w * r);
-    }
-  } else if (port) {
-    w = 216;
-    h = Math.round(Math.min(520, Math.max(300, (w * avail) / (scr.clientWidth || 300))));
+  // logical size follows the screen's aspect ratio exactly, so nothing is stretched:
+  // portrait keeps ~176 px width (Rudi and the obstacles larger, closer in), landscape keeps
+  // ~180 px height (taller where minW asks more)
+  const r = scr.clientHeight / scr.clientWidth;
+  let w, h;
+  if (port) {
+    h = Math.round(Math.min(520, Math.max(300, 176 * r)));
+    w = Math.round(h / r);
   } else {
-    cab.style.maxWidth = Math.max(280, (avail * 16) / 9) + cab.offsetWidth - scr.offsetWidth + 'px';
-    document.documentElement.style.setProperty('--gw', cab.style.maxWidth);
+    w = Math.round(Math.min(480, Math.max(minW, 180 / r)));
+    h = Math.round(w * r);
   }
   if (w === W && h === H) return false;
   if (st === 'run') pause();
@@ -498,7 +480,7 @@ function layout() {
   RFH = ROAD ? 28 : H - G;
   // phones in portrait (the closer zoom): Rudi further left and a slower pace, so the shorter
   // view ahead leaves about as much time to react as before the zoom
-  const phone = full && port && w < 200;
+  const phone = port && w < 200;
   DX = phone ? 14 : port ? 22 : 34;
   maxSpd = port ? 200 : 235;
   tempo = phone ? 0.87 : 1;
@@ -506,7 +488,6 @@ function layout() {
   cv.height = H * S;
   main.imageSmoothingEnabled = false;
   if (GLP) GLP.resize(W * S, H * S);
-  scr.style.aspectRatio = W + '/' + H;
   build();
   return true;
 }

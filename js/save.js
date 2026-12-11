@@ -113,7 +113,6 @@ function cloudTake(r) {
   if (n(r.best) > best) {
     store.set('rudiBest', (best = n(r.best)));
     hi.textContent = 'REKORD ' + fmt(best);
-    $('stB').textContent = fmt(best);
   }
   if (n(r.bestD) > bestD) store.set('rudiBestD', (bestD = n(r.bestD)));
   if (r.mb && typeof r.mb === 'object')

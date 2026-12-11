@@ -76,12 +76,6 @@ body {
   overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
 }
-main {
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: clamp(10px, 2.4vw, 28px) max(3vw, 10px, env(safe-area-inset-right))
-    max(24px, env(safe-area-inset-bottom)) max(3vw, 10px, env(safe-area-inset-left));
-}
 .sr {
   position: absolute;
   width: 1px;
@@ -90,24 +84,12 @@ main {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.below {
-  max-width: var(--gw, 980px);
-  margin: 0 auto;
-}
 .cab {
   /* nothing in or around the game is selected or opens the iOS callout menu when held, except
      the name field (ui.js also cancels the touch itself on the game) */
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-  background: var(--case);
-  border-radius: 16px;
-  padding: clamp(8px, 1.6vw, 16px);
-  margin-inline: auto;
-  box-shadow:
-    0 0 0 3px var(--panel) inset,
-    0 18px 40px -18px #000,
-    0 0 80px -20px rgba(240, 127, 29, 0.28);
 }
 /* CRT scanlines over the game picture only: banners and overlays (buttons, cards) lie above them
    with clean flat surfaces, the HUD (z-index 2) above those */
@@ -121,18 +103,15 @@ main {
   inset: 0;
   pointer-events: none;
   background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.09) 0 1px, transparent 1px 3px);
-  box-shadow:
-    inset 0 0 0 2px var(--panel),
-    inset 0 0 28px rgba(140, 207, 255, 0.12);
-  border-radius: 8px;
 }
 .screen {
-  position: relative;
+  /* the game always fills the window (wide windows: left of the menu column); fixed + inset 0
+     also covers the status-bar strip in the iOS home-screen app, where 100vh/100dvh come out
+     one status bar too short. layout() adapts the logical size to the screen's aspect ratio */
+  position: fixed;
+  inset: 0;
   /* the banners size their letters by the game's own width (cqw), not the window's */
   container-type: inline-size;
-  aspect-ratio: 16/9;
-  margin-inline: auto;
-  border-radius: 8px;
   overflow: hidden;
   background: var(--panel);
   touch-action: none;
@@ -543,61 +522,8 @@ main {
     0 0 6px var(--panel),
     0 0 12px var(--panel);
 }
-.stats {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  max-width: 40ch;
-  margin-inline: auto;
-  font-size: 14px;
-}
-.stats > .nx {
-  flex: 1 1 12em;
-}
-/* game over: points and treats of the round stand in big type above, so only the way to the
-   next outfit stays (record and account are in the menu and the Top 5) */
-.screen[data-st='over'] .stats > :not(.nx) {
-  display: none;
-}
-.ov .stats[hidden],
-.screen:not([data-st='start']):not([data-st='over']) .stats {
-  display: none;
-}
-.stats > span {
-  display: grid;
-  gap: 4px;
-  align-content: center;
-  text-align: left;
-  padding: 8px 12px;
-  border-radius: 12px;
-  background: var(--glass2);
-  border: 1px solid var(--line);
-}
-.stats small {
-  font-size: 12px;
-  color: var(--mut);
-}
-.stats b {
-  font:
-    400 14px/1 'Press Start 2P',
-    monospace;
-  color: var(--win);
-}
-.stats i {
-  display: block;
-  margin: 2px;
-}
-.stats u {
-  display: block;
-  height: 100%;
-  background: var(--win);
-  transform: scaleX(0);
-  transform-origin: left;
-}
 /* missions as three cards: picture, goal, label, progress, reward along the bottom edge */
-/* header and cards as wide as the stats above them (40ch of 14 px text) */
+/* header and cards 40ch of 14 px text wide */
 .ov .mh {
   display: flex;
   justify-content: center;
@@ -999,27 +925,6 @@ kbd {
 kbd.w {
   min-width: 96px;
 }
-.keys {
-  display: none;
-  justify-content: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-  color: var(--mut);
-  font-size: 12px;
-}
-.keys kbd {
-  height: 24px;
-  min-width: 24px;
-  font-size: 9px;
-  margin-right: 8px;
-  box-shadow:
-    inset 0 -3px 0 var(--panel),
-    0 0 0 1px #4a4e9a;
-}
-.keys kbd.w {
-  min-width: 64px;
-}
 .sec,
 .board {
   margin-top: 16px;
@@ -1303,7 +1208,6 @@ button.fc:disabled {
    cards): a dark well in a square 2 px frame, the fill with a light top and a dark bottom row,
    cut into blocks by a fixed grid above it, so the blocks stay put while the fill grows */
 .bar,
-.stats i,
 .ov li i {
   position: relative;
   height: 8px;
@@ -1312,7 +1216,6 @@ button.fc:disabled {
   overflow: hidden;
 }
 .bar::after,
-.stats i::after,
 .ov li i::after {
   content: '';
   position: absolute;
@@ -1320,7 +1223,6 @@ button.fc:disabled {
   background: repeating-linear-gradient(90deg, transparent 0 6px, #07081c 6px 8px);
 }
 .bar i,
-.stats u,
 .ov li u {
   box-shadow:
     inset 0 2px rgba(255, 255, 255, 0.45),
@@ -1425,9 +1327,6 @@ button.fc:disabled {
   display: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  .keys {
-    display: flex;
-  }
   .kb-only {
     display: grid;
   }
@@ -1455,18 +1354,6 @@ button.fc:disabled {
   }
 }
 @media (max-width: 600px) {
-  main {
-    padding: 0 0 max(24px, env(safe-area-inset-bottom));
-  }
-  .cab {
-    border-radius: 0 0 16px 16px;
-    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 8px
-      max(8px, env(safe-area-inset-left));
-    box-shadow: 0 18px 40px -18px #000;
-  }
-  .below {
-    padding: 0 12px;
-  }
   /* outfits and power-ups: one row that scrolls sideways */
   .fits,
   .tiles.six {
@@ -1509,10 +1396,6 @@ button.fc:disabled {
     background: var(--acc);
     box-shadow: 0 0 0 2px var(--panel);
   }
-  /* record, treats and the next outfit live in the menu: more room for missions and button */
-  .ov .stats {
-    display: none;
-  }
   .screen > #tP {
     position: absolute;
     z-index: 2;
@@ -1522,15 +1405,10 @@ button.fc:disabled {
   .screen.hin > #tP {
     animation: hudIn 0.4s ease both;
   }
-  main {
-    padding-bottom: 0;
-  }
   .below {
     position: fixed;
     inset: 0;
     z-index: 20;
-    max-width: none;
-    margin: 0;
     padding: 0 max(12px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom))
       max(12px, env(safe-area-inset-left));
     background: var(--bg);
@@ -1612,40 +1490,11 @@ button.fc:disabled {
 #mMore[aria-expanded='false'] .cl {
   display: none;
 }
-/* touch devices and narrow desktop windows: the game always fills the whole screen, in both
-   orientations (no frame, no margins); layout() adapts the logical size to the screen's aspect
-   ratio. Every window has either this or the menu column, never the menu below the game */
-@media (pointer: coarse), (max-width: 1099px) {
-  main {
-    padding: 0;
-  }
-  .cab {
-    padding: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-  }
-  /* fixed + inset 0 also covers the status-bar strip in the iOS home-screen app,
-     where 100vh/100dvh come out one status bar too short */
-  .screen {
-    position: fixed;
-    inset: 0;
-    aspect-ratio: auto !important;
-    border-radius: 0;
-  }
-  .screen::after {
-    border-radius: 0;
-    box-shadow: none;
-  }
-}
 /* narrow desktop windows: burger menu like on touch devices, but pause, sound and music stay in
    the HUD and the keys are known; --gmin: the same 320 px view ahead as the menu column layout */
 @media (hover: hover) and (pointer: fine) and (max-width: 1099px) {
   :root {
     --hudT: 8px;
-  }
-  .keys {
-    display: none;
   }
   .screen {
     --gmin: 320;
@@ -1653,37 +1502,19 @@ button.fc:disabled {
 }
 /* wide windows without touch: the game fills the window left of the menu, which stands as a
    column on the right: leaderboard, outfits and missions; the gear swaps them for the rest (.ex).
-   The exact opposite of the burger query (also BURGER in js/game/hud.js), so windows without
-   hover (pen tablets, TVs, preview renderers) get the column too, never the menu below the game.
+   The exact opposite of the burger query (also BURGER in js/game/hud.js): every window has
+   either the column or the burger menu, never the menu below the game, also without hover
+   (pen tablets, TVs, preview renderers). pointer fine or none, not "not (pointer: coarse)":
+   that syntax is unknown to Safari before 16.4, which would then match neither.
    --gmin: the game keeps at least 320 px view ahead (see layout()) */
-@media (not (pointer: coarse)) and (min-width: 1100px) {
+@media (pointer: fine) and (min-width: 1100px), (pointer: none) and (min-width: 1100px) {
   :root {
     --sb: 400px;
     --hudT: 8px;
   }
-  main {
-    padding: 0;
-  }
-  .cab {
-    padding: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-  }
-  .keys,
-  .ov .stats {
-    display: none;
-  }
   .screen {
     --gmin: 320;
-    position: fixed;
     inset: 0 var(--sb) 0 0;
-    aspect-ratio: auto !important;
-    border-radius: 0;
-  }
-  .screen::after {
-    border-radius: 0;
-    box-shadow: none;
   }
   .below {
     position: fixed;
@@ -1691,8 +1522,6 @@ button.fc:disabled {
     right: 0;
     bottom: 0;
     width: var(--sb);
-    max-width: none;
-    margin: 0;
     padding: 0 16px 24px;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -1885,12 +1714,6 @@ button.fc:disabled {
   }
   .screen[data-st='start'] .logo {
     --fs: 22px;
-  }
-  .stats {
-    font-size: 12px;
-  }
-  .stats > span {
-    padding: 4px 12px;
   }
   .ov .cta {
     padding: 12px 20px;
