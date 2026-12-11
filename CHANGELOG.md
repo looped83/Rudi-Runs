@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.55.5] – 2026-12-11
+
+### Fixed
+
+- With WebGL on, a running power-up's glow no longer burns Rudi out yellow or white next to a street lamp: it lights the darker street and walls around him as before and his light fur only a little, so he keeps his colours and still glows
+
 ## [1.55.4] – 2026-12-11
 
 ### Fixed

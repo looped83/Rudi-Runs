@@ -13,7 +13,7 @@
 'use strict';
 // release version (SemVer); bump together with CHANGELOG.md and VERSION in sw.js (a new worker,
 // so players get the release), the checks compare all three
-const VERSION = '1.55.4';
+const VERSION = '1.55.5';
 // developer mode (js/dev.js, loaded only once unlocked in the menu, js/ui.js): null in every
 // normal game. While set, a round saves and sends nothing (no Top 5, record, treats, missions)
 let DEV = null;
