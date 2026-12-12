@@ -234,6 +234,13 @@ body {
 .screen:not([data-st='run']):not([data-st='pause']) #tP {
   display: none;
 }
+/* Home: back to the start screen, in the pause and after the round only */
+#tH {
+  display: none;
+}
+.screen:is([data-st='pause'], [data-st='over']) #tH {
+  display: block;
+}
 .hud span {
   background: var(--glass);
   border-radius: 8px;
@@ -1378,14 +1385,11 @@ button.fc {
   transition: transform 0.4s;
 }
 /* "So spielst du" and "Punkte": tiles with what you press or collect above and what it does
-   below; three on touch (tap, pause, lives), four with a keyboard */
+   below; four in a row (help on touch: tap, pause, home, lives) */
 .kt {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-}
-.kt.pts {
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
 }
 .kt > span {
   display: grid;
@@ -1424,7 +1428,7 @@ button.fc {
   height: 22px;
   color: var(--win);
 }
-/* the pause button as in the HUD */
+/* the pause and home buttons as in the HUD */
 .kt .pb {
   width: 22px;
   height: 22px;
@@ -1456,6 +1460,7 @@ button.fc {
 .kt > .kb-only {
   display: none;
 }
+/* with a keyboard five keys: three above, sound and lives wider below, so no gap stays */
 @media (hover: hover) and (pointer: fine) {
   .kt > .kb-only {
     display: grid;
@@ -1463,8 +1468,14 @@ button.fc {
   .kt > .tc-only {
     display: none;
   }
-  .kt {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .how .kt {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .how .kt > span {
+    grid-column: span 2;
+  }
+  .how .kt > .w {
+    grid-column: span 3;
   }
 }
 /* power-ups and levels: a strip of icons; the one chosen framed in gold, told about below */
@@ -2189,8 +2200,9 @@ button.fc {
     font-size: 8px;
   }
 }
-/* game over: points and treats of the round in big type, side by side; a record glows */
-.ov .res {
+/* game over (and the Home popup): points and treats of the round in big type, side by side; a
+   record glows */
+.res {
   display: flex;
   justify-content: center;
   align-items: flex-end;
@@ -2825,10 +2837,11 @@ span.svl {
   border-radius: 4px;
   box-shadow: 0 4px 0 #a5520f;
 }
-/* developer mode's passphrase (js/ui.js): a popup in the look of the name entry after a round,
-   Rudi's head on its frame. On touch it stands high, so the keyboard leaves it in view; with a
-   mouse in the middle of the window */
-#devF {
+/* developer mode's passphrase and the question before Home ends a round (js/ui.js): popups in the
+   look of the name entry after a round, Rudi's head on the frame. On touch the passphrase stands
+   high, so the keyboard leaves it in view; with a mouse, and the question always, in the middle */
+#devF,
+#homeF {
   width: min(100% - 32px, 340px);
   margin: max(8vh, 48px) auto auto;
   padding: 0;
@@ -2841,21 +2854,27 @@ span.svl {
     0 0 24px rgba(255, 210, 122, 0.3),
     0 24px 60px rgba(0, 0, 0, 0.55);
 }
+#homeF {
+  margin: auto;
+}
 @media (pointer: fine) {
   #devF {
     margin: auto;
   }
 }
-#devF::backdrop {
+#devF::backdrop,
+#homeF::backdrop {
   background: rgba(8, 9, 26, 0.72);
 }
-#devF form {
+#devF form,
+#homeF form {
   display: grid;
   gap: 12px;
   padding: 0 18px 10px;
   text-align: center;
 }
-#devF canvas {
+#devF canvas,
+#homeF .hd {
   justify-self: center;
   width: 69px;
   height: 57px;
@@ -2917,4 +2936,57 @@ span.svl {
   #devF canvas {
     display: none;
   }
+}
+/* the question: points and treats as after the round, a little smaller; "Zum Start" in the look
+   of "Runde beenden", "Weiterspielen" like the start button, side by side */
+#homeF form {
+  gap: 14px;
+  padding-bottom: 16px;
+}
+#homeF h2 {
+  margin: 0;
+  font:
+    400 12px/1.6 'Press Start 2P',
+    monospace;
+  text-transform: uppercase;
+  color: var(--win);
+}
+#homeF .res {
+  gap: 28px;
+}
+#homeF .res b {
+  font-size: 24px;
+}
+#homeF .res span + span b {
+  font-size: 18px;
+}
+#homeF p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--mut2);
+}
+#homeF .hfB {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+/* 13 letters of "Weiterspielen" fit half the popup down to 320 px wide screens */
+#homeF .hfB button {
+  min-height: 48px;
+  padding: 0 6px;
+  font:
+    400 min(10px, 2.6vw) / 1 'Press Start 2P',
+    monospace;
+  border-radius: 4px;
+}
+#homeF .hfS {
+  color: var(--win);
+  background: var(--glass2);
+  border: 2px solid rgba(255, 210, 122, 0.4);
+  box-shadow: 0 3px 0 rgba(165, 82, 15, 0.5);
+}
+#homeF .hfC {
+  color: #2a1606;
+  box-shadow: 0 4px 0 #a5520f;
 }

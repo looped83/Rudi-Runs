@@ -914,9 +914,10 @@ async function run(p, browser, options) {
       `holding the game selects nothing, buttons keep their touch (${held})`,
     );
     const burger = await page.locator('#tMenu').boundingBox();
-    // a near miss on the burger: the click may still reach the button, the tap must not start a round
+    // a near miss on the burger: the click may still reach the button, the tap must not start a
+    // round (just below it: left of it stands the Home button now)
     await page.waitForTimeout(500);
-    await page.touchscreen.tap(burger.x - 10, burger.y + burger.height / 2);
+    await page.touchscreen.tap(burger.x + burger.width / 2, burger.y + burger.height + 10);
     await page.waitForTimeout(400);
     check((await state()) === 'over', 'a tap beside the burger keeps the game-over screen');
     await page.tap('#tMenu');
@@ -1513,6 +1514,97 @@ async function devMode(p, browser) {
   await context.close();
 }
 
+// Home: back to the start screen. In the pause it asks first (the round counts, Escape and
+// "Weiterspielen" keep it, "Zum Start" books it); after the round it goes at once, a name prompt
+// still open counts as skipped
+async function homeFlow(p, browser, options) {
+  const { check } = p;
+  const context = await browser.newContext({ ...options, serviceWorkers: 'block' });
+  await trace(context, p);
+  const csp = await cspWatch(context);
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await mockNetwork(page, p.missing, [], [], {});
+  await page.goto(`${HOST}/index.html`);
+  await page.waitForTimeout(800);
+  const mobile = !!options.isMobile;
+  const st = () => page.evaluate(() => document.getElementById('screen').dataset.st);
+  const open = () => page.evaluate(() => !!document.getElementById('homeF')?.open);
+  const shown = () => page.isVisible('#tH');
+  check(!(await shown()), 'no Home button on the start screen');
+  await page.evaluate(() => document.getElementById('ovC').click());
+  await stAt(page, 'run');
+  const inRun = await shown();
+  await page.click('#tP');
+  await stAt(page, 'pause');
+  check(
+    !inRun &&
+      (await shown()) &&
+      (!mobile ||
+        (await page.evaluate(() => document.getElementById('tH').nextElementSibling.id)) ===
+          'tMenu'),
+    mobile ? 'Home shows in the pause, left of the burger' : 'Home shows in the pause only',
+  );
+  const bank0 = await page.evaluate(() => {
+    R.treats = 9;
+    score = 1240;
+    return bank;
+  });
+  await page.click('#tH');
+  check(
+    (await open()) &&
+      (await page.textContent('#homeR')).replace(/\s+/g, ' ').includes('1.240') &&
+      (await page.evaluate(() => document.activeElement.className)) === 'hfS',
+    'Home in the pause asks first, with what counts, "Zum Start" focused',
+  );
+  await page.keyboard.press('Escape');
+  check(!(await open()) && (await st()) === 'pause', 'Escape keeps the pause');
+  if (mobile) await page.click('#tH');
+  else await page.keyboard.press('KeyH');
+  await page.click('#homeF .hfC');
+  check((await stAt(page, 'run')) && !(await open()), '"Weiterspielen" plays on');
+  await page.click('#tP');
+  await stAt(page, 'pause');
+  await page.click('#tH');
+  await page.click('#homeF .hfS');
+  await page.waitForTimeout(300);
+  check(
+    (await st()) === 'start' &&
+      !(await open()) &&
+      !(await shown()) &&
+      (await page.textContent('#ovC')) === "Los geht's" &&
+      (await page.evaluate(
+        () => ovT.textContent.includes('Rudi Runs') && !/Nickerchen/.test(ovP.textContent),
+      )) &&
+      (await page.evaluate((b) => bank >= b + 9 && store.get('rudiOpen', 0) === null, bank0)),
+    '"Zum Start" books the round and shows the start screen again',
+  );
+  // after the round: straight to the start screen, the name prompt skipped, the run kept for later
+  await page.waitForTimeout(500);
+  await page.evaluate(() => document.getElementById('ovC').click());
+  await stAt(page, 'run');
+  await page.evaluate(() => {
+    score = 900;
+    over();
+  });
+  await stAt(page, 'over');
+  const prompt = !(await page.evaluate(() => nf.hidden));
+  await page.click('#tH');
+  await page.waitForTimeout(300);
+  check(
+    (await st()) === 'start' &&
+      !(await open()) &&
+      (await page.evaluate(() => nf.hidden && !ovC.hidden)) &&
+      (!prompt || (await page.evaluate(() => store.get('rudiLbPend', []).length > 0))),
+    `Home after the round goes straight to the start screen${prompt ? ', the name prompt skipped' : ''}`,
+  );
+  check(errors.length === 0, `no JavaScript errors ${errors.join(' | ')}`);
+  check(csp.length === 0, `no CSP violations ${csp.join(' | ')}`);
+  await traceEnd(context);
+  await context.close();
+}
+
 const PARTS = [
   ['Desktop 1280×800', (p, b) => run(p, b, { viewport: { width: 1280, height: 800 } })],
   ['Desktop 1024×768', (p, b) => run(p, b, { viewport: { width: 1024, height: 768 } })],
@@ -1521,6 +1613,8 @@ const PARTS = [
   ['Update (service worker)', swUpdate],
   ['Offline (service worker)', offline],
   ['Developer mode', devMode],
+  ['Home (desktop)', (p, b) => homeFlow(p, b, { viewport: { width: 1280, height: 800 } })],
+  ['Home (iPhone 13)', (p, b) => homeFlow(p, b, { ...devices['iPhone 13'] })],
 ];
 
 (async () => {
