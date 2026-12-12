@@ -3,8 +3,7 @@
  */
 'use strict';
 /* ---------- Rudi ---------- */
-let squashT = 0,
-  chompT = 0;
+let chompT = 0;
 /* ---------- Rudi rig ---------- */
 const RC = {
   Q: '#a85e2e',
@@ -357,6 +356,10 @@ const RA = {
   ],
   ph: 0,
   lastHy: -15.6,
+  // landing: the body's give (px, down) and its speed, the last speed in the air
+  lo: 0,
+  loV: 0,
+  lv: 0,
   coat: 0,
   st: '',
   since: 0,
@@ -452,49 +455,59 @@ function gaitLeg(i, ph, o) {
   o[3] = (0.7 + (-a - 0.7) * sstep(0, 0.15, v)) * (1 - sstep(0.75, 1, v));
   return o;
 }
-/* air keys: paw offsets from shoulder/hip [dx, dy, angle, roll]: take-off stretch, tuck, reach
-   for the landing */
+/* air keys, chosen by the vertical speed: rising (hind legs pushed off behind, fore paws
+   tucked to the chest), the top (all four tucked), falling (fore paws reach for the ground).
+   Body height by, back flex fl, head height hy and tilt ha, ears, tail; paw offsets from
+   shoulder/hip [dx, dy, angle, roll] for a level body: they turn with its pitch */
 const AIRK = [
   {
-    ba: -0.15,
-    hy: -14.6,
-    ha: -0.14,
-    ear: -0.6,
-    tu: 1.8,
+    by: -9.3,
+    fl: 0.9,
+    hy: -14.8,
+    ha: -0.12,
+    ear: -0.9,
+    tu: -0.2,
     l: [
-      [4.6, 4.2, 1.25, -1.1],
-      [4.8, 3.6, 1.35, -1.2],
-      [-5.2, 4, -1.35, 1.2],
-      [-4.8, 3.4, -1.45, 1.3],
+      [2.4, 2.8, -2.3, 1.8],
+      [3, 2.4, -2.4, 1.9],
+      [-6, 4.4, -1.25, 2],
+      [-5.6, 3.9, -1.35, 2.1],
     ],
   },
   {
-    ba: 0,
-    hy: -13.6,
+    by: -8.9,
+    fl: -0.7,
+    hy: -13.8,
     ha: 0,
-    ear: -0.95,
-    tu: 0.6,
+    ear: -1.1,
+    tu: 0.7,
     l: [
-      [1.2, 4.2, -2.1, 1.6],
-      [1.8, 3.8, -2.2, 1.7],
-      [2.4, 4.4, 0.1, -0.1],
-      [2.8, 4, 0.2, -0.2],
+      [1.4, 3.4, -2.2, 1.7],
+      [2, 3, -2.3, 1.8],
+      [2.6, 4.2, 0.15, -0.1],
+      [3, 3.8, 0.25, -0.2],
     ],
   },
   {
-    ba: 0.11,
-    hy: -12.9,
-    ha: 0.1,
-    ear: -1.25,
-    tu: -0.5,
+    by: -8.8,
+    fl: 0.3,
+    hy: -13,
+    ha: 0.12,
+    ear: -1.35,
+    tu: 1,
     l: [
-      [3.8, 5.8, 0.45, 0],
-      [4.4, 5.4, 0.5, -0.1],
-      [1.2, 5.4, 0.3, 0],
-      [1.8, 5, 0.35, 0],
+      [4.4, 6, 0.45, 0],
+      [4.9, 5.6, 0.5, -0.1],
+      [0.4, 5.2, 0.25, 0],
+      [1, 4.8, 0.3, 0],
     ],
   },
 ];
+// the body's pitch at full speed up or down (nose up rising, down falling); the landing's
+// give: spring and damping, the kick at a normal landing (px/s, scaled by the speed it lands
+// with), how much the head and the pitch follow it
+const AIR_PITCH = 0.22,
+  LAND = { k: 900, d: 30, kick: 140, head: 0.4, tilt: 0.03 };
 // the target pose's legs, filled in place each frame
 const POSE_L = [
   [0, 0, 0, 0],
@@ -502,51 +515,62 @@ const POSE_L = [
   [0, 0, 0, 0],
   [0, 0, 0, 0],
 ];
+// the target pose in the air, filled in place each frame
+const AIRP = { by: 0, ba: 0, hx: 0, hy: 0, ha: 0, ear: 0, tailUp: 0, flex: 0, wag: 0, l: POSE_L };
+const mixK = (a, b, k) => a + (b - a) * k;
 function poseT(st) {
   const zoom = P_.zoom > 0;
   if (st === 'air') {
-    const u = Math.max(0, Math.min(1, (dog.vy + 260) / 520)) * 2,
+    const v = dog.vy,
+      u = Math.max(0, Math.min(1, (v + 250) / 500)) * 2,
       i = Math.min(1, u | 0),
-      k = u - i,
+      e = u - i,
+      // eased between the keys, so each pose holds a moment (the hang at the top)
+      k = e * e * (3 - 2 * e),
       A = AIRK[i],
       B = AIRK[i + 1],
-      m = (a, b) => a + (b - a) * k,
-      by = -8.8,
-      ba = m(A.ba, B.ba),
-      fl = m(0.8, -0.6);
+      ba = Math.max(-1, Math.min(1, v / 250)) * AIR_PITCH,
+      by = mixK(A.by, B.by, k),
+      fl = mixK(A.fl, B.fl, k),
+      c = Math.cos(ba),
+      s = Math.sin(ba);
     for (let j = 0; j < 4; j++) {
       const an = legAnc(by, ba, fl, j),
         q = A.l[j],
         b = B.l[j],
-        o = POSE_L[j];
-      o[0] = an[0] + m(q[0], b[0]);
-      o[1] = an[1] + m(q[1], b[1]);
-      o[2] = m(q[2], b[2]);
-      o[3] = m(q[3], b[3]);
+        o = POSE_L[j],
+        dx = mixK(q[0], b[0], k),
+        dy = mixK(q[1], b[1], k);
+      o[0] = an[0] + dx * c - dy * s;
+      o[1] = an[1] + dx * s + dy * c;
+      o[2] = mixK(q[2], b[2], k) - ba;
+      o[3] = mixK(q[3], b[3], k) + ba;
     }
-    return {
-      by,
-      ba,
-      hx: 18.9,
-      hy: m(A.hy, B.hy),
-      ha: m(A.ha, B.ha),
-      ear: m(A.ear, B.ear),
-      tailUp: m(A.tu, B.tu),
-      flex: fl,
-      wag: 0,
-      l: POSE_L,
-    };
+    // the head rides the pitch a little less than the body: he looks where he goes
+    const hc = Math.cos(ba * 0.8),
+      hs = Math.sin(ba * 0.8),
+      ry = mixK(A.hy, B.hy, k) - by;
+    AIRP.by = by;
+    AIRP.ba = ba;
+    AIRP.hx = 10 + 8.9 * hc - ry * hs;
+    AIRP.hy = by + 8.9 * hs + ry * hc;
+    AIRP.ha = mixK(A.ha, B.ha, k) + ba * 0.5;
+    AIRP.ear = mixK(A.ear, B.ear, k);
+    AIRP.tailUp = mixK(A.tu, B.tu, k);
+    AIRP.flex = fl;
+    return AIRP;
   }
+  // after a landing the body gives (RA.lo, 0 once it has settled), the head a little more
   const ph = RA.ph,
-    by = gk(ph, 0) + (squashT > 0 ? squashT * 10 : 0),
-    ba = gk(ph, 1),
+    by = gk(ph, 0) + RA.lo,
+    ba = gk(ph, 1) + RA.lo * LAND.tilt,
     fl = gk(ph, 2);
   for (let j = 0; j < 4; j++) gaitLeg(j, ph, POSE_L[j]);
   return {
     by,
     ba,
     hx: 18.9 + fl * 0.5,
-    hy: by - 4.7 + gk(ph - 0.08, 3),
+    hy: by - 4.7 + gk(ph - 0.08, 3) + RA.lo * LAND.head,
     ha: -ba * 0.6,
     ear: zoom ? -0.6 : -0.25,
     tailUp: zoom ? -0.6 : 0,
@@ -563,10 +587,20 @@ const RAK = ['by', 'ba', 'hx', 'hy', 'ha', 'flex'];
 function animRudi(dt, st) {
   if (dt <= 0) return;
   if (st !== RA.st) {
+    // touching down, the body gives on a damped spring, the harder the landing the deeper
+    if (RA.st === 'air' && st === 'run')
+      RA.loV = LAND.kick * Math.max(0.4, Math.min(1.6, RA.lv / 250));
     RA.st = st;
     RA.since = 0;
   }
   RA.since += dt;
+  if (st === 'air') RA.lv = dog.vy;
+  if (RA.lo || RA.loV) {
+    RA.loV -= (LAND.k * RA.lo + LAND.d * RA.loV) * dt;
+    RA.lo += RA.loV * dt;
+    // settled: exactly 0 again, so the trot runs on as before
+    if (Math.abs(RA.lo) < 0.02 && Math.abs(RA.loV) < 1) RA.lo = RA.loV = 0;
+  }
   const T_ = poseT(st),
     // after a landing the legs blend into the trot within a moment, then follow it exactly
     k = st === 'run' ? Math.min(1, 1 - Math.exp(-dt * 30) + RA.since * 5) : 1 - Math.exp(-dt * 16),
