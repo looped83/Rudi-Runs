@@ -6,7 +6,8 @@
  *
  * A developer run saves and sends nothing: it is never registered with the database (rudi_start),
  * so even a run sent by mistake would be refused there (no_start); no record, distance, treats,
- * missions or cloud save. Turning it off reloads the page.
+ * missions or cloud save. Turning it off takes the mode out again without a reload: a run under
+ * way ends first (counting nothing), the menu stays open with the card gone.
  *
  * Menu: card "Entwickler" above the others (over both columns on tablets): the 14 levels as
  * landmarks, the one chosen told about in a box with "Los", then lap, invulnerable, autopilot,
@@ -18,6 +19,9 @@
  */
 'use strict';
 {
+  // every listener of the mode hangs on this, so turning it off removes them all at once
+  const ac = new AbortController(),
+    sig = { signal: ac.signal };
   const OPT = 'rudiDevO',
     TEMPI = [0.5, 1, 2, 4],
     PUS = ['mantel', 'zoom', 'mag', 'dbl', 'herz', 'pfeife'],
@@ -92,7 +96,8 @@
 
   /* ---------- marks: frame, DEV instead of the record, the line above the start button ---------- */
   const lvl = () => o.z + 1 + (o.r ? ' · Runde ' + (o.r + 1) : '');
-  scr.append(el('div', 'dvr'));
+  const dvr = el('div', 'dvr');
+  scr.append(dvr);
   hi.textContent = 'DEV';
   hi.classList.add('dv');
   const hint = el('p');
@@ -146,13 +151,7 @@
   );
   off.id = 'dvOff';
   off.type = 'button';
-  off.addEventListener('click', () => {
-    try {
-      sessionStorage.removeItem('rudiDev');
-      sessionStorage.removeItem(OPT);
-    } catch (err) {}
-    location.reload();
-  });
+  off.addEventListener('click', bye);
   // the level chosen: framed in the strip, told about in the box (as in "Level"), on the button
   // and above the start button
   function pick() {
@@ -267,7 +266,7 @@
     scr.style.setProperty('--dvS', y($('sc')) + 8 + 'px');
     scr.style.setProperty('--dvI', y($('lv')) + 10 + 'px');
   }
-  addEventListener('resize', place);
+  addEventListener('resize', place, sig);
 
   // a choice made by key or on the panel shows in the menu too, and the other way round
   function sync() {
@@ -323,19 +322,24 @@
       e.preventDefault();
       steps++;
     },
-    true,
+    { capture: true, signal: ac.signal },
   );
-  addEventListener('keydown', (e) => {
-    if (e.target?.tagName === 'INPUT' || e.repeat || document.body.classList.contains('mo')) return;
-    const n = '123456'.indexOf(e.key);
-    if (n >= 0) pu(PUS[n]);
-    else if (e.code === 'KeyT') pace();
-    else if (e.code === 'KeyF' && st === 'run') still();
-    else if (e.code === 'KeyN' && hold) steps++;
-    else if (e.code === 'KeyG') flip('god');
-    else if (e.code === 'KeyB') flip('bot');
-    else if (e.code === 'KeyI') flip('info');
-  });
+  addEventListener(
+    'keydown',
+    (e) => {
+      if (e.target?.tagName === 'INPUT' || e.repeat || document.body.classList.contains('mo'))
+        return;
+      const n = '123456'.indexOf(e.key);
+      if (n >= 0) pu(PUS[n]);
+      else if (e.code === 'KeyT') pace();
+      else if (e.code === 'KeyF' && st === 'run') still();
+      else if (e.code === 'KeyN' && hold) steps++;
+      else if (e.code === 'KeyG') flip('god');
+      else if (e.code === 'KeyB') flip('bot');
+      else if (e.code === 'KeyI') flip('info');
+    },
+    sig,
+  );
   // a new run in the chosen level; one under way ends without a word (it counts for nothing)
   function go() {
     if (document.body.classList.contains('mo')) menuSet(false);
@@ -441,6 +445,28 @@
       ovR.textContent = 'Zählt nicht für Rekord und Bestenliste';
     },
   };
+  // turning off: a run under way ends first, counting nothing like every developer run; then all
+  // the mode added goes again (with its script, so the passphrase can load it anew) and the menu
+  // stays as it is, its card gone
+  function bye() {
+    if (st === 'run' || st === 'pause' || st === 'dying') finish(st === 'pause');
+    try {
+      sessionStorage.removeItem('rudiDev');
+      sessionStorage.removeItem(OPT);
+    } catch (err) {}
+    const back = sec.contains(document.activeElement);
+    ac.abort();
+    for (const e of [css, dvr, hint, sec, bar, info, $('devJs')]) e?.remove();
+    scr.style.removeProperty('--dvS');
+    scr.style.removeProperty('--dvI');
+    hi.classList.remove('dv');
+    hi.textContent = 'REKORD ' + fmt(best);
+    DEV = null;
+    // the card stood on top: the menu starts at its leaderboard again
+    $('menu').scrollTop = 0;
+    // the focus was on "ausschalten", which is gone: on to the menu's tab
+    if (back) $('mTabs').elements[mTab].focus();
+  }
   pick();
   sync();
   console.info('Rudi Runs: Entwicklermodus aktiv. Läufe zählen nicht für Rekord und Bestenliste.');

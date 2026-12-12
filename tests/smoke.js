@@ -1359,10 +1359,11 @@ async function devMode(p, browser) {
   // five quick taps on the version (at one spot: the menu may still move while it fills)
   await page.locator('#ver').scrollIntoViewIfNeeded();
   const vb = await page.locator('#ver').boundingBox();
-  const taps = async () => {
-    for (let i = 0; i < 5; i++) await page.mouse.click(vb.x + vb.width / 2, vb.y + vb.height / 2);
+  const taps = async (n = 5) => {
+    for (let i = 0; i < n; i++) await page.mouse.click(vb.x + vb.width / 2, vb.y + vb.height / 2);
   };
-  await taps();
+  // two taps more than needed: they land beside the popup and leave it open
+  await taps(7);
   check(
     await page.evaluate(() => {
       const d = document.getElementById('devF'),
@@ -1376,7 +1377,7 @@ async function devMode(p, browser) {
         r.bottom <= innerHeight
       );
     }),
-    'five taps on the version ask for the passphrase in a popup, its field wide and focused',
+    'five taps on the version ask for the passphrase in a popup, its field wide and focused; more taps leave it open',
   );
   await page.fill('#devI', 'nicht das Passwort');
   await page.press('#devI', 'Enter');
@@ -1466,13 +1467,46 @@ async function devMode(p, browser) {
     (await page.evaluate(() => store.get('rudiOpen', null))) === null,
     'the run is not kept for booking',
   );
+  // turned off in the middle of a run: the run ends counting nothing, the mode goes without a
+  // reload, the menu stays with its card gone, and the passphrase can unlock it again
+  await page.click('#dvGo');
+  await page.waitForTimeout(600);
+  const running = await page.evaluate(() => {
+    window.stay = 1;
+    return st === 'run';
+  });
   await page.click('#dvOff');
-  await page.waitForTimeout(1200);
-  check(
-    (await page.evaluate(() => DEV === null && sessionStorage.getItem('rudiDev') === null)) &&
-      (await page.textContent('#hi')).startsWith('REKORD'),
-    'turned off: back to a normal game',
+  await page.waitForTimeout(400);
+  const after2 = await page.evaluate(() =>
+    JSON.stringify([bank, best, bestD, store.get('rudiMis', null)]),
   );
+  check(
+    running &&
+      after2 === before &&
+      !calls.rudi_start &&
+      posts.length === 0 &&
+      saves.length === saves0 &&
+      (await page.evaluate(
+        () =>
+          window.stay === 1 &&
+          DEV === null &&
+          st === 'over' &&
+          document.getElementById('ovT').textContent === 'Entwicklerlauf' &&
+          sessionStorage.getItem('rudiDev') === null &&
+          !document.querySelector('.dvs, .dvb, .dvr, .dvi, #dvH, #devJs') &&
+          ![...document.querySelectorAll('style')].some((e) => e.textContent.includes('.dvs{')) &&
+          document.querySelector('.board').offsetHeight > 0 &&
+          document.getElementById('hi').textContent.startsWith('REKORD'),
+      )),
+    'turned off in a run: the run ends unbooked, the mode goes without a reload, the menu stays',
+  );
+  await page.click('#mTabs label:nth-of-type(3)');
+  await page.locator('#ver').scrollIntoViewIfNeeded();
+  const vb2 = await page.locator('#ver').boundingBox();
+  for (let i = 0; i < 5; i++) await page.mouse.click(vb2.x + vb2.width / 2, vb2.y + vb2.height / 2);
+  const again = await page.evaluate(() => document.getElementById('devF').open);
+  await page.click('#devF .lnk');
+  check(again, 'turned off, the passphrase popup opens again');
   check(errors.length === 0, `no JavaScript errors ${errors.join(' | ')}`);
   check(csp.length === 0, `no CSP violations ${csp.join(' | ')}`);
   await traceEnd(context);
