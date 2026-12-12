@@ -1293,15 +1293,22 @@ async function devMode(p, browser) {
     return JSON.stringify([bank, best, bestD, store.get('rudiMis', null)]);
   });
   const saves0 = saves.length;
-  // a tap on Level 8 starts there, at tempo 4 without the autopilot: every obstacle is hit
-  await page.click('.dvz button:nth-child(8)');
+  // a tap on Level 8 only chooses it, "Los" starts there, at tempo 4 without the autopilot:
+  // every obstacle is hit
+  await page.click('#dvL button:nth-child(8)');
+  check(
+    (await page.evaluate(() => st !== 'run')) &&
+      (await page.textContent('#dvD')).startsWith('Level 8 · Mauerpark'),
+    'a tap on a level chooses it without starting',
+  );
+  await page.click('#dvGo');
   await page.keyboard.press('KeyT');
   await page.keyboard.press('KeyT');
   await page.waitForTimeout(400);
   check(
     (await page.evaluate(() => st === 'run' && zIdx === 7)) &&
       (await page.textContent('#zbK')) === 'LEVEL 8/14',
-    'a tap on a level starts the run there',
+    '"Los" starts the run in the chosen level',
   );
   await page.waitForTimeout(3000);
   check(
@@ -1333,7 +1340,7 @@ async function devMode(p, browser) {
     (await page.evaluate(() => store.get('rudiOpen', null))) === null,
     'the run is not kept for booking',
   );
-  await page.click('.dvs .sh .chip');
+  await page.click('#dvOff');
   await page.waitForTimeout(1200);
   check(
     (await page.evaluate(() => DEV === null && sessionStorage.getItem('rudiDev') === null)) &&
