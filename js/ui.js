@@ -347,45 +347,63 @@ function devLoad() {
 }
 {
   const ver = $('ver');
-  let taps = [];
+  let taps = [],
+    dlg = null;
+  // the passphrase in a popup of its own (built on first use), in the look of the name entry
+  // after a round: wherever the version was scrolled to, and on touch above the keyboard
+  const devAsk = () => {
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.id = 'devF';
+      dlg.setAttribute('aria-labelledby', 'devL');
+      dlg.innerHTML =
+        '<form autocomplete="off"><canvas width="23" height="19" aria-hidden="true"></canvas>' +
+        '<label for="devI" id="devL">Passphrase</label><div class="svf">' +
+        '<input id="devI" type="password" autocomplete="off" enterkeyhint="go" /></div>' +
+        '<button type="submit">Entsperren</button><p id="devM" role="status"></p>' +
+        '<button type="button" class="lnk">Abbrechen</button></form>';
+      const i = dlg.querySelector('input'),
+        m = dlg.querySelector('p');
+      // typing stays in the field: no menu, pause or sound keys; Escape still closes it
+      dlg.addEventListener('keydown', (e) => e.stopPropagation());
+      // a tap beside the popup (on the backdrop, which counts as the dialog itself) closes it
+      dlg.addEventListener('click', (e) => e.target === dlg && dlg.close());
+      dlg.querySelector('.lnk').addEventListener('click', () => dlg.close());
+      dlg.querySelector('form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!crypto.subtle) return (m.textContent = 'Nur über https möglich.');
+        const h = new Uint8Array(
+          await crypto.subtle.digest('SHA-256', new TextEncoder().encode(i.value.trim())),
+        );
+        if ([...h].map((v) => v.toString(16).padStart(2, '0')).join('') !== DEV_H) {
+          i.value = '';
+          i.focus();
+          return (m.textContent = 'Falsch.');
+        }
+        try {
+          sessionStorage.setItem('rudiDev', '1');
+        } catch (err) {}
+        dlg.close();
+        // the developer card goes on top of the game tab (js/dev.js)
+        tabSet(0);
+        devLoad();
+      });
+      document.body.append(dlg);
+    }
+    const c = dlg.querySelector('canvas').getContext('2d');
+    c.clearRect(0, 0, 23, 19);
+    c.drawImage($('mHead'), 0, 0);
+    dlg.querySelector('input').value = '';
+    dlg.querySelector('p').textContent = '';
+    dlg.showModal();
+    dlg.querySelector('input').focus();
+  };
   ver.addEventListener('click', () => {
     const now = performance.now();
     taps = taps.filter((v) => now - v < 3000).concat(now);
-    if (taps.length < 5 || DEV || $('devF')) return;
+    if (taps.length < 5 || DEV || dlg?.open) return;
     taps = [];
-    const f = document.createElement('form'),
-      i = document.createElement('input'),
-      b = document.createElement('button'),
-      m = document.createElement('p');
-    f.id = 'devF';
-    f.className = 'svf dvf';
-    f.autocomplete = 'off';
-    i.type = 'password';
-    i.setAttribute('aria-label', 'Passphrase');
-    i.placeholder = 'Passphrase';
-    b.type = 'submit';
-    b.className = 'chip';
-    b.textContent = 'OK';
-    m.setAttribute('role', 'status');
-    f.append(i, b, m);
-    ver.after(f);
-    i.focus();
-    f.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!crypto.subtle) return (m.textContent = 'Nur über https möglich.');
-      const h = new Uint8Array(
-        await crypto.subtle.digest('SHA-256', new TextEncoder().encode(i.value.trim())),
-      );
-      if ([...h].map((v) => v.toString(16).padStart(2, '0')).join('') !== DEV_H) {
-        i.value = '';
-        return (m.textContent = 'Falsch.');
-      }
-      try {
-        sessionStorage.setItem('rudiDev', '1');
-      } catch (err) {}
-      f.remove();
-      devLoad();
-    });
+    devAsk();
   });
   try {
     if (sessionStorage.getItem('rudiDev') === '1') devLoad();

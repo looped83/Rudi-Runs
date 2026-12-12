@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.58.1] – 2026-12-12
+
+### Fixed
+
+- Developer mode (for the developer only): the passphrase is asked in a popup in the look of the name entry after a round, with Rudi's head on its frame, instead of a field below the version that had shrunk to a sliver and had to be scrolled to. On phones it stands high above the keyboard, and once unlocked the menu shows "Spiel" with the developer card on top
+
 ## [1.58.0] – 2026-12-12
 
 ### Changed

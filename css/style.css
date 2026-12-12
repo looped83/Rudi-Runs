@@ -2783,16 +2783,96 @@ span.svl {
   border-radius: 4px;
   box-shadow: 0 4px 0 #a5520f;
 }
-/* developer mode's passphrase, below the version (js/ui.js) */
-.mend > .dvf {
-  justify-content: center;
+/* developer mode's passphrase (js/ui.js): a popup in the look of the name entry after a round,
+   Rudi's head on its frame. On touch it stands high, so the keyboard leaves it in view; with a
+   mouse in the middle of the window */
+#devF {
+  width: min(100% - 32px, 340px);
+  margin: max(8vh, 48px) auto auto;
+  padding: 0;
+  overflow: visible;
+  color: var(--ink);
+  background: var(--panel);
+  border: 2px solid var(--win);
+  border-radius: 4px;
+  box-shadow:
+    0 0 24px rgba(255, 210, 122, 0.3),
+    0 24px 60px rgba(0, 0, 0, 0.55);
 }
-.dvf input {
-  width: 14em;
+@media (pointer: fine) {
+  #devF {
+    margin: auto;
+  }
 }
-.dvf p {
-  flex-basis: 100%;
-  margin: 0;
+#devF::backdrop {
+  background: rgba(8, 9, 26, 0.72);
+}
+#devF form {
+  display: grid;
+  gap: 12px;
+  padding: 0 18px 10px;
   text-align: center;
+}
+#devF canvas {
+  justify-self: center;
+  width: 69px;
+  height: 57px;
+  margin-top: -30px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.4));
+}
+#devF label {
+  font:
+    400 10px/1.6 'Press Start 2P',
+    monospace;
+  text-transform: uppercase;
+  color: var(--win);
+}
+#devF .svf {
+  margin: 0;
+}
+#devF input {
+  text-align: center;
+}
+#devF [type='submit'] {
+  min-height: 48px;
+  font:
+    400 13px/1 'Press Start 2P',
+    monospace;
+  color: #2a1606;
+  border-radius: 4px;
+  box-shadow: 0 4px 0 #a5520f;
+}
+#devF p {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ff8a8a;
+}
+#devF p:empty {
+  display: none;
+}
+#devF .lnk {
+  justify-self: center;
+  min-height: 0;
+  padding: 4px 8px;
+  font-size: 13px;
   color: var(--mut2);
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* low screens (phones turned sideways): without Rudi's head right at the top, so the field
+   stays above the keyboard */
+@media (max-height: 500px) {
+  #devF {
+    margin-top: 12px;
+  }
+  #devF form {
+    gap: 8px;
+    padding-top: 12px;
+  }
+  #devF canvas {
+    display: none;
+  }
 }
