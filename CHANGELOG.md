@@ -3,6 +3,16 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.57.0] – 2026-12-12
+
+### Changed
+
+- Developer mode, redone in the look of the new menu (for the developer only):
+  - The "Entwickler" card sits above the other cards, over both columns on tablets, framed in pink. The 14 levels are their landmarks with the level number; a tap only chooses one, the box below tells its name and effect, and "Los" in that box starts the run there
+  - Lap, invulnerable, autopilot, tempo and info are rows like the settings, each with what it does; on a desktop the key sits beside the name. "Zählt nicht" says what a developer run leaves out, and "Entwicklermodus ausschalten" turns it off
+  - In a run one panel holds the six power-ups, tempo, still frame and next frame, and now also invulnerable and autopilot as switches, so a phone reaches them without the menu. On phones in portrait it sits centred below the street, in landscape centred in the sky under the score, never over Rudi; on a desktop each button shows its key
+  - The info line is a small box of three lines under the hearts (frame rate, tempo and WebGL; level and lap; distance, speed and difficulty step) and no longer runs into the combo
+
 ## [1.56.0] – 2026-12-11
 
 ### Changed
