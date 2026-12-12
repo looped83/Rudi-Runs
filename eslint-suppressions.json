@@ -31,7 +31,7 @@
   },
   "js/game/world.js": {
     "no-shadow": {
-      "count": 6
+      "count": 4
     }
   },
   "js/leaderboard.js": {
@@ -51,7 +51,7 @@
   },
   "js/sprites/obstacles.js": {
     "no-shadow": {
-      "count": 3
+      "count": 2
     }
   },
   "js/sprites/pixel.js": {

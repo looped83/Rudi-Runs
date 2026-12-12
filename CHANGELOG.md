@@ -3,6 +3,18 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.62.0] – 2026-12-12
+
+### Changed
+
+- Rudi trots instead of galloping: his legs swing in diagonal pairs (the near front leg with the far hind leg), so all four can be told apart. Each leg bends at shoulder or hip, elbow or knee and wrist or hock; in the swing the paw folds up behind and reaches forward to land, and its pads show as it turns over. The legs on the far side are darker, the near ones outlined, and the hind legs are a little stronger. In a jump he stretches, tucks and reaches for the landing with them
+- His tail wags at a calmer beat of its own and springs with his bounce and his landings; before, it was tied to his steps, too fast to follow, and stood almost still
+- Paw prints in the snow fall where each paw touches down
+
+### Fixed
+
+- The streaks of a gust of wind no longer shoot across the screen, at times from left to right, once a round has run for half a minute: their speed was multiplied by the time since the start instead of adding up
+
 ## [1.61.1] – 2026-12-12
 
 ### Changed

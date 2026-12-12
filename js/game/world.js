@@ -60,7 +60,8 @@ const DOGC = [
 ];
 let gpig = null,
   wind = 8,
-  gust = 0;
+  gust = 0,
+  windX = 0;
 // the passers-by of zone zi (absolute, so every lap has its own): fixed by zi and the time, so
 // the next zone's walkers can show before it begins (level change). Sets near zi are kept
 const WSC = new Map();
@@ -367,6 +368,8 @@ function updCharm(dt) {
 function updWorld(dt) {
   gust = Math.pow(Math.max(0, Math.sin(t * 0.21 + 1)), 8);
   wind = 8 + gust * 90 + Math.sin(t * 0.13) * 6;
+  // how far the gust streaks have blown: summed up, as their speed changes with the gust
+  windX = (windX + (300 + gust * 500) * dt) % (W + 60);
   if (!gpig && rnd() < dt * 0.05 && !ZN[zIdx % NZ].park)
     gpig = { x: W + 30, n: 3 + ((rnd() * 3) | 0), fly: 0, ph: rnd() * 6 };
   if (gpig) {

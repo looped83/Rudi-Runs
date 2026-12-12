@@ -1251,7 +1251,7 @@ function drawDog(LX) {
   if (P_.slow > 0 && st === 'run') drawSlowFx(DX, gy);
   drawDblRing();
   const s = dog.air ? 'air' : 'run',
-    // the wings' root: on his shoulder, riding the gallop's bob (RA.by); lying, on his back
+    // the wings' root: on his shoulder, riding the trot's bob (RA.by); lying, on his back
     wings = P_.dbl > 0 && !dog.dbl,
     wx = rx + 13,
     wy = G + dog.h + (down ? -6 : RA.by - 3);
@@ -1320,7 +1320,7 @@ function drawSnow(LX) {
     x.globalAlpha = gust * 0.35;
     for (let i = 0; i < 14; i++) {
       const ly = ((i * 53 + t * 40) % H) | 0,
-        lx = ((((i * 97 - t * (300 + gust * 500)) % (W + 60)) + W + 60) % (W + 60)) - 30;
+        lx = ((((i * 97 - windX) % (W + 60)) + W + 60) % (W + 60)) - 30;
       rect(hp(lx), ly, 10 + (i % 3) * 8, 0.5, '#e8ecff');
     }
     x.globalAlpha = 1;

@@ -52,6 +52,28 @@ const V = {
     g.arc(x0, y0, r, 0, 7);
     g.stroke();
   },
+  // a tapered segment from (x1, y1), w1 wide, to (x2, y2), w2 wide, with round ends
+  tp(g, x1, y1, x2, y2, w1, w2, c) {
+    const l = Math.hypot(x2 - x1, y2 - y1) || 1e-3,
+      nx = (y1 - y2) / l,
+      ny = (x2 - x1) / l,
+      h1 = w1 / 2,
+      h2 = w2 / 2;
+    g.fillStyle = c;
+    g.beginPath();
+    g.moveTo(x1 + nx * h1, y1 + ny * h1);
+    g.lineTo(x2 + nx * h2, y2 + ny * h2);
+    g.lineTo(x2 - nx * h2, y2 - ny * h2);
+    g.lineTo(x1 - nx * h1, y1 - ny * h1);
+    g.closePath();
+    g.fill();
+    g.beginPath();
+    g.arc(x1, y1, h1, 0, 7);
+    g.fill();
+    g.beginPath();
+    g.arc(x2, y2, h2, 0, 7);
+    g.fill();
+  },
 };
 // a two-bone limb from (ax, ay) to (fx, fy) with bones l1, l2: the joint's position. With the
 // end below the root, k = -1 bends the joint to +x, k = 1 to -x; out of reach the limb is straight

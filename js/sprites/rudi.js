@@ -1,5 +1,5 @@
 /*
- * Rudi Runs – Rudi: vector rig, gallop and jump animation, outfits and the live sprite.
+ * Rudi Runs – Rudi: vector rig, trot and jump animation, outfits and the live sprite.
  */
 'use strict';
 /* ---------- Rudi ---------- */
@@ -24,17 +24,64 @@ const RC = {
   K: '#7a1a20',
 };
 const RPAL = Object.values(RC);
-function leg(g, hx, hy, a1, bend, L1, L2, w1, w2, c1, c2, cp) {
-  if (hy > -1.8) hy = -1.8;
-  const kx = hx + Math.sin(a1) * L1,
-    ky = hy + Math.cos(a1) * L1,
-    a2 = a1 - bend;
-  let px = kx + Math.sin(a2) * L2,
-    py = ky + Math.cos(a2) * L2;
-  if (py > 0) py = 0;
-  V.ln(g, [hx, hy, kx, ky], w1, c1);
-  V.ln(g, [kx, ky, px, py], w2, c2);
-  V.el(g, px + 0.6, py - 0.5, 1.35, 0.8, cp);
+// legs: shoulder/hip in body space [near fore, far fore, near hind, far hind], bone lengths
+// (upper, middle, paw bone) of a fore and a hind leg, widths per leg (at shoulder/hip, elbow/
+// stifle, carpus/hock, paw) and colours (upper, middle, paw bone, paw, pads, outline). The far
+// legs are darker, the near ones outlined, so all four read apart
+const LEG_A = [
+    [3.9, 2.7],
+    [6.7, 2.2],
+    [-5.5, 2.5],
+    [-3.3, 2.1],
+  ],
+  LEG_F = [2.6, 3.2, 1.6],
+  LEG_H = [2.9, 3, 2.3],
+  LEG_W = [
+    [2.6, 2, 1.6, 1.4],
+    [2.3, 1.8, 1.4, 1.3],
+    [4.2, 3, 2.1, 1.7],
+    [3.4, 2.6, 1.9, 1.5],
+  ],
+  LEG_FAR = [RC.D, RC.D, RC.D, RC.Q, RC.S, ''],
+  LEG_NEAR = [RC.F, RC.F, RC.L, RC.B, RC.S, RC.S];
+// shoulder/hip of leg i in rig space; the hips move in when the back flexes
+function legAnc(by, ba, fx, i) {
+  const a = LEG_A[i];
+  return rot(10, by, ba, a[0] - (i > 1 ? fx * 0.45 : 0), a[1]);
+}
+// a leg in three bones: shoulder/hip -> elbow/stifle -> carpus/hock -> paw. p = [paw x, paw y,
+// angle of the paw bone, roll of the paw]; when the paw rolls over, its pads show
+function leg3(g, ax, ay, L, hind, p, wd, cs) {
+  let px = p[0],
+    py = Math.min(0, p[1]);
+  const sa = Math.sin(p[2]),
+    ca = Math.cos(p[2]);
+  let jx = px - L[2] * sa,
+    jy = py - L[2] * ca;
+  const d = Math.hypot(jx - ax, jy - ay) || 0.01,
+    reach = L[0] + L[1] - 0.05;
+  if (d > reach) {
+    jx = ax + ((jx - ax) * reach) / d;
+    jy = ay + ((jy - ay) * reach) / d;
+    px = jx + L[2] * sa;
+    py = jy + L[2] * ca;
+  }
+  const kn = ik(ax, ay, jx, jy, L[0], L[1], hind ? -1 : 1),
+    tx = Math.cos(p[3]),
+    ty = Math.sin(p[3]),
+    cx = px + tx * 0.55 + ty * 0.35,
+    cy = py + ty * 0.55 - tx * 0.35,
+    o = cs[5];
+  if (o) {
+    V.tp(g, kn[0], kn[1], jx, jy, wd[1] + 1, wd[2] + 1, o);
+    V.tp(g, jx, jy, px, py, wd[2] + 1, wd[3] + 1, o);
+    V.el(g, cx, cy, 1.9, 1.3, o, p[3]);
+  }
+  V.tp(g, ax, ay, kn[0], kn[1], wd[0], wd[1], cs[0]);
+  V.tp(g, kn[0], kn[1], jx, jy, wd[1], wd[2], cs[1]);
+  V.tp(g, jx, jy, px, py, wd[2], wd[3], cs[2]);
+  V.el(g, cx, cy, 1.4, 0.8, cs[3], p[3]);
+  if (tx < -0.3) V.el(g, cx - ty * 0.45, cy + tx * 0.45, 0.6, 0.35, cs[4], p[3]);
 }
 function rot(cx, cy, a, px, py) {
   return [cx + px * Math.cos(a) - py * Math.sin(a), cy + px * Math.sin(a) + py * Math.cos(a)];
@@ -100,28 +147,28 @@ function rudiVec(g, P) {
     by = P.by,
     ba = P.ba,
     H = (px, py) => rot(bx, by, ba, px, py);
-  const [fnx, fny] = H(6.7, 2.2),
-    [ffx, ffy] = H(3.9, 2.7),
-    [hnx, hny] = H(-3.3 - fx * 0.45, 2.1),
-    [hfx, hfy] = H(-5.5 - fx * 0.45, 2.5);
-  leg(g, fnx, fny, P.l[1][0], P.l[1][1], 3.3, 3.5, 2.2, 1.8, F.Q, F.Q, F.P);
-  leg(g, hnx, hny, P.l[3][0], P.l[3][1], 3.4, 3.5, 2.8, 1.8, F.Q, F.Q, F.P);
+  // the far legs behind the body
+  const a1 = legAnc(by, ba, fx, 1),
+    a3 = legAnc(by, ba, fx, 3);
+  leg3(g, a1[0], a1[1], LEG_F, 0, P.l[1], LEG_W[1], LEG_FAR);
+  leg3(g, a3[0], a3[1], LEG_H, 1, P.l[3], LEG_W[3], LEG_FAR);
+  // tail: swung aside it looks shorter, so its tip dips a little
   const [tx, ty] = H(-7.1 - fx * 0.5, -2.6),
     ta = P.tail,
-    tu = P.tailUp;
+    tu = P.tailUp - Math.abs(ta) * 0.5;
   V.qc(
     g,
     tx,
     ty,
-    tx - 1.6 + ta * 0.5,
-    ty - 2.4 - tu * 0.4,
-    tx - 2.4 + ta * 1.8,
+    tx - 1.6 + ta * 0.8,
+    ty - 2.4 - P.tailUp * 0.4,
+    tx - 2.4 + ta * 2.4,
     ty - 4.6 - tu,
     2.1,
     F.D,
   );
-  V.el(g, tx - 2.4 + ta * 1.8, ty - 4.8 - tu, 0.95, 0.95, F.B);
-  V.el(g, tx - 2.9 + ta * 1.9, ty - 5.3 - tu, 0.4, 0.6, F.B);
+  V.el(g, tx - 2.4 + ta * 2.4, ty - 4.8 - tu, 0.95, 0.95, F.B);
+  V.el(g, tx - 2.9 + ta * 2.6, ty - 5.3 - tu, 0.4, 0.6, F.B);
   g.save();
   g.translate(bx, by);
   g.rotate(ba);
@@ -170,7 +217,7 @@ function rudiVec(g, P) {
   V.el(g, nx + 1.1, ny + 1.6, 1.6, 2.4, F.L, -0.3);
   rudiHead(g, P.hx, P.hy, P.ha, P.ear, P.jaw, P.lid, P.tongue, P.beard);
   // collar: placed relative to the head (just behind it, across the neck) and drawn after
-  // the head but never on it, so galloping and nodding cannot hide or shift it
+  // the head but never on it, so trotting and nodding cannot hide or shift it
   const K = (px, py) => rot(P.hx, P.hy, P.ha, px, py);
   collar(
     g,
@@ -187,8 +234,11 @@ function rudiVec(g, P) {
     P,
   );
   V.el(g, ...K(...COLLAR_RUN[2]), 0.6, 0.6, F.G);
-  leg(g, ffx, ffy, P.l[0][0], P.l[0][1], 3.3, 3.6, 2.3, 1.9, F.F, F.L, F.B);
-  leg(g, hfx, hfy, P.l[2][0], P.l[2][1], 3.4, 3.6, 3.1, 1.9, F.F, F.L, F.B);
+  // the near legs in front of everything
+  const a0 = legAnc(by, ba, fx, 0),
+    a2 = legAnc(by, ba, fx, 2);
+  leg3(g, a0[0], a0[1], LEG_F, 0, P.l[0], LEG_W[0], LEG_NEAR);
+  leg3(g, a2[0], a2[1], LEG_H, 1, P.l[2], LEG_W[2], LEG_NEAR);
 }
 // collar band: a thick line clipped to the given shape (neck), so it reaches both outlines
 // with P given, the head and beard are left out, so it can be drawn on top of the head
@@ -292,20 +342,24 @@ const RA = {
   tail: 0,
   tailV: 0,
   tailUp: 0,
+  tuV: 0,
   flex: 0,
   beard: 0,
   jaw: 0,
   lid: 0,
   tongue: 0,
+  // per leg [paw x, paw y, angle of the paw bone, roll of the paw], see leg3
   l: [
-    [0, 0.1],
-    [0, 0.1],
-    [0.3, 0.6],
-    [0.3, 0.6],
+    [14, 0, 0, 0],
+    [16.5, 0, 0, 0],
+    [4.5, 0, 0, 0],
+    [7, 0, 0, 0],
   ],
   ph: 0,
   lastHy: -15.6,
   coat: 0,
+  st: '',
+  since: 0,
 };
 // the pose a round starts from: reset() puts RA back, so no pose is left from the last round
 const RA0 = structuredClone(RA);
@@ -313,19 +367,35 @@ function resetRA() {
   const l = RA.l;
   Object.assign(RA, RA0);
   RA.l = l;
-  for (let i = 0; i < 4; i++) {
-    l[i][0] = RA0.l[i][0];
-    l[i][1] = RA0.l[i][1];
-  }
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) l[i][j] = RA0.l[i][j];
 }
-/* gallop keyframes: [foreA,foreBend,hindA,hindBend,by,ba,flex,headDy] */
+/* trot: the diagonal pairs (near fore with far hind, far fore with near hind) swing in turn,
+   so all four legs read apart. td: touchdown phase per leg [near fore, far fore, near hind,
+   far hind], duty: share of the step on the ground, str: stride, gx: touchdown ahead of the
+   shoulder/hip, cl/clz: ground per step (normal, turbo), lift: swing height [fore, hind],
+   swk/swa: keys of the paw bone's angle in the swing (folds up behind, then reaches forward) */
+const TROT = {
+  td: [0, 0.5, 0.5, 0],
+  duty: 0.42,
+  str: 8.4,
+  gx: [3.4, 3.4, 3.6, 3.6],
+  cl: 40,
+  clz: 34,
+  lift: [2.8, 2.6],
+  swk: [0, 0.3, 0.8, 1],
+  swa: [
+    [-0.75, -1.8, 0.65, 0.3],
+    [-0.8, -1.5, 0.45, 0.35],
+  ],
+};
+/* body keys at phase k/6, two bounces per step: [by, ba, flex, headDy] */
 const GK = [
-  [0.85, 0.25, -0.8, 0.35, -9.6, -0.03, 1, 0],
-  [0.25, 0.1, -0.45, 0.7, -8.9, 0.05, 0.4, 0.35],
-  [-0.45, 0.2, 0.1, 1, -8.8, 0.06, -0.5, 0.3],
-  [-0.5, 0.9, 0.55, 0.9, -9.5, 0.02, -0.9, -0.1],
-  [-0.05, 1, 0.45, 0.55, -9, -0.04, -0.5, 0.1],
-  [0.55, 0.6, -0.3, 0.45, -9.3, -0.06, 0.4, 0],
+  [-9.05, 0, 0.1, 0],
+  [-8.75, 0.015, 0.2, 0.15],
+  [-9.3, -0.015, -0.15, -0.1],
+  [-9.05, 0, 0.1, 0],
+  [-8.75, 0.015, 0.2, 0.15],
+  [-9.3, -0.015, -0.15, -0.1],
 ];
 function gk(p, i) {
   p = (((p % 1) + 1) % 1) * 6;
@@ -337,6 +407,53 @@ function gk(p, i) {
     d = GK[(k + 2) % 6][i];
   return b + 0.5 * u * (c - a + u * (2 * a - 5 * b + 4 * c - d + u * (3 * (b - c) + d - a)));
 }
+const sstep = (a, b, v) => {
+  v = Math.max(0, Math.min(1, (v - a) / (b - a)));
+  return v * v * (3 - 2 * v);
+};
+// value at v between keys K (ascending) with values Vs, eased in and out
+function cosKeys(K, Vs, v) {
+  for (let i = 1; i < K.length; i++)
+    if (v <= K[i]) {
+      const e = 0.5 - 0.5 * Math.cos((Math.PI * (v - K[i - 1])) / (K[i] - K[i - 1]));
+      return Vs[i - 1] + (Vs[i] - Vs[i - 1]) * e;
+    }
+  return Vs[Vs.length - 1];
+}
+// leg i's pose at phase ph of the trot, written into o: on the ground the paw moves back along
+// it, in the swing it folds up behind, lifts and reaches forward
+function gaitLeg(i, ph, o) {
+  const hind = i > 1,
+    u = (((ph - TROT.td[i]) % 1) + 1) % 1,
+    xT = 10 + LEG_A[i][0] + TROT.gx[i],
+    a0 = hind ? 0.35 : 0.3,
+    a1 = hind ? -0.8 : -0.75;
+  if (u < TROT.duty) {
+    const s = u / TROT.duty;
+    o[0] = xT - TROT.str * s;
+    o[1] = 0;
+    o[2] = a0 + (a1 - a0) * s;
+    o[3] = sstep(0.5, 1, s) * 0.7;
+    return o;
+  }
+  const v = (u - TROT.duty) / (1 - TROT.duty),
+    e = v * v * (3 - 2 * v),
+    a = cosKeys(TROT.swk, TROT.swa[hind ? 1 : 0], v);
+  o[0] =
+    xT -
+    TROT.str +
+    TROT.str *
+      (e -
+        0.25 * Math.sin(Math.PI * v) * Math.pow(1 - v, 1.5) +
+        (hind ? 0 : 0.1 * Math.sin(Math.PI * sstep(0.55, 1, v))));
+  o[1] =
+    -TROT.lift[hind ? 1 : 0] * Math.pow(Math.sin(Math.PI * Math.pow(v, hind ? 0.7 : 0.62)), 1.15);
+  o[2] = a;
+  o[3] = (0.7 + (-a - 0.7) * sstep(0, 0.15, v)) * (1 - sstep(0.75, 1, v));
+  return o;
+}
+/* air keys: paw offsets from shoulder/hip [dx, dy, angle, roll]: take-off stretch, tuck, reach
+   for the landing */
 const AIRK = [
   {
     ba: -0.15,
@@ -345,10 +462,10 @@ const AIRK = [
     ear: -0.6,
     tu: 1.8,
     l: [
-      [-0.95, 0.2],
-      [-0.75, 0.4],
-      [1, 0.4],
-      [0.85, 0.6],
+      [4.6, 4.2, 1.25, -1.1],
+      [4.8, 3.6, 1.35, -1.2],
+      [-5.2, 4, -1.35, 1.2],
+      [-4.8, 3.4, -1.45, 1.3],
     ],
   },
   {
@@ -358,10 +475,10 @@ const AIRK = [
     ear: -0.95,
     tu: 0.6,
     l: [
-      [-0.1, 1.6],
-      [0.1, 1.4],
-      [0.2, 1.7],
-      [0.4, 1.5],
+      [1.2, 4.2, -2.1, 1.6],
+      [1.8, 3.8, -2.2, 1.7],
+      [2.4, 4.4, 0.1, -0.1],
+      [2.8, 4, 0.2, -0.2],
     ],
   },
   {
@@ -371,12 +488,19 @@ const AIRK = [
     ear: -1.25,
     tu: -0.5,
     l: [
-      [-0.75, 0.15],
-      [-0.55, 0.3],
-      [0.6, 0.5],
-      [0.8, 0.4],
+      [3.8, 5.8, 0.45, 0],
+      [4.4, 5.4, 0.5, -0.1],
+      [1.2, 5.4, 0.3, 0],
+      [1.8, 5, 0.35, 0],
     ],
   },
+];
+// the target pose's legs, filled in place each frame
+const POSE_L = [
+  [0, 0, 0, 0],
+  [0, 0, 0, 0],
+  [0, 0, 0, 0],
+  [0, 0, 0, 0],
 ];
 function poseT(st) {
   const zoom = P_.zoom > 0;
@@ -386,72 +510,84 @@ function poseT(st) {
       k = u - i,
       A = AIRK[i],
       B = AIRK[i + 1],
-      m = (a, b) => a + (b - a) * k;
+      m = (a, b) => a + (b - a) * k,
+      by = -8.8,
+      ba = m(A.ba, B.ba),
+      fl = m(0.8, -0.6);
+    for (let j = 0; j < 4; j++) {
+      const an = legAnc(by, ba, fl, j),
+        q = A.l[j],
+        b = B.l[j],
+        o = POSE_L[j];
+      o[0] = an[0] + m(q[0], b[0]);
+      o[1] = an[1] + m(q[1], b[1]);
+      o[2] = m(q[2], b[2]);
+      o[3] = m(q[3], b[3]);
+    }
     return {
-      by: -8.8,
-      ba: m(A.ba, B.ba),
+      by,
+      ba,
       hx: 18.9,
       hy: m(A.hy, B.hy),
       ha: m(A.ha, B.ha),
       ear: m(A.ear, B.ear),
       tailUp: m(A.tu, B.tu),
-      flex: m(0.8, -0.6),
+      flex: fl,
       wag: 0,
-      l: A.l.map((q, j) => [m(q[0], B.l[j][0]), m(q[1], B.l[j][1])]),
+      l: POSE_L,
     };
   }
   const ph = RA.ph,
-    s = Math.sin,
-    T = Math.PI * 2,
-    by = gk(ph, 4) + (squashT > 0 ? squashT * 10 : 0),
-    fl = gk(ph, 6);
+    by = gk(ph, 0) + (squashT > 0 ? squashT * 10 : 0),
+    ba = gk(ph, 1),
+    fl = gk(ph, 2);
+  for (let j = 0; j < 4; j++) gaitLeg(j, ph, POSE_L[j]);
   return {
     by,
-    ba: gk(ph, 5),
+    ba,
     hx: 18.9 + fl * 0.5,
-    hy: by - 4.7 + gk(ph - 0.08, 7),
-    ha: -gk(ph, 5) * 0.6,
+    hy: by - 4.7 + gk(ph - 0.08, 3),
+    ha: -ba * 0.6,
     ear: zoom ? -0.6 : -0.25,
     tailUp: zoom ? -0.6 : 0,
     flex: fl,
-    wag: (zoom ? 0.2 : friendT > 0 ? 0.75 : 0.35) * s(2 * T * ph * (friendT > 0 ? 2 : 1)),
-    l: [
-      [gk(ph, 0), gk(ph, 1)],
-      [gk(ph - 0.35, 0), gk(ph - 0.35, 1)],
-      [gk(ph, 2) + 0.05, gk(ph, 3)],
-      [gk(ph - 0.35, 2) + 0.05, gk(ph - 0.35, 3)],
-    ],
+    // the tail wags at its own, calmer beat (tied to the step it was too fast to follow)
+    wag:
+      (zoom ? 0.35 : friendT > 0 ? 0.8 : 0.6) * Math.sin(Math.PI * 2 * t * (friendT > 0 ? 4 : 2.3)),
+    l: POSE_L,
   };
 }
-let prints = [],
-  lastHalf = 0;
+let prints = [];
 // the pose fields animRudi eases toward their targets each frame
-const RAK = ['by', 'ba', 'hx', 'hy', 'ha', 'tailUp', 'flex'];
+const RAK = ['by', 'ba', 'hx', 'hy', 'ha', 'flex'];
 function animRudi(dt, st) {
   if (dt <= 0) return;
-  if (st === 'run') {
-    const hh = Math.floor(RA.ph * 2);
-    if (hh !== lastHalf) {
-      lastHalf = hh;
-      prints.push(
-        { wx: dist + dOff + DX + (hh ? 16.5 : 5), r: hh ? 0 : 1 },
-        { wx: dist + dOff + DX + (hh ? 14.5 : 3.5), r: hh ? 1 : 0 },
-      );
-      if (prints.length > 40) prints.splice(0, prints.length - 40);
-    }
+  if (st !== RA.st) {
+    RA.st = st;
+    RA.since = 0;
   }
+  RA.since += dt;
   const T_ = poseT(st),
-    k = 1 - Math.exp(-dt * (st === 'run' ? 45 : 16)),
+    // after a landing the legs blend into the trot within a moment, then follow it exactly
+    k = st === 'run' ? Math.min(1, 1 - Math.exp(-dt * 30) + RA.since * 5) : 1 - Math.exp(-dt * 16),
     L = (a, b) => a + (b - a) * k;
-  if (st === 'run') RA.ph = (RA.ph + (spd * dt) / (P_.zoom > 0 ? 52 : 62)) % 1;
+  if (st === 'run') {
+    const p0 = RA.ph;
+    RA.ph = (RA.ph + (spd * dt) / (P_.zoom > 0 ? TROT.clz : TROT.cl)) % 1;
+    // a print where a paw touches down, not in the first moment after a landing
+    if (RA.since > 0.15)
+      for (let i = 0; i < 4; i++) {
+        const td = TROT.td[i];
+        if ((((RA.ph - td) % 1) + 1) % 1 < (((p0 - td) % 1) + 1) % 1)
+          prints.push({ wx: dist + dOff + DX + 10.3 + LEG_A[i][0] + TROT.gx[i], r: i % 2 ? 0 : 1 });
+      }
+    if (prints.length > 40) prints.splice(0, prints.length - 40);
+  }
   for (let i = 0; i < RAK.length; i++) {
     const p = RAK[i];
     RA[p] = L(RA[p], T_[p]);
   }
-  for (let i = 0; i < 4; i++) {
-    RA.l[i][0] = L(RA.l[i][0], T_.l[i][0]);
-    RA.l[i][1] = L(RA.l[i][1], T_.l[i][1]);
-  }
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) RA.l[i][j] = L(RA.l[i][j], T_.l[i][j]);
   const hv = (RA.hy - RA.lastHy) / dt;
   RA.lastHy = RA.hy;
   RA.earV += ((T_.ear + hv * 0.035 - RA.ear) * 170 - RA.earV * 8) * dt;
@@ -460,6 +596,10 @@ function animRudi(dt, st) {
   RA.tailV += ((T_.wag - RA.tail) * 110 - RA.tailV * 5) * dt;
   RA.tail += RA.tailV * dt;
   RA.tail = Math.max(-0.9, Math.min(0.9, RA.tail));
+  // the tail springs up and down with the body's bounce, a moment late
+  RA.tuV += ((T_.tailUp + hv * 0.025 - RA.tailUp) * 140 - RA.tuV * 9) * dt;
+  RA.tailUp += RA.tuV * dt;
+  RA.tailUp = Math.max(-2.2, Math.min(2.6, RA.tailUp));
   RA.beard += (Math.max(-0.7, Math.min(0.7, -hv * 0.02)) - RA.beard) * 12 * dt;
   RA.jaw = L(RA.jaw, chompT > 0 ? 1 : 0);
   RA.lid = t % 3.2 < 0.14 && st !== 'air' ? 1 : L(RA.lid, 0);
@@ -499,7 +639,7 @@ const OF = {
     y: 0,
     ha: 0,
     // pose: 0 sits, 1 runs or jumps, 2 lies; run 1 while running (things swing), the wobble
-    // of the gallop (-1, 0, 1), the ground below the head centre, collar spots
+    // of the run (-1, 0, 1), the ground below the head centre, collar spots
     pose: 0,
     run: 0,
     w: 0,
@@ -1256,11 +1396,12 @@ function rudiLie(px, g0, k) {
       lid: awake ? 0 : 1,
       tongue: awake || daze ? 0.9 : 0,
       coat: 0,
+      // front legs stretched out under the head, hind legs folded, hocks on the ground
       l: [
-        [1.55, 0],
-        [1.55, 0],
-        [1.3, 2.8],
-        [1.3, 2.8],
+        [20.8, -0.9, 1.57, 0],
+        [23, -0.9, 1.57, 0],
+        [9.2, -0.9, 1.57, 0],
+        [11.2, -0.9, 1.57, 0],
       ],
     };
   fitK(P.ha);
