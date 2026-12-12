@@ -3,6 +3,13 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.63.0] – 2026-12-12
+
+### Changed
+
+- Rudi jumps like a dog: rising, he tips his nose up, pushes off with his hind legs stretched out behind and tucks his front paws to his chest; at the top he draws all four in, and falling he tips forward and reaches for the ground with his front paws. Head, ears and tail follow his flight
+- His landing gives: the body sinks in on touchdown and springs back, deeper the harder he lands (a high or double jump more than a short hop), with his head nodding after. Before, he sank by a single pixel. His trot is unchanged
+
 ## [1.62.0] – 2026-12-12
 
 ### Changed

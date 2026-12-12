@@ -63,7 +63,6 @@ function resetRun() {
   dieT = 0;
   dieV = 0;
   dieX = 0;
-  squashT = 0;
   chompT = 0;
   score = 0;
   bonus = 0;
@@ -578,7 +577,6 @@ function stepTimers(dt) {
     pickL.i = Math.max(0, pickL.i - dt * 6);
     pickL.x -= spd * dt;
   }
-  squashT = Math.max(0, squashT - dt);
   chompT = Math.max(0, chompT - dt);
   if ((comboT -= dt) <= 0) combo = 0;
 }
@@ -634,7 +632,6 @@ function stepJump(dt) {
       dog.air = false;
       dog.dbl = false;
       botHold = false;
-      squashT = 0.1;
       puff(DX + 10, -1, 8, SN, 1);
       sfx('land');
       shake = Math.max(shake, 1);
