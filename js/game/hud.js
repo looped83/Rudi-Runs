@@ -254,8 +254,9 @@ function fitStage(id) {
           : 'Ab ' + fmt(f[2]) + ' Leckerlis · noch ' + fmt(f[2] - bank);
   for (const b of $('fits').children) b.classList.toggle('pv', b.dataset.f === id && id !== fit);
 }
-// the tiles: Rudi's head in each outfit (cut from his picture), worn in gold, locked ones as a
-// shadow with their price (the medal: missions done), the next one with how far it is to it
+// the tiles: Rudi's whole head in each outfit (cut from his picture, the neck running off the
+// tile's bottom edge), worn in gold, locked ones as a shadow; below a locked one its price (the
+// medal: missions done), below the next one also how far it is to it
 function renderFits() {
   if (!eggB.classList.contains('up')) eggPic(false);
   const el = $('fits');
@@ -267,7 +268,7 @@ function renderFits() {
       ([id, n, p]) =>
         '<button type="button" class="fc" data-f="' +
         id +
-        '"><canvas width="24" height="40" aria-hidden="true"></canvas><small aria-hidden="true">' +
+        '"><span class="ft"><canvas width="34" height="36" aria-hidden="true"></canvas></span><small aria-hidden="true">' +
         (p < 0 ? '' : '<canvas width="44" height="44"></canvas>' + fmt(p)) +
         '</small><i class="b3" aria-hidden="true"><u></u></i><span class="sr">' +
         n +
@@ -279,7 +280,7 @@ function renderFits() {
     FITS.forEach(([id], i) => {
       const cs = el.children[i].querySelectorAll('canvas');
       fitThumb(tmp, id);
-      cs[0].getContext('2d').drawImage(tmp, 34, 2, 24, 40, 0, 0, 24, 40);
+      cs[0].getContext('2d').drawImage(tmp, 26, 1, 34, 36, 0, 0, 34, 36);
       if (cs[1]) cs[1].getContext('2d').drawImage($('bankC'), 0, 0);
     });
   }

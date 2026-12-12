@@ -610,6 +610,25 @@ async function run(p, browser, options) {
       ),
       'small phones (320 px): badges, outfits and help tiles fit the menu',
     );
+    await page.setViewportSize({ width: 820, height: 1180 });
+    check(
+      await page.evaluate(() => {
+        const [a, b] = [...document.querySelectorAll('.mcol')].map((e) =>
+            e.getBoundingClientRect(),
+          ),
+          g = document.querySelector('.mcols').getBoundingClientRect(),
+          egg = document.getElementById('egg').getBoundingClientRect(),
+          v = document.getElementById('ver').getBoundingClientRect();
+        return (
+          a.right <= b.left &&
+          Math.abs(a.top - b.top) < 1 &&
+          egg.right <= b.left &&
+          egg.top >= a.bottom &&
+          Math.abs(g.bottom - v.bottom - 4) < 1
+        );
+      }),
+      'tablets: two columns of cards, the sleeping Rudi and the version at the foot of the left one',
+    );
     await page.setViewportSize(vp);
   }
   check(

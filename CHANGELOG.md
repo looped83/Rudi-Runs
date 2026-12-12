@@ -9,10 +9,12 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 
 - The menu, redone throughout, in the column beside the game and in the burger menu alike:
   - "Top 5" is now the "Bestenliste" (leaderboard): a line under the title says where you stand and how far it is to the next place ("Du bist auf Platz 3 · noch 4.721 bis Platz 2"), or how far your record is from the list. Each row shows the landmark of the level the run ended in, and your own row is framed in gold with Rudi's head. Places nobody holds yet read "noch frei". A record that would make the list but has no name gets the name field right there
-  - Outfits: Rudi stands big on a small stage in the outfit you wear. Below him the outfits are tiles of his head, six to a row. Hovering tries one on, a click puts it on; on touch a tap puts it on, or shows a locked one dimmed with what it takes. Locked tiles show their price (the medal: missions done), the next one a bar towards it, and a new one an orange square until you try it on
-  - Missionen: larger badges without labels, the active ones framed in orange. Below them the mission chosen, at first the active one of the tab, with its state, the best so far and its reward. The two "Sauber" shields carry their level number
+  - Outfits: Rudi stands big on a small stage in the outfit you wear. Below him the outfits are tiles of his whole head, hat and all, edge to edge, six to a row and all the same size. Hovering tries one on, a click puts it on; on touch a tap puts it on, or shows a locked one dimmed with what it takes. Below each locked tile its price (the medal: missions done), below the next one a bar towards it; a new one has an orange square until you try it on
+  - Missionen: larger badges without labels, six to a row with the last row centred, the active ones framed in orange. Below them the mission chosen, at first the active one of the tab, with its state, the best so far and its reward. The two "Sauber" shields carry their level number
   - "So spielst du", "Power-ups", "Punkte" and the new "Level" card: tiles and strips of icons, with a box below that tells about the one chosen. "Level" shows every level's landmark and what it does, the levels not reached yet dimmed
   - Settings as rows with what each one does; "Spielstand" with the code in a box and the field for another device's code folded away; "Meine Daten löschen" in red
+  - Tablets and narrow desktop windows show the burger menu in two columns: the leaderboard, outfits, missions and "So spielst du" on the left with the sleeping Rudi and the version at its foot, the rest on the right
+  - Small phones: the title, headings, mission tabs and the save code fit without running over the edge
 - "Rückenwind!" (tailwind) on the level banner is now "Rückenwind", like the other level effects
 
 ### Removed

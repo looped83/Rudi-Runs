@@ -947,12 +947,19 @@ kbd.sp::after {
   gap: 8px;
   margin-bottom: 12px;
 }
-.sec h2 {
+.sec h2,
+.board h2 {
   font:
     400 14px/1.3 'Press Start 2P',
     monospace;
   margin: 0;
   color: var(--win);
+}
+@media (max-width: 359px) {
+  .sec h2,
+  .board h2 {
+    font-size: 12px;
+  }
 }
 /* the account: a treat and the number in the pixel font */
 #bank {
@@ -1023,54 +1030,87 @@ kbd.sp::after {
 .stage.lk span {
   color: var(--win);
 }
-/* the outfits as tiles of Rudi's head: six to a row in the column and on phones */
+/* the outfits: six tiles to a row, each Rudi's whole head edge to edge; below a locked one its
+   price. The tiles themselves are all alike, so rows line up whatever stands below them */
 .fits {
+  container-type: inline-size;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
-  gap: 4px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px 4px;
+  align-items: start;
 }
 button.fc {
-  position: relative;
   display: grid;
   justify-items: center;
-  align-content: start;
-  gap: 3px;
+  gap: 4px;
   min-height: 0;
-  padding: 4px 0 6px;
-  border-radius: 10px;
-  background: var(--panel);
+  padding: 0;
+  border-radius: 0;
+  background: none;
   color: var(--dis);
   box-shadow: none;
 }
-.fc > canvas {
-  width: min(48px, 100%);
+.fc .ft {
+  position: relative;
+  display: block;
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--panel);
+}
+.ft canvas {
+  display: block;
+  width: 100%;
   height: auto;
-  aspect-ratio: 24 / 40;
   image-rendering: pixelated;
 }
+/* frames above the picture */
+.ft::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
 /* worn: gold frame */
-.fc.on {
-  box-shadow: inset 0 0 0 2px var(--win);
+.fc.on .ft {
   background: linear-gradient(180deg, rgba(255, 210, 122, 0.18), var(--panel));
 }
-/* tried on or looked at */
-.fc.pv {
-  box-shadow: inset 0 0 0 1px var(--mut);
+.fc.on .ft::after {
+  box-shadow: inset 0 0 0 2px var(--win);
 }
-/* locked: no card, Rudi's shadow and the price (the medal: missions done) */
-.fc.lk {
+/* locked: no card, Rudi's shadow */
+.fc.lk .ft {
   background: transparent;
+}
+.fc.lk .ft::after {
   box-shadow: inset 0 0 0 1px var(--line2);
 }
-.fc.lk.pv {
-  box-shadow: inset 0 0 0 1px var(--mut);
-}
-.fc.lk > canvas {
+.fc.lk .ft canvas {
   filter: brightness(0) opacity(0.32);
 }
-.fc.nx > canvas {
+.fc.nx .ft canvas {
   filter: brightness(0) opacity(0.55);
 }
+/* tried on or looked at */
+.fc.pv .ft::after {
+  box-shadow: inset 0 0 0 1px var(--mut);
+}
+/* unlocked since the menu last showed it: an orange square like the dot on the burger, until it
+   is tried on or worn */
+.fc.nw .ft::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 5px;
+  right: 5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--acc);
+  box-shadow: 0 0 0 2px var(--panel);
+}
+/* below a locked one: its price with a treat (the medal: missions done) */
 .fc small {
   display: none;
   align-items: center;
@@ -1078,6 +1118,7 @@ button.fc {
   font:
     400 7px/1 'Press Start 2P',
     monospace;
+  white-space: nowrap;
 }
 .fc.lk small {
   display: inline-flex;
@@ -1091,12 +1132,17 @@ button.fc {
   image-rendering: pixelated;
   opacity: 0.7;
 }
+/* the smallest phones: the price without the treat, so it stays as wide as its tile */
+@container (max-width: 300px) {
+  .fc small canvas {
+    display: none;
+  }
+}
 /* the next one to unlock: how far it is to it */
 .fc .b3 {
   display: none;
-  width: 34px;
-  height: 4px;
-  margin-top: 2px;
+  width: 80%;
+  height: 3px;
   background: var(--panel);
   box-shadow: 0 0 0 1px var(--line2);
 }
@@ -1108,19 +1154,6 @@ button.fc {
   height: 100%;
   background: var(--win);
   transform-origin: left;
-}
-/* unlocked since the menu last showed it: an orange square like the dot on the burger, until it
-   is tried on or worn */
-.fc.nw::after {
-  content: '';
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  background: var(--acc);
-  box-shadow: 0 0 0 2px var(--panel);
 }
 /* missions in the menu: the count beside the title, then a tab per area with how many are done,
    below it the area's missions as badges (done ones in colour on a card, the three active ones
@@ -1157,20 +1190,25 @@ button.fc {
 /* the smallest phones: the tab names in a size that still fits four in a row */
 @media (max-width: 359px) {
   .seg.bdt span {
-    font-size: 9px;
+    font-size: 7px;
   }
 }
 /* only the chosen area's badges */
 .bdg:not(.cur) {
   display: none;
 }
+/* six to a row; a last row that is not full stands in the middle, so no gap at its end */
 .bdg {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 6px;
+}
+.bdg li {
+  flex: 0 0 calc((100% - 30px) / 6);
 }
 .bdg button {
   display: grid;
@@ -1477,15 +1515,30 @@ button.fc {
   .mbar {
     display: flex;
   }
-  /* small phones: title and three buttons still side by side */
-  @media (max-width: 360px) {
-    .mbar > span {
-      font-size: 12px;
-      gap: 8px;
-    }
+  .mcol:first-child > :first-child {
+    margin-top: 8px;
   }
-  .below > .sec:first-of-type,
-  .below > .board {
+}
+/* wide burger menus (tablets, narrow desktop windows): two columns of cards, the game and how to
+   play left, the rest right, each as wide as a phone at most, centred below the full-width bar;
+   the sleeping Rudi and the version fill the foot of the shorter left column, level with the end
+   of the right one */
+@media (pointer: coarse) and (min-width: 700px), (max-width: 1099px) and (min-width: 700px) {
+  .mcols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 460px));
+    justify-content: center;
+    column-gap: 16px;
+    align-items: start;
+  }
+  .mcol + .mcol {
+    grid-area: 1 / 2 / 3;
+  }
+  .mend {
+    grid-area: 2 / 1;
+    align-self: end;
+  }
+  .mcol > :first-child {
     margin-top: 8px;
   }
 }
@@ -1523,6 +1576,13 @@ button.fc {
 }
 .mbar .i {
   margin-left: calc(1px - 0.2em);
+}
+/* small phones: title and three buttons still side by side */
+@media (max-width: 360px) {
+  .mbar > span {
+    font-size: 12px;
+    gap: 8px;
+  }
 }
 #mHead {
   width: 23px;
@@ -1585,12 +1645,13 @@ button.fc {
   #mMore {
     display: block;
   }
-  .below:not(.more) > .ex,
-  .below.more > :not(.mbar, .ex) {
+  .below:not(.more) .ex,
+  .below.more > :not(.mbar, .mcols, .ex),
+  .below.more .mcol > :not(.ex) {
     display: none;
   }
-  .below > .sec,
-  .below > .board {
+  .below .sec,
+  .below .board {
     margin: 0 0 12px;
     padding-inline: 16px;
   }
@@ -1739,13 +1800,6 @@ button.fc {
 }
 .calm .below {
   transition: none !important;
-}
-.board h2 {
-  font:
-    400 14px/1.3 'Press Start 2P',
-    monospace;
-  margin: 0;
-  color: var(--win);
 }
 /* below the title: the player's place and how far to the next one, or the record */
 #lbS {
@@ -2372,6 +2426,9 @@ button.lnk:active {
   gap: 8px;
   margin: 0 0 8px;
 }
+.sv {
+  container-type: inline-size;
+}
 .svc {
   display: flex;
   flex-wrap: wrap;
@@ -2383,6 +2440,16 @@ button.lnk:active {
   border-radius: 8px;
   background: var(--panel);
   box-shadow: inset 0 0 0 1px var(--line2);
+}
+/* the code and its button side by side need about 330 px; below that one under the other */
+@container (max-width: 332px) {
+  .svc {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .svc b {
+    text-align: center;
+  }
 }
 /* the code on one line: RUDI-XXXX-XXXX-XXXX (19 letters) */
 .svc b {
@@ -2596,7 +2663,7 @@ span.svl {
   animation: none;
 }
 /* version: below the sleeping Rudi, centred, in the arcade look of #upd */
-.below > .ver {
+.mend > .ver {
   width: max-content;
   margin: 8px auto 4px;
   padding: 6px 8px;
@@ -2611,7 +2678,7 @@ span.svl {
   box-shadow: 0 4px 0 #a5520f;
 }
 /* developer mode's passphrase, below the version (js/ui.js) */
-.below > .dvf {
+.mend > .dvf {
   justify-content: center;
 }
 .dvf input {
