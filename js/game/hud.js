@@ -187,20 +187,26 @@ function fitThumb(c, f) {
 // (see CSS); on touch, sound, music and pause move out of the HUD
 const TOUCH = matchMedia('(pointer: coarse)'),
   BURGER = matchMedia('(pointer: coarse), (max-width: 1099px)');
-// outfits unlocked that the player has seen in the menu; one more shows a dot on the burger
+// outfits unlocked that the player has seen in the menu; one more shows a dot on the burger and
+// on the game tab. Seen: the game tab shows, in the column beside the game or the burger menu open
 const fitsOpen = () => FITS.filter(fitOk).length;
-let fitSeen = +store.get('rudiFitSeen', -1);
+let fitSeen = +store.get('rudiFitSeen', -1),
+  mTab = 0; // the menu's tab: 0 the game, 1 help, 2 options (js/ui.js)
 if (fitSeen < 0) store.set('rudiFitSeen', (fitSeen = fitsOpen()));
 function fitDot() {
-  const nw = fitsOpen() > fitSeen,
+  const n = fitsOpen();
+  if (!mTab && n !== fitSeen && (!BURGER.matches || document.body.classList.contains('mo')))
+    store.set('rudiFitSeen', (fitSeen = n));
+  const nw = n > fitSeen,
     b = $('tMenu');
   b.classList.toggle('dot', nw);
   b.setAttribute('aria-label', nw ? 'Menü öffnen, neues Outfit' : 'Menü öffnen');
+  $('mTabs').classList.toggle('dot', nw);
+  $('mTabN').hidden = !nw;
 }
-// the menu opens: new outfits are seen (the dot on the burger goes), the stage shows the outfit
-// worn, the badges and levels are brought up to date
+// the game tab shows: new outfits are seen (the dots go), the stage shows the outfit worn, the
+// badges and levels are brought up to date
 function fitsShown() {
-  store.set('rudiFitSeen', (fitSeen = fitsOpen()));
   fitDot();
   fitStage(fit);
   renderBadges();
@@ -310,13 +316,9 @@ function renderFits() {
   });
   $('bankN').textContent = fmt(bank);
   fitStage(fit);
-  // desktops have no burger: the menu is always on the page, so new outfits count as seen and
-  // the mission badges are kept current
-  if (BURGER.matches) fitDot();
-  else {
-    store.set('rudiFitSeen', (fitSeen = fitsOpen()));
-    renderBadges();
-  }
+  fitDot();
+  // desktops have no burger: the menu is always on the page, its mission badges kept current
+  if (!BURGER.matches) renderBadges();
 }
 function puIcons() {
   // the point tiles: treat, ball and sock as on their missions

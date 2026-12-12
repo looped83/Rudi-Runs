@@ -44,7 +44,7 @@
      the menu's own parts (strip, boxes, settings rows); pink marks what belongs to the mode ---------- */
   const css = el('style');
   css.textContent = `
-.dvs{container-type:inline-size;box-shadow:inset 0 0 0 2px rgba(255,63,164,.55)}
+.dvs{grid-area:d;container-type:inline-size;box-shadow:inset 0 0 0 2px rgba(255,63,164,.55)}
 .dvs h2{color:#ff7fc4}
 .dvg{display:flex;flex-direction:column}
 .dvl{display:contents}
@@ -63,13 +63,6 @@
   .dvl{display:flex;flex-direction:column}
   #dvD{flex:1}
   .dvo{margin-top:0;padding-top:0;border-top:0}
-}
-@media (pointer:coarse),(max-width:1099px){
-  .dvs{margin-top:8px}
-  .dvs + .mcols .mcol > :first-child{margin-top:16px}
-}
-@media (pointer:coarse) and (min-width:700px),(max-width:1099px) and (min-width:700px){
-  .dvs{max-width:936px;margin-inline:auto}
 }
 .dvr{position:absolute;inset:0;border:3px solid #ff3fa4;pointer-events:none;z-index:40}
 #hi.dv{color:#ff7fc4}
@@ -225,7 +218,7 @@
   left.append(grid, det, note);
   wrap.append(left, opts);
   sec.append(sh, wrap, off);
-  $('menu').querySelector('.mcols').before(sec);
+  $('menu').querySelector('.board').before(sec);
 
   /* ---------- the panel in a round ---------- */
   const GODI =

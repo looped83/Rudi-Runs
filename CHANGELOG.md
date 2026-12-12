@@ -3,6 +3,17 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.58.0] – 2026-12-12
+
+### Changed
+
+- The menu has tabs in the look of the mission tabs, so it no longer runs on and on: "Spiel" (game: leaderboard, outfits, missions), "Hilfe" (help: how to play, power-ups, points, levels) and "Optionen" (options: settings, save, privacy, the version). They stay at the top while the menu scrolls. On phones the menu is less than half as long as before
+  - The column beside the game on wide desktops has the same tabs instead of the gear and keeps the tab chosen; a new outfit puts an orange square on "Spiel" until it shows
+  - The burger menu always opens on "Spiel"; the developer card (developer only) sits at its top
+  - Tablets and narrow desktop windows set each tab in two columns that end level: on "Spiel" the outfit stage fills its column and Rudi stands three times his size, on "Optionen" the sleeping Rudi and the version sit at the foot of the right column
+  - Phones turned sideways put the tabs in the bar between the title and the buttons, so the menu's head takes half the height; the narrowest ones (iPhone SE) show only Rudi's head as the title
+- "Spielstand": the code and "Kopieren" (copy) stay side by side in narrower columns too, as on the iPad mini held upright and on phones turned sideways
+
 ## [1.57.0] – 2026-12-12
 
 ### Changed

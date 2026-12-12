@@ -602,33 +602,84 @@ async function run(p, browser, options) {
     const vp = page.viewportSize();
     await page.setViewportSize({ width: 320, height: 640 });
     check(
-      await page.evaluate(() =>
-        ['#msL .bdg.cur', '#fits', '#puL', '#lvL', '.kt'].every((q) => {
-          const e = document.querySelector(q);
-          return e.clientWidth > 0 && e.scrollWidth <= e.clientWidth;
-        }),
-      ),
-      'small phones (320 px): badges, outfits and help tiles fit the menu',
+      await page.evaluate(() => {
+        // each in its tab: the game's, then help's
+        const fits = (tab, qs) => {
+            tabSet(tab);
+            return qs.every((q) => {
+              const e = document.querySelector(q);
+              return e.clientWidth > 0 && e.scrollWidth <= e.clientWidth;
+            });
+          },
+          ok = fits(0, ['#mTabs', '#msL .bdg.cur', '#fits']) && fits(1, ['#puL', '#lvL', '.kt']);
+        tabSet(0);
+        return ok;
+      }),
+      'small phones (320 px): tabs, badges, outfits and help tiles fit the menu',
     );
     await page.setViewportSize({ width: 820, height: 1180 });
     check(
       await page.evaluate(() => {
-        const [a, b] = [...document.querySelectorAll('.mcol')].map((e) =>
-            e.getBoundingClientRect(),
-          ),
-          g = document.querySelector('.mcols').getBoundingClientRect(),
-          egg = document.getElementById('egg').getBoundingClientRect(),
-          v = document.getElementById('ver').getBoundingClientRect();
+        const r = (q) => document.querySelector(q).getBoundingClientRect(),
+          side = (a, b) => a.right <= b.left && Math.abs(a.top - b.top) < 1,
+          level = (a, b) => Math.abs(a.bottom - b.bottom) < 1;
+        tabSet(0);
+        const [lb, ft, ms] = ['.board', '.fit', '.msn'].map(r);
+        tabSet(1);
+        const [hw, pt, pu, lv] = ['.how', '.pnt', '.pwr', '.lvs'].map(r);
+        tabSet(2);
+        const [se, sv, pr, v] = ['.set', '.sv', '.priv', '#ver'].map(r);
+        tabSet(0);
         return (
-          a.right <= b.left &&
-          Math.abs(a.top - b.top) < 1 &&
-          egg.right <= b.left &&
-          egg.top >= a.bottom &&
-          Math.abs(g.bottom - v.bottom - 4) < 1
+          side(lb, ft) &&
+          level(ms, ft) &&
+          side(hw, pt) &&
+          level(hw, pt) &&
+          level(pu, lv) &&
+          side(se, sv) &&
+          v.left >= sv.left &&
+          Math.abs(pr.bottom - v.bottom - 4) < 1
         );
       }),
-      'tablets: two columns of cards, the sleeping Rudi and the version at the foot of the left one',
+      'tablets: each tab in two columns that end level, the version at the foot of the options',
     );
+    // iPad mini upright: the save code and its copy button still side by side
+    await page.setViewportSize({ width: 768, height: 1024 });
+    check(
+      await page.evaluate(() => {
+        tabSet(2);
+        const c = document.getElementById('svC').getBoundingClientRect(),
+          b = document.getElementById('svCp').getBoundingClientRect();
+        tabSet(0);
+        return c.width > 0 && c.right <= b.left && b.top < c.bottom;
+      }),
+      'iPad mini upright: the save code with its copy button on one line',
+    );
+    // phones turned sideways: title, tabs and buttons in one row, every tab name inside its tab
+    const row = [];
+    for (const [width, height] of [
+      [568, 320],
+      [844, 390],
+    ]) {
+      await page.setViewportSize({ width, height });
+      row.push(
+        await page.evaluate(() => {
+          const r = (q) => document.querySelector(q).getBoundingClientRect(),
+            t = r('#mTabs'),
+            x = r('#mClose'),
+            mid = (a) => a.top + a.height / 2;
+          return (
+            r('.mtop').height <= 72 &&
+            Math.abs(mid(t) - mid(x)) < 2 &&
+            t.right <= x.left &&
+            [...document.querySelectorAll('#mTabs span')].every(
+              (s) => s.scrollWidth <= s.clientWidth,
+            )
+          );
+        }),
+      );
+    }
+    check(row.every(Boolean), 'phones sideways: the tabs in the bar row, every name fits');
     await page.setViewportSize(vp);
   }
   check(
@@ -883,6 +934,24 @@ async function run(p, browser, options) {
       !(await page.evaluate(() => document.body.classList.contains('mo'))),
       'burger menu closes',
     );
+    // left on the help tab, the burger menu opens on the game again
+    await page.tap('#tMenu');
+    await page.waitForTimeout(400);
+    await page.tap('#mTabs label:nth-of-type(2)');
+    const helpOn = (await page.isVisible('#puL')) && !(await page.isVisible('.board'));
+    await page.tap('#mClose');
+    await page.waitForTimeout(400);
+    await page.tap('#tMenu');
+    await page.waitForTimeout(400);
+    check(
+      helpOn &&
+        (await page.isVisible('.board')) &&
+        !(await page.isVisible('#puL')) &&
+        (await page.isChecked('#mTabs input[value="0"]')),
+      'the help tab swaps the cards; the burger menu always opens on the game',
+    );
+    await page.tap('#mClose');
+    await page.waitForTimeout(400);
     const h = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
     check(h <= 2, `page fits the screen (overflow ${h}px)`);
   } else if (narrow) {
@@ -926,19 +995,44 @@ async function run(p, browser, options) {
       );
     });
     check(fit, 'wide desktop: game fills the window left of the menu column, 320 px view ahead');
-    const shown = () => Promise.all(['.board', '#svN', '#prD'].map((q) => page.isVisible(q)));
+    const shown = () =>
+        Promise.all(['.board', '#puL', '#svN', '#ver'].map((q) => page.isVisible(q))).then((v) =>
+          v.join(),
+        ),
+      tab = (n) => page.click(`#mTabs label:nth-of-type(${n})`);
     check(
-      (await shown()).join() === 'true,false,false',
-      'wide desktop: the column shows the leaderboard, settings and save sit behind the gear',
+      (await shown()) === 'true,false,false,false',
+      'wide desktop: the column opens on the game tab (leaderboard, outfits, missions)',
     );
-    await page.click('#mMore');
+    await tab(2);
+    const help = await shown();
+    // a new outfit while the help shows: an orange square on the game tab until it shows
+    const dot = () =>
+      page.evaluate(() => document.getElementById('mTabs').classList.contains('dot'));
+    await page.evaluate(() => {
+      window.bank0 = bank;
+      bank = 1e6;
+      renderFits();
+    });
+    const dotOn = await dot();
+    await tab(3);
+    const opts = await shown();
+    await tab(1);
+    const dotOff = !(await dot());
+    await page.evaluate(() => {
+      bank = window.bank0;
+      renderFits();
+    });
     check(
-      (await shown()).join() === 'false,true,true' &&
-        (await page.getAttribute('#mMore', 'aria-expanded')) === 'true',
-      'the gear shows settings, save and privacy instead',
+      help === 'false,true,false,false' &&
+        opts === 'false,false,true,true' &&
+        (await shown()) === 'true,false,false,false',
+      'the help tab shows the help cards, the options tab settings, save, privacy and the version',
     );
-    await page.click('#mMore');
-    check((await shown()).join() === 'true,false,false', 'and back to the overview');
+    check(
+      dotOn && dotOff && !(await dot()),
+      'a new outfit marks the game tab until the game tab shows',
+    );
   }
 
   // the media-query change event arrives with the next frame, so wait for it
@@ -1261,7 +1355,7 @@ async function devMode(p, browser) {
   await page.goto(`${HOST}/`);
   await page.waitForTimeout(800);
   check(devJs.length === 0 && (await page.evaluate(() => DEV === null)), 'dev.js not loaded');
-  await page.click('#mMore');
+  await page.click('#mTabs label:nth-of-type(3)');
   // five quick taps on the version (at one spot: the menu may still move while it fills)
   await page.locator('#ver').scrollIntoViewIfNeeded();
   const vb = await page.locator('#ver').boundingBox();

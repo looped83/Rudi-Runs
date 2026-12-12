@@ -84,7 +84,7 @@ The workflows pin each action to a commit, with its version as a comment. Depend
 
 ### Versioning and releases
 
-[Semantic Versioning](https://semver.org/). The version lives in `js/core.js` (`VERSION`) and is shown at the bottom of the menu.
+[Semantic Versioning](https://semver.org/). The version lives in `js/core.js` (`VERSION`) and is shown at the bottom of the menu's "Optionen" tab.
 
 1. Raise `VERSION` in `js/core.js` and in `sw.js`: patch for fixes, minor for new content and features, major for fundamental rework. Players get a release only through the new service worker.
 2. Add a section `## [x.y.z] – YYYY-MM-DD` at the top of `CHANGELOG.md`.
