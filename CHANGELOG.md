@@ -11,6 +11,8 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
   - The column beside the game on wide desktops has the same tabs instead of the gear and keeps the tab chosen; a new outfit puts an orange square on "Spiel" until it shows
   - The burger menu always opens on "Spiel"
   - Tablets and narrow desktop windows set each tab in two columns that end level: on "Spiel" the outfit stage fills its column and Rudi stands three times his size, on "Optionen" the sleeping Rudi and the version sit at the foot of the right column
+  - Phones turned sideways put the tabs in the bar between the title and the buttons, so the menu's head takes half the height; the narrowest ones (iPhone SE) show only Rudi's head as the title
+- "Spielstand": the code and "Kopieren" (copy) stay side by side in narrower columns too, as on the iPad mini held upright and on phones turned sideways
 
 ## [1.56.0] – 2026-12-11
 

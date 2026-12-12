@@ -643,6 +643,43 @@ async function run(p, browser, options) {
       }),
       'tablets: each tab in two columns that end level, the version at the foot of the options',
     );
+    // iPad mini upright: the save code and its copy button still side by side
+    await page.setViewportSize({ width: 768, height: 1024 });
+    check(
+      await page.evaluate(() => {
+        tabSet(2);
+        const c = document.getElementById('svC').getBoundingClientRect(),
+          b = document.getElementById('svCp').getBoundingClientRect();
+        tabSet(0);
+        return c.width > 0 && c.right <= b.left && b.top < c.bottom;
+      }),
+      'iPad mini upright: the save code with its copy button on one line',
+    );
+    // phones turned sideways: title, tabs and buttons in one row, every tab name inside its tab
+    const row = [];
+    for (const [width, height] of [
+      [568, 320],
+      [844, 390],
+    ]) {
+      await page.setViewportSize({ width, height });
+      row.push(
+        await page.evaluate(() => {
+          const r = (q) => document.querySelector(q).getBoundingClientRect(),
+            t = r('#mTabs'),
+            x = r('#mClose'),
+            mid = (a) => a.top + a.height / 2;
+          return (
+            r('.mtop').height <= 72 &&
+            Math.abs(mid(t) - mid(x)) < 2 &&
+            t.right <= x.left &&
+            [...document.querySelectorAll('#mTabs span')].every(
+              (s) => s.scrollWidth <= s.clientWidth,
+            )
+          );
+        }),
+      );
+    }
+    check(row.every(Boolean), 'phones sideways: the tabs in the bar row, every name fits');
     await page.setViewportSize(vp);
   }
   check(
