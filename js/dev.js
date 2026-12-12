@@ -38,6 +38,7 @@
   /* ---------- the look: only here, so normal players load none of it ---------- */
   const css = el('style');
   css.textContent = `
+.dvs{grid-area:d}
 .dvs .sh .chip{margin:0}
 .dvs p{margin:0 0 10px;font-size:14px;line-height:1.5;color:var(--mut2)}
 .dvz{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px;margin:0 0 12px}

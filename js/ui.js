@@ -140,7 +140,7 @@ function menuSet(o) {
   if (o) {
     pause();
     lbFresh(30000);
-    fitsShown();
+    tabSet(0);
     $('mClose').focus({ preventScroll: true });
   } else tMenu.focus({ preventScroll: true });
 }
@@ -164,15 +164,19 @@ function menuSet(o) {
   place();
   mq.addEventListener('change', place);
 }
-// wide desktops: the menu is a column beside the game; its gear swaps leaderboard, outfits and
-// missions for power-ups, controls, settings, save and privacy, and back
-const mMore = $('mMore');
-mMore.addEventListener('click', () => {
-  const o = menuEl.classList.toggle('more');
-  mMore.setAttribute('aria-expanded', o);
-  mMore.setAttribute('aria-label', o ? 'Zurück zur Übersicht' : 'Einstellungen und mehr');
+// the menu's tabs: the game (leaderboard, outfits, missions), help and options, one panel at a
+// time, from its top. The burger menu always opens on the game; the column beside the game keeps
+// the tab chosen
+const mTabs = $('mTabs'),
+  mPanels = menuEl.querySelectorAll('.mp');
+function tabSet(i) {
+  mTab = i;
+  mTabs.elements[i].checked = true;
+  mPanels.forEach((p, j) => (p.hidden = j !== i));
   menuEl.scrollTop = 0;
-});
+  if (!i) fitsShown();
+}
+mTabs.addEventListener('change', (e) => tabSet(+e.target.value));
 tMenu.addEventListener('click', () => menuSet(true));
 // the window grows wide enough for the menu column: the open burger menu closes
 BURGER.addEventListener('change', () => {
@@ -354,7 +358,7 @@ function devLoad() {
       b = document.createElement('button'),
       m = document.createElement('p');
     f.id = 'devF';
-    f.className = 'svf dvf ex';
+    f.className = 'svf dvf';
     f.autocomplete = 'off';
     i.type = 'password';
     i.setAttribute('aria-label', 'Passphrase');
