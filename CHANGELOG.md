@@ -3,6 +3,14 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.59.0] – 2026-12-12
+
+### Changed
+
+- The outfit tiles show each outfit on its own, drawn as a picture of its own in the outfit's colours (the hat, the scarf, the shades and the rest; "Ohne" (none) an empty hanger), as big as the mission badges. The stage above them still shows Rudi wearing the outfit
+- Locked outfits, missions not done yet and levels not reached yet are all shadows now; missions and levels were dimmed grey before
+- The crown and the headphones are just the crown and the headphones: no more twinkling star by the crown and no note rising from the headphones, in the menu and on the run
+
 ## [1.58.0] – 2026-12-12
 
 ### Changed

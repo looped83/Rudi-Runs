@@ -1,7 +1,8 @@
 /*
- * Rudi Runs – mission icons: pixel art on a grid of up to 20 × 20, one per level goal and one per
- * kind of mission (a few goals have their own). The sprite pipeline (pixCore) gives them the
- * game's dark outline and lit edges, so they look like the sprites in the street.
+ * Rudi Runs – mission and outfit icons: pixel art on a grid of up to 20 × 20, one per level goal
+ * and one per kind of mission (a few goals have their own), one per outfit. The sprite pipeline
+ * (pixCore) gives them the game's dark outline and lit edges, so they look like the sprites in
+ * the street.
  */
 'use strict';
 // one letter a colour; '.' is clear. Digits are drawn last, without outline or light: strings,
@@ -876,14 +877,10 @@ Object.assign(ICO, {
   s45000: recol(ICO.s30000, 'wlb', 'ItL'),
   s50000: recol(ICO.s30000, 'wlb', 'Yyd'),
 });
-// one picture per mission: its own, else its kind's; drawn once on a canvas of 22 × 22, the
-// art centred with a pixel round it for the outline
-const ICC = {};
-function icon(id) {
-  const key = ICO[id] ? id : MS[id][1];
-  if (ICC[key]) return ICC[key];
-  const rows = ICO[key],
-    N = 22,
+// pixel art drawn on canvas c (22 × 22): centred with a pixel round it for the outline. P: the
+// letters' colours, pal: all of them, for pixCore. Digits are drawn last, without outline or light
+function artIcon(c, rows, P, pal) {
+  const N = 22,
     n = N * N,
     ox = 1 + ((20 - Math.max(...rows.map((r) => r.length))) >> 1),
     oy = 1 + ((20 - rows.length) >> 1),
@@ -896,20 +893,277 @@ function icon(id) {
       if (ch === '.') continue;
       if (ch <= '9') top.push(o, ch);
       else {
-        src.set(rgbOf(ICP[ch]), o * 4);
+        src.set(rgbOf(P[ch]), o * 4);
         src[o * 4 + 3] = 255;
       }
     }
   });
   const img = new ImageData(N, N),
     d = img.data;
-  pixCore(src, N, N, ICPAL, {}, d, new Uint8Array(n), new Uint8Array(n));
+  pixCore(src, N, N, pal, {}, d, new Uint8Array(n), new Uint8Array(n));
   for (let i = 0; i < top.length; i += 2) {
-    d.set(rgbOf(ICP[top[i + 1]]), top[i] * 4);
+    d.set(rgbOf(P[top[i + 1]]), top[i] * 4);
     d[top[i] * 4 + 3] = 255;
   }
-  const c = document.createElement('canvas');
   c.width = c.height = N;
   c.getContext('2d').putImageData(img, 0, 0);
-  return (ICC[key] = c);
+  return c;
+}
+// one picture per mission: its own, else its kind's; drawn once
+const ICC = {};
+function icon(id) {
+  const key = ICO[id] ? id : MS[id][1];
+  return ICC[key] || (ICC[key] = artIcon(document.createElement('canvas'), ICO[key], ICP, ICPAL));
+}
+// the outfits' own pictures for their tiles (the stage above them shows Rudi wearing one), in the
+// outfit's colours (js/sprites/rudi.js): [art, palette]. Drawn from the front where the outfit
+// reads better that way, the cap from the side
+const FICO = {
+  // Ohne: an empty wooden hanger on its hook
+  none: [
+    [
+      '.......gGGg.........',
+      '......g....G........',
+      '......g....G........',
+      '..........gG........',
+      '.........gG.........',
+      '.........GG.........',
+      '........HOOo........',
+      '......HHOOOOoo......',
+      '....HHOO....OOoo....',
+      '..HHOO........OOoo..',
+      'HHOO............OOoo',
+      'HOOOOOOOOOOOOOOOOOOo',
+      'oooooooooooooooooooo',
+    ],
+    ICP,
+  ],
+  // beanie: a ribbed red dome, the pompom on top, a folded cuff with ribs
+  muetze: [
+    [
+      '........HWW........',
+      '.......HHWWS.......',
+      '.......HWWWS.......',
+      '........WSS........',
+      '......LLRRRRR......',
+      '....LLRRRRRRRRD....',
+      '...LRRKRRKRRKRRD...',
+      '..LKRRKRRKRRKRRKD..',
+      '..LKRRKRRKRRKRRKD..',
+      '.LRKRRKRRKRRKRRKRD.',
+      '.LRKRRKRRKRRKRRKRD.',
+      '.LRKRRKRRKRRKRRKRD.',
+      '.HHHHHHHHHHHHHHHHH.',
+      'SWWSWWSWWSWWSWWSWWS',
+      'SWWSWWSWWSWWSWWSWWS',
+      '.SSSSSSSSSSSSSSSSS.',
+    ],
+    MUETZE,
+  ],
+  // scarf: wound into a loop, knotted, both ends hanging with cream stripes and fringes
+  schal: [
+    [
+      '....LLLLLLLL....',
+      '..LLTTTTTTTTLL..',
+      '.LTTDD....DDTTD.',
+      'LTTD........DTTD',
+      '.LTTL......LTTD.',
+      '..LTTTLLLLTTTD..',
+      '...DTTTTTTTTD...',
+      '....DLTTTTDD....',
+      '...LTTD.LTTD....',
+      '...CCCc.LTTD....',
+      '...LTTD.CCCc....',
+      '...LTTD..LTTD...',
+      '...CCCc..LTTD...',
+      '...LTTD..CCCc...',
+      '...LTTD..LTTD...',
+      '...CCCc..T.T....',
+      '...LTTD..T.T....',
+      '...LTTD.........',
+      '...T.T..........',
+      '...T.T..........',
+    ],
+    SCHAL,
+  ],
+  // sunglasses from the front: light top rims, dark lenses with a glint and the sky at their foot
+  brille: [
+    [
+      '.ffffffff..ffffffff.',
+      'FFKKKKKKFFFFKKKKKKFF',
+      '.FKKWKKKF..FKKWKKKF.',
+      '.FKWKKKKF..FKWKKKKF.',
+      '.FBCBBBBF..FBCBBBBF.',
+      '..FbbbbF....FbbbbF..',
+      '...FFFF......FFFF...',
+    ],
+    BRILLE,
+  ],
+  // crown: five points with pearls, velvet between them, a band with a ruby between two sapphires
+  krone: [
+    [
+      '.........P.........',
+      '.........Y.........',
+      '.....P...Y...P.....',
+      '.....Y..yYO..Y.....',
+      '.P...Y..yYO..Y...P.',
+      '.YvvyYOyyYOOyYOvvY.',
+      '.YRRyYOyyYOOyYORRY.',
+      'yYOyyYyyyYOyyYOOyYO',
+      'yyyyyyyyyyyyyyyyyyO',
+      'YYYBBYPYRRRYPYBBYYO',
+      'YYYBBYPYvRvYPYBBYYO',
+      'OOOOOOOOOOOOOOOOOOo',
+    ],
+    KRONE,
+  ],
+  // bow tie: two wings pinched into a knot, the cloth gathered dark beside it
+  fliege: [
+    [
+      'HL..............LM',
+      'LLLM..........LMMD',
+      'LMkMDM......MMkMMD',
+      'LMMDDMDkKKkDMDDMMD',
+      'LMMDMMDKMMKDMMDMMD',
+      'LMMDDMDkKKkDMDDMMD',
+      'LMkMDM......MMkMMD',
+      'MMMD..........MMDd',
+      'DD..............dd',
+    ],
+    FLIEGE,
+  ],
+  // baseball cap from the side: the crown with its button and white badge, the brim to the front
+  cap: [
+    [
+      '.......Dd...........',
+      '.....HLLOOD.........',
+      '...HLLOOOOOOD.......',
+      '..HLOOOOODOOOD......',
+      '.HLOOOOOODOWWWD.....',
+      '.LOOOOOOODOWwwD.....',
+      'LLOOOOOOODOWWWOD....',
+      'LOOOOOOOODOOOOOD....',
+      'LOOOOOOOODOOOOLLLLL.',
+      'DDOOOOOOOOOODDDDDDDd',
+      '.DDDDDDDDDDD........',
+    ],
+    CAP,
+  ],
+  // headphones from the front: the padded band, the sliders, two pink cups
+  kopfhoerer: [
+    [
+      '.....GGGGGGGGGG.....',
+      '...GGKKKKKKKKKKGG...',
+      '..GKK..........KKG..',
+      '.GK..............KG.',
+      '.GK..............KG.',
+      '.sS..............sS.',
+      '.sS..............sS.',
+      '.hPP............hPP.',
+      'hPRRQ..........hPRRQ',
+      'PRrRQ..........PRrRQ',
+      'PRRRQ..........PRRRQ',
+      'PRRRQ..........PRRRQ',
+      'PQRQQ..........PQRQQ',
+      '.QQQ............QQQ.',
+    ],
+    KOPF,
+  ],
+  // party hat: a cone with a pink stripe winding round it, tinsel at its rim, the pompom on top
+  partyhut: [
+    [
+      '.....hPP.....',
+      '....hPPPQ....',
+      '....PPPQQ....',
+      '.....QQQ.....',
+      '......L......',
+      '......L......',
+      '.....pBD.....',
+      '.....pPD.....',
+      '....LBPPD....',
+      '....LBBPQ....',
+      '...pPBBBPQ...',
+      '...LPPBBBQ...',
+      '..LBBPPBBBQ..',
+      '..pBBBPPBBD..',
+      '.LPPBBBPPBBD.',
+      '.LBPPBBBPPBD.',
+      'pBBBPPBBBPPBD',
+      'yYyYyYyYyYyOo',
+      '.OoOoOoOoOoo.',
+    ],
+    PARTY,
+  ],
+  // aviator cap from the front: the goggles on the leather dome, fleece above the eyes and on the ear flaps, the chin straps
+  flieger: [
+    [
+      '.......HLLLLM.......',
+      '.....HLLLMMMMMD.....',
+      '....HLLMMMMMMMMD....',
+      '...HLMMMMMMMMMMMD...',
+      '..HLSSSSMMMMSSSSMD..',
+      '..KSGGBbSKKSGGBbSK..',
+      '..KSGBBbSKKSGBBbSK..',
+      '..LSBbbbSMMSBbbbSD..',
+      '..LMssssMMMMssssMD..',
+      '.LMMMMMMMMMMMMMMMMD.',
+      'LFWFFFFFFFFFFFFFFFFf',
+      'LMMMF..........FMMMD',
+      'LMMMF..........FMMMD',
+      'LMMMF..........FMMMD',
+      'LMMDF..........FMMDD',
+      '.FFFf..........FFFf.',
+      '..K..............K..',
+      '..S..............S..',
+    ],
+    FLIEGER,
+  ],
+  // halo: a ring of gold seen from a little above, the near edge brightest
+  schein: [
+    [
+      '......ooOOOOoo......',
+      '...ooOO......OOoo...',
+      '.oOO............OOo.',
+      'oO................Oo',
+      'YY................YY',
+      'Yy................yY',
+      '.yYY............YYy.',
+      '..yyYYW......WYYyy..',
+      '....yyWWWWWWWWyy....',
+      '.......yyyyyy.......',
+    ],
+    HALOC,
+  ],
+  // medal: a red and white ribbon in a V, the gold coin with a 1 struck in it
+  medaille: [
+    [
+      'RWr........RWr',
+      '.RWr......RWr.',
+      '..RWr....RWr..',
+      '...RWr..RWr...',
+      '....RWrRWr....',
+      '......OO......',
+      '....OOOOOO....',
+      '..OOyyyYYYoo..',
+      '.OyyYYYYYYYYo.',
+      '.OyYYYoOYYYYo.',
+      'OyYYYoOOYYYYYo',
+      'OyYYYYoOYYYYYo',
+      'OYYYYYoOYYYYYo',
+      'OYYYYYoOYYYYYo',
+      '.OYYYoooOYYYo.',
+      '.OYYYYYYYYYYo.',
+      '..ooYYYYYYoo..',
+      '....oooooo....',
+    ],
+    MEDAL,
+  ],
+};
+// an outfit's picture on its tile's canvas c; '~' marks a colour without outline in the outfit,
+// here every part is outlined
+function fitIcon(c, id) {
+  const [rows, P0] = FICO[id],
+    P = {};
+  for (const k in P0) P[k] = P0[k].replace('~', '');
+  artIcon(c, rows, P, Object.values(P));
 }

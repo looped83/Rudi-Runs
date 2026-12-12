@@ -489,8 +489,8 @@ RB.ay = 28;
 // it turns with the head by three shears (ofH): each moves whole rows or columns, so a tilted
 // hat neither tears nor loses a pixel. ofArtN and ofC draw in neck space (offsets from the head
 // centre, not turned), for what hangs from the collar. o.k = collar band [x0, y0, x1, y1] and
-// bow spot [tx, ty] as offsets from the head centre. What floats free (notes, sparkles, glow)
-// is drawn on the picture after the sprite, unlit and without an outline (FITX)
+// bow spot [tx, ty] as offsets from the head centre. What floats free (sparkles, glow) is drawn
+// on the picture after the sprite, unlit and without an outline (FITX)
 const K_SIT = [10.2, -14.4, 15.4, -11.7, 14.1, -11.1],
   K_RUN = [-5, -0.3, -0.75, 5.65, -1, 5.6];
 const OF = {
@@ -1060,10 +1060,6 @@ const FITP = {
     ofArt(['S'], -6 + sw * 2, 1, FLIEGER);
   },
 };
-// before the sprite: the halo's soft glow
-// after the sprite: sparkles and the note of the headphones
-// an eighth note: oval head, stem, flag curling down
-const NOTE = ['..##.', '..#.#', '..#..', '..#..', '.##..', '###..', '##...'];
 // the halo: a ring of gold seen from a little above, the far edge darker, the near one
 // brightest; ':' is the hole. HALOG: the cells round it that glow, one and two cells off
 const HALO = [
@@ -1085,25 +1081,8 @@ for (let j = -2; j < 7; j++)
         if (HALOC[HALO[v][u]]) d = Math.min(d, Math.max(Math.abs(u - i), Math.abs(v - j)));
     if (d < 3) HALOG[d - 1].push(i / 2, j / 2);
   }
+// after the sprite: the sparkles of the medal, the goggles and the halo, the halo itself
 const FITX = {
-  krone() {
-    // a small star twinkles by the right point now and then: a dot, then a cross
-    const k = (t % 1.6) / 0.24;
-    if (k < 1) fxStar(3.5, -7.5, k < 0.5 ? 0 : 1);
-  },
-  kopfhoerer() {
-    // now and then a note rises from the cup, sways back behind the head and fades
-    const nt = (t * 0.7) % 2;
-    if (nt < 1) {
-      const X = hp(OF.cx - 5 - nt * 2.5 + Math.sin(nt * 7) * 0.5),
-        Y = hp(OF.cy - 8.5 - nt * 4.5);
-      x.globalAlpha = 1 - nt * nt;
-      for (let j = 0; j < 7; j++)
-        for (let i = 0; i < 5; i++)
-          if (NOTE[j][i] === '#') rect(X + i / 2, Y + j / 2, 0.5, 0.5, '#ffd27a');
-      x.globalAlpha = 1;
-    }
-  },
   medaille(o) {
     // the coin flashes now and then at its light edge
     const k = (t % 1.7) / 0.24;
