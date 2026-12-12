@@ -297,12 +297,12 @@ function book() {
     best = score;
     store.set('rudiBest', best);
     hi.textContent = 'REKORD ' + fmt(best);
-    lbMe();
   }
   if (dist > bestD) {
     bestD = dist | 0;
     store.set('rudiBestD', bestD);
   }
+  lbRender();
   // missions of the round, then the ones a better result covers (paid once, misImply)
   misBest();
   bank += R.treats + mReward + misImply();
@@ -333,7 +333,7 @@ function finish(quit) {
   draw();
   audioIdle();
   const rec = !DEV && score > best;
-  // a Top-5 run without a name waits locally: never sent as an anonymous entry
+  // a run for the Bestenliste without a name waits locally: never sent as an anonymous entry
   pend = !DEV && !nick && lbFits(score) && runOK !== false;
   // a developer run is neither sent nor booked
   if (DEV) DEV.over();

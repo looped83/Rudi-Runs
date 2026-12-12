@@ -69,6 +69,25 @@ const ICPAL = Object.keys(ICP)
   .filter((c) => c > '9')
   .map((c) => ICP[c]);
 const ICO = {
+  // Level 1, Kreuzberg: the yellow U1 on its iron viaduct (menu only: no mission leads there)
+  kb: [
+    '...YYYYYYYYYYYYYY...',
+    '..yyyyyyyyyyyyyyyy..',
+    '..ybbybbyybbybbyvy..',
+    '..ybbybbyybbybbyvy..',
+    '..yyyyyyyyyyyyyyyy..',
+    '..dddddddddddddddd..',
+    '...KK..........KK...',
+    'GGGGGGGGGGGGGGGGGGGG',
+    'KKKKKKKKKKKKKKKKKKKK',
+    'KgKKgKKgKKgKKgKKgKKg',
+    'KKKKKKKKKKKKKKKKKKKK',
+    'KKKK............KKKK',
+    '.KK..............KK.',
+    '.KK..............KK.',
+    '.KK..............KK.',
+    'KKKK............KKKK',
+  ],
   // Level 2, Spreeufer: the Oberbaumbrücke, two brick towers over arches in the river
   z1: [
     '...X.X.X....X.X.X...',

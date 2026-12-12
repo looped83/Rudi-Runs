@@ -193,16 +193,35 @@ $('tM').addEventListener('click', () => {
   store.set('rudiMusic', musicOn);
   sndUI();
 });
-$('fits').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-f]');
-  if (!b || b.disabled) return;
-  fit = b.dataset.f;
-  store.set('rudiFit', fit);
-  cloudSave();
-  renderFits();
-  hero();
-  if (st !== 'run') draw();
-});
+// outfits: a click (tap) on an unlocked one puts it on, on a locked one shows it on the stage
+// with its price; pointing at one (mouse) or reaching it with the keyboard tries it on there
+{
+  const el = $('fits');
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-f]');
+    if (!b) return;
+    const id = b.dataset.f;
+    if (!fitOk(FITS.find((f) => f[0] === id))) return fitStage(id);
+    fitTried(id);
+    if (id === fit) return;
+    fit = id;
+    store.set('rudiFit', fit);
+    cloudSave();
+    renderFits();
+    hero();
+    if (st !== 'run') draw();
+  });
+  const look = (e) => {
+    const b = e.target.closest('[data-f]');
+    if (!b) return;
+    fitStage(b.dataset.f);
+    if (fitOk(FITS.find((f) => f[0] === b.dataset.f))) fitTried(b.dataset.f);
+  };
+  el.addEventListener('pointerover', (e) => e.pointerType === 'mouse' && look(e));
+  el.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && fitStage(fit));
+  el.addEventListener('focusin', (e) => e.target.matches(':focus-visible') && look(e));
+  el.addEventListener('focusout', (e) => !el.contains(e.relatedTarget) && fitStage(fit));
+}
 const sleep = () => {
   pause();
   keepOpen();

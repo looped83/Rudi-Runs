@@ -35,7 +35,7 @@ const ZN = [
     k: 'Tempelhof',
     park: 1,
     fox: 1,
-    fx: { t: 'Rückenwind!', d: 'Rudi segelt weiter und landet später', g: 0.82 },
+    fx: { t: 'Rückenwind', d: 'Rudi segelt weiter und landet später', g: 0.82 },
   },
   {
     n: 'Alexanderplatz',

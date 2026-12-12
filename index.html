@@ -276,202 +276,265 @@
             </button>
           </div>
         </div>
-        <section class="board" aria-labelledby="lbT">
-          <div class="lbh">
-            <h2 id="lbT">Top 5</h2>
-            <span id="lbS"></span>
+        <!-- two columns on wide burger menus (tablets): the game and how to play left, the rest
+             right, the sleeping Rudi and the version at the foot of the left one; elsewhere one
+             column with them at the end -->
+        <div class="mcols">
+          <div class="mcol">
+            <section class="board" aria-labelledby="lbT">
+              <h2 id="lbT">Bestenliste</h2>
+              <p id="lbS"></p>
+              <ol id="lbL">
+                <li class="empty">Bestenliste wird geladen …</li>
+              </ol>
+              <form class="nmf" id="lbN" autocomplete="off" hidden>
+                <label for="lbNI">Dein Name in der Bestenliste</label>
+                <div class="svf">
+                  <input
+                    id="lbNI"
+                    maxlength="14"
+                    placeholder="Dein Name"
+                    enterkeyhint="done"
+                  /><button type="submit" class="chip">Speichern</button>
+                </div>
+              </form>
+              <p id="lbM" role="status"></p>
+            </section>
+            <section class="sec" aria-labelledby="fitT">
+              <div class="sh">
+                <h2 id="fitT">Rudis Outfits</h2>
+                <span id="bank"
+                  ><canvas id="bankC" width="44" height="44" aria-hidden="true"></canvas
+                  ><b id="bankN">0</b><span class="sr"> Leckerlis gesammelt</span></span
+                >
+              </div>
+              <!-- the outfit worn, or the one tried on (hover) or looked at (a tap on a locked one) -->
+              <div class="stage" id="stg">
+                <canvas id="stgC" width="64" height="60" aria-hidden="true"></canvas>
+                <b id="stgN"></b>
+                <span id="stgS" aria-live="polite"></span>
+              </div>
+              <div class="fits" id="fits" role="group" aria-labelledby="fitT"></div>
+            </section>
+            <section class="sec" aria-labelledby="msH">
+              <div class="sh">
+                <h2 id="msH">Missionen</h2>
+                <b class="cnt" id="msN"></b>
+              </div>
+              <div id="msL"></div>
+              <p class="dt" id="msI" aria-live="polite"></p>
+            </section>
+            <section class="sec ex" aria-labelledby="howT">
+              <div class="sh"><h2 id="howT">So spielst du</h2></div>
+              <!-- what you press above, what it does below; keys with a keyboard, taps on touch -->
+              <div class="kt">
+                <span class="kb-only"
+                  ><i class="ky"
+                    ><kbd class="sp" aria-label="Leertaste"></kbd><kbd>↑</kbd><kbd>W</kbd></i
+                  >Springen</span
+                ><span class="kb-only"
+                  ><i class="ky"><kbd>P</kbd><kbd>Esc</kbd></i
+                  >Pause</span
+                ><span class="kb-only"
+                  ><i class="ky"><kbd>M</kbd></i
+                  >Ton an/aus</span
+                ><span class="tc-only"
+                  ><i class="ky tap" aria-hidden="true"
+                    ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="3" fill="currentColor" />
+                      <circle cx="12" cy="12" r="7" opacity=".6" />
+                      <circle cx="12" cy="12" r="11" opacity=".3" /></svg></i
+                  >Springen</span
+                ><span class="tc-only"
+                  ><i class="ky pb" aria-hidden="true"
+                    ><svg viewBox="0 0 10 10" shape-rendering="crispEdges" fill="currentColor">
+                      <path d="M2 2h2v6H2zM6 2h2v6H6z" /></svg></i
+                  >Pause</span
+                ><span
+                  ><i class="ky hearts" aria-hidden="true"
+                    ><svg viewBox="0 0 7 6" shape-rendering="crispEdges">
+                      <path
+                        fill="#0c0d26"
+                        d="M0 1h1V0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0z"
+                      />
+                      <path fill="#ff4a5a" d="M1 1h2v1h1V1h2v2H5v1H4v1H3V4H2V3H1z" />
+                      <path fill="#ffb0b8" d="M1 1h1v1H1z" /></svg
+                    ><svg viewBox="0 0 7 6" shape-rendering="crispEdges">
+                      <path
+                        fill="#0c0d26"
+                        d="M0 1h1V0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0z"
+                      />
+                      <path fill="#ff4a5a" d="M1 1h2v1h1V1h2v2H5v1H4v1H3V4H2V3H1z" />
+                      <path fill="#ffb0b8" d="M1 1h1v1H1z" /></svg
+                    ><svg viewBox="0 0 7 6" shape-rendering="crispEdges">
+                      <path
+                        fill="#0c0d26"
+                        d="M0 1h1V0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0z"
+                      />
+                      <path fill="#ff4a5a" d="M1 1h2v1h1V1h2v2H5v1H4v1H3V4H2V3H1z" />
+                      <path fill="#ffb0b8" d="M1 1h1v1H1z" /></svg></i
+                  >3 Leben</span
+                >
+              </div>
+              <p class="dt">
+                <b>Gut zu wissen:</b> Halten springt höher. Nach einem Treffer bist du kurz
+                geschützt.
+              </p>
+            </section>
           </div>
-          <p class="me" id="lbMe">
-            <small>Dein Rekord</small><b id="lbMeB">0</b><span id="lbMeR"></span>
-          </p>
-          <ol id="lbL">
-            <li class="empty">Bestenliste wird geladen …</li>
-          </ol>
-          <p id="lbM"></p>
-        </section>
-        <section class="sec" aria-labelledby="fitT">
-          <div class="sh">
-            <h2 id="fitT">Rudis Outfits</h2>
-            <span id="bank"
-              ><canvas id="bankC" width="44" height="44" aria-hidden="true"></canvas
-              ><b id="bankN">0</b><span class="sr"> Leckerlis auf dem Konto</span></span
+          <div class="mcol">
+            <section class="sec ex" aria-labelledby="puT">
+              <div class="sh"><h2 id="puT">Power-ups</h2></div>
+              <!-- a tap shows what it does below (js/game/hud.js) -->
+              <div class="strip" id="puL" role="group" aria-labelledby="puT">
+                <button type="button" data-p="Hält einen Treffer aus." aria-pressed="true">
+                  <canvas data-k="mantel" width="48" height="48"></canvas
+                  ><span class="sr">Hundemantel</span>
+                </button>
+                <button type="button" data-p="Rast unbesiegbar, Sammeln zählt doppelt.">
+                  <canvas data-k="zoom" width="48" height="48"></canvas
+                  ><span class="sr">Turbo</span>
+                </button>
+                <button type="button" data-p="Zieht Leckerlis und Bälle an.">
+                  <canvas data-k="mag" width="48" height="48"></canvas
+                  ><span class="sr">Fleischwurst</span>
+                </button>
+                <button type="button" data-p="Erlaubt einen Doppelsprung in der Luft.">
+                  <canvas data-k="dbl" width="48" height="48"></canvas
+                  ><span class="sr">Quietsche-Ente</span>
+                </button>
+                <button type="button" data-p="+1 Leben, höchstens 3.">
+                  <canvas data-k="herz" width="48" height="48"></canvas><span class="sr">Herz</span>
+                </button>
+                <button type="button" data-p="Zeitlupe für ein paar Sekunden.">
+                  <canvas data-k="pfeife" width="48" height="48"></canvas
+                  ><span class="sr">Hundepfeife</span>
+                </button>
+              </div>
+              <p class="dt" id="puI" aria-live="polite">
+                <b>Hundemantel:</b> Hält einen Treffer aus.
+              </p>
+            </section>
+            <section class="sec ex" aria-labelledby="ptT">
+              <div class="sh"><h2 id="ptT">Punkte</h2></div>
+              <div class="kt pts">
+                <span
+                  ><i class="ky trk" aria-hidden="true"><u></u><u></u><u></u><u></u><s></s></i
+                  ><b>+400</b>pro Level</span
+                ><span
+                  ><i class="ky" aria-hidden="true"
+                    ><canvas data-i="t15" width="22" height="22"></canvas></i
+                  ><b>+25</b>Leckerli</span
+                ><span
+                  ><i class="ky" aria-hidden="true"
+                    ><canvas data-i="b5" width="22" height="22"></canvas></i
+                  ><b>+50</b>Ball</span
+                ><span
+                  ><i class="ky" aria-hidden="true"
+                    ><canvas data-i="so2" width="22" height="22"></canvas></i
+                  ><b>+100</b>Socke</span
+                >
+              </div>
+              <p class="dt">
+                <b>Combo bis ×10:</b> Sammelst du schnell hintereinander, zählt jedes Stück
+                mehrfach. Knapp drüber gesprungen: +10. Mit Turbo zählt Sammeln doppelt.
+              </p>
+            </section>
+            <section class="sec ex" aria-labelledby="lvT">
+              <div class="sh"><h2 id="lvT">Level</h2></div>
+              <div class="strip lv" id="lvL" role="group" aria-labelledby="lvT"></div>
+              <p class="dt" id="lvI" aria-live="polite"></p>
+            </section>
+            <section class="sec ex set" aria-labelledby="setT">
+              <div class="sh"><h2 id="setT">Einstellungen</h2></div>
+              <div class="opts">
+                <div>
+                  <b aria-hidden="true">Bildrate</b>
+                  <fieldset class="seg">
+                    <legend>Bildrate</legend>
+                    <label><input type="radio" name="fps" value="60" /><span>60 Hz</span></label
+                    ><label><input type="radio" name="fps" value="120" /><span>120 Hz</span></label>
+                  </fieldset>
+                  <p>120 Hz ist flüssiger, 60 Hz schont den Akku.</p>
+                </div>
+                <div id="vibF" hidden>
+                  <b aria-hidden="true">Vibration</b>
+                  <fieldset class="seg">
+                    <legend>Vibration</legend>
+                    <label><input type="radio" name="vib" value="1" /><span>An</span></label
+                    ><label><input type="radio" name="vib" value="0" /><span>Aus</span></label>
+                  </fieldset>
+                  <p>Bei Treffern und Power-ups.</p>
+                </div>
+                <div>
+                  <b aria-hidden="true">Darstellung</b>
+                  <fieldset class="seg">
+                    <legend>Darstellung</legend>
+                    <label><input type="radio" name="calm" value="0" /><span>Normal</span></label
+                    ><label><input type="radio" name="calm" value="1" /><span>Ruhig</span></label>
+                  </fieldset>
+                  <p>Ruhig: ohne Wackeln, Blinken und grelle Blitze.</p>
+                </div>
+              </div>
+            </section>
+            <section class="sec ex sv" aria-labelledby="svT">
+              <div class="sh"><h2 id="svT">Spielstand</h2></div>
+              <label class="svl" for="svNI">Dein Name in der Bestenliste</label>
+              <form class="svf" id="svN" autocomplete="off">
+                <input
+                  id="svNI"
+                  maxlength="14"
+                  placeholder="Noch kein Name"
+                  enterkeyhint="done"
+                /><button type="submit" class="chip">Speichern</button>
+              </form>
+              <p id="svNM" role="status"></p>
+              <span class="svl">Dein Code</span>
+              <div class="svc">
+                <b id="svC"></b><button type="button" class="chip" id="svCp">Kopieren</button>
+              </div>
+              <p>Wird automatisch gesichert. Mit deinem Code holst du ihn auf jedes Gerät.</p>
+              <p id="svS" role="status"></p>
+              <details class="svd">
+                <summary>Code von einem anderen Gerät eingeben</summary>
+                <form class="svf" id="svF" autocomplete="off">
+                  <input
+                    id="svI"
+                    maxlength="24"
+                    placeholder="RUDI-XXXX-XXXX-XXXX"
+                    autocapitalize="characters"
+                    spellcheck="false"
+                    aria-label="Spielstand-Code eingeben"
+                  /><button type="submit" class="chip">Laden</button>
+                </form>
+              </details>
+              <p id="svM" role="status"></p>
+            </section>
+            <section class="sec ex priv" aria-labelledby="privT">
+              <div class="sh"><h2 id="privT">Datenschutz</h2></div>
+              <p>
+                Keine Cookies, kein Tracking. An Supabase (EU) gehen nur Name, Punkte, Level, eine
+                zufällige ID und dein Spielstand. Hoster (GitHub) und Supabase sehen dabei technisch
+                bedingt deine IP-Adresse.
+              </p>
+              <button type="button" class="lnk del" id="prD">Meine Daten löschen</button>
+              <p id="prM" role="status"></p>
+            </section>
+          </div>
+          <div class="mend">
+            <button
+              type="button"
+              class="egg ex"
+              id="egg"
+              aria-label="Rudi schläft. Antippen weckt ihn."
             >
+              <canvas id="eggC" width="64" height="40"></canvas
+              ><span class="zz" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span
+              ><span class="wuff" aria-hidden="true">Wuff!</span>
+            </button>
+            <p class="ver ex" id="ver"></p>
           </div>
-          <div class="prog">
-            <canvas id="pgC" width="64" height="60" aria-hidden="true"></canvas>
-            <div>
-              <span id="pgT"></span>
-              <div class="bar"><i id="pgB"></i></div>
-            </div>
-          </div>
-          <div class="fits" id="fits"></div>
-        </section>
-        <section class="sec" aria-labelledby="msH">
-          <div class="sh">
-            <h2 id="msH">Missionen</h2>
-            <b class="cnt" id="msN"></b>
-          </div>
-          <div class="prog">
-            <canvas id="msC" width="64" height="60" aria-hidden="true"></canvas>
-            <div>
-              <span id="msT"></span>
-              <div class="bar"><i id="msB"></i></div>
-            </div>
-          </div>
-          <div id="msL"></div>
-          <p class="bdi" id="msI" aria-live="polite"></p>
-        </section>
-        <section class="sec ex" aria-labelledby="puT">
-          <div class="sh"><h2 id="puT">Power-ups</h2></div>
-          <div class="tiles six" tabindex="0" role="group" aria-labelledby="puT">
-            <div class="tile">
-              <canvas data-k="mantel" width="48" height="48"></canvas>
-              <div><b>Hundemantel</b><span>hält 1 Treffer aus</span></div>
-            </div>
-            <div class="tile">
-              <canvas data-k="zoom" width="48" height="48"></canvas>
-              <div><b>Turbo</b><span>rast unbesiegbar</span></div>
-            </div>
-            <div class="tile">
-              <canvas data-k="mag" width="48" height="48"></canvas>
-              <div><b>Fleischwurst</b><span>Leckerli-Magnet</span></div>
-            </div>
-            <div class="tile">
-              <canvas data-k="dbl" width="48" height="48"></canvas>
-              <div><b>Quietsche-Ente</b><span>Doppelsprung</span></div>
-            </div>
-            <div class="tile">
-              <canvas data-k="herz" width="48" height="48"></canvas>
-              <div><b>Herz</b><span>+1 Leben</span></div>
-            </div>
-            <div class="tile">
-              <canvas data-k="pfeife" width="48" height="48"></canvas>
-              <div><b>Hundepfeife</b><span>Zeitlupe</span></div>
-            </div>
-          </div>
-        </section>
-        <section class="sec ex" aria-labelledby="howT">
-          <div class="sh"><h2 id="howT">So spielst du</h2></div>
-          <div class="tiles four">
-            <div class="tile kb-only">
-              <span class="ico"><kbd class="w">Leertaste</kbd></span>
-              <div><b>Springen</b><span>halten = höher</span></div>
-            </div>
-            <div class="tile kb-only">
-              <span class="ico"><kbd>P</kbd></span>
-              <div><b>Pause</b><span>auch mit Esc</span></div>
-            </div>
-            <div class="tile kb-only">
-              <span class="ico"><kbd>M</kbd></span>
-              <div><b>Ton</b><span>an/aus</span></div>
-            </div>
-            <div class="tile tc-only">
-              <span class="ico"
-                ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="12" cy="12" r="3" fill="currentColor" />
-                  <circle cx="12" cy="12" r="7" opacity=".6" />
-                  <circle cx="12" cy="12" r="11" opacity=".3" /></svg
-              ></span>
-              <div><b>Tippen</b><span>halten = höher</span></div>
-            </div>
-            <div class="tile">
-              <span class="ico hearts"
-                ><svg viewBox="0 0 7 6" shape-rendering="crispEdges">
-                  <path fill="#0c0d26" d="M0 1h1V0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0z" />
-                  <path fill="#ff4a5a" d="M1 1h2v1h1V1h2v2H5v1H4v1H3V4H2V3H1z" />
-                  <path fill="#ffb0b8" d="M1 1h1v1H1z" /></svg
-                ><svg viewBox="0 0 7 6" shape-rendering="crispEdges">
-                  <path fill="#0c0d26" d="M0 1h1V0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0z" />
-                  <path fill="#ff4a5a" d="M1 1h2v1h1V1h2v2H5v1H4v1H3V4H2V3H1z" />
-                  <path fill="#ffb0b8" d="M1 1h1v1H1z" /></svg
-                ><svg viewBox="0 0 7 6" shape-rendering="crispEdges">
-                  <path fill="#0c0d26" d="M0 1h1V0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0z" />
-                  <path fill="#ff4a5a" d="M1 1h2v1h1V1h2v2H5v1H4v1H3V4H2V3H1z" />
-                  <path fill="#ffb0b8" d="M1 1h1v1H1z" /></svg
-              ></span>
-              <div><b>3 Leben</b><span>danach kurz sicher</span></div>
-            </div>
-          </div>
-        </section>
-        <section class="sec ex set" aria-labelledby="setT">
-          <div class="sh"><h2 id="setT">Einstellungen</h2></div>
-          <div class="opts">
-            <div>
-              <fieldset class="seg">
-                <legend>Bildrate</legend>
-                <label><input type="radio" name="fps" value="60" /><span>60 Hz</span></label
-                ><label><input type="radio" name="fps" value="120" /><span>120 Hz</span></label>
-              </fieldset>
-              <p>120 Hz ist flüssiger, 60 Hz schont den Akku.</p>
-            </div>
-            <div id="vibF" hidden>
-              <fieldset class="seg">
-                <legend>Vibration</legend>
-                <label><input type="radio" name="vib" value="1" /><span>Vibration an</span></label
-                ><label><input type="radio" name="vib" value="0" /><span>Aus</span></label>
-              </fieldset>
-              <p>Bei Treffern und Power-ups.</p>
-            </div>
-            <div>
-              <fieldset class="seg">
-                <legend>Darstellung</legend>
-                <label><input type="radio" name="calm" value="0" /><span>Normal</span></label
-                ><label><input type="radio" name="calm" value="1" /><span>Ruhig</span></label>
-              </fieldset>
-              <p>Ruhig: ohne Wackeln, Blinken und grelle Blitze.</p>
-            </div>
-          </div>
-        </section>
-        <section class="sec ex sv" aria-labelledby="svT">
-          <div class="sh"><h2 id="svT">Spielstand</h2></div>
-          <label class="svl" for="svNI">Dein Name in der Top 5</label>
-          <form class="svf" id="svN" autocomplete="off">
-            <input
-              id="svNI"
-              maxlength="14"
-              placeholder="Noch kein Name"
-              enterkeyhint="done"
-            /><button type="submit" class="chip">Speichern</button>
-          </form>
-          <p id="svNM" role="status"></p>
-          <p>Wird automatisch gesichert. Mit deinem Code holst du ihn auf jedes Gerät.</p>
-          <div class="svc">
-            <b id="svC"></b><button type="button" class="chip" id="svCp">Kopieren</button>
-          </div>
-          <p id="svS" role="status"></p>
-          <form class="svf" id="svF" autocomplete="off">
-            <input
-              id="svI"
-              maxlength="24"
-              placeholder="RUDI-XXXX-XXXX-XXXX"
-              autocapitalize="characters"
-              spellcheck="false"
-              aria-label="Spielstand-Code eingeben"
-            /><button type="submit" class="chip">Laden</button>
-          </form>
-          <p id="svM" role="status"></p>
-        </section>
-        <section class="sec ex priv" aria-labelledby="privT">
-          <div class="sh"><h2 id="privT">Datenschutz</h2></div>
-          <p>
-            Keine Cookies, kein Tracking. An Supabase (EU) gehen nur Name, Punkte, Zone, eine
-            zufällige ID und dein Spielstand. Hoster (GitHub) und Supabase sehen dabei technisch
-            bedingt deine IP-Adresse.
-          </p>
-          <button type="button" class="chip" id="prD">Meine Daten löschen</button>
-          <p id="prM" role="status"></p>
-        </section>
-        <button
-          type="button"
-          class="egg ex"
-          id="egg"
-          aria-label="Rudi schläft. Antippen weckt ihn."
-        >
-          <canvas id="eggC" width="64" height="40"></canvas
-          ><span class="zz" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span
-          ><span class="wuff" aria-hidden="true">Wuff!</span>
-        </button>
-        <p class="ver ex" id="ver"></p>
+        </div>
       </div>
     </main>
   </body>

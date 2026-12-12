@@ -906,24 +906,32 @@ button.chip:disabled {
   box-shadow: none;
   cursor: default;
 }
+/* keys in "So spielst du": small caps in the pixel font; the space bar shows its bracket */
 kbd {
   display: inline-grid;
   place-items: center;
-  min-width: 32px;
-  height: 32px;
-  padding: 0 8px;
+  min-width: 18px;
+  height: 20px;
+  padding: 0 4px;
   font:
-    400 10px/1 'Press Start 2P',
+    400 7px/1 'Press Start 2P',
     monospace;
   background: #2e3170;
-  border-radius: 8px;
+  border-radius: 5px;
   color: var(--ink);
   box-shadow:
-    inset 0 -4px 0 var(--panel),
+    inset 0 -3px 0 var(--panel),
     0 0 0 1px #4a4e9a;
 }
-kbd.w {
-  min-width: 96px;
+kbd.sp {
+  width: 26px;
+}
+kbd.sp::after {
+  content: '';
+  width: 12px;
+  height: 3px;
+  border: 1px solid currentColor;
+  border-top: 0;
 }
 .sec,
 .board {
@@ -939,12 +947,19 @@ kbd.w {
   gap: 8px;
   margin-bottom: 12px;
 }
-.sec h2 {
+.sec h2,
+.board h2 {
   font:
     400 14px/1.3 'Press Start 2P',
     monospace;
   margin: 0;
   color: var(--win);
+}
+@media (max-width: 359px) {
+  .sec h2,
+  .board h2 {
+    font-size: 12px;
+  }
 }
 /* the account: a treat and the number in the pixel font */
 #bank {
@@ -964,124 +979,185 @@ kbd.w {
     monospace;
   color: var(--win);
 }
-.fits {
+/* the stage above the outfits: Rudi big in the outfit worn, tried on or looked at, on a warm
+   glow with his shadow below, then its name and what it takes */
+.stage {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
+  justify-items: center;
+  margin-bottom: 12px;
+  padding: 6px 0 12px;
+  border-radius: 12px;
+  background:
+    radial-gradient(60% 70% at 50% 40%, rgba(255, 210, 122, 0.16), transparent 70%), var(--panel);
+}
+.stage::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 118px;
+  width: 150px;
+  height: 12px;
+  margin-left: -75px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.35);
+}
+.stage canvas {
+  position: relative;
+  z-index: 1;
+  width: 128px;
+  height: 120px;
+  image-rendering: pixelated;
+}
+.stage b {
+  margin-top: 10px;
+  font:
+    400 12px/1.4 'Press Start 2P',
+    monospace;
+}
+.stage span {
+  min-height: 1.4em;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--mut);
+}
+/* a locked outfit looked at: dimmed, what it takes in gold */
+.stage.lk canvas {
+  filter: saturate(0.5) brightness(0.7);
+}
+.stage.lk span {
+  color: var(--win);
+}
+/* the outfits: six tiles to a row, each Rudi's whole head edge to edge; below a locked one its
+   price. The tiles themselves are all alike, so rows line up whatever stands below them */
+.fits {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px 4px;
+  align-items: start;
 }
 button.fc {
   display: grid;
   justify-items: center;
   gap: 4px;
   min-height: 0;
-  padding: 12px 4px;
-  border-radius: 12px;
-  background: var(--panel);
-  color: var(--ink);
-  border: 2px solid var(--line);
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--dis);
   box-shadow: none;
-  touch-action: manipulation;
 }
-.fc canvas {
-  width: 64px;
-  height: 60px;
+.fc .ft {
+  position: relative;
+  display: block;
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--panel);
+}
+.ft canvas {
+  display: block;
+  width: 100%;
+  height: auto;
   image-rendering: pixelated;
 }
-.fc b {
-  font-size: 14px;
-  font-weight: 600;
-}
-.fc small {
-  font-size: 12px;
-  color: var(--mut);
-}
-/* unlocked: a check in the corner and "Anziehen"; worn: gold frame, gold check, "Angezogen" */
-button.fc {
-  position: relative;
-}
-button.fc:not(:disabled)::after {
+/* frames above the picture */
+.ft::after {
   content: '';
   position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 16px;
-  height: 16px;
-  border-radius: 4px;
-  background: var(--line2)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%23f3eee6' d='M6 2h1v1H6zM5 3h2v1H5zM0 4h1v1H0zM4 4h2v1H4zM0 5h2v1H0zM3 5h2v1H3zM1 6h3v1H1zM2 7h1v1H2z'/%3E%3C/svg%3E")
-    center/12px no-repeat;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
 }
-button.fc[aria-pressed='true'] {
-  border-color: var(--win);
-  background: #1d1a3e;
+/* worn: gold frame */
+.fc.on .ft {
+  background: linear-gradient(180deg, rgba(255, 210, 122, 0.18), var(--panel));
 }
-button.fc[aria-pressed='true']::after {
-  background-color: var(--win);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%232a1606' d='M6 2h1v1H6zM5 3h2v1H5zM0 4h1v1H0zM4 4h2v1H4zM0 5h2v1H0zM3 5h2v1H3zM1 6h3v1H1zM2 7h1v1H2z'/%3E%3C/svg%3E");
+.fc.on .ft::after {
+  box-shadow: inset 0 0 0 2px var(--win);
 }
-.fc[aria-pressed='true'] small {
-  color: var(--win);
-}
-.fc:not(:disabled) small {
-  color: var(--mut2);
-}
-/* locked: no card, a dashed frame, only Rudi's silhouette, a lock and the price */
-button.fc:disabled {
-  cursor: default;
+/* locked: no card, Rudi's shadow */
+.fc.lk .ft {
   background: transparent;
-  border-style: dashed;
-  border-color: var(--line2);
 }
-.fc:disabled canvas {
-  filter: brightness(0);
-  opacity: 0.45;
+.fc.lk .ft::after {
+  box-shadow: inset 0 0 0 1px var(--line2);
 }
-.fc:disabled b {
-  color: var(--dis);
+.fc.lk .ft canvas {
+  filter: brightness(0) opacity(0.32);
 }
-.fc:disabled small {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font:
-    400 9px/1 'Press Start 2P',
-    monospace;
-  color: var(--dis);
+.fc.nx .ft canvas {
+  filter: brightness(0) opacity(0.55);
 }
-.fc small svg {
-  width: 9px;
-  height: 11px;
+/* tried on or looked at */
+.fc.pv .ft::after {
+  box-shadow: inset 0 0 0 1px var(--mut);
 }
-/* above the outfits: Rudi in the next outfit, how many treats to it and the bar */
-.prog {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-  padding: 8px 12px 8px 8px;
-  border-radius: 12px;
-  background: var(--panel);
-  font-size: 14px;
-  color: var(--mut2);
+/* unlocked since the menu last showed it: an orange square like the dot on the burger, until it
+   is tried on or worn */
+.fc.nw .ft::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 5px;
+  right: 5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--acc);
+  box-shadow: 0 0 0 2px var(--panel);
 }
-.prog canvas {
-  flex: none;
-  width: 48px;
-  height: 45px;
-  image-rendering: pixelated;
-}
-.prog canvas[hidden] {
+/* below a locked one: its price with a treat (the medal: missions done) */
+.fc small {
   display: none;
+  align-items: center;
+  gap: 3px;
+  font:
+    400 7px/1 'Press Start 2P',
+    monospace;
+  white-space: nowrap;
 }
-.prog > div {
-  flex: 1;
-  display: grid;
-  gap: 8px;
+.fc.lk small {
+  display: inline-flex;
+}
+.fc.nx small {
+  color: var(--ink);
+}
+.fc small canvas {
+  width: 9px;
+  height: 9px;
+  image-rendering: pixelated;
+  opacity: 0.7;
+}
+/* the smallest phones: the price without the treat, so it stays as wide as its tile */
+@container (max-width: 300px) {
+  .fc small canvas {
+    display: none;
+  }
+}
+/* the next one to unlock: how far it is to it */
+.fc .b3 {
+  display: none;
+  width: 80%;
+  height: 3px;
+  background: var(--panel);
+  box-shadow: 0 0 0 1px var(--line2);
+}
+.fc.nx .b3 {
+  display: block;
+}
+.b3 u {
+  display: block;
+  height: 100%;
+  background: var(--win);
+  transform-origin: left;
 }
 /* missions in the menu: the count beside the title, then a tab per area with how many are done,
-   below it the area's missions as badges (done ones in colour on a card, without frame or check:
-   nothing is chosen here, unlike the outfits; the three active ones framed, the rest grey); a tap
-   names it below */
+   below it the area's missions as badges (done ones in colour on a card, the three active ones
+   framed in orange, the rest grey); the one chosen framed in gold and told about below */
 .sh .cnt {
   font:
     400 14px/1 'Press Start 2P',
@@ -1114,95 +1190,86 @@ button.fc:disabled {
 /* the smallest phones: the tab names in a size that still fits four in a row */
 @media (max-width: 359px) {
   .seg.bdt span {
-    font-size: 9px;
+    font-size: 7px;
   }
 }
 /* only the chosen area's badges */
 .bdg:not(.cur) {
   display: none;
 }
+/* six to a row; a last row that is not full stands in the middle, so no gap at its end */
 .bdg {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  /* as many to a row as fit the longest label, "Sauber" or "15.000" (six letters at 9 px and
-     the border: 58 px): seven on a wide phone, six or five on smaller ones */
-  grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
-  gap: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
 }
-/* wide burger menus (tablets): larger gaps */
-@media (min-width: 900px) {
-  .bdg {
-    gap: 6px;
-  }
+.bdg li {
+  flex: 0 0 calc((100% - 30px) / 6);
 }
 .bdg button {
-  position: relative;
   display: grid;
-  justify-items: center;
-  gap: 3px;
+  place-items: center;
   width: 100%;
+  height: 54px;
   min-height: 0;
-  padding: 4px 0;
+  padding: 0;
   border-radius: 8px;
   background: transparent;
-  color: var(--dis);
-  border: 1px dashed var(--line2);
-  box-shadow: none;
-  touch-action: manipulation;
+  box-shadow: inset 0 0 0 1px var(--line2);
 }
 .bdg canvas {
-  width: 28px;
-  height: 28px;
+  width: min(44px, 100%);
+  height: auto;
+  aspect-ratio: 1;
   image-rendering: pixelated;
-  filter: grayscale(1);
-  opacity: 0.35;
-}
-.bdg b {
-  font:
-    400 9px/1 'Press Start 2P',
-    monospace;
-  white-space: nowrap;
-}
-@media (min-width: 601px) {
-  .bdg button {
-    padding: 6px 0;
-    border-width: 2px;
-  }
-  .bdg canvas {
-    width: 40px;
-    height: 40px;
-  }
-  .bdg b {
-    font-size: 9px;
-  }
-}
-.bdg button.on {
-  border-style: solid;
-  color: var(--mut2);
-}
-.bdg button.on canvas {
-  opacity: 0.6;
+  filter: grayscale(1) brightness(0.38);
 }
 .bdg button.ok {
   background: var(--panel);
-  border-color: transparent;
-  color: var(--win);
+  box-shadow: none;
 }
-.bdg button.ok canvas {
+.bdg button.on {
+  background: rgba(240, 127, 29, 0.12);
+  box-shadow: inset 0 0 0 2px var(--acc);
+}
+.bdg .ok canvas,
+.bdg .on canvas {
   filter: none;
-  opacity: 1;
 }
 .bdg button.sel {
-  outline: 2px solid var(--ink);
-  outline-offset: 1px;
+  box-shadow: inset 0 0 0 2px var(--win);
 }
-.bdi {
+/* the boxes below tiles and strips: a bold lead, the text right after it */
+.dt {
   margin: 10px 0 0;
-  min-height: 1.4em;
-  font-size: 13px;
-  color: var(--mut2);
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--mut);
+}
+.dt b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.dt em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--acc);
+}
+/* a status line wraps as a whole, never after a middle dot */
+.dt .nw {
+  white-space: nowrap;
+}
+/* power-ups and levels: two lines at least, so picking another does not move the card below */
+#puI,
+#lvI {
+  min-height: calc(3em + 20px);
 }
 /* progress bars in the game's pixel look, one for all (menu, start screen, game over, mission
    cards): a dark well in a square 2 px frame, the fill with a light top and a dark bottom row,
@@ -1248,130 +1315,147 @@ button.fc:disabled {
   background: var(--win);
   transition: transform 0.4s;
 }
-/* tiles: cards like the outfits (icon above one line of title and text); power-ups in
-   2 columns on phones, 3 on tablets and one row of 6 on desktops */
-.tiles {
+/* "So spielst du" and "Punkte": tiles with what you press or collect above and what it does
+   below; three on touch (tap, pause, lives), four with a keyboard */
+.kt {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
 }
-@media (min-width: 520px) {
-  .tiles {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+.kt.pts {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-@media (min-width: 900px) {
-  .tiles.six,
-  .fits {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-}
-.tile {
+.kt > span {
   display: grid;
   justify-items: center;
   align-content: start;
-  gap: 8px;
-  padding: 12px 4px;
-  border-radius: 12px;
+  gap: 6px;
+  padding: 12px 2px 10px;
+  border-radius: 10px;
   background: var(--panel);
-  border: 2px solid var(--line);
+  font-size: 12px;
+  line-height: 1.3;
   text-align: center;
 }
-.tile > div {
-  width: 100%;
-  min-width: 0;
-}
-.tile canvas {
-  width: 48px;
-  height: 48px;
-  image-rendering: pixelated;
-}
-.tile b,
-.tile > div > span {
-  display: block;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.tile b {
-  font-size: 14px;
-  font-weight: 600;
-}
-.tile > div > span {
-  font-size: 12px;
-  color: var(--mut);
-  line-height: 1.35;
-}
-.ico {
-  display: grid;
-  place-items: center;
-  min-width: 48px;
-  height: 48px;
-  color: var(--ink);
-}
-.ico svg {
-  width: 34px;
-  height: 34px;
-}
-.hearts {
+.kt .ky {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 3px;
+  height: 22px;
+  font-style: normal;
 }
-.hearts svg {
+.kt b {
+  font:
+    400 10px/1 'Press Start 2P',
+    monospace;
+  color: var(--win);
+}
+.kt canvas {
   width: 22px;
-  height: auto;
+  height: 22px;
+  image-rendering: pixelated;
 }
-.kb-only {
+.kt .tap svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  color: var(--win);
+}
+/* the pause button as in the HUD */
+.kt .pb {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--line2);
+  color: var(--win);
+}
+.kt .pb svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+.kt .hearts svg {
+  width: 14px;
+  height: 12px;
+}
+/* points per level: the dotted track up to the level's end */
+.kt .trk u {
+  width: 2px;
+  height: 2px;
+  background: var(--ink);
+}
+.kt .trk s {
+  width: 6px;
+  height: 6px;
+  margin-left: 1px;
+  background: var(--win);
+}
+.kt > .kb-only {
   display: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  .kb-only {
+  .kt > .kb-only {
     display: grid;
   }
-  .tc-only {
+  .kt > .tc-only {
     display: none;
   }
-}
-/* "So spielst du" with a keyboard: four tiles (space, P, M, lives) in one row, or 2 × 2 in the
-   menu column and on narrow windows instead of a row of three with one left over */
-@media (hover: hover) and (pointer: fine) {
-  .tiles.four {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (hover: hover) and (pointer: fine) and (min-width: 520px) and (max-width: 1099px) {
-  .tiles.four {
+  .kt {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+}
+/* power-ups and levels: a strip of icons; the one chosen framed in gold, told about below */
+.strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+.strip.lv {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.strip button {
+  display: grid;
+  place-items: center;
+  height: 52px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: none;
+}
+.strip canvas {
+  width: min(40px, 100%);
+  height: auto;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+}
+.strip.lv button {
+  height: 42px;
+}
+.strip.lv canvas {
+  width: 22px;
+}
+/* levels not reached yet */
+.strip button.no {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line2);
+}
+.strip .no canvas {
+  filter: grayscale(1) brightness(0.38);
+}
+.strip button[aria-pressed='true'] {
+  background: linear-gradient(180deg, rgba(255, 210, 122, 0.16), var(--panel));
+  box-shadow: inset 0 0 0 2px var(--win);
+}
+.strip button.no[aria-pressed='true'] {
+  background: transparent;
 }
 @media (pointer: coarse) {
   .ib {
     width: 44px;
     height: 44px;
     padding: 10px;
-  }
-}
-@media (max-width: 600px) {
-  /* outfits and power-ups: one row that scrolls sideways */
-  .fits,
-  .tiles.six {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: 128px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding-bottom: 4px;
-    margin-inline: -4px;
-    padding-inline: 4px;
-  }
-  .fc,
-  .six > .tile {
-    scroll-snap-align: start;
-  }
-  .six > .tile > div > span {
-    white-space: normal;
   }
 }
 .mbar,
@@ -1431,15 +1515,30 @@ button.fc:disabled {
   .mbar {
     display: flex;
   }
-  /* small phones: title and three buttons still side by side */
-  @media (max-width: 360px) {
-    .mbar > span {
-      font-size: 12px;
-      gap: 8px;
-    }
+  .mcol:first-child > :first-child {
+    margin-top: 8px;
   }
-  .below > .sec:first-of-type,
-  .below > .board {
+}
+/* wide burger menus (tablets, narrow desktop windows): two columns of cards, the game and how to
+   play left, the rest right, each as wide as a phone at most, centred below the full-width bar;
+   the sleeping Rudi and the version fill the foot of the shorter left column, level with the end
+   of the right one */
+@media (pointer: coarse) and (min-width: 700px), (max-width: 1099px) and (min-width: 700px) {
+  .mcols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 460px));
+    justify-content: center;
+    column-gap: 16px;
+    align-items: start;
+  }
+  .mcol + .mcol {
+    grid-area: 1 / 2 / 3;
+  }
+  .mend {
+    grid-area: 2 / 1;
+    align-self: end;
+  }
+  .mcol > :first-child {
     margin-top: 8px;
   }
 }
@@ -1477,6 +1576,13 @@ button.fc:disabled {
 }
 .mbar .i {
   margin-left: calc(1px - 0.2em);
+}
+/* small phones: title and three buttons still side by side */
+@media (max-width: 360px) {
+  .mbar > span {
+    font-size: 12px;
+    gap: 8px;
+  }
 }
 #mHead {
   width: 23px;
@@ -1539,29 +1645,15 @@ button.fc:disabled {
   #mMore {
     display: block;
   }
-  .below:not(.more) > .ex,
-  .below.more > :not(.mbar, .ex) {
+  .below:not(.more) .ex,
+  .below.more > :not(.mbar, .mcols, .ex),
+  .below.more .mcol > :not(.ex) {
     display: none;
   }
-  .below > .sec,
-  .below > .board {
+  .below .sec,
+  .below .board {
     margin: 0 0 12px;
     padding-inline: 16px;
-  }
-  .fits,
-  .tiles,
-  .tiles.six {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .bdg {
-    gap: 6px;
-  }
-  .bdg canvas {
-    width: 32px;
-    height: 32px;
-  }
-  .bdg b {
-    font-size: 9px;
   }
   /* start, pause and game over have the window's whole height: more air between logo, title,
      missions and buttons, growing with the height (.screen twice: beats the game-over rules) */
@@ -1584,19 +1676,6 @@ button.fc:disabled {
   }
   .screen.screen[data-st='over'] #hero {
     width: clamp(88px, 11vh, 120px);
-  }
-  /* keys in "So spielst du": small enough for a third of the column */
-  .below .ico kbd {
-    height: 28px;
-    font-size: 9px;
-  }
-  .below .ico kbd.w {
-    min-width: 0;
-  }
-  /* three tiles a row: longer names wrap instead of being cut */
-  .below .tile b,
-  .below .tile > div > span {
-    white-space: normal;
   }
 }
 /* portrait: HUD stays clear of notch and status bar. --hudT: top of the HUD, also used by the
@@ -1722,91 +1801,51 @@ button.fc:disabled {
 .calm .below {
   transition: none !important;
 }
-.lbh {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-}
-.board h2 {
-  font:
-    400 14px/1.3 'Press Start 2P',
-    monospace;
-  margin: 0;
-  color: var(--win);
-}
-/* the player's own record above the Top 5 */
-.me {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 8px;
-  margin: 12px 0 0;
-  /* line-height 1 and less padding below (room for descenders): the text sits in the middle */
-  padding: 12px 12px 10px;
-  line-height: 1;
-  border-radius: 8px;
-  background: var(--panel);
-  border: 1px solid var(--line2);
-}
-.me small {
-  font-size: 12px;
-  color: var(--mut);
-}
-.me b {
-  font:
-    400 14px/1 'Press Start 2P',
-    monospace;
-  color: var(--win);
-}
-.me span {
-  margin-left: auto;
-  font-size: 12px;
-  color: var(--mut2);
-}
+/* below the title: the player's place and how far to the next one, or the record */
 #lbS {
+  margin: 8px 0 12px;
   font-size: 12px;
+  line-height: 1.4;
   color: var(--mut);
+}
+#lbS b {
+  font-weight: 600;
+  color: var(--ink);
 }
 #lbL {
   list-style: none;
-  margin: 12px 0;
+  margin: 0;
   padding: 0;
   display: grid;
   gap: 4px;
 }
+/* a row: place, name, the landmark of the level the run ended in, points */
 #lbL li {
   display: grid;
-  grid-template-columns: 2.4em minmax(0, 1fr) auto auto;
-  gap: 8px;
+  grid-template-columns: 24px minmax(0, 1fr) 22px 76px;
+  gap: 10px;
   align-items: center;
-  padding: 8px 12px;
+  min-height: 38px;
+  padding: 0 12px;
   border-radius: 8px;
   background: var(--panel);
-  min-height: 40px;
 }
-#lbL li b {
+#lbL li > b {
   font:
     400 10px 'Press Start 2P',
     monospace;
   color: var(--mut);
 }
-#lbL li:nth-child(1) b {
+#lbL li:nth-child(1) > b {
   color: var(--win);
 }
-#lbL li:nth-child(2) b {
+#lbL li:nth-child(2) > b {
   color: #d8dcf0;
 }
-#lbL li:nth-child(3) b {
+#lbL li:nth-child(3) > b {
   color: #e0a06a;
 }
-#lbL li.free {
-  background: rgba(12, 13, 38, 0.45);
-}
-#lbL li.free .n {
-  color: var(--dis);
-}
-/* names in pixel type, like the high-score table of an arcade machine */
+/* names and points in pixel type, like the high-score table of an arcade machine */
 #lbL .n {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1815,11 +1854,6 @@ button.fc:disabled {
     400 10px/1.4 'Press Start 2P',
     monospace;
 }
-#lbL .z {
-  color: var(--mut);
-  font-size: 12px;
-  white-space: nowrap;
-}
 #lbL .p {
   font:
     400 10px 'Press Start 2P',
@@ -1827,18 +1861,76 @@ button.fc:disabled {
   text-align: right;
   white-space: nowrap;
 }
+#lbL .z {
+  width: 22px;
+  height: 22px;
+  image-rendering: pixelated;
+}
+/* the player's own row: gold frame, Rudi's head before the name */
+#lbL li.you {
+  background: linear-gradient(90deg, rgba(255, 210, 122, 0.16), var(--panel) 80%);
+  box-shadow: inset 0 0 0 2px var(--win);
+}
+#lbL li.you .n,
+#lbL li.you .p {
+  color: var(--win);
+}
+#lbL .rh {
+  width: 23px;
+  height: 19px;
+  margin-right: 8px;
+  vertical-align: -5px;
+  image-rendering: pixelated;
+}
+/* places nobody holds yet, or all five while the list cannot be loaded */
+#lbL li.free {
+  grid-template-columns: 24px minmax(0, 1fr);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line2);
+}
+#lbL li.free .n {
+  font:
+    12px 'DM Sans',
+    sans-serif;
+  color: var(--mut);
+}
+#lbL li.free.off {
+  opacity: 0.45;
+}
+/* between the list and the player's own row below it */
+#lbL li.sep {
+  min-height: 14px;
+  grid-template-columns: 1fr;
+  background: none;
+  text-align: center;
+  line-height: 1;
+  color: var(--dis);
+  letter-spacing: 3px;
+}
 #lbL li.empty {
   grid-template-columns: 1fr;
   color: var(--mut);
   font-size: 14px;
 }
-@media (max-width: 420px) {
-  #lbL .z {
-    display: none;
-  }
-  #lbL li {
-    grid-template-columns: 2.4em minmax(0, 1fr) auto;
-  }
+/* a record that would make the list but has no name yet */
+.nmf {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px rgba(255, 210, 122, 0.5);
+}
+.nmf[hidden] {
+  display: none;
+}
+.nmf label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.nmf .svf {
+  margin: 0;
 }
 .nf {
   display: grid;
@@ -2278,54 +2370,125 @@ button.lnk:active {
   outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
-/* settings side by side where there is room (tablet, desktop), stacked on phones */
-.opts {
+/* settings: label and what it does on the left, the choice on the right */
+.opts > div {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  column-gap: 24px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  align-items: center;
+  padding: 10px 0;
 }
-.set p,
+.opts > div + div {
+  border-top: 1px solid rgba(58, 61, 122, 0.6);
+}
+.opts > div:first-child {
+  padding-top: 0;
+}
+.opts > div:last-child {
+  padding-bottom: 0;
+}
+.opts > div[hidden] {
+  display: none;
+}
+.opts b {
+  font-size: 13px;
+  font-weight: 600;
+}
+.opts .seg {
+  grid-area: 1 / 2 / span 2;
+  margin: 0;
+}
+.opts .seg span {
+  min-width: 0;
+  padding: 4px 10px;
+  font-size: 9px;
+  line-height: 22px;
+}
+.opts p {
+  grid-column: 1;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--mut);
+}
 .sv p,
 .priv p {
   margin: 0 0 8px;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--mut2);
 }
-/* cloud save: code with copy button, restore form */
-.svc,
+/* cloud save: the name field, the code in a box with its copy button, and folded away below
+   them the field for another device's code */
 .svf {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin: 0 0 8px;
 }
-/* the code on one line: RUDI-XXXX-XXXX-XXXX (19 letters) fits a 320 px phone at 4.2vw */
+.sv {
+  container-type: inline-size;
+}
+.svc {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 8px 8px 8px 12px;
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line2);
+}
+/* the code and its button side by side need about 330 px; below that one under the other */
+@container (max-width: 332px) {
+  .svc {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .svc b {
+    text-align: center;
+  }
+}
+/* the code on one line: RUDI-XXXX-XXXX-XXXX (19 letters) */
 .svc b {
   font:
-    400 min(14px, 4.2vw) / 1.4 'Press Start 2P',
+    400 min(10px, 3vw) / 1.4 'Press Start 2P',
     monospace;
   color: var(--win);
-  letter-spacing: 1px;
+  letter-spacing: 0.5px;
   white-space: nowrap;
 }
-/* fields like the name prompt after a round: pixel type, 16 px so iOS does not zoom in */
+.sv .chip,
+.nmf .chip {
+  flex: none;
+  padding: 0 12px;
+  font-size: 9px;
+}
+/* fields like the name prompt after a round: pixel type, 16 px on touch so iOS does not zoom in */
 .svf input {
+  flex: 1;
+  min-width: 0;
   font:
     400 16px/1 'Press Start 2P',
     monospace;
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 10px;
   border-radius: 4px;
   border: 2px solid var(--line2);
   background: #07081c;
   color: var(--win);
   caret-color: var(--win);
-  width: min(340px, 100%);
   text-transform: uppercase;
 }
+@media (pointer: fine) {
+  .svf input {
+    font-size: 12px;
+  }
+}
 .svf input::placeholder {
+  font-size: 10px;
   color: var(--dis);
   opacity: 1;
 }
@@ -2337,10 +2500,14 @@ button.lnk:active {
 .svl {
   display: block;
   margin: 0 0 6px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
 }
-.svf #svNI {
+span.svl {
+  margin-top: 16px;
+}
+.svf #svNI,
+.svf #lbNI {
   text-transform: none;
 }
 .sv #svNM:empty,
@@ -2348,8 +2515,40 @@ button.lnk:active {
 .sv #svM:empty {
   display: none;
 }
+.svd summary {
+  display: block;
+  padding: 6px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sky);
+  cursor: pointer;
+  list-style: none;
+}
+.svd summary::-webkit-details-marker {
+  display: none;
+}
+.svd summary::before {
+  content: '';
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: 1px;
+  border-left: 5px solid currentColor;
+  border-block: 4px solid transparent;
+  transition: transform 0.15s;
+}
+.svd[open] summary::before {
+  transform: rotate(90deg);
+}
+.svd .svf {
+  margin-top: 6px;
+}
 .priv #prD {
   margin: 0 0 8px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ff8a8a;
+  text-decoration: none;
 }
 .priv #prM:empty {
   display: none;
@@ -2464,7 +2663,7 @@ button.lnk:active {
   animation: none;
 }
 /* version: below the sleeping Rudi, centred, in the arcade look of #upd */
-.below > .ver {
+.mend > .ver {
   width: max-content;
   margin: 8px auto 4px;
   padding: 6px 8px;
@@ -2479,7 +2678,7 @@ button.lnk:active {
   box-shadow: 0 4px 0 #a5520f;
 }
 /* developer mode's passphrase, below the version (js/ui.js) */
-.below > .dvf {
+.mend > .dvf {
   justify-content: center;
 }
 .dvf input {

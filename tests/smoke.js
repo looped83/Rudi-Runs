@@ -213,10 +213,10 @@ async function run(p, browser, options) {
     (await page.evaluate(() => getComputedStyle(document.getElementById('menu')).position)) ===
       'fixed';
 
-  check((await page.locator('#lbL li').count()) === 5, 'Top 5 shows 5 rows');
+  check((await page.locator('#lbL li').count()) === 5, 'Bestenliste shows 5 rows');
   check(
     (await page.textContent('#lbL li:nth-child(2) .n')) === 'Spreehund',
-    'names in the Top 5 start with a capital letter',
+    'names in the Bestenliste start with a capital letter',
   );
   check(
     (await page.locator('#fits [data-f]').count()) === 12 &&
@@ -270,8 +270,8 @@ async function run(p, browser, options) {
     'three mission cards with pictures, a short form for every mission',
   );
   check(
-    (await page.textContent('#lbMeB')) === '0' && (burger || wide),
-    'own record above the Top 5; every window has the burger menu or the menu column',
+    (await page.textContent('#lbS')) === 'Noch kein Rekord – lauf los!' && (burger || wide),
+    'no record yet below the Bestenliste title; every window has the burger menu or the menu column',
   );
   check(
     await page.evaluate(() => {
@@ -597,29 +597,57 @@ async function run(p, browser, options) {
     }),
     'a tab per area shows only its badges, with how many of them are done',
   );
-  // the smallest phones: fewer badges to a row, so no label runs over its badge in any tab
+  // the smallest phones: fewer badges and outfits to a row, nothing runs over the menu's edge
   if (mobile) {
     const vp = page.viewportSize();
     await page.setViewportSize({ width: 320, height: 640 });
     check(
+      await page.evaluate(() =>
+        ['#msL .bdg.cur', '#fits', '#puL', '#lvL', '.kt'].every((q) => {
+          const e = document.querySelector(q);
+          return e.clientWidth > 0 && e.scrollWidth <= e.clientWidth;
+        }),
+      ),
+      'small phones (320 px): badges, outfits and help tiles fit the menu',
+    );
+    await page.setViewportSize({ width: 820, height: 1180 });
+    check(
       await page.evaluate(() => {
-        const ls = [...document.querySelectorAll('#msL .bdg')],
-          cur = document.querySelector('#msL .bdg.cur'),
-          ok = ls.every((u) => {
-            ls.forEach((o) => o.classList.toggle('cur', o === u));
-            return [...u.querySelectorAll('button')].every((b) => {
-              const o = b.getBoundingClientRect(),
-                t = b.querySelector('b').getBoundingClientRect();
-              return o.width > 0 && t.left >= o.left && t.right <= o.right;
-            });
-          });
-        ls.forEach((o) => o.classList.toggle('cur', o === cur));
-        return ok;
+        const [a, b] = [...document.querySelectorAll('.mcol')].map((e) =>
+            e.getBoundingClientRect(),
+          ),
+          g = document.querySelector('.mcols').getBoundingClientRect(),
+          egg = document.getElementById('egg').getBoundingClientRect(),
+          v = document.getElementById('ver').getBoundingClientRect();
+        return (
+          a.right <= b.left &&
+          Math.abs(a.top - b.top) < 1 &&
+          egg.right <= b.left &&
+          egg.top >= a.bottom &&
+          Math.abs(g.bottom - v.bottom - 4) < 1
+        );
       }),
-      'small phones (320 px): every mission label fits its badge',
+      'tablets: two columns of cards, the sleeping Rudi and the version at the foot of the left one',
     );
     await page.setViewportSize(vp);
   }
+  check(
+    await page.evaluate(() => {
+      const pu = document.querySelectorAll('#puL button');
+      pu[3].click();
+      const ok =
+        document.getElementById('stgS').textContent === 'Angezogen' &&
+        document.querySelectorAll('#lvL button').length === NZ &&
+        document.querySelectorAll('#lvL button:not(.no)').length ===
+          Math.min(NZ, Math.floor(bestD / ZLEN) + 1) &&
+        document.querySelectorAll('#puL [aria-pressed="true"]').length === 1 &&
+        pu[3].getAttribute('aria-pressed') === 'true' &&
+        document.getElementById('puI').textContent.startsWith('Quietsche-Ente: ');
+      pu[0].click();
+      return ok;
+    }),
+    'outfit stage shows the outfit worn; power-ups and levels: a tap tells about one, levels ahead dimmed',
+  );
   check(
     await page.evaluate(() => {
       const lv = MK.filter((k) => MS[k][1] === 'zone');
@@ -1291,7 +1319,7 @@ async function devMode(p, browser) {
   await page.waitForTimeout(400);
   check(
     (await page.textContent('#ovT')) === 'Entwicklerlauf' &&
-      (await page.textContent('#ovR')) === 'Zählt nicht für Rekord und Top 5',
+      (await page.textContent('#ovR')) === 'Zählt nicht für Rekord und Bestenliste',
     'game over names the developer run',
   );
   const after = await page.evaluate(() =>
