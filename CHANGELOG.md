@@ -5,6 +5,10 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 
 ## [1.61.1] – 2026-12-12
 
+### Changed
+
+- The Home button stays in the top bar during the round too. Tapping it (or key H) pauses the game and asks "Runde beenden?" as in the pause; closing the popup leaves the game paused
+
 ### Fixed
 
 - Combo and record no longer collide in the game's top bar on small phones: the record shows a gold cup instead of the word "REKORD", everywhere. On the first iPhone SE the record used to wrap onto two lines and push the hearts into the text below, on the later SE and similar phones a six-digit record ran into the combo. Screen readers still hear "Rekord"

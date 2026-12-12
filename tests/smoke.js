@@ -1516,9 +1516,9 @@ async function devMode(p, browser) {
   await context.close();
 }
 
-// Home: back to the start screen. In the pause it asks first (the round counts, Escape and
-// "Weiterspielen" keep it, "Zum Start" books it); after the round it goes at once, a name prompt
-// still open counts as skipped
+// Home: back to the start screen. In the round it pauses and asks first, in the pause it asks (the
+// round counts, Escape and "Weiterspielen" keep it, "Zum Start" books it); after the round it goes
+// at once, a name prompt still open counts as skipped
 async function homeFlow(p, browser, options) {
   const { check } = p;
   const context = await browser.newContext({ ...options, serviceWorkers: 'block' });
@@ -1537,17 +1537,29 @@ async function homeFlow(p, browser, options) {
   check(!(await shown()), 'no Home button on the start screen');
   await page.evaluate(() => document.getElementById('ovC').click());
   await stAt(page, 'run');
-  const inRun = await shown();
-  await page.click('#tP');
-  await stAt(page, 'pause');
   check(
-    !inRun &&
-      (await shown()) &&
+    (await shown()) &&
       (!mobile ||
         (await page.evaluate(() => document.getElementById('tH').nextElementSibling.id)) ===
           'tMenu'),
-    mobile ? 'Home shows in the pause, left of the burger' : 'Home shows in the pause only',
+    mobile ? 'Home shows in the round, left of the burger' : 'Home shows in the round',
   );
+  const bank0 = await page.evaluate(() => {
+    R.treats = 9;
+    return bank;
+  });
+  await page.click('#tH');
+  check(
+    (await st()) === 'pause' &&
+      (await open()) &&
+      (await page.textContent('#homeR'))
+        .replace(/\s+/g, ' ')
+        .includes(await page.evaluate(() => fmt(score))) &&
+      (await page.evaluate(() => document.activeElement.className)) === 'hfS',
+    'Home in the round pauses and asks first, with what counts, "Zum Start" focused',
+  );
+  await page.keyboard.press('Escape');
+  check(!(await open()) && (await st()) === 'pause', 'Escape keeps the pause');
   // the record's cup instead of the word: a long combo and record share the second HUD row
   check(
     await page.evaluate(() => {
@@ -1563,22 +1575,10 @@ async function homeFlow(p, browser, options) {
     }),
     'combo and a seven-digit record fit side by side, the record behind its cup',
   );
-  const bank0 = await page.evaluate(() => {
-    R.treats = 9;
-    score = 1240;
-    return bank;
-  });
-  await page.click('#tH');
-  check(
-    (await open()) &&
-      (await page.textContent('#homeR')).replace(/\s+/g, ' ').includes('1.240') &&
-      (await page.evaluate(() => document.activeElement.className)) === 'hfS',
-    'Home in the pause asks first, with what counts, "Zum Start" focused',
-  );
-  await page.keyboard.press('Escape');
-  check(!(await open()) && (await st()) === 'pause', 'Escape keeps the pause');
+  // in the pause it asks too: by tap on phones, by key H on the desktop
   if (mobile) await page.click('#tH');
   else await page.keyboard.press('KeyH');
+  check(await open(), 'Home in the pause asks too');
   await page.click('#homeF .hfC');
   check((await stAt(page, 'run')) && !(await open()), '"Weiterspielen" plays on');
   await page.click('#tP');
