@@ -11,6 +11,12 @@ All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://
 - Locked outfits, missions not done yet and levels not reached yet are all shadows now; missions and levels were dimmed grey before
 - The crown and the headphones are just the crown and the headphones: no more twinkling star by the crown and no note rising from the headphones, in the menu and on the run
 
+## [1.58.1] – 2026-12-12
+
+### Fixed
+
+- Developer mode (for the developer only): the passphrase is asked in a popup in the look of the name entry after a round, with Rudi's head on its frame, instead of a field below the version that had shrunk to a sliver and had to be scrolled to. On phones it stands high above the keyboard, and once unlocked the menu shows "Spiel" with the developer card on top
+
 ## [1.58.0] – 2026-12-12
 
 ### Changed

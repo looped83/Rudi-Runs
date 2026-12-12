@@ -1359,15 +1359,47 @@ async function devMode(p, browser) {
   // five quick taps on the version (at one spot: the menu may still move while it fills)
   await page.locator('#ver').scrollIntoViewIfNeeded();
   const vb = await page.locator('#ver').boundingBox();
-  for (let i = 0; i < 5; i++) await page.mouse.click(vb.x + vb.width / 2, vb.y + vb.height / 2);
-  await page.fill('#devF input', 'nicht das Passwort');
-  await page.press('#devF input', 'Enter');
+  const taps = async () => {
+    for (let i = 0; i < 5; i++) await page.mouse.click(vb.x + vb.width / 2, vb.y + vb.height / 2);
+  };
+  await taps();
+  check(
+    await page.evaluate(() => {
+      const d = document.getElementById('devF'),
+        r = d.getBoundingClientRect(),
+        i = document.getElementById('devI');
+      return (
+        d.open &&
+        document.activeElement === i &&
+        i.getBoundingClientRect().width >= 200 &&
+        r.top >= 0 &&
+        r.bottom <= innerHeight
+      );
+    }),
+    'five taps on the version ask for the passphrase in a popup, its field wide and focused',
+  );
+  await page.fill('#devI', 'nicht das Passwort');
+  await page.press('#devI', 'Enter');
   await page.waitForTimeout(300);
   check(
-    (await page.textContent('#devF p')) === 'Falsch.' &&
+    (await page.textContent('#devM')) === 'Falsch.' &&
+      (await page.inputValue('#devI')) === '' &&
+      (await page.evaluate(() => document.getElementById('devF').open)) &&
       devJs.length === 0 &&
       (await page.evaluate(() => sessionStorage.getItem('rudiDev'))) === null,
-    'a wrong passphrase is refused',
+    'a wrong passphrase is refused, the popup stays',
+  );
+  // Escape and "Abbrechen" close it; opened again it starts empty
+  await page.keyboard.press('Escape');
+  const shut = await page.evaluate(() => !document.getElementById('devF').open && st !== 'pause');
+  await taps();
+  const fresh =
+    (await page.textContent('#devM')) === '' &&
+    (await page.evaluate(() => document.getElementById('devF').open));
+  await page.click('#devF .lnk');
+  check(
+    shut && fresh && !(await page.evaluate(() => document.getElementById('devF').open)),
+    'Escape and "Abbrechen" close the popup, nothing else',
   );
   await page.evaluate(() => sessionStorage.setItem('rudiDev', '1'));
   await page.reload();
