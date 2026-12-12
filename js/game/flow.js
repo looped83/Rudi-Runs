@@ -325,6 +325,19 @@ function keepOpen() {
       ok: runOK,
     });
 }
+// the round that ends is sent and booked (a developer run is neither); true for a new record
+function settle() {
+  const rec = !DEV && score > best;
+  // a run for the Bestenliste without a name waits locally: never sent as an anonymous entry
+  pend = !DEV && !nick && lbFits(score) && runOK !== false;
+  if (DEV) DEV.over();
+  else {
+    lbSubmit(score, R.zone | 0, R.treats | 0);
+    book();
+  }
+  renderFits();
+  return rec;
+}
 function finish(quit) {
   stir();
   ovDone();
@@ -332,16 +345,7 @@ function finish(quit) {
   cancelAnimationFrame(raf);
   draw();
   audioIdle();
-  const rec = !DEV && score > best;
-  // a run for the Bestenliste without a name waits locally: never sent as an anonymous entry
-  pend = !DEV && !nick && lbFits(score) && runOK !== false;
-  // a developer run is neither sent nor booked
-  if (DEV) DEV.over();
-  else {
-    lbSubmit(score, R.zone | 0, R.treats | 0);
-    book();
-  }
-  renderFits();
+  const rec = settle();
   heroMood(rec ? 'joy' : quit ? 'sit' : 'daze');
   ovT.textContent = DEV
     ? 'Entwicklerlauf'
@@ -391,6 +395,33 @@ function pause() {
 }
 function quit() {
   if (st === 'pause') finish(true);
+}
+// Home (the house beside the burger, key H): back to the start screen. After the round it just
+// goes, a name prompt still open counts as skipped (the name can follow in the menu). From the
+// pause, once confirmed (js/ui.js), the round ends and counts like "Runde beenden", without the
+// result screen. The world goes back to Kreuzberg, where the attract run takes over
+const OVT = ovT.innerHTML;
+function home() {
+  if (st === 'pause') {
+    settle();
+    rollMissions();
+    mDone = {};
+  } else if (st !== 'over') return;
+  stir();
+  ovDone();
+  nfDone();
+  st = scr.dataset.st = 'start';
+  audioIdle();
+  ovT.innerHTML = OVT;
+  ovP.textContent = HINT;
+  ovC.textContent = "Los geht's";
+  ovA.textContent = 'Zurück am Start.';
+  heroMood('sit');
+  reset();
+  mkWalkers();
+  renderMis();
+  ov.hidden = false;
+  draw();
 }
 function press() {
   audioInit();

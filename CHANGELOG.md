@@ -3,6 +3,15 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.61.0] – 2026-12-12
+
+### Added
+
+- A Home button (a pixel house) in the pause and after the round: on phones left of the menu button, on wide screens before the pause and sound buttons. It goes back to the start screen with the title, the attract run through Kreuzberg and "Los geht's"
+  - After the round it goes at once; a name prompt for the Bestenliste still open counts as skipped, the name can follow in the menu as before
+  - In the pause it asks first, as the round ends there: "Runde beenden?" with the round's points and treats, "Zum Start" or "Weiterspielen". The round counts like one ended with "Runde beenden" (record, treats, missions, Bestenliste), only without the result screen. Escape or a tap beside the popup goes back to the pause
+- Key H does the same with a keyboard; "So spielst du" shows it ("Zum Start"), on touch the house button
+
 ## [1.60.0] – 2026-12-12
 
 ### Changed

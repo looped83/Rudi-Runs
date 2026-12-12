@@ -69,6 +69,7 @@ addEventListener('keydown', (e) => {
     if (!e.repeat) press();
   } else if (e.code === 'KeyM') toggleMute();
   else if (e.code === 'KeyP' || e.code === 'Escape') pause();
+  else if (e.code === 'KeyH' && !e.metaKey && !e.ctrlKey && !e.altKey) homeAsk();
 });
 addEventListener('keyup', (e) => {
   if (e.target && e.target.tagName === 'INPUT') return;
@@ -123,6 +124,54 @@ for (const ev of ['keydown', 'keyup'])
     if (ev === 'keyup') endStop();
     else if (!e.repeat) endGo();
   });
+// Home: after the round straight to the start screen (js/game/flow.js). In the pause it asks first,
+// as the round ends there: what counts, then "Zum Start" or "Weiterspielen". Escape or a tap
+// beside the popup leaves it in the pause. Built on first use, in the look of the passphrase popup
+let hDlg = null;
+function homeAsk() {
+  if (st === 'over') return home();
+  if (st !== 'pause') return;
+  if (!hDlg) {
+    hDlg = document.createElement('dialog');
+    hDlg.id = 'homeF';
+    hDlg.setAttribute('aria-labelledby', 'homeT');
+    hDlg.setAttribute('aria-describedby', 'homeR homeD');
+    hDlg.innerHTML =
+      '<form><canvas class="hd" width="23" height="19" aria-hidden="true"></canvas>' +
+      '<h2 id="homeT">Runde beenden?</h2><div class="res" id="homeR"><span><b></b>' +
+      '<small>Punkte</small></span><span><b><canvas width="44" height="44" aria-hidden="true">' +
+      '</canvas><i></i></b><small>Leckerlis</small></span></div><p id="homeD"></p>' +
+      '<div class="hfB"><button type="button" class="hfS">Zum Start</button>' +
+      '<button type="button" class="hfC">Weiterspielen</button></div></form>';
+    treatIcon(hDlg.querySelector('.res canvas'));
+    // no game keys behind it (sound, pause); Escape still closes it
+    hDlg.addEventListener('keydown', (e) => e.stopPropagation());
+    hDlg.addEventListener('click', (e) => e.target === hDlg && hDlg.close());
+    hDlg.querySelector('.hfS').addEventListener('click', () => {
+      hDlg.close();
+      home();
+      ovC.focus({ preventScroll: true });
+    });
+    hDlg.querySelector('.hfC').addEventListener('click', () => {
+      hDlg.close();
+      press();
+    });
+    document.body.append(hDlg);
+  }
+  const c = hDlg.querySelector('.hd').getContext('2d'),
+    [pts, trs] = hDlg.querySelectorAll('.res b');
+  c.clearRect(0, 0, 23, 19);
+  c.drawImage($('mHead'), 0, 0);
+  pts.textContent = fmt(score);
+  trs.lastChild.textContent = fmt(R.treats);
+  hDlg.querySelector('.res').classList.toggle('rec', !DEV && score > best);
+  hDlg.querySelector('p').textContent = DEV
+    ? 'Ein Entwicklerlauf zählt nicht, dann geht es zum Start.'
+    : 'Das zählt, dann geht es zum Start.';
+  hDlg.showModal();
+  hDlg.querySelector('.hfS').focus();
+}
+$('tH').addEventListener('click', homeAsk);
 const tMenu = $('tMenu'),
   isMo = () => document.body.classList.contains('mo');
 const menuEl = $('menu'),
@@ -260,8 +309,11 @@ addEventListener('resize', () => {
 });
 
 glOn();
-if (matchMedia('(hover: hover) and (pointer: fine)').matches)
-  ovP.textContent = 'Leertaste zum Springen, halten springt höher.';
+// the start screen's line below the button, with a keyboard about the space bar (Home sets it again)
+const HINT = matchMedia('(hover: hover) and (pointer: fine)').matches
+  ? 'Leertaste zum Springen, halten springt höher.'
+  : ovP.textContent;
+ovP.textContent = HINT;
 // the world is placed after the layout, which sets its size; the first frame is drawn below
 layout();
 reset();
