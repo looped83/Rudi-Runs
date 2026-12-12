@@ -190,6 +190,8 @@ function ovDone() {
   ov.classList.remove('out');
 }
 function hudIn(then) {
+  // Home fades in with the HUD from the start screen; after a round it was there already
+  scr.classList.toggle('hst', scr.dataset.st === 'start');
   scr.dataset.st = 'run';
   scr.classList.add('hin');
   setTimeout(() => scr.classList.remove('hin'), 450);
@@ -296,7 +298,7 @@ function book() {
   if (score > best) {
     best = score;
     store.set('rudiBest', best);
-    hi.textContent = 'REKORD ' + fmt(best);
+    hiN.textContent = fmt(best);
   }
   if (dist > bestD) {
     bestD = dist | 0;

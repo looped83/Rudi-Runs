@@ -13,7 +13,7 @@
 'use strict';
 // release version (SemVer); bump together with CHANGELOG.md and VERSION in sw.js (a new worker,
 // so players get the release), the checks compare all three
-const VERSION = '1.61.0';
+const VERSION = '1.61.1';
 // developer mode (js/dev.js, loaded only once unlocked in the menu, js/ui.js): null in every
 // normal game. While set, a round saves and sends nothing (no Top 5, record, treats, missions)
 let DEV = null;
@@ -45,6 +45,7 @@ const sc = $('sc'),
   cb = $('cb'),
   pw = $('pw'),
   hi = $('hi'),
+  hiN = $('hiN'),
   ov = $('ov'),
   ovT = $('ovT'),
   ovA = $('ovA'),
@@ -116,7 +117,7 @@ let best = +store.get('rudiBest', 0) || 0,
 // follows the system's reduce-motion setting until chosen in the menu
 let calm = store.get('rudiCalm', +matchMedia('(prefers-reduced-motion: reduce)').matches);
 document.documentElement.classList.toggle('calm', !!calm);
-hi.textContent = 'REKORD ' + fmt(best);
+hiN.textContent = fmt(best);
 // attract mode: Rudi runs by himself behind the start screen (js/game/flow.js)
 let demo = false;
 

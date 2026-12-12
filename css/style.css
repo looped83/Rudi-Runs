@@ -171,6 +171,18 @@ body {
   grid-area: 2 / 2 / 3 / 4;
   justify-self: end;
 }
+/* the record: a gold cup instead of the word, so the combo fits beside it on small phones */
+#hi svg {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.4em;
+  fill: var(--win);
+  filter: drop-shadow(2px 2px 0 var(--panel));
+}
+#hi b {
+  font-weight: inherit;
+}
 #lv {
   grid-area: 3 / 2 / 4 / 4;
   justify-self: end;
@@ -234,12 +246,9 @@ body {
 .screen:not([data-st='run']):not([data-st='pause']) #tP {
   display: none;
 }
-/* Home: back to the start screen, in the pause and after the round only */
-#tH {
+/* Home: back to the start screen, from the round, the pause and after it */
+.screen[data-st='start'] #tH {
   display: none;
-}
-.screen:is([data-st='pause'], [data-st='over']) #tH {
-  display: block;
 }
 .hud span {
   background: var(--glass);
@@ -326,7 +335,8 @@ body {
   }
 }
 /* the round's HUD fades in once the start or game-over overlay is gone */
-.screen.hin :is(#sc, #zp, #hi, #lv) {
+.screen.hin :is(#sc, #zp, #hi, #lv),
+.screen.hin.hst #tH {
   animation: hudIn 0.4s ease both;
 }
 /* the pause button grows in, so the menu button glides aside instead of jumping */

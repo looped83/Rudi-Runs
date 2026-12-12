@@ -130,6 +130,8 @@ for (const ev of ['keydown', 'keyup'])
 let hDlg = null;
 function homeAsk() {
   if (st === 'over') return home();
+  // in the round it pauses first; closing the popup leaves the pause
+  pause();
   if (st !== 'pause') return;
   if (!hDlg) {
     hDlg = document.createElement('dialog');
