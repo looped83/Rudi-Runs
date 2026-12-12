@@ -69,7 +69,7 @@
   .dvo{margin-top:0;padding-top:0;border-top:0}
 }
 .dvr{position:absolute;inset:0;border:3px solid #ff3fa4;pointer-events:none;z-index:40}
-#hi.dv{color:#ff7fc4}
+#hi.dv{color:#ff7fc4}#hi.dv svg{display:none}
 .dvb{position:absolute;z-index:41;display:none;grid-template-columns:repeat(6,34px);gap:4px;padding:5px;border-radius:10px;background:rgba(12,13,38,.8);box-shadow:inset 0 0 0 2px #ff3fa4;left:max(8px,min(50% - 117px,100% - 298px));bottom:max(12px,env(safe-area-inset-bottom))}
 .screen[data-st='run'] .dvb{display:grid}
 .dvb button{position:relative;min-height:0;width:34px;height:34px;padding:0;border-radius:6px;background:rgba(46,49,112,.75);color:#fff;font:400 9px/1 'Press Start 2P',monospace;display:grid;place-items:center;box-shadow:none}
@@ -98,7 +98,7 @@
   const lvl = () => o.z + 1 + (o.r ? ' · Runde ' + (o.r + 1) : '');
   const dvr = el('div', 'dvr');
   scr.append(dvr);
-  hi.textContent = 'DEV';
+  hiN.textContent = 'DEV';
   hi.classList.add('dv');
   const hint = el('p');
   hint.id = 'dvH';
@@ -460,7 +460,7 @@
     scr.style.removeProperty('--dvS');
     scr.style.removeProperty('--dvI');
     hi.classList.remove('dv');
-    hi.textContent = 'REKORD ' + fmt(best);
+    hiN.textContent = fmt(best);
     DEV = null;
     // the card stood on top: the menu starts at its leaderboard again
     $('menu').scrollTop = 0;

@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.61.1] – 2026-12-12
+
+### Fixed
+
+- Combo and record no longer collide in the game's top bar on small phones: the record shows a gold cup instead of the word "REKORD", everywhere. On the first iPhone SE the record used to wrap onto two lines and push the hearts into the text below, on the later SE and similar phones a six-digit record ran into the combo. Screen readers still hear "Rekord"
+
 ## [1.61.0] – 2026-12-12
 
 ### Added

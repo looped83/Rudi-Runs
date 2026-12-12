@@ -1409,7 +1409,8 @@ async function devMode(p, browser) {
   await page.waitForTimeout(3600);
   check(
     (await page.evaluate(() => typeof DEV?.start === 'function')) &&
-      (await page.textContent('#hi')) === 'DEV' &&
+      (await page.textContent('#hiN')) === 'DEV' &&
+      !(await page.isVisible('#hi svg')) &&
       (await page.isVisible('.dvs')),
     'unlocked: dev.js loaded, menu section and DEV mark shown',
   );
@@ -1497,7 +1498,8 @@ async function devMode(p, browser) {
           !document.querySelector('.dvs, .dvb, .dvr, .dvi, #dvH, #devJs') &&
           ![...document.querySelectorAll('style')].some((e) => e.textContent.includes('.dvs{')) &&
           document.querySelector('.board').offsetHeight > 0 &&
-          document.getElementById('hi').textContent.startsWith('REKORD'),
+          document.getElementById('hiN').textContent === fmt(best) &&
+          getComputedStyle(document.querySelector('#hi svg')).display !== 'none',
       )),
     'turned off in a run: the run ends unbooked, the mode goes without a reload, the menu stays',
   );
@@ -1545,6 +1547,21 @@ async function homeFlow(p, browser, options) {
         (await page.evaluate(() => document.getElementById('tH').nextElementSibling.id)) ===
           'tMenu'),
     mobile ? 'Home shows in the pause, left of the burger' : 'Home shows in the pause only',
+  );
+  // the record's cup instead of the word: a long combo and record share the second HUD row
+  check(
+    await page.evaluate(() => {
+      cb.textContent = 'COMBO ×12';
+      hiN.textContent = fmt(1234567);
+      const c = cb.getBoundingClientRect(),
+        h = hi.getBoundingClientRect(),
+        fit =
+          c.right < h.left && h.height <= c.height + 1 && hi.querySelector('svg').clientWidth > 0;
+      cb.textContent = '';
+      hiN.textContent = fmt(best);
+      return fit;
+    }),
+    'combo and a seven-digit record fit side by side, the record behind its cup',
   );
   const bank0 = await page.evaluate(() => {
     R.treats = 9;

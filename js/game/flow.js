@@ -296,7 +296,7 @@ function book() {
   if (score > best) {
     best = score;
     store.set('rudiBest', best);
-    hi.textContent = 'REKORD ' + fmt(best);
+    hiN.textContent = fmt(best);
   }
   if (dist > bestD) {
     bestD = dist | 0;
