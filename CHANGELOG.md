@@ -3,6 +3,14 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.60.0] – 2026-12-12
+
+### Changed
+
+- The three missions on the start screen, in the pause and after the round are round badges now, like achievements, instead of small boxes: the picture in the badge, its ring the progress, a piece per step (one closed ring for goals with many steps, such as 30 treats). Below it the goal, the label in brighter letters with a dark outline like the hint below the button, and the reward in gold with a treat in front. No more progress line ("Bisher 2/4"): the ring shows it, screen readers still hear it
+- Done missions get a gold ring and a glowing badge with the stamp at its corner; after the round the badge lights up and grows for a moment, then turns over to the next mission, marked "NEU" as before
+- On wide screens the three stand further apart, so each label reads as its own
+
 ## [1.59.1] – 2026-12-12
 
 ### Fixed

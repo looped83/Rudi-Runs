@@ -501,10 +501,11 @@ function misShort(id) {
 // (it still comes up until done once, rollMissions) counts its rounds only
 const misB = (id) =>
   Math.max(mBest[id] | 0, MS[id][1] === 'zone' && !misBeaten(id) ? Math.floor(bestD / ZLEN) : 0);
-// one card: goal, label, progress v of n and reward; cls marks done (ok, new) or just in (fresh).
-// i is its place on screen, s its slot in act
+// one card: badge, goal, label and reward; the badge's ring shows the progress v of n, a piece
+// per step (one piece from 13 steps on), the numbers only for screen readers. cls marks done
+// (ok, new) or just in (fresh). i is its place on screen, s its slot in act
 function misCard(id, i, live, cls, s = i) {
-  const [txt, k, n, r0] = MS[id],
+  const [txt, k, n] = MS[id],
     [kick, w, lb] = misShort(id),
     rw = misRw(id),
     ok = !!mDone[id],
@@ -513,15 +514,16 @@ function misCard(id, i, live, cls, s = i) {
     lv = (k === 'zone' || k === 'clean') && n < NZ ? 1 : 0,
     // on the start screen a level goal never reached shows no "1/n": Kreuzberg is no progress
     none = !live && lv && !v,
+    steps = n + lv,
     pv = ok
       ? 'Geschafft!'
       : none
-        ? '–'
+        ? 'noch nicht erreicht'
         : !live && v
-          ? 'Bisher ' + (k === 'score' ? fmt(v) : v + lv + '/' + (n + lv))
+          ? 'Bisher ' + (k === 'score' ? fmt(v) : v + lv + '/' + steps)
           : k === 'score'
             ? fmt(v) + '/' + fmt(n)
-            : v + lv + '/' + (n + lv);
+            : v + lv + '/' + steps;
   return (
     '<li class="' +
     cls +
@@ -529,6 +531,9 @@ function misCard(id, i, live, cls, s = i) {
     s +
     '" style="--i:' +
     i +
+    ';--p:' +
+    (none ? 0 : (v + lv) / steps) +
+    (steps > 12 ? ';--n:1;--g:0deg' : ';--n:' + steps) +
     '"><span class="sr">' +
     (cls === 'fresh' ? 'Neue Mission: ' : '') +
     txt +
@@ -536,17 +541,14 @@ function misCard(id, i, live, cls, s = i) {
     pv +
     ', +' +
     rw +
-    ' Leckerlis</span><canvas width="22" height="22" aria-hidden="true"></canvas><b aria-hidden="true" class="' +
+    ' Leckerlis</span><span class="bd" aria-hidden="true"><canvas width="22" height="22"></canvas></span><b aria-hidden="true" class="' +
     (w.length > 6 ? 'l' : w.length > 4 ? 'm' : '') +
     '">' +
     (kick ? '<span class="k">' + kick + '</span>' : '') +
     w +
+    // a short word with a hyphen (E-Scooter) stays whole, a long one may break after it
     '</b><small aria-hidden="true">' +
-    lb +
-    '</small><i aria-hidden="true"><u style="transform:scaleX(' +
-    (none ? 0 : (v + lv) / (n + lv)) +
-    ')"></u></i><small class="pv" aria-hidden="true">' +
-    pv +
+    lb.replace(/\S+-\S+/g, (m) => (m.length > 10 ? m : '<span class="nb">' + m + '</span>')) +
     '</small><em aria-hidden="true">+' +
     rw +
     '</em>' +
@@ -554,8 +556,8 @@ function misCard(id, i, live, cls, s = i) {
     '</li>'
   );
 }
-// the cards: picture, goal in big type, short label, progress and reward. Progress is the best
-// value so far on the start screen and this round's value in the pause and after the round.
+// the cards: picture, goal in big type, short label and reward, the progress in the badge's ring:
+// the best value so far on the start screen, this round's value in the pause and after the round.
 // Missions done in the round glow and get a stamp; after the round they pop in one by one.
 // Each card keeps its place, as its slot is its area: Strecke, Sammeln, Springen or Punkte
 const misRw = (id) => MS[id][3] || 50;
@@ -563,6 +565,13 @@ function renderMis() {
   hero();
   const live = st !== 'start',
     over = st === 'over';
+  // the treat in front of each reward: drawn once, then a picture for the cards' CSS
+  if (!ovM.style.getPropertyValue('--trt')) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 44;
+    treatIcon(c);
+    ovM.style.setProperty('--trt', 'url(' + c.toDataURL() + ')');
+  }
   ovM.innerHTML = act
     .map((id, s) => misCard(id, s, live, mDone[id] ? 'ok' + (over ? ' new' : '') : ''))
     .join('');

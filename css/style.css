@@ -522,8 +522,9 @@ body {
     0 0 6px var(--panel),
     0 0 12px var(--panel);
 }
-/* missions as three cards: picture, goal, label, progress, reward along the bottom edge */
-/* header and cards 40ch of 14 px text wide */
+/* missions as three badges, like achievements: a round badge with the picture, its ring the
+   progress (a piece per step), below it goal, label and reward, outlined like the hint */
+/* header and badges 40ch of 14 px text wide */
 .ov .mh {
   display: flex;
   justify-content: center;
@@ -552,7 +553,13 @@ body {
     monospace;
   color: var(--win);
 }
+/* a soft dark shade behind the three, so the scene never runs through the letters */
 .ov ul {
+  --out:
+    -1px -1px 0 var(--panel), 1px -1px 0 var(--panel), -1px 1px 0 var(--panel),
+    1px 1px 0 var(--panel), 0 0 6px var(--panel), 0 0 12px var(--panel);
+  position: relative;
+  z-index: 0;
   list-style: none;
   margin: 0 auto;
   padding: 0;
@@ -563,30 +570,76 @@ body {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
+.ov ul::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -20px -26px -26px;
+  background: radial-gradient(
+    closest-side,
+    rgba(12, 13, 38, 0.75),
+    rgba(12, 13, 38, 0.45) 60%,
+    transparent
+  );
+  pointer-events: none;
+}
 .ov li {
+  --bd: 80px;
+  --rw: 5px;
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 8px 6px 0;
-  border-radius: 12px;
-  background: var(--glass2);
-  border: 1px solid var(--line2);
-  overflow: hidden;
+}
+.ov li .bd {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--bd);
+  height: var(--bd);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--case) 85%, rgba(12, 13, 38, 0.95) 86%);
+  box-shadow:
+    0 0 0 2px var(--panel),
+    0 6px 14px rgba(0, 0, 0, 0.45);
+}
+/* the ring: orange up to the progress, the rest a dim track, cut into a piece per step
+   (--n steps, --g the gap; one closed ring from 13 steps on) */
+.ov li .bd::before {
+  --ring: radial-gradient(
+    closest-side,
+    transparent calc(100% - var(--rw) - 1px),
+    #000 calc(100% - var(--rw))
+  );
+  --cut: repeating-conic-gradient(
+    from calc(var(--g, 6deg) / 2),
+    #000 0 calc(360deg / var(--n) - var(--g, 6deg)),
+    transparent 0 calc(360deg / var(--n))
+  );
+  content: '';
+  position: absolute;
+  inset: calc(var(--rw) * 0.6);
+  border-radius: 50%;
+  background: conic-gradient(var(--acc) 0 calc(var(--p) * 360deg), rgba(174, 171, 208, 0.25) 0);
+  -webkit-mask: var(--ring), var(--cut);
+  -webkit-mask-composite: source-in;
+  mask: var(--ring), var(--cut);
+  mask-composite: intersect;
 }
 .ov li canvas {
-  position: static;
-  flex: none;
+  position: relative;
   width: 44px;
   height: 44px;
   image-rendering: pixelated;
 }
 .ov li b {
-  margin-top: 4px;
+  margin-top: 8px;
   font:
     400 15px/18px 'Press Start 2P',
     monospace;
   white-space: nowrap;
+  text-shadow: var(--out);
 }
 .ov li b.m {
   font-size: 12px;
@@ -603,65 +656,61 @@ body {
   color: var(--mut2);
 }
 .ov li small {
-  margin: 4px 0 12px;
+  margin: 3px 0 4px;
   font-size: 12px;
   line-height: 1.25;
-  color: var(--mut);
+  color: var(--ink);
+  text-shadow: var(--out);
+  text-wrap: balance;
 }
-.ov li i {
-  width: calc(100% - 4px);
-  height: 6px;
-  margin-top: auto;
-}
-.ov li u {
-  display: block;
-  height: 100%;
-  background: var(--mut2);
-  transform-origin: left;
-}
-.ov li .pv {
-  margin: 6px 0 8px;
-  font-size: 11px;
-  line-height: 1;
+.ov li small .nb {
   white-space: nowrap;
 }
+/* the reward in gold, the treat in front: on one line along the bottom of the three */
 .ov li em {
-  align-self: stretch;
-  margin: 0 -6px;
-  padding: 6px 0 5px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: auto;
+  padding-top: 4px;
   font:
     400 10px/1 'Press Start 2P',
     monospace;
   font-style: normal;
   color: var(--win);
-  background: rgba(255, 210, 122, 0.12);
-  border-top: 1px solid rgba(255, 210, 122, 0.3);
+  text-shadow: var(--out);
 }
-/* done: gold frame, bar and reward, a stamp in the corner */
-.ov li.ok {
-  border-color: var(--win);
-  box-shadow: inset 0 0 18px rgba(255, 210, 122, 0.25);
+.ov li em::before {
+  content: '';
+  width: 13px;
+  height: 13px;
+  background: var(--trt) center / contain no-repeat;
+  image-rendering: pixelated;
 }
-.ov li.ok b,
-.ov li.ok .pv {
+/* done: the ring in gold, the badge glows, a stamp at its corner */
+.ov li.ok .bd {
+  box-shadow:
+    0 0 0 2px var(--panel),
+    0 0 18px rgba(255, 210, 122, 0.55);
+}
+.ov li.ok .bd::before {
+  background: var(--win);
+}
+.ov li.ok b {
   color: var(--win);
 }
-.ov li.ok u {
-  background: var(--win);
-}
-.ov li.ok em {
-  color: var(--panel);
-  background: var(--win);
+.ov li .stamp,
+.ov li .nw {
+  position: absolute;
+  top: 0;
+  right: calc(50% - var(--bd) / 2 - 6px);
 }
 .ov li .stamp {
-  position: absolute;
-  top: 6px;
-  right: 6px;
   width: 22px;
   height: 22px;
 }
-/* after the round the cards of missions done light up one after the other, the stamp pops on */
-.ov li.new {
+/* after the round the badges of missions done light up one after the other, the stamp pops on */
+.ov li.new .bd {
   animation: misGlow 0.9s ease-out calc(0.35s + var(--i) * 0.25s) both;
 }
 .ov li.new .stamp {
@@ -669,13 +718,15 @@ body {
 }
 @keyframes misGlow {
   0% {
-    border-color: var(--line2);
-    box-shadow: inset 0 0 0 rgba(255, 210, 122, 0);
+    box-shadow:
+      0 0 0 2px var(--panel),
+      0 6px 14px rgba(0, 0, 0, 0.45);
   }
   35% {
+    transform: scale(1.1);
     box-shadow:
-      inset 0 0 28px rgba(255, 210, 122, 0.6),
-      0 0 22px rgba(255, 210, 122, 0.55);
+      0 0 0 2px var(--panel),
+      0 0 30px rgba(255, 210, 122, 0.9);
   }
 }
 @keyframes misStamp {
@@ -688,15 +739,13 @@ body {
     transform: none;
   }
 }
-.calm .ov li.new,
+.calm .ov li.new .bd,
 .calm .ov li.new .stamp {
   animation: none;
 }
 /* then it turns away and comes back as the next mission, marked NEU; the calm picture fades */
 .ov li.flip {
-  animation:
-    misGlow 0.9s ease-out calc(0.35s + var(--i) * 0.25s) both,
-    misOut 0.22s ease-in calc(2.3s + var(--i) * 0.25s) forwards;
+  animation: misOut 0.22s ease-in calc(2.3s + var(--i) * 0.25s) forwards;
 }
 .ov li.fresh {
   animation: misIn 0.25s ease-out both;
@@ -728,9 +777,6 @@ body {
   }
 }
 .ov li .nw {
-  position: absolute;
-  top: 6px;
-  right: 6px;
   padding: 3px 4px 2px;
   border-radius: 4px;
   font:
@@ -1302,44 +1348,29 @@ button.fc {
 #lvI {
   min-height: calc(3em + 20px);
 }
-/* progress bars in the game's pixel look, one for all (menu, start screen, game over, mission
-   cards): a dark well in a square 2 px frame, the fill with a light top and a dark bottom row,
-   cut into blocks by a fixed grid above it, so the blocks stay put while the fill grows */
-.bar,
-.ov li i {
+/* progress bars in the game's pixel look, one for all (menu, start screen, game over): a dark
+   well in a square 2 px frame, the fill with a light top and a dark bottom row, cut into blocks
+   by a fixed grid above it, so the blocks stay put while the fill grows */
+.bar {
   position: relative;
   height: 8px;
+  margin: 2px;
   background: #07081c;
   box-shadow: 0 0 0 2px var(--line2);
   overflow: hidden;
 }
-.bar::after,
-.ov li i::after {
+.bar::after {
   content: '';
   position: absolute;
   inset: 0;
   background: repeating-linear-gradient(90deg, transparent 0 6px, #07081c 6px 8px);
 }
-.bar i,
-.ov li u {
-  box-shadow:
-    inset 0 2px rgba(255, 255, 255, 0.45),
-    inset 0 -2px rgba(0, 0, 0, 0.3);
-}
-.ov li i {
-  height: 6px;
-}
-.ov li u {
-  box-shadow:
-    inset 0 1px rgba(255, 255, 255, 0.45),
-    inset 0 -1px rgba(0, 0, 0, 0.3);
-}
-.bar {
-  margin: 2px;
-}
 .bar i {
   display: block;
   height: 100%;
+  box-shadow:
+    inset 0 2px rgba(255, 255, 255, 0.45),
+    inset 0 -2px rgba(0, 0, 0, 0.3);
   /* grows by transform, so the 0.4 s change runs on the compositor without a layout per frame */
   transform: scaleX(0);
   transform-origin: left;
@@ -1771,9 +1802,13 @@ button.fc {
   .ov .mh {
     margin-top: clamp(8px, 2vh, 24px);
   }
+  /* wider apart, so each label reads as its own and not as one line across the three */
   .ov ul {
-    max-width: 46ch;
-    gap: 12px;
+    max-width: 440px;
+    column-gap: 44px;
+  }
+  .ov li small {
+    font-size: 13px;
   }
   .ov .acts {
     gap: clamp(14px, 2.4vh, 28px);
@@ -1823,6 +1858,9 @@ button.fc {
   .screen[data-st='start'] .logo {
     --fs: 26px;
   }
+  .ov li {
+    --bd: 66px;
+  }
   .ov li canvas {
     width: 36px;
     height: 36px;
@@ -1851,48 +1889,48 @@ button.fc {
     font-size: 12px;
     line-height: 1.35;
   }
-  /* mission cards in one low, wider row: picture, then goal over progress and reward */
+  /* missions in one low, wider row: a small badge, beside it goal over reward */
   .ov ul {
     max-width: 60ch;
     gap: 6px;
   }
+  .ov ul::before {
+    inset: -8px -16px;
+  }
   .ov li {
+    --bd: 40px;
+    --rw: 3px;
     display: grid;
-    grid-template-columns: 28px minmax(0, 1fr) auto;
-    column-gap: 6px;
+    grid-template-columns: var(--bd) minmax(0, 1fr);
+    column-gap: 8px;
     align-items: center;
     justify-items: start;
-    padding: 4px 8px 4px 4px;
+  }
+  .ov li .bd {
+    grid-row: span 2;
   }
   .ov li canvas {
-    grid-row: span 2;
-    width: 28px;
-    height: 28px;
+    width: 26px;
+    height: 26px;
   }
   .ov li b {
-    grid-column: span 2;
     margin: 0;
+    align-self: end;
   }
   .ov li small,
-  .ov li i,
   .ov li .stamp,
   .ov li .nw {
     display: none;
   }
-  .ov li .pv {
-    display: block;
-    margin: 2px 0 0;
-  }
   .ov li em {
-    margin: 2px 0 0;
-    padding: 0;
+    margin: 0;
+    padding: 2px 0 0;
+    align-self: start;
     font-size: 9px;
-    border: 0;
-    background: none;
   }
-  .ov li.ok em {
-    color: var(--win);
-    background: none;
+  .ov li em::before {
+    width: 11px;
+    height: 11px;
   }
   .ov .mh,
   .screen[data-st='start'] #ovP {

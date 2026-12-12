@@ -22,9 +22,6 @@
   "js/game/hud.js": {
     "no-shadow": {
       "count": 8
-    },
-    "no-unused-vars": {
-      "count": 1
     }
   },
   "js/game/update.js": {
