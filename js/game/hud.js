@@ -167,18 +167,17 @@ const FITS = [
 ];
 const fitOk = (f) => (f[2] < 0 ? medal : bank >= f[2]);
 if (!FITS.some((f) => f[0] === fit && fitOk(f))) fit = 'none';
-// an outfit's menu tile: Rudi sitting, always at the same moment (THUMB_T), chosen so the eyes
-// are open, the head is up, the note has just left the headphones and the crown, the halo and
-// the medal twinkle
-const THUMB_T = 1905.83;
-function fitThumb(c, f) {
+// Rudi sitting in outfit f for the stage, always at the same moment (PIC_T), chosen so the eyes
+// are open, the head is up and the halo and the medal twinkle
+const PIC_T = 1905.83;
+function fitPic(c, f) {
   const g = c.getContext('2d'),
     of = fit;
   g.setTransform(2, 0, 0, 2, 0, 0);
   g.clearRect(0, 0, 32, 30);
   fit = f;
   try {
-    onCanvas(g, THUMB_T, () => rudi(7, 29, 'sit'));
+    onCanvas(g, PIC_T, () => rudi(7, 29, 'sit'));
   } finally {
     fit = of;
   }
@@ -247,7 +246,7 @@ let stgF = '';
 function fitStage(id) {
   const f = FITS.find((g) => g[0] === id),
     ok = fitOk(f);
-  if (stgF !== id) fitThumb(stgC, (stgF = id));
+  if (stgF !== id) fitPic(stgC, (stgF = id));
   $('stgN').textContent = f[1];
   $('stg').classList.toggle('lk', !ok);
   $('stgS').textContent =
@@ -260,9 +259,9 @@ function fitStage(id) {
           : 'Ab ' + fmt(f[2]) + ' Leckerlis · noch ' + fmt(f[2] - bank);
   for (const b of $('fits').children) b.classList.toggle('pv', b.dataset.f === id && id !== fit);
 }
-// the tiles: Rudi's whole head in each outfit (cut from his picture, the neck running off the
-// tile's bottom edge), worn in gold, locked ones as a shadow; below a locked one its price (the
-// medal: missions done), below the next one also how far it is to it
+// the tiles: each outfit's own picture (the stage shows it worn), worn in gold, locked ones as a
+// shadow; below a locked one its price (the medal: missions done), below the next one also how
+// far it is to it
 function renderFits() {
   if (!eggB.classList.contains('up')) eggPic(false);
   const el = $('fits');
@@ -274,19 +273,15 @@ function renderFits() {
       ([id, n, p]) =>
         '<button type="button" class="fc" data-f="' +
         id +
-        '"><span class="ft"><canvas width="34" height="36" aria-hidden="true"></canvas></span><small aria-hidden="true">' +
+        '"><span class="ft"><canvas width="22" height="22" aria-hidden="true"></canvas></span><small aria-hidden="true">' +
         (p < 0 ? '' : '<canvas width="44" height="44"></canvas>' + fmt(p)) +
         '</small><i class="b3" aria-hidden="true"><u></u></i><span class="sr">' +
         n +
         '</span><span class="sr"></span></button>',
     ).join('');
-    const tmp = document.createElement('canvas');
-    tmp.width = 64;
-    tmp.height = 60;
     FITS.forEach(([id], i) => {
       const cs = el.children[i].querySelectorAll('canvas');
-      fitThumb(tmp, id);
-      cs[0].getContext('2d').drawImage(tmp, 26, 1, 34, 36, 0, 0, 34, 36);
+      fitIcon(cs[0], id);
       if (cs[1]) cs[1].getContext('2d').drawImage($('bankC'), 0, 0);
     });
   }
