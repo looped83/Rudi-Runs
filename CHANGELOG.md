@@ -3,6 +3,14 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.59.1] – 2026-12-12
+
+### Fixed
+
+- Developer mode (for the developer only):
+  - Taps on the version beyond the fifth no longer close the passphrase popup, and they leave the keyboard open; it closes with "Abbrechen" or Escape
+  - Turning it off no longer reloads the page and closes the menu: only the developer card goes, the menu stays open at the top of "Spiel". A developer run under way ends first and counts for nothing, as always
+
 ## [1.59.0] – 2026-12-12
 
 ### Changed

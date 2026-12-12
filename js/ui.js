@@ -366,8 +366,12 @@ function devLoad() {
         m = dlg.querySelector('p');
       // typing stays in the field: no menu, pause or sound keys; Escape still closes it
       dlg.addEventListener('keydown', (e) => e.stopPropagation());
-      // a tap beside the popup (on the backdrop, which counts as the dialog itself) closes it
-      dlg.addEventListener('click', (e) => e.target === dlg && dlg.close());
+      // a tap beside the popup (the backdrop counts as the dialog itself) or on its empty parts
+      // neither closes it nor takes the focus off the field, so the keyboard stays: taps on the
+      // version beyond the fifth land there
+      const idle = (e) => !e.target.closest('button, input, label');
+      dlg.addEventListener('mousedown', (e) => idle(e) && e.preventDefault());
+      dlg.addEventListener('click', (e) => idle(e) && i.focus());
       dlg.querySelector('.lnk').addEventListener('click', () => dlg.close());
       dlg.querySelector('form').addEventListener('submit', async (e) => {
         e.preventDefault();
