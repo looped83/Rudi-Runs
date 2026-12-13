@@ -8,6 +8,7 @@ A pixel-art endless runner through Berlin. Rudi the dog runs through 14 zones, f
 
 - 14 Berlin zones with their own skyline, street life, music and effects, joined by soft scrolling transitions
 - Power-ups, missions with a badge for each one done, and outfits bought with collected treats
+- [20 winter obstacles](.github/obstacles.png) with animated animals, cyclists and skaters
 - Shared leaderboard ("Bestenliste", top five)
 - Progress backup with a personal save code, restorable on any device
 - Keyboard and touch, phones in portrait and landscape; on wide desktops the game fills the window with the menu as a column beside it
@@ -49,6 +50,7 @@ python3 -m http.server 8000   # or: npx serve .
 | `sw.js` | Service worker for offline play |
 | `supabase/` | Database schema (mirrors the live database) and its tests |
 | `tests/smoke.js` | End-to-end smoke test, network mocked |
+| `tests/obstacles.js` | Sprite bounds, lamp response, variants and contact sheets for all zones |
 | `tools/build.js` | The minified copy GitHub Pages publishes (`dist/`) |
 
 ### Conventions
@@ -79,6 +81,8 @@ npm run test:db   # database, on a throwaway Postgres (PG* variables)
 ```
 
 All three run automatically on every pull request and push to `main`. The smoke test runs its parts side by side, one per CPU core (`SMOKE_JOBS` sets how many); CI splits them across two machines (`SMOKE_SHARD=1/2`, `2/2`) and stops a pull request's older runs when a newer push arrives. When a part fails, its Playwright trace lands in `test-results/`; CI runs without traces for speed and runs the failed parts once more with them (artifact `smoke-traces-1` or `-2`). `npx playwright show-trace test-results/<part>.zip` replays it. ESLint fails only on new problems: the places from before it are listed in `eslint-suppressions.json`. After fixing some of them, `npx eslint --prune-suppressions` removes them from the list.
+
+For a visual check, run `node tests/obstacles.js` after installing Chromium. The PNGs in `test-results/` show the enlarged artwork, variants, animation phases and a strip of each zone at desktop and phone sizes. The strips group the obstacles for inspection. Normal rounds use the zone weights and spacing. Set `WEBGL=1` to require WebGL during the check.
 
 The workflows pin each action to a commit, with its version as a comment. Dependabot opens a pull request once a month for newer actions and npm tools.
 

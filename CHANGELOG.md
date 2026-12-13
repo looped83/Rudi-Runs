@@ -3,6 +3,13 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.68.0] – 2026-12-13
+
+### Changed
+
+- All 20 obstacles have new winter artwork, including the colour and accessory variants. The kettle grill has a snowy lid and the mulled wine comes on a wooden shelf.
+- Birds flex their flight feathers, the boar gallops, the cyclist pedals and the skater shifts weight while pushing. The kite follows the gusts. Sprite poses share cached lighting data and keep their original collision boxes.
+
 ## [1.67.0] – 2026-12-13
 
 ### Changed

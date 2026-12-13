@@ -13,7 +13,7 @@
 'use strict';
 // release version (SemVer); bump together with CHANGELOG.md and VERSION in sw.js (a new worker,
 // so players get the release), the checks compare all three
-const VERSION = '1.67.0';
+const VERSION = '1.68.0';
 // developer mode (js/dev.js, loaded only once unlocked in the menu, js/ui.js): null in every
 // normal game. While set, a round saves and sends nothing (no Top 5, record, treats, missions)
 let DEV = null;
@@ -127,8 +127,8 @@ const rect = (a, b, w, h, c) => {
   x.fillStyle = c;
   x.fillRect(a, b, w, h);
 };
-// S is the sprites' fixed pixel grid. Only the final composite may use a
-// denser grid. Project the entire playable plane together, never the hit boxes.
+// S is the base pixel grid. Obstacles follow the final composite's density.
+// Project the entire playable plane together, never the hit boxes.
 const S = 2;
 let artScale = S,
   frameScale = S,
