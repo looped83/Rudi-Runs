@@ -11,7 +11,7 @@ let GLP = null,
   glFail = false;
 // glow tint of each zone, in the order of ZN (the smoke test checks there is one per zone)
 const TINT = [
-  [1, 0.35, 0.6],
+  [0.35, 0.44, 0.85],
   [0.35, 0.5, 1],
   [0.5, 0.6, 1],
   [1, 0.6, 0.25],
@@ -300,8 +300,8 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
       CU.res[1] = ch;
       CU.laneY = 1 - (G - 10) / H;
       CU.horiz = 1 - (G - G * 0.42) / H;
-      CU.RF[0] = G * S;
-      CU.RF[1] = RFH * S;
+      CU.RF[0] = G * frameScale;
+      CU.RF[1] = RFH * frameScale;
     }
     function render() {
       if (!cw) return;
@@ -321,10 +321,12 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
       });
       while (k < 4) LS[k++].fill(0);
       CU.time = t % 100;
-      CU.bi = 0.42 + night * 0.27;
+      CU.bi = (0.42 + night * 0.27) * (1 - 0.68 * winterMix);
+      CU.laneY = 1 - (G + laneShift - 10) / H;
+      CU.RF[0] = (G + laneShift) * frameScale;
       CU.night = night;
       CU.tint = zMix(TINT, TNT);
-      CU.fogA = 0.6 + night * 0.6 + gust * 0.6;
+      CU.fogA = (0.6 + night * 0.6 + gust * 0.6) * (1 - 0.4 * winterMix);
       CU.RF[2] = (t * 2.4) % (2 * Math.PI);
       CU.RF[3] = reflA();
       lights();
@@ -349,7 +351,7 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
     function lights() {
       nL = 0;
       const nk = 0.55 + night * 0.6;
-      if (pickL.i > 0) addL(pickL.x, pickL.y, 50, pickL.i * nk, PLC[pickL.k]);
+      if (pickL.i > 0) addL(pickL.x, pickL.y + laneShift, 50, pickL.i * nk, PLC[pickL.k]);
       for (let i = 0; i < AURA.length; i++) {
         const v = P_[AURA[i][0]];
         if (!v) continue;
@@ -359,7 +361,7 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
         const down = st === 'dying' || st === 'over';
         addL(
           DX + 13 + (down ? dieX : 0),
-          G + dog.h - (down ? 6 : 11),
+          G + laneShift + dog.h - (down ? 6 : 11),
           42,
           a * 1.25 * nk,
           PLC[AURA[i][1]],
@@ -369,7 +371,8 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
       }
       for (let i = 0; i < items.length; i++) {
         const b = items[i];
-        if (b.k !== 'treat' && b.k !== 'ball') addL(b.x + 4, G + b.y + 3, 26, 0.9 * nk, PLC[b.k]);
+        if (b.k !== 'treat' && b.k !== 'ball')
+          addL(b.x + 4, G + laneShift + b.y + 3, 26, 0.9 * nk, PLC[b.k]);
       }
       // cars only drive where the road is shown (ROAD), on the lane below the street (see drawCars)
       const ps = persp(G + 47);
@@ -398,7 +401,7 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
         addL(XL[i], XL[i + 1], XL[i + 2], XL[i + 3] * nk, PLC[XL[i + 4]]);
       for (let i = 0; i < items.length; i++) {
         const b = items[i];
-        if (b.k === 'treat') addL(b.x + 4, G + b.y + 3, 14, 0.45 * nk, PLC.treat);
+        if (b.k === 'treat') addL(b.x + 4, G + laneShift + b.y + 3, 14, 0.45 * nk, PLC.treat);
       }
       PLv.fill(0, nL * 4);
     }
@@ -428,7 +431,7 @@ function glOn() {
   if (!GLP) return;
   cv.after(GLP.gc);
   cv.style.visibility = 'hidden';
-  if (W) GLP.resize(W * S, H * S);
+  if (W) GLP.resize(cv.width, cv.height);
 }
 function glOff() {
   if (!GLP) return;
@@ -487,10 +490,17 @@ function layout() {
   DX = phone ? 14 : port ? 22 : 34;
   maxSpd = port ? 200 : 235;
   tempo = phone ? 0.87 : 1;
-  cv.width = W * S;
-  cv.height = H * S;
-  main.imageSmoothingEnabled = false;
-  if (GLP) GLP.resize(W * S, H * S);
+  // Keep the frame below one megapixel, including on high-DPI phones.
+  artScale = W * H * 9 <= 1000000 && scr.clientWidth * devicePixelRatio > W * 2 ? 3 : S;
+  resizeFrame(artScale);
   build();
   return true;
+}
+// Never rescale the other zones or their post-processing buffers.
+function resizeFrame(density) {
+  frameScale = density;
+  cv.width = W * frameScale;
+  cv.height = H * frameScale;
+  main.imageSmoothingEnabled = false;
+  if (GLP) GLP.resize(cv.width, cv.height);
 }

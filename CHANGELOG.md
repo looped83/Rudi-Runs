@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.67.0] – 2026-12-13
+
+### Changed
+
+- Kreuzberg at night has a new skyline, snow-covered tenements, illuminated shops, a four-car U1 on a cast-iron viaduct and a wet street. Rudi and the obstacles share an asphalt lane between the two kerbs, with the original jumps and collisions.
+
 ## [1.66.0] – 2026-12-13
 
 ### Changed

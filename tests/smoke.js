@@ -257,6 +257,30 @@ async function run(p, browser, options) {
     return Object.keys(cases).filter((k) => !cases[k]);
   });
   check(logic.length === 0, `names, codes and missions: edge cases ${logic.join(' | ')}`);
+  check(
+    await page.evaluate(
+      () => kzReady() && !!zone(0).scene && laneShift > 0 && G + laneShift < H - 12,
+    ),
+    'Kreuzberg renders its atlas layers with a clear running lane',
+  );
+  check(
+    await page.evaluate(() => {
+      const saved = tr.x,
+        rng = seed;
+      tr.x = W;
+      stepU1(1 / 60);
+      const moving = tr.x < W;
+      tr.x = -Math.ceil(U1_LENGTH * KZ_MAX_SCALE) + 1;
+      stepU1(0.001);
+      const tail = tr.x < 0;
+      stepU1(0.033);
+      const reentered = tr.x > W;
+      tr.x = saved;
+      seed = rng;
+      return moving && tail && reentered;
+    }),
+    'U1 moves left and clears the longest train before spawning another',
+  );
   // per-zone tables beside ZN (README, "A new zone"): one entry for each zone
   const short = await page.evaluate(() =>
     Object.entries({ TINT, AMBC, MOONC, AMB, GRADE, FARY, REFA, SKYP, SONG })
@@ -1325,6 +1349,10 @@ async function offline(p, browser) {
   check(
     await page.evaluate(() => typeof draw === 'function' && typeof ZN === 'object'),
     'game loads offline',
+  );
+  check(
+    await page.evaluate(() => kzReady() && !!zone(0).scene),
+    'Kreuzberg loads its winter layers offline',
   );
   check(await page.evaluate(() => RUN_CLIP.frames.length === 24), 'running sprites load offline');
   check(await page.evaluate(() => JUMP_CLIP.frames.length === 24), 'jump sprites load offline');
