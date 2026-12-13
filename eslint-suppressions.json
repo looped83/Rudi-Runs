@@ -21,7 +21,7 @@
   },
   "js/game/hud.js": {
     "no-shadow": {
-      "count": 8
+      "count": 6
     }
   },
   "js/game/update.js": {
@@ -42,16 +42,6 @@
   "js/scenery.js": {
     "no-shadow": {
       "count": 8
-    }
-  },
-  "js/sprites/creatures.js": {
-    "no-shadow": {
-      "count": 2
-    }
-  },
-  "js/sprites/obstacles.js": {
-    "no-shadow": {
-      "count": 2
     }
   },
   "js/sprites/pixel.js": {

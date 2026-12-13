@@ -1,9 +1,9 @@
 /*
- * Rudi Runs – sprite pipeline: vector rigs rendered to crisp 2× pixel art (hd/pixelize),
+ * Rudi Runs – sprite pipeline: vector rigs rendered to 2× or 3× pixel art (hd/pixelize),
  * per-pixel lighting with generated normal maps and the night tint.
  */
 'use strict';
-/* ---------- HD sprite pipeline: vector rig -> crisp 2x pixel art ---------- */
+/* ---------- HD sprite pipeline: vector rig -> pixel art ---------- */
 const V = {
   el(g, x0, y0, rx, ry, c, r) {
     g.fillStyle = c;
@@ -105,18 +105,20 @@ function palRGB(pal) {
 /* the pixel-art step shared by cached sprites (pixelize) and live ones (pixLive): the RGBA
    pixels d (w×h) of a vector drawing become palette colours with lit and shaded edges and a dark
    outline, written to out. op and ix are scratch buffers of w×h.
+   With no palette, keep the painted colours and sharpen local details.
    opt: flat = palette indices without edge light, fur = indices with grain (seed: its offset),
    ol = outline colour [r, g, b] */
 function pixCore(d, w, h, pal, opt, out, op, ix) {
   const n = w * h,
-    P = palRGB(pal),
-    lut = pal.lut;
+    P = pal && palRGB(pal),
+    lut = pal && pal.lut;
   for (let i = 0; i < n; i++) {
     if (d[i * 4 + 3] < 120) {
       op[i] = 0;
       continue;
     }
     op[i] = 1;
+    if (!P) continue;
     const r = d[i * 4],
       gg = d[i * 4 + 1],
       b = d[i * 4 + 2],
@@ -150,14 +152,26 @@ function pixCore(d, w, h, pal, opt, out, op, ix) {
         o = i * 4;
       if (op[i]) {
         const k = ix[i],
-          pk = P[k];
-        let r = pk[0],
-          gg = pk[1],
-          b = pk[2],
+          pk = P && P[k];
+        let r = pk ? pk[0] : d[o],
+          gg = pk ? pk[1] : d[o + 1],
+          b = pk ? pk[2] : d[o + 2],
           f = 0;
+        // Preserve small painted accents (eyes, spokes, seams) when a 2x2
+        // sample is reduced to one cell. Never bleed across the silhouette.
+        if (!P && op[i - 1] && op[i + 1] && op[i - w] && op[i + w]) {
+          const row = w * 4;
+          const contrast = Math.max(
+            -24,
+            Math.min(24, (4 * gg - d[o - 3] - d[o + 5] - d[o - row + 1] - d[o + row + 1]) * 0.14),
+          );
+          r += contrast;
+          gg += contrast;
+          b += contrast;
+        }
         if (!hasFlat || !flat.includes(k)) {
-          if (y === 0 || !op[i - w]) f = 0.3;
-          else if (y > 1 && !op[i - 2 * w] && ix[i - w] === k) f = 0.12;
+          if (y === 0 || !op[i - w]) f = P ? 0.3 : 0.17;
+          else if (y > 1 && !op[i - 2 * w] && P && ix[i - w] === k) f = 0.12;
           else if (y === h - 1 || !op[i + w]) f = -0.32;
           else if (x0 === w - 1 || !op[i + 1]) f = -0.16;
           else if (x0 > 0 && !op[i - 1]) f = 0.08;
@@ -224,25 +238,43 @@ function palOf(fn) {
   PALG.restore();
   return used;
 }
-// a sprite drawn once and cached (hd): its own canvas of twice the size, anchor at ax, ay.
+// Obstacle rigs have their own painted ramps. Sample at 4x or 6x before cutting the
+// silhouette on the actual frame grid. A single scratch surface handles all poses.
+const OB_INK = { detailed: true, ol: [22, 23, 40] };
+const obPaint = document.createElement('canvas');
+obPaint.width = obPaint.height = 216;
+const obBrush = obPaint.getContext('2d', { willReadFrequently: true });
+// A cached sprite: twice the size or at frame density, anchor at ax, ay.
 // Without a palette it takes the drawing's own colours; flat and fur may then name colours
 function pixelize(w, h, ax, ay, pal, fn, opt) {
-  if (!pal) {
+  if (!pal && !opt.detailed) {
     pal = palOf(fn);
     const ix = (l) => l && l.map((c) => (typeof c === 'string' ? pal.indexOf(c) : c));
     opt = { ...opt, flat: ix(opt.flat), fur: ix(opt.fur) };
   }
-  const W2 = w * 2,
-    H2 = h * 2,
+  const density = opt.detailed ? frameScale : 2,
+    W2 = w * density,
+    H2 = h * density,
     n = W2 * H2,
     c = document.createElement('canvas');
   c.width = W2;
   c.height = H2;
-  const g = c.getContext('2d');
-  g.scale(2, 2);
-  g.translate(ax, ay);
-  fn(g);
-  const img = new ImageData(W2, H2);
+  const g = c.getContext('2d', { willReadFrequently: !!opt.detailed });
+  if (opt.detailed) {
+    obBrush.save();
+    obBrush.clearRect(0, 0, W2 * 2, H2 * 2);
+    obBrush.scale(density * 2, density * 2);
+    obBrush.translate(ax, ay);
+    fn(obBrush);
+    obBrush.restore();
+    g.drawImage(obPaint, 0, 0, W2 * 2, H2 * 2, 0, 0, W2, H2);
+  } else {
+    g.scale(2, 2);
+    g.translate(ax, ay);
+    fn(g);
+  }
+  const img = new ImageData(W2, H2),
+    coverage = new Uint8Array(n);
   pixCore(
     g.getImageData(0, 0, W2, H2).data,
     W2,
@@ -250,13 +282,14 @@ function pixelize(w, h, ax, ay, pal, fn, opt) {
     pal,
     opt,
     img.data,
-    new Uint8Array(n),
+    coverage,
     new Uint8Array(n),
   );
+  if (opt.detailed) pixelRim(img.data, W2, H2, coverage, 134);
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, W2, H2);
   g.putImageData(img, 0, 0);
-  // its finished pixels, so the halo and the normal map need no readback from the canvas
+  // The normal map takes the finished pixels without another canvas readback.
   c._d = img.data;
   c.lw = w;
   c.lh = h;
@@ -286,27 +319,7 @@ function pixLive(c, fn, pal, opt) {
       (PXB[key] = { op: new Uint8Array(n), ix: new Uint8Array(n), out: new ImageData(W2, H2) }),
     od = B.out.data;
   pixCore(g.getImageData(0, 0, W2, H2).data, W2, H2, pal, opt, od, B.op, B.ix);
-  if (opt.halo) {
-    const al = B.al || (B.al = new Uint8Array(n));
-    for (let i = 0; i < n; i++) al[i] = od[i * 4 + 3];
-    for (let y = 0; y < H2; y++)
-      for (let x0 = 0; x0 < W2; x0++) {
-        const i = y * W2 + x0;
-        if (al[i]) continue;
-        if (
-          (x0 > 0 && al[i - 1]) ||
-          (x0 < W2 - 1 && al[i + 1]) ||
-          (y > 0 && al[i - W2]) ||
-          (y < H2 - 1 && al[i + W2])
-        ) {
-          const o = i * 4;
-          od[o] = 255;
-          od[o + 1] = 244;
-          od[o + 2] = 214;
-          od[o + 3] = 195;
-        }
-      }
-  }
+  if (opt.halo) pixelRim(od, W2, H2, B.al || (B.al = new Uint8Array(n)), 195);
   if (opt.post) opt.post(od, W2, H2);
   g.putImageData(B.out, 0, 0);
   // the lighting (normalsFor) takes these pixels instead of reading the canvas back
@@ -316,7 +329,7 @@ function pixLive(c, fn, pal, opt) {
 }
 function hd(key, w, h, ax, ay, pal, fn, opt) {
   let c = HDC.get(key);
-  if (!c) {
+  if (!c || (opt?.detailed && c.width !== w * frameScale)) {
     c = pixelize(w, h, ax, ay, pal, fn, opt || {});
     HDC.set(key, c);
   }
@@ -325,47 +338,31 @@ function hd(key, w, h, ax, ay, pal, fn, opt) {
 function drawHD(c, X, Y) {
   x.drawImage(c, X - c.ax, Y - c.ay, c.lw, c.lh);
 }
-// the 8 neighbours of a pixel, as dx, dy pairs
-const NB8 = [1, 0, -1, 0, 0, 1, 0, -1, 1, 1, -1, -1, 1, -1, -1, 1];
-function halo(c) {
-  const w = c.width,
-    h = c.height,
-    o = document.createElement('canvas');
-  o.width = w;
-  o.height = h;
-  const g = o.getContext('2d'),
-    s = c._d || c.getContext('2d').getImageData(0, 0, w, h).data,
-    id = g.createImageData(w, h),
-    d = id.data;
-  for (let y = 0; y < h; y++)
-    for (let x0 = 0; x0 < w; x0++) {
-      const i = y * w + x0;
-      if (s[i * 4 + 3] > 100) continue;
-      let n = 0;
-      for (let k = 0; k < 16; k += 2) {
-        const xx = x0 + NB8[k],
-          yy = y + NB8[k + 1];
-        if (xx >= 0 && yy >= 0 && xx < w && yy < h && s[(yy * w + xx) * 4 + 3] > 100) {
-          n = 1;
-          break;
-        }
-      }
-      if (n) {
-        d[i * 4] = 255;
-        d[i * 4 + 1] = 244;
-        d[i * 4 + 2] = 214;
-        d[i * 4 + 3] = 255;
+// Bake the rim into the alpha channel. It stays below the lighting threshold,
+// so neither an extra canvas per pose nor a second draw is necessary.
+function pixelRim(od, W2, H2, al, opacity) {
+  const n = W2 * H2;
+  for (let i = 0; i < n; i++) al[i] = od[i * 4 + 3];
+  for (let y = 0; y < H2; y++)
+    for (let x0 = 0; x0 < W2; x0++) {
+      const i = y * W2 + x0;
+      if (al[i]) continue;
+      if (
+        (x0 > 0 && al[i - 1]) ||
+        (x0 < W2 - 1 && al[i + 1]) ||
+        (y > 0 && al[i - W2]) ||
+        (y < H2 - 1 && al[i + W2])
+      ) {
+        const o = i * 4;
+        od[o] = 255;
+        od[o + 1] = 244;
+        od[o + 2] = 214;
+        od[o + 3] = opacity;
       }
     }
-  g.putImageData(id, 0, 0);
-  return o;
 }
 function drawOb(c, X, Y) {
   if (c._v === undefined) c._v = 1;
-  if (!c.halo) c.halo = halo(c);
-  x.globalAlpha = 0.75;
-  x.drawImage(c.halo, X - c.ax, Y - c.ay, c.lw, c.lh);
-  x.globalAlpha = 1;
   litDraw(c, X, Y);
 }
 /* per-pixel lighting with auto-generated normal maps */
@@ -385,6 +382,9 @@ function grainFor(w, h) {
     }
   return q;
 }
+// Blur buffers are only needed while making the normals, never during lighting.
+let normalA = new Float32Array(0),
+  normalB = new Float32Array(0);
 function normalsFor(c) {
   const w = c.width,
     h = c.height,
@@ -403,18 +403,21 @@ function normalsFor(c) {
     e = {
       w,
       h,
-      base: new Uint8ClampedArray(n * 4),
+      base: B ? new Uint8ClampedArray(n * 4) : d,
       nx: new Float32Array(n),
       ny: new Float32Array(n),
       nz: new Float32Array(n),
       m: new Uint8Array(n),
       md: new Float32Array(n),
-      a: new Float32Array(n),
-      b: new Float32Array(n),
     };
-  e.base.set(d);
-  const a = e.a,
-    b = e.b,
+  if (B) e.base.set(d);
+  else e.base = d;
+  if (normalA.length < n) {
+    normalA = new Float32Array(n);
+    normalB = new Float32Array(n);
+  }
+  const a = normalA,
+    b = normalB,
     m = e.m;
   // lit are the opaque pixels only: outline, halo and edges keep their colour
   for (let i = 0; i < n; i++) a[i] = m[i] = d[i * 4 + 3] >= 230 ? 1 : 0;
@@ -530,10 +533,13 @@ function litDraw(c, X, Y, far) {
     cx = left + c.lw / 2,
     best = nearLamp(cx, LXc),
     bd = cx - best;
-  const I = best === null ? 0 : Math.max(0, 1 - Math.abs(bd) / 110),
-    lx = best === null ? 0 : (best - left) * 2,
-    ly = (ly0 - top) * 2,
-    lz = 70,
+  // Light positions, depth and falloff must use the same scale as the normals.
+  const scale = w / c.lw,
+    I = best === null ? 0 : Math.max(0, 1 - Math.abs(bd) / 110),
+    lx = best === null ? 0 : (best - left) * scale,
+    ly = (ly0 - top) * scale,
+    lz = 35 * scale,
+    reach = 210 * scale,
     am = zMix(AMBC, AMM),
     mc = zMix(MOONC, MOM),
     dk = 1 - night * 0.3;
@@ -564,7 +570,7 @@ function litDraw(c, X, Y, far) {
           Lz = lz;
         // sqrt instead of Math.hypot and a power by multiplying: this loop runs per pixel
         const dist = Math.sqrt(Lx * Lx + Ly * Ly + Lz * Lz),
-          att = I * Math.max(0, 1 - dist / 420);
+          att = I * Math.max(0, 1 - dist / reach);
         if (att > 0) {
           Lx /= dist;
           Ly /= dist;
@@ -600,7 +606,7 @@ function litDraw(c, X, Y, far) {
 }
 const LT = document.createElement('canvas');
 LT.width = LT.height = 200;
-const ltx = LT.getContext('2d');
+const ltx = LT.getContext('2d', { willReadFrequently: true });
 const AMB = [
   [255, 110, 170, 0.12],
   [110, 150, 255, 0.16],
