@@ -60,7 +60,7 @@ let zIdx = 0,
 function resetRun() {
   lives = 3;
   renderLives();
-  dieT = 0;
+  dieT = stumbleTime = 0;
   dieV = 0;
   dieX = 0;
   chompT = 0;
@@ -382,6 +382,7 @@ function updDying(dt) {
     if (rnd() < dieV / 40)
       part(DX + dieX + 27, -1, dieV * 0.8 + rnd() * 30, -25 - rnd() * 45, 0.35, SN, 320);
   }
+  stepStumble(dt);
   stepObs(dt, true);
   for (let i = 0; i < items.length; i++) items[i].x -= spd * dt;
   stepParts(dt);

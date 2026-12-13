@@ -340,29 +340,26 @@ function hero() {
 }
 function heroPic() {
   const mv = !calm;
-  if (heroM === 'sleep' || heroM === 'daze') {
+  if (heroM === 'daze') {
+    x.save();
+    x.imageSmoothingEnabled = false;
+    drawStumble(STUMBLE_CLIP.frames[stumbleIndex()], 3, 29);
+    dazeStars(3, 29);
+    x.restore();
+  } else if (heroM === 'sleep') {
     rudiLie(3, 29, heroM);
-    x.fillStyle = heroM === 'sleep' ? '#b8bde0' : '#ffd25f';
-    for (let i = 0; i < 3; i++)
-      if (heroM === 'sleep') {
-        // z's rise up and to the right from his head, one after the other
-        const k = mv ? (ht / 2.4 + i / 3) % 1 : 0.15 + i * 0.3,
-          zx = 21 + k * 6,
-          zy = 19 - k * 14;
-        x.globalAlpha = Math.sin(k * Math.PI);
-        x.fillRect(zx, zy, 2, 0.5);
-        x.fillRect(zx + 1, zy + 0.5, 0.5, 0.5);
-        x.fillRect(zx + 0.5, zy + 1, 0.5, 0.5);
-        x.fillRect(zx, zy + 1.5, 2, 0.5);
-      } else {
-        // three stars circle above his head
-        const a = (mv ? ht * 4 : 0.6) + i * 2.09,
-          sx = 20 + Math.cos(a) * 5,
-          sy = 15 + Math.sin(a) * 1.6;
-        x.fillRect(sx - 1, sy, 2.5, 0.5);
-        x.fillRect(sx, sy - 1, 0.5, 2.5);
-        x.fillRect(sx - 0.5, sy - 0.5, 1.5, 1.5);
-      }
+    x.fillStyle = '#b8bde0';
+    for (let i = 0; i < 3; i++) {
+      // z's rise up and to the right from his head, one after the other
+      const k = mv ? (ht / 2.4 + i / 3) % 1 : 0.15 + i * 0.3,
+        zx = 21 + k * 6,
+        zy = 19 - k * 14;
+      x.globalAlpha = Math.sin(k * Math.PI);
+      x.fillRect(zx, zy, 2, 0.5);
+      x.fillRect(zx + 1, zy + 0.5, 0.5, 0.5);
+      x.fillRect(zx + 0.5, zy + 1, 0.5, 0.5);
+      x.fillRect(zx, zy + 1.5, 2, 0.5);
+    }
     x.globalAlpha = 1;
   } else if (heroM === 'joy') {
     const up = mv ? Math.max(0, Math.sin(ht * 6)) * 5 : 0;

@@ -1235,6 +1235,7 @@ function drawLove() {
 function drawDog(LX) {
   // after the last life he slides along on his belly: his shadow and power-up glow go with him
   const down = st === 'dying' || st === 'over',
+    crash = down && STUMBLE_CLIP.frames[stumbleIndex()],
     rx = down ? DX + dieX : DX,
     lift = -dog.h;
   const sw = Math.max(10, 28 - lift * 0.3);
@@ -1254,9 +1255,9 @@ function drawDog(LX) {
     // the wings' root: on his shoulder, riding the trot's bob (RA.by); lying, on his back
     wings = P_.dbl > 0 && !dog.dbl,
     wx = rx + 13,
-    wy = G + dog.h + (down ? -6 : RA.by - 3);
+    wy = G + dog.h + (down ? (crash ? crash.by - 3 : -6) : RA.by - 3);
   if (wings) drawWings(wx, wy, true);
-  if (down) rudiLie(rx, G + dog.h, 'daze');
+  if (down) drawStumble(crash, rx, gy);
   else if ((st !== 'start' || demo) && !(P_.inv > 0 && ((t * 12) | 0) % 2))
     rudi(DX, hp(G + dog.h), s);
   if (wings) drawWings(wx, wy, false);
@@ -1264,33 +1265,7 @@ function drawDog(LX) {
   drawCoatBurst();
   drawLove();
   // once he lies still, stars circle above his head
-  if ((st === 'dying' && !dieV && !dog.h) || st === 'over') dazeStars(rx);
-}
-// three stars on a flat ring over Rudi's head as he lies there; the ones behind it dimmer and
-// smaller, so the ring turns in depth
-function dazeStars(px) {
-  const k = st === 'over' ? 1 : Math.min(1, (dieT - 0.85) * 4);
-  if (k <= 0) return;
-  const hx = px + 21,
-    hy = G - 15;
-  for (let i = 0; i < 3; i++) {
-    const a = t * 4.5 + i * 2.09,
-      sx = hp(hx + Math.cos(a) * 7),
-      sy = hp(hy + Math.sin(a) * 2),
-      front = Math.sin(a) > 0;
-    x.globalAlpha = k * (front ? 1 : 0.55);
-    x.fillStyle = '#ffd25f';
-    if (front) {
-      x.fillRect(sx - 1.5, sy, 4, 1);
-      x.fillRect(sx, sy - 1.5, 1, 4);
-      x.fillStyle = '#fff6c8';
-      x.fillRect(sx, sy, 1, 1);
-    } else {
-      x.fillRect(sx - 0.5, sy, 2, 0.5);
-      x.fillRect(sx, sy - 0.5, 0.5, 2);
-    }
-  }
-  x.globalAlpha = 1;
+  if (down) dazeStars(rx, gy);
 }
 // falling snow, the flakes near a lamp lit
 function drawSnow(LX) {

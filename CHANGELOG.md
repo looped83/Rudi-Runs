@@ -3,6 +3,14 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.66.0] – 2026-12-13
+
+### Changed
+
+- Rudi runs with 24 hand-aligned poses from a sprite sheet. His stride follows the street speed, with his outfits, coat, lighting and paw prints following the new poses.
+- Rudi now jumps and lands in 24 sprite poses. His paws follow the height of short, held and double jumps, and his coat and collar follow his back and neck.
+- After the last hit Rudi stumbles, falls and settles into the snow in 22 poses. Three stars circle above him, continuing on the results screen. The calm setting keeps the stars still.
+
 ## [1.63.0] – 2026-12-12
 
 ### Changed

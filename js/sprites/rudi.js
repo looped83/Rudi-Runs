@@ -1,5 +1,5 @@
 /*
- * Rudi Runs – Rudi: vector rig, trot and jump animation, outfits and the live sprite.
+ * Rudi Runs – Rudi: sprite playback, outfits and the sitting and lying rigs.
  */
 'use strict';
 /* ---------- Rudi ---------- */
@@ -329,324 +329,69 @@ function rudiSitVec(g, P) {
   rudiHead(g, P.hx, P.hy, P.ha, P.ear, P.jaw, P.lid, P.tongue, P.beard);
 }
 
-/* live animation state: continuous gait, spring ears/tail, blended transitions */
-const RA = {
-  by: -8.4,
+/* One animation clock per round. The ground stride pauses during flight.
+   Motion owns no positions or velocities: stepJump remains the only integrator. */
+const RA0 = {
+  by: -9,
+  ph: 0,
+  beat: 0,
+  stride: 0,
+  frame: 0,
+  jump: -1,
+  landing: false,
+  elapsed: 0,
+  riseSpeed: 0,
+  peak: 0,
+  dbl: false,
+  vy: 0,
+};
+const RA = { ...RA0 };
+let prints = [];
+function resetRA() {
+  Object.assign(RA, RA0);
+}
+function animRudi(dt, st) {
+  if (dt <= 0) return;
+  if (st === 'air') {
+    stepFlight(dt);
+  } else {
+    if (RA.jump >= 0) dt = stepLanding(dt);
+    if (RA.jump < 0) stepRun(dt);
+  }
+  const frame = motionFrame();
+  if (frame) RA.by = frame.by;
+}
+function motionFrame() {
+  return (RA.jump >= 0 && JUMP_CLIP.frames[RA.jump]) || RUN_CLIP.frames[RA.frame];
+}
+
+// A visible standing pose even if the network has not delivered either sheet.
+const STAND = {
+  by: -9,
   ba: 0,
   hx: 18.9,
-  hy: -13.1,
+  hy: -13.7,
   ha: 0,
-  ear: -0.2,
-  earV: 0,
+  ear: -0.25,
   tail: 0,
-  tailV: 0,
   tailUp: 0,
-  tuV: 0,
   flex: 0,
   beard: 0,
   jaw: 0,
   lid: 0,
   tongue: 0,
-  // per leg [paw x, paw y, angle of the paw bone, roll of the paw], see leg3
+  coat: 0,
   l: [
     [14, 0, 0, 0],
     [16.5, 0, 0, 0],
     [4.5, 0, 0, 0],
     [7, 0, 0, 0],
   ],
-  ph: 0,
-  lastHy: -15.6,
-  // landing: the body's give (px, down) and its speed, the last speed in the air
-  lo: 0,
-  loV: 0,
-  lv: 0,
-  coat: 0,
-  st: '',
-  since: 0,
 };
-// the pose a round starts from: reset() puts RA back, so no pose is left from the last round
-const RA0 = structuredClone(RA);
-function resetRA() {
-  const l = RA.l;
-  Object.assign(RA, RA0);
-  RA.l = l;
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) l[i][j] = RA0.l[i][j];
-}
-/* trot: the diagonal pairs (near fore with far hind, far fore with near hind) swing in turn,
-   so all four legs read apart. td: touchdown phase per leg [near fore, far fore, near hind,
-   far hind], duty: share of the step on the ground, str: stride, gx: touchdown ahead of the
-   shoulder/hip, cl/clz: ground per step (normal, turbo), lift: swing height [fore, hind],
-   swk/swa: keys of the paw bone's angle in the swing (folds up behind, then reaches forward) */
-const TROT = {
-  td: [0, 0.5, 0.5, 0],
-  duty: 0.42,
-  str: 8.4,
-  gx: [3.4, 3.4, 3.6, 3.6],
-  cl: 40,
-  clz: 34,
-  lift: [2.8, 2.6],
-  swk: [0, 0.3, 0.8, 1],
-  swa: [
-    [-0.75, -1.8, 0.65, 0.3],
-    [-0.8, -1.5, 0.45, 0.35],
-  ],
-};
-/* body keys at phase k/6, two bounces per step: [by, ba, flex, headDy] */
-const GK = [
-  [-9.05, 0, 0.1, 0],
-  [-8.75, 0.015, 0.2, 0.15],
-  [-9.3, -0.015, -0.15, -0.1],
-  [-9.05, 0, 0.1, 0],
-  [-8.75, 0.015, 0.2, 0.15],
-  [-9.3, -0.015, -0.15, -0.1],
-];
-function gk(p, i) {
-  p = (((p % 1) + 1) % 1) * 6;
-  const k = p | 0,
-    u = p - k,
-    a = GK[(k + 5) % 6][i],
-    b = GK[k][i],
-    c = GK[(k + 1) % 6][i],
-    d = GK[(k + 2) % 6][i];
-  return b + 0.5 * u * (c - a + u * (2 * a - 5 * b + 4 * c - d + u * (3 * (b - c) + d - a)));
-}
-const sstep = (a, b, v) => {
-  v = Math.max(0, Math.min(1, (v - a) / (b - a)));
-  return v * v * (3 - 2 * v);
-};
-// value at v between keys K (ascending) with values Vs, eased in and out
-function cosKeys(K, Vs, v) {
-  for (let i = 1; i < K.length; i++)
-    if (v <= K[i]) {
-      const e = 0.5 - 0.5 * Math.cos((Math.PI * (v - K[i - 1])) / (K[i] - K[i - 1]));
-      return Vs[i - 1] + (Vs[i] - Vs[i - 1]) * e;
-    }
-  return Vs[Vs.length - 1];
-}
-// leg i's pose at phase ph of the trot, written into o: on the ground the paw moves back along
-// it, in the swing it folds up behind, lifts and reaches forward
-function gaitLeg(i, ph, o) {
-  const hind = i > 1,
-    u = (((ph - TROT.td[i]) % 1) + 1) % 1,
-    xT = 10 + LEG_A[i][0] + TROT.gx[i],
-    a0 = hind ? 0.35 : 0.3,
-    a1 = hind ? -0.8 : -0.75;
-  if (u < TROT.duty) {
-    const s = u / TROT.duty;
-    o[0] = xT - TROT.str * s;
-    o[1] = 0;
-    o[2] = a0 + (a1 - a0) * s;
-    o[3] = sstep(0.5, 1, s) * 0.7;
-    return o;
-  }
-  const v = (u - TROT.duty) / (1 - TROT.duty),
-    e = v * v * (3 - 2 * v),
-    a = cosKeys(TROT.swk, TROT.swa[hind ? 1 : 0], v);
-  o[0] =
-    xT -
-    TROT.str +
-    TROT.str *
-      (e -
-        0.25 * Math.sin(Math.PI * v) * Math.pow(1 - v, 1.5) +
-        (hind ? 0 : 0.1 * Math.sin(Math.PI * sstep(0.55, 1, v))));
-  o[1] =
-    -TROT.lift[hind ? 1 : 0] * Math.pow(Math.sin(Math.PI * Math.pow(v, hind ? 0.7 : 0.62)), 1.15);
-  o[2] = a;
-  o[3] = (0.7 + (-a - 0.7) * sstep(0, 0.15, v)) * (1 - sstep(0.75, 1, v));
-  return o;
-}
-/* air keys, chosen by the vertical speed: rising (hind legs pushed off behind, fore paws
-   tucked to the chest), the top (all four tucked), falling (fore paws reach for the ground).
-   Body height by, back flex fl, head height hy and tilt ha, ears, tail; paw offsets from
-   shoulder/hip [dx, dy, angle, roll] for a level body: they turn with its pitch */
-const AIRK = [
-  {
-    by: -9.3,
-    fl: 0.9,
-    hy: -14.8,
-    ha: -0.12,
-    ear: -0.9,
-    tu: -0.2,
-    l: [
-      [2.4, 2.8, -2.3, 1.8],
-      [3, 2.4, -2.4, 1.9],
-      [-6, 4.4, -1.25, 2],
-      [-5.6, 3.9, -1.35, 2.1],
-    ],
-  },
-  {
-    by: -8.9,
-    fl: -0.7,
-    hy: -13.8,
-    ha: 0,
-    ear: -1.1,
-    tu: 0.7,
-    l: [
-      [1.4, 3.4, -2.2, 1.7],
-      [2, 3, -2.3, 1.8],
-      [2.6, 4.2, 0.15, -0.1],
-      [3, 3.8, 0.25, -0.2],
-    ],
-  },
-  {
-    by: -8.8,
-    fl: 0.3,
-    hy: -13,
-    ha: 0.12,
-    ear: -1.35,
-    tu: 1,
-    l: [
-      [4.4, 6, 0.45, 0],
-      [4.9, 5.6, 0.5, -0.1],
-      [0.4, 5.2, 0.25, 0],
-      [1, 4.8, 0.3, 0],
-    ],
-  },
-];
-// the body's pitch at full speed up or down (nose up rising, down falling); the landing's
-// give: spring and damping, the kick at a normal landing (px/s, scaled by the speed it lands
-// with), how much the head and the pitch follow it
-const AIR_PITCH = 0.22,
-  LAND = { k: 900, d: 30, kick: 140, head: 0.4, tilt: 0.03 };
-// the target pose's legs, filled in place each frame
-const POSE_L = [
-  [0, 0, 0, 0],
-  [0, 0, 0, 0],
-  [0, 0, 0, 0],
-  [0, 0, 0, 0],
-];
-// the target pose in the air, filled in place each frame
-const AIRP = { by: 0, ba: 0, hx: 0, hy: 0, ha: 0, ear: 0, tailUp: 0, flex: 0, wag: 0, l: POSE_L };
-const mixK = (a, b, k) => a + (b - a) * k;
-function poseT(st) {
-  const zoom = P_.zoom > 0;
-  if (st === 'air') {
-    const v = dog.vy,
-      u = Math.max(0, Math.min(1, (v + 250) / 500)) * 2,
-      i = Math.min(1, u | 0),
-      e = u - i,
-      // eased between the keys, so each pose holds a moment (the hang at the top)
-      k = e * e * (3 - 2 * e),
-      A = AIRK[i],
-      B = AIRK[i + 1],
-      ba = Math.max(-1, Math.min(1, v / 250)) * AIR_PITCH,
-      by = mixK(A.by, B.by, k),
-      fl = mixK(A.fl, B.fl, k),
-      c = Math.cos(ba),
-      s = Math.sin(ba);
-    for (let j = 0; j < 4; j++) {
-      const an = legAnc(by, ba, fl, j),
-        q = A.l[j],
-        b = B.l[j],
-        o = POSE_L[j],
-        dx = mixK(q[0], b[0], k),
-        dy = mixK(q[1], b[1], k);
-      o[0] = an[0] + dx * c - dy * s;
-      o[1] = an[1] + dx * s + dy * c;
-      o[2] = mixK(q[2], b[2], k) - ba;
-      o[3] = mixK(q[3], b[3], k) + ba;
-    }
-    // the head rides the pitch a little less than the body: he looks where he goes
-    const hc = Math.cos(ba * 0.8),
-      hs = Math.sin(ba * 0.8),
-      ry = mixK(A.hy, B.hy, k) - by;
-    AIRP.by = by;
-    AIRP.ba = ba;
-    AIRP.hx = 10 + 8.9 * hc - ry * hs;
-    AIRP.hy = by + 8.9 * hs + ry * hc;
-    AIRP.ha = mixK(A.ha, B.ha, k) + ba * 0.5;
-    AIRP.ear = mixK(A.ear, B.ear, k);
-    AIRP.tailUp = mixK(A.tu, B.tu, k);
-    AIRP.flex = fl;
-    return AIRP;
-  }
-  // after a landing the body gives (RA.lo, 0 once it has settled), the head a little more
-  const ph = RA.ph,
-    by = gk(ph, 0) + RA.lo,
-    ba = gk(ph, 1) + RA.lo * LAND.tilt,
-    fl = gk(ph, 2);
-  for (let j = 0; j < 4; j++) gaitLeg(j, ph, POSE_L[j]);
-  return {
-    by,
-    ba,
-    hx: 18.9 + fl * 0.5,
-    hy: by - 4.7 + gk(ph - 0.08, 3) + RA.lo * LAND.head,
-    ha: -ba * 0.6,
-    ear: zoom ? -0.6 : -0.25,
-    tailUp: zoom ? -0.6 : 0,
-    flex: fl,
-    // the tail wags at its own, calmer beat (tied to the step it was too fast to follow)
-    wag:
-      (zoom ? 0.35 : friendT > 0 ? 0.8 : 0.6) * Math.sin(Math.PI * 2 * t * (friendT > 0 ? 4 : 2.3)),
-    l: POSE_L,
-  };
-}
-let prints = [];
-// the pose fields animRudi eases toward their targets each frame
-const RAK = ['by', 'ba', 'hx', 'hy', 'ha', 'flex'];
-function animRudi(dt, st) {
-  if (dt <= 0) return;
-  if (st !== RA.st) {
-    // touching down, the body gives on a damped spring, the harder the landing the deeper
-    if (RA.st === 'air' && st === 'run')
-      RA.loV = LAND.kick * Math.max(0.4, Math.min(1.6, RA.lv / 250));
-    RA.st = st;
-    RA.since = 0;
-  }
-  RA.since += dt;
-  if (st === 'air') RA.lv = dog.vy;
-  if (RA.lo || RA.loV) {
-    RA.loV -= (LAND.k * RA.lo + LAND.d * RA.loV) * dt;
-    RA.lo += RA.loV * dt;
-    // settled: exactly 0 again, so the trot runs on as before
-    if (Math.abs(RA.lo) < 0.02 && Math.abs(RA.loV) < 1) RA.lo = RA.loV = 0;
-  }
-  const T_ = poseT(st),
-    // after a landing the legs blend into the trot within a moment, then follow it exactly
-    k = st === 'run' ? Math.min(1, 1 - Math.exp(-dt * 30) + RA.since * 5) : 1 - Math.exp(-dt * 16),
-    L = (a, b) => a + (b - a) * k;
-  if (st === 'run') {
-    const p0 = RA.ph;
-    RA.ph = (RA.ph + (spd * dt) / (P_.zoom > 0 ? TROT.clz : TROT.cl)) % 1;
-    // a print where a paw touches down, not in the first moment after a landing
-    if (RA.since > 0.15)
-      for (let i = 0; i < 4; i++) {
-        const td = TROT.td[i];
-        if ((((RA.ph - td) % 1) + 1) % 1 < (((p0 - td) % 1) + 1) % 1)
-          prints.push({ wx: dist + dOff + DX + 10.3 + LEG_A[i][0] + TROT.gx[i], r: i % 2 ? 0 : 1 });
-      }
-    if (prints.length > 40) prints.splice(0, prints.length - 40);
-  }
-  for (let i = 0; i < RAK.length; i++) {
-    const p = RAK[i];
-    RA[p] = L(RA[p], T_[p]);
-  }
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) RA.l[i][j] = L(RA.l[i][j], T_.l[i][j]);
-  const hv = (RA.hy - RA.lastHy) / dt;
-  RA.lastHy = RA.hy;
-  RA.earV += ((T_.ear + hv * 0.035 - RA.ear) * 170 - RA.earV * 8) * dt;
-  RA.ear += RA.earV * dt;
-  RA.ear = Math.max(-1.6, Math.min(1.3, RA.ear));
-  RA.tailV += ((T_.wag - RA.tail) * 110 - RA.tailV * 5) * dt;
-  RA.tail += RA.tailV * dt;
-  RA.tail = Math.max(-0.9, Math.min(0.9, RA.tail));
-  // the tail springs up and down with the body's bounce, a moment late
-  RA.tuV += ((T_.tailUp + hv * 0.025 - RA.tailUp) * 140 - RA.tuV * 9) * dt;
-  RA.tailUp += RA.tuV * dt;
-  RA.tailUp = Math.max(-2.2, Math.min(2.6, RA.tailUp));
-  RA.beard += (Math.max(-0.7, Math.min(0.7, -hv * 0.02)) - RA.beard) * 12 * dt;
-  RA.jaw = L(RA.jaw, chompT > 0 ? 1 : 0);
-  RA.lid = t % 3.2 < 0.14 && st !== 'air' ? 1 : L(RA.lid, 0);
-  RA.tongue = L(
-    RA.tongue,
-    P_.zoom > 0 ? 1 : st === 'run' ? 0.55 + 0.45 * Math.sin(Math.PI * 2 * RA.ph) : 0,
-  );
-}
-// Rudi's live sprite (pixLive, js/sprites/pixel.js), shared by every pose; drawn by these
+// Rudi's vector poses (pixLive, js/sprites/pixel.js) are drawn by these
 // functions made once, the pose of a still picture handed over in RP (no closure per frame)
 let RP = null;
-const vecRA = (g) => rudiVec(g, RA),
-  vecP = (g) => rudiVec(g, RP),
+const vecP = (g) => rudiVec(g, RP),
   sitVecP = (g) => rudiSitVec(g, RP);
 const RB = document.createElement('canvas');
 RB.width = 72;
@@ -655,8 +400,109 @@ RB.lw = 36;
 RB.lh = 32;
 RB.ax = 5;
 RB.ay = 28;
-// Outfits are pixels in Rudi's sprite: written into RB after it is pixelled and before it is
-// lit (pixLive's post step, outfitPix), so they move with him to the pixel, take the light of
+// Jumps and falls share a taller grid, leaving room for the party hat.
+const JB = mkC(72, 72);
+JB.ax = RB.ax;
+JB.ay = 32;
+JB.lw = JB.width / 2;
+JB.lh = JB.height / 2;
+
+// Decode each sheet once, on its native pixel grid. Only decorated frames use
+// the mutable grid. Plain frames can reuse the normals cached by litDraw.
+function loadFrames(id, clip) {
+  const img = $(id),
+    grid = clip.grid,
+    w = grid.width,
+    h = grid.height;
+  const read = () => {
+    const cols = img.naturalWidth / w;
+    if (!Number.isInteger(cols) || !cols || img.naturalHeight * cols !== h * clip.poses.length)
+      return;
+    clip.buffer = { c: grid, v: 0, out: new ImageData(w, h) };
+    for (let i = 0; i < clip.poses.length; i++) {
+      const c = mkC(w, h),
+        g = c.getContext('2d'),
+        [eyeX, eyeY, back, slope = 0, tilt = 0, pitch = 0, tagX, tagY] = clip.poses[i];
+      c.ax = grid.ax;
+      c.ay = grid.ay;
+      c.lw = grid.lw;
+      c.lh = grid.lh;
+      // Head centre sits two cells behind and below the eye.
+      c.hx = (eyeX - 2) / 2 - c.ax;
+      c.hy = (eyeY + 2) / 2 - c.ay;
+      // Wings sit at the shoulder (column 36), six cells ahead of the back anchor.
+      c.by = (back + 7 + Math.round((6 * slope) / 20)) / 2 - c.ay;
+      c.back = back;
+      c.slope = slope;
+      c.tilt = tilt;
+      c.pitch = pitch;
+      c.tagX = tagX;
+      c.tagY = tagY;
+      c.buffer = clip.buffer;
+      g.drawImage(img, (i % cols) * w, Math.floor(i / cols) * h, w, h, 0, 0, w, h);
+      c._d = g.getImageData(0, 0, w, h).data;
+      clip.frames.push(c);
+    }
+  };
+  if (img.complete) read();
+  else img.addEventListener('load', read, { once: true });
+}
+
+// Shift whole columns so the shield's checks follow the back without blurring.
+function motionCoat(data, pose) {
+  const red = ofc(RC.R),
+    stripe = ofc(RC.K),
+    gold = ofc(RC.G);
+  for (let col = 0; col < 21; col++) {
+    const y = pose.back + 1 + Math.round(((col - 12) * pose.slope) / 20);
+    for (let row = 0; row < 13; row++) {
+      const n = ((y + row) * pose.width + 18 + col) * 4;
+      if (!data[n + 3]) continue;
+      // Preserve the contour where the angled coat meets the rump.
+      if (pose.slope && (!data[n - pose.width * 4 + 3] || !data[n - 1])) continue;
+      const color = row === 12 ? gold : col % 5 === 1 || row === 5 ? stripe : red;
+      data[n] = (color >> 16) & 255;
+      data[n + 1] = (color >> 8) & 255;
+      data[n + 2] = color & 255;
+    }
+  }
+}
+
+function drawMotion(base, px, g0, pose = 1) {
+  const options = fitOn(base.hx, base.hy, base.pitch, pose);
+  const shield = pose === 1 && P_.shield;
+  if (options.post || shield) {
+    const buf = base.buffer,
+      grid = buf.c,
+      data = buf.out.data;
+    data.set(base._d);
+    if (shield) motionCoat(data, base);
+    if (options.post) {
+      if (base.tagX === undefined) fitK(base.pitch);
+      else {
+        OF.k[2] = OF.k[4] = base.tagX / 2;
+        OF.k[3] = OF.k[5] = base.tagY / 2;
+      }
+      if (base.tilt || base.tagX !== undefined) {
+        // The collar turns about the tag independently of the head.
+        const angle = Math.PI / 4 + base.tilt;
+        OF.k[0] = OF.k[2] - 7 * Math.cos(angle);
+        OF.k[1] = OF.k[3] - 7 * Math.sin(angle);
+      }
+      options.post(data, grid.width, grid.height, grid);
+    }
+    grid._v = (grid._v || 0) + 1;
+    grid._px = buf;
+    buf.v = grid._v;
+    grid.getContext('2d').putImageData(buf.out, 0, 0);
+    litDraw(grid, px, g0);
+  } else litDraw(base, px, g0);
+  fitFx(px, g0);
+  if (pose === 1 && thought && x === main) drawThought(px + OF.x, g0 + OF.y);
+}
+
+// Outfits are pixels in Rudi's sprite: added to the motion frame or RB before it is
+// lit (outfitPix), so they move with him to the pixel, take the light of
 // the street and get his dark outline; where that outline falls on his fur, the fur darkens
 // instead, like a shadow under the brim. Cells are half a game pixel, the sprite's pixels.
 // Each outfit is pixel art (ofArt): in head space (x to the nose, y down from the head centre)
@@ -699,7 +545,7 @@ const OF = {
     mu: 0,
     mv: 0,
   },
-  OFM = new Uint32Array(RB.width * RB.height),
+  OFM = new Uint32Array(Math.max(RB.width * RB.height, JB.width * JB.height)),
   OFC = {},
   RBO = { post: outfitPix },
   RB0 = {};
@@ -751,15 +597,15 @@ function ofArtN(rows, u, v, pal) {
       if (ch !== '.') ofC(u + i, v + j, pal[ch]);
     }
 }
-// pixLive's post step for RB: the outfit's cells, then its outline around them
+// Shared by pixLive and the sheets: the outfit's cells, then its outline around them
 const HARD = 0x1000000;
-function outfitPix(od, W2, H2) {
+function outfitPix(od, W2, H2, grid = RB) {
   const f = FITP[fit];
   if (!f) return;
   OF.W = W2;
   OF.H = H2;
-  OF.X = Math.round((OF.x + RB.ax) * 2);
-  OF.Y = Math.round((OF.y + RB.ay) * 2);
+  OF.X = Math.round((OF.x + grid.ax) * 2);
+  OF.Y = Math.round((OF.y + grid.ay) * 2);
   OF.ta = Math.tan(OF.ha / 2);
   OF.sa = Math.sin(OF.ha);
   OF.x0 = OF.y0 = 1e9;
@@ -1319,13 +1165,16 @@ function rudi(px, g0, st, o) {
     fitFx(px, g0);
     return;
   }
-  RA.coat = P_.shield ? 1 : 0;
-  fitK(RA.ha);
-  const op = fitOn(RA.hx + 0.2, RA.hy, RA.ha, 1);
-  pixLive(RB, vecRA, RPAL, op);
+  const frame = motionFrame();
+  if (frame) return drawMotion(frame, px, g0);
+  RP = STAND;
+  RP.coat = P_.shield ? 1 : 0;
+  RP.jaw = chompT > 0 ? 1 : 0;
+  fitK(0);
+  const op = fitOn(RP.hx + 0.2, RP.hy, 0, 1);
+  pixLive(RB, vecP, RPAL, op);
   litDraw(RB, px, g0);
   fitFx(px, g0);
-  if (thought && x === main) drawThought(px + RA.hx, g0 + RA.hy);
 }
 // thought cloud: two puffs rise from the head, then the cloud pops up with the wish inside.
 // Dark rim so it reads on every sky; the item is drawn bare (no power-up glass) and centred
@@ -1415,7 +1264,6 @@ function rudiLie(px, g0, k) {
   const awake = k === 'wake',
     daze = k === 'daze',
     P = {
-      ...RA,
       by: -4,
       ba: 0,
       hx: 16.4,
