@@ -139,6 +139,8 @@ function idleTick() {
     idleI = 0;
     return;
   }
+  // Keep the stars in phase on the street and on the results card.
+  if (st === 'over') stepStumble(0.1);
   ht += 0.1;
   hero();
   if (st === 'start') {
@@ -272,6 +274,7 @@ function start() {
 function over() {
   st = 'dying';
   dieT = 0;
+  beginStumble();
   dieX = 0;
   // no launch: from the air he drops straight down, on the ground he goes on sliding
   dog.vy = Math.max(0, dog.vy);
@@ -344,6 +347,7 @@ function finish(quit) {
   stir();
   ovDone();
   st = scr.dataset.st = 'over';
+  if (quit) skipStumble();
   cancelAnimationFrame(raf);
   draw();
   audioIdle();

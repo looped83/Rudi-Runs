@@ -355,6 +355,139 @@ async function run(p, browser, options) {
     `obstacles at least 0.65 s apart at width ${gaps.W} (${gaps.min} s, ${gaps.at})`,
   );
 
+  // Three strides use every source image, including alternate takes of
+  // similar poses. At 60 Hz even turbo should not skip a beat.
+  const gait = await page.evaluate(() => {
+    const walk = (speed, hz) => {
+      reset();
+      spd = speed;
+      const seen = new Set();
+      for (let tick = 0; tick < hz * 2; tick++) {
+        animRudi(1 / hz, 'run');
+        seen.add(RA.frame);
+      }
+      return { seen: seen.size, strides: RA.stride, beat: RA.beat, prints: prints.length };
+    };
+    const normal = walk(120, 60),
+      fast = walk(318, 60);
+    const stable = JSON.stringify(normal) === JSON.stringify(walk(120, 120));
+    const slow = walk(78, 60);
+    const saved = RA.frame;
+    dog.air = true;
+    animRudi(1 / 60, 'air');
+    const frozen = saved === RA.frame;
+    dog.air = false;
+    for (let i = 0; i < 10; i++) animRudi(1 / 60, 'run');
+    const resumed = !RA.landing && RA.beat > 0;
+    reset();
+    return { loaded: RUN_CLIP.frames.length, normal, fast, slow, stable, frozen, resumed };
+  });
+  check(
+    gait.loaded === 24 && gait.normal.seen === 24 && gait.fast.seen === 24,
+    'all 24 running sprites load and play at normal speed and turbo',
+  );
+  check(
+    gait.stable &&
+      gait.slow.strides < gait.normal.strides &&
+      gait.normal.strides < gait.fast.strides &&
+      gait.normal.prints === 4 * gait.normal.strides,
+    'stride and prints follow speed, independent of display refresh rate',
+  );
+  check(gait.frozen && gait.resumed, 'running suspends in the air and resumes after contact');
+
+  // Drive the real jump integrator. Only the flight poses may restart in midair.
+  const jumps = await page.evaluate(() => {
+    const savedSeed = seed;
+    function traceJump(hz, hold, second) {
+      reset();
+      held = hold;
+      if (second) P_.dbl = 5;
+      jq = 0.12;
+      const seen = new Set();
+      let apex = 0,
+        contact = false,
+        kicked = false,
+        takeoff = false;
+      for (let tick = 0; tick < hz * 2; tick++) {
+        const boost = second && !kicked && dog.air && dog.vy > 0;
+        if (boost) jq = 0.12;
+        stepJump(1 / hz);
+        animRudi(1 / hz, dog.air ? 'air' : 'run');
+        if (boost) kicked = dog.dbl && RA.jump === JUMP_CLIP.rise[0] - 1;
+        if (tick === 0) takeoff = dog.air && dog.h < 0 && RA.jump === 0;
+        if (RA.jump < 0) break;
+        if (!dog.air && !contact) contact = RA.landing && RA.jump === 19;
+        if (dog.air && RA.landing) return false;
+        if (motionFrame() !== JUMP_CLIP.frames[RA.jump]) return false;
+        seen.add(RA.jump);
+        apex = Math.max(apex, -dog.h);
+      }
+      return (
+        takeoff &&
+        contact &&
+        !RA.landing &&
+        RA.jump === -1 &&
+        (!second || kicked) &&
+        seen.size === 24 &&
+        apex
+      );
+    }
+    const tap = traceJump(60, false, false),
+      high = traceJump(120, true, false),
+      double = traceJump(60, false, true);
+    held = false;
+    seed = savedSeed;
+    reset();
+    return { tap, high, double };
+  });
+  check(
+    jumps.tap && jumps.high > jumps.tap,
+    'tap and held jumps use all 24 poses and return to running',
+  );
+  check(jumps.double > jumps.tap, 'double jump restarts the rising poses in midair');
+
+  const crash = await page.evaluate(() => {
+    const body = new Set(),
+      stars = new Set();
+    const prevCalm = calm;
+    calm = 0;
+    for (let tick = 0; tick < 180; tick++) {
+      body.add(stumbleIndex());
+      const phase = dazeIndex();
+      if (phase >= 0) {
+        if (stumbleIndex() !== 21) throw Error('Stars before Rudi settled');
+        stars.add(phase);
+      }
+      stepStumble(1 / 60);
+    }
+    const phase = dazeIndex();
+    stepStumble(1.2);
+    const loops = phase === dazeIndex();
+    calm = 1;
+    const still = dazeIndex();
+    stepStumble(0.3);
+    const fixed = still >= 0 && dazeIndex() === still;
+    calm = prevCalm;
+    const loaded = STUMBLE_CLIP.frames.length === 22 && DAZE_CLIP.sheet.naturalWidth === 14 * 32;
+    reset();
+    return {
+      loaded,
+      poses: body.size,
+      phases: stars.size,
+      loops,
+      fixed,
+      cleared: stumbleIndex() === 0 && dazeIndex() === -1,
+    };
+  });
+  check(
+    crash.loaded && crash.poses === 22 && crash.cleared,
+    'all 22 stumble poses play once and reset',
+  );
+  check(
+    crash.phases === 14 && crash.loops && crash.fixed,
+    'stars loop after settling and stay still in calm mode',
+  );
+
   // a new round keeps nothing of the last one's scenery or of Rudi's motion
   const left = await page.evaluate(() => {
     flock = { x: 10, y: 10 };
@@ -365,7 +498,7 @@ async function run(p, browser, options) {
     carT = 0.1;
     holdT = shake = flash = 0.5;
     RA.ph = 0.7;
-    RA.l[2][1] = 2;
+    RA.jump = 17;
     reset();
     return [
       flock || gpig || spark ? 'scenery' : '',
@@ -1192,6 +1325,14 @@ async function offline(p, browser) {
   check(
     await page.evaluate(() => typeof draw === 'function' && typeof ZN === 'object'),
     'game loads offline',
+  );
+  check(await page.evaluate(() => RUN_CLIP.frames.length === 24), 'running sprites load offline');
+  check(await page.evaluate(() => JUMP_CLIP.frames.length === 24), 'jump sprites load offline');
+  check(
+    await page.evaluate(
+      () => STUMBLE_CLIP.frames.length === 22 && DAZE_CLIP.sheet.naturalWidth === 448,
+    ),
+    'stumble and star sprites load offline',
   );
   check(
     await page.evaluate(() => document.fonts.check('8px "Press Start 2P"')),
