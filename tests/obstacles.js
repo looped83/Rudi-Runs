@@ -64,6 +64,20 @@ async function check(browser, mobile) {
       const issues = new Set(),
         seen = new WeakSet(),
         paint = drawOb;
+      // Check the screen-space light centres against the actual frame-mounted
+      // lenses. The scene and its WebGL lights use different coordinate systems.
+      function checkBike(px, py) {
+        const i = XL.indexOf('bike') - 4;
+        if (
+          i < 0 ||
+          XL[i + 9] !== 'bcn' ||
+          XL[i] !== px + 2.5 ||
+          XL[i + 5] !== px + 17 ||
+          XL[i + 1] !== py - 9 ||
+          XL[i + 6] !== py - 9
+        )
+          issues.add('Bike lamps detached at lane offset ' + laneShift);
+      }
       let current,
         checked = 0;
       drawOb = (c, px, py) => {
@@ -205,6 +219,30 @@ async function check(browser, mobile) {
             if (brightness([63]) <= brightness([]))
               issues.add(k + ' lamp did not brighten the sprite');
           }
+          // A partial lane shift, with and without camera shake. Also test
+          // the 2D beam independently of the WebGL post-processing pass.
+          const previousShift = laneShift;
+          laneShift = 12.5;
+          for (let frame = 0; frame < 32; frame++) {
+            const bike = make('rad', frame % 4);
+            bike.crank = (frame * Math.PI) / 16;
+            shake = frame % 2;
+            const dx = calm ? 0 : shake,
+              dy = laneShift - dx;
+            XL.length = 0;
+            main.setTransform(density, 0, 0, density, dx * density, dy * density);
+            main.clearRect(20, 10, 75, 60);
+            OB.rad.draw(60, 50, bike);
+            checkBike(60 + dx, 50 + dy);
+            if (frame === 0) {
+              const alphaAt = (px, py) =>
+                main.getImageData(Math.floor(px * density), Math.floor((py + dy) * density), 1, 1)
+                  .data[3];
+              if (!alphaAt(38, 50) || alphaAt(38, 37)) issues.add('Bike beam misses the road');
+            }
+          }
+          laneShift = previousShift;
+          shake = 0;
         }
         pictures.phases = poses.canvas.toDataURL();
         drawOb = paint;
@@ -230,6 +268,8 @@ async function check(browser, mobile) {
           return o;
         });
         draw();
+        const rider = obs.find((o) => o.k === 'rad');
+        if (rider) checkBike(hp(rider.x), hp(G + rider.fy) + laneShift);
         if (zA !== z || zX || !LXc.every(Number.isFinite)) issues.add('zone ' + z);
         const width = strips.canvas.width;
         const height = (98 * cv.width) / width;
