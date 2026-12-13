@@ -472,6 +472,51 @@ function winterBoot(g, px, py, sneaker) {
   V.ln(g, [px - 1.48, py + 0.63, px + 0.61, py + 0.63], 0.41, sneaker ? OB_ICE : '#e3ae70');
   V.ln(g, [px - 0.96, py + 0.09, px - 0.44, py - 0.11], 0.28, sneaker ? SN : '#f8c785');
 }
+// Both lenses sit on the frame, independent of the rider's pedal stroke.
+const BIKE_FRONT = 2.5,
+  BIKE_REAR = 17,
+  BIKE_HEIGHT = 9;
+// In lamp coordinates the beam travels left and down, widening until it
+// meets the road. Bake its falloff and the pool on the pavement just once.
+const bikeBeam = layer(36, BIKE_HEIGHT + 2, (g, w, h) => {
+  g.fillStyle = '#fff0bd';
+  for (let i = 0; i < w * S; i++) {
+    const d = (i + 0.5) / S,
+      spread = 0.55 + d * 0.16;
+    for (let j = 0; j < h * S; j++) {
+      const y = (j + 0.5) / S;
+      const cone = Math.max(0, 1 - Math.abs(y - d * 0.34) / spread);
+      const pool = Math.max(0, 1 - ((d - 24) / 12) ** 2 - ((y - BIKE_HEIGHT) / 1.65) ** 2);
+      const alpha = (y < BIKE_HEIGHT ? 0.25 * cone * (1 - d / w) : 0) + 0.19 * pool * pool;
+      if (!alpha) continue;
+      g.globalAlpha = alpha;
+      g.fillRect(w - (i + 1) / S, j / S, 1 / S, 1 / S);
+    }
+  }
+});
+function bikeLights(X, Y) {
+  const front = X + BIKE_FRONT,
+    rear = X + BIKE_REAR,
+    ly = Y - BIKE_HEIGHT;
+  x.globalCompositeOperation = 'lighter';
+  di(bikeBeam, front - bikeBeam.lw, ly);
+  x.globalCompositeOperation = 'source-over';
+  // Keep the lenses visible even in 2D or when all WebGL light slots are busy.
+  tglowAt(front, ly, 3.8, '#ffe9ac', 0.32);
+  tglowAt(rear, ly, 2.7, '#ff3826', 0.4);
+  rect(front - 0.5, ly - 0.5, 1, 1, '#fff9cc');
+  rect(rear - 0.5, ly - 0.5, 1, 1, '#ff3e29');
+  // WebGL takes screen coordinates. Canvas already translated the whole lane.
+  let dx = 0,
+    dy = laneShift;
+  if (shake > 0 && !calm) {
+    const matrix = x.getTransform();
+    dx = matrix.e / frameScale;
+    dy = matrix.f / frameScale;
+  }
+  xl(front + dx, ly + dy, 5.5, 0.57, 'bike', true);
+  xl(rear + dx, ly + dy, 3.5, 0.68, 'bcn', true);
+}
 function cyclist(o, X, Y) {
   const f = obPhase(o.crank || 0, 32),
     c = o.c;
@@ -524,8 +569,8 @@ function cyclist(o, X, Y) {
     V.rr(g, 13.06, -8.81, 3.48, 1.17, 0.23, '#606677');
     V.rr(g, 14.57, -8.31, 0.53, 1.32, 0.11, '#232534');
     V.el(g, 14.86, -7.41, 0.2, 0.26, OB_ICE);
-    V.el(g, 2.36, -8.98, 0.67, 0.49, '#fff5b4');
-    V.el(g, 16.92, -9.02, 0.52, 0.52, '#ff4632');
+    V.el(g, BIKE_FRONT, -BIKE_HEIGHT, 0.67, 0.49, '#fff5b4');
+    V.el(g, BIKE_REAR, -BIKE_HEIGHT, 0.52, 0.52, '#ff4632');
     pedal(a, true);
     g.save();
     g.translate(0, bob);
@@ -552,6 +597,7 @@ function cyclist(o, X, Y) {
     winterArm(g, 8.75, -16.6, 6.91, -13.57, 3.92, -12.02 - bob, c, '#424960');
     g.restore();
   });
+  if (x === main) bikeLights(X, Y);
 }
 function boarder(o, X, Y) {
   const f = Math.floor(((t * 1.3 + o.ph) % 1) * 36),
@@ -689,17 +735,6 @@ for (const k in LV) {
     LVUPD[k] && LVUPD[k](o, dt);
   };
   ob.draw = function (X, Y, o) {
-    // the cyclist's lamp lights the street ahead
-    if (k === 'rad') {
-      xl(X + 2, Y - 9, 16, 1.6, 'bike');
-      xl(X + 17, Y - 9, 8, 1.6, 'bcn');
-      x.fillStyle = 'rgba(255,240,190,.105)';
-      x.beginPath();
-      x.moveTo(X + 2, Y - 9);
-      x.lineTo(X - 30, Y - 14);
-      x.lineTo(X - 30, Y - 2);
-      x.fill();
-    }
     LV[k](o, X, Y);
   };
 }

@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.68.1] – 2026-12-13
+
+### Fixed
+
+- The cyclist's lights stay on the bike as the lane shifts in Kreuzberg. The headlight fades onto the road and both lights have a smaller glow so the rider stays visible at night.
+
 ## [1.68.0] – 2026-12-13
 
 ### Changed
