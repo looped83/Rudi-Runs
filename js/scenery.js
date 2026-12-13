@@ -13,6 +13,7 @@ const ZN = [
     n: 'Kreuzberg',
     s: 'Unter der U1 – Tonnen, Scooter und Katzen',
     b: zKreuz,
+    noCars: true,
     ob: { tonne: 3, poller: 2, scooter: 3, kiste: 2, bake: 2, taube: 2, katze: 2, rad: 2 },
     k: 'Kreuzberg',
   },
@@ -154,7 +155,7 @@ function zMix(tab, out) {
   return out;
 }
 const GRADE = [
-  '#ff9a5a',
+  '#8788a6',
   '#5a8aff',
   '#7aa8ff',
   '#ffb05a',
@@ -466,6 +467,8 @@ function* zoneSteps(z, j) {
   const Z = yield* ZN[z].b(ROAD),
     fy = (G * FARY[z]) | 0;
   yield;
+  // An atlas scene owns its prefiltered layers and has no procedural finish pass.
+  if (Z.scene) return Z;
   Z.mf = midFar(z);
   yield;
   Z.fg = foreG(z);
@@ -1687,14 +1690,14 @@ function cloudSprite(i, P) {
 // shades with a sparkle on the brightest, the moon with its glow and a faint ring, or the sun;
 // its four clouds go with it (sky.cl), and so do its stars for the twinkle (sky.st)
 function mkSky(p) {
-  const c = p ? p.c : ['#161842', '#3f3474', '#b95a7c', '#f2a25a'],
+  const c = p ? p.c : ['#1b1e3d', '#37315b', '#a35f72', '#dc896e'],
     m = p ? p.m : 'moon',
     st = [];
   const sk = layer(W, H, (g) => {
     const gr = g.createLinearGradient(0, 0, 0, G);
     gr.addColorStop(0, c[0]);
-    gr.addColorStop(0.5, c[1]);
-    gr.addColorStop(0.82, c[2]);
+    gr.addColorStop(p ? 0.5 : 0.31, c[1]);
+    gr.addColorStop(p ? 0.82 : 0.63, c[2]);
     gr.addColorStop(1, c[3]);
     g.fillStyle = gr;
     g.fillRect(0, 0, W, H);
@@ -1712,7 +1715,7 @@ function mkSky(p) {
       }
     }
     const [mx, my] = moonXY(),
-      r = m === 'big' ? 13 : 9;
+      r = m === 'big' ? 13 : p ? 9 : 11;
     for (let i = 0; i < ((W * G) / 500) * (p ? p.st : 1); i++) {
       const sx = ((rnd() * W * 2) | 0) / 2,
         sy = ((rnd() * G * (m === 'sun' ? 0.6 : 1)) | 0) / 2,
@@ -1755,11 +1758,11 @@ function mkSky(p) {
     g.fillStyle = rg;
     g.fillRect(mx - R, my - R, R * 2, R * 2);
     g.lineWidth = 1.5;
-    g.strokeStyle = 'rgba(255,233,196,.05)';
+    g.strokeStyle = p ? 'rgba(255,233,196,.05)' : 'transparent';
     g.beginPath();
     g.arc(mx, my, r * 3.6, 0, 7);
     g.stroke();
-    g.strokeStyle = 'rgba(255,170,150,.035)';
+    g.strokeStyle = p ? 'rgba(255,170,150,.035)' : 'transparent';
     g.beginPath();
     g.arc(mx, my, r * 3.6 - 1.5, 0, 7);
     g.stroke();
@@ -1769,7 +1772,7 @@ function mkSky(p) {
   sk.st = st;
   // the clouds take the sky's colours: the body between its upper and lower tone, moonlight on
   // top, the warm glow of the horizon (the city) below
-  const body = mixRGB(c[1], c[2], 0.28),
+  const body = mixRGB(c[1], c[2], p ? 0.28 : 0.13),
     bh = '#' + body.map((v) => (v | 0).toString(16).padStart(2, '0')).join(''),
     P = {
       body,

@@ -4,6 +4,8 @@
  */
 'use strict';
 function* zKreuz(port) {
+  if (kzReady()) return yield* kzBuild();
+  // Procedural fallback while the atlases load, or if an asset is unavailable.
   let bl = [];
   const CRY = (G - G * 0.46) | 0;
   const far = layer(640, H, (g) => {

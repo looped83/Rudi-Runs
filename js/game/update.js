@@ -689,8 +689,7 @@ function spawnAll() {
 }
 // tram, its sparks, boat, flock, plane and shooting star
 function stepBackdrop(dt) {
-  tr.x -= (spd * 0.6 + 70) * dt;
-  if (tr.x < -140) tr.x = W + 200 + rnd() * 700;
+  stepU1(dt);
   tram.x -= (spd * 0.6 + 40) * dt;
   if (tram.x < -130) tram.x = W + 300 + rnd() * 900;
   if (zIdx % NZ === 3 && tram.x > -60 && tram.x < W - 40 && rnd() < dt * 1.2)

@@ -7,6 +7,7 @@
 // what moves with the far layer (dFar: the crane's hook, the red lights …) is drawn with it,
 // behind the row of houses (mf); dBack stands between that row and the street front
 function bgBack(Z, off) {
+  if (Z.scene) return Z.scene.back(off);
   OCZ = Z;
   OCO = off;
   OCD = 0;
@@ -32,6 +33,7 @@ function bgBack(Z, off) {
   OCZ = null;
 }
 function bgMid(Z, off) {
+  if (Z.scene) return Z.scene.mid(off);
   tile(Z.mid, off * 0.35, 0);
   OCZ = Z;
   OCO = off;
@@ -41,17 +43,19 @@ function bgMid(Z, off) {
   tileB(Z.midB, off * 0.35);
 }
 function bgNear(Z, off) {
+  if (Z.scene) return Z.scene.near(off);
   tile(Z.near, off * 0.6, 0);
   tileB(Z.nearB, off * 0.6);
   Z.dNear && Z.dNear(off);
 }
-const bgFG = (Z, off) => tile(Z.fg, off * 1.45, H - FGH),
-  nbMid = (Z, off) => tile(Z.midB, off * 0.35, 0),
-  nbNear = (Z, off) => tile(Z.nearB, off * 0.6, 0);
+const bgFG = (Z, off) =>
+    Z.scene ? Z.scene.foreground(off) : !ROAD && tile(Z.fg, off * 1.45, H - FGH),
+  nbMid = (Z, off) => !Z.scene && tile(Z.midB, off * 0.35, 0),
+  nbNear = (Z, off) => !Z.scene && tile(Z.nearB, off * 0.6, 0);
 // the lamps' glow on the street; side -1 / 1: only zone A's lamps left of the seam s / zone B's
 // right of it, faded across the soft edge (side 0: all)
 function bgLamps(Z, off, s, side) {
-  if (!Z.lamps.length) return;
+  if (Z.scene || !Z.lamps.length) return;
   x.globalCompositeOperation = 'lighter';
   const o = -((off * 0.6) % 384);
   for (let c = o; c < W + 40; c += 384)
@@ -75,6 +79,13 @@ function drawBG(off) {
   const X_ = zX;
   if (!X_) {
     const Z = zone(zA);
+    if (Z.scene) {
+      Z.scene.back(off);
+      Z.scene.mid(off);
+      Z.scene.near(off);
+      Z.scene.ground(off);
+      return;
+    }
     bgBack(Z, off);
     diBand(fog);
     bgMid(Z, off);
@@ -92,13 +103,17 @@ function drawBG(off) {
     sb = seamX(0.35),
     sn = seamX(0.6);
   seam(bgBack, A, B, off, sb);
+  x.globalAlpha = 1 - winterMix;
   diBand(fog);
+  x.globalAlpha = 1;
   seam(bgMid, A, B, off, sb);
-  x.globalAlpha = 0.45;
+  x.globalAlpha = 0.45 * (1 - winterMix);
   diBand(fog);
   x.globalAlpha = 1;
   seam(bgNear, A, B, off, sn);
+  x.globalAlpha = 1 - winterMix;
   diBand(lane);
+  x.globalAlpha = 1;
   seamGround(A, B, off, seamX(1));
   bgLamps(A, off, sn, -1);
   bgLamps(B, off, sn, 1);
@@ -236,6 +251,7 @@ function seamGround(A, B, off, s) {
 }
 const PK = () => (ROAD ? 0.85 : 0.45);
 function drawGround(Z, off) {
+  if (Z.scene) return Z.scene.ground(off);
   const gw = Z.gw,
     tw = Z.gnd.width,
     rows = (H - G) * S,
@@ -248,8 +264,8 @@ function drawGround(Z, off) {
   }
 }
 function tileFG(off) {
-  // empty where the road runs in front (see foreG): nothing to draw
-  if (ROAD) return;
+  // An atlas scene can also frame the deep street with a foreground kerb.
+  if (ROAD && !winterMix) return;
   x.globalAlpha = 0.92;
   if (zX) seam(bgFG, zone(zX.a), zone(zX.b), off, seamX(1.45));
   else bgFG(zone(zA), off);
@@ -261,8 +277,8 @@ function persp(y) {
 // lamps in view (x), the height of each one's head (LYc) and its weight (LKc): during a level
 // change zone A's lamps fade out across the near seam and zone B's fade in
 function lampXs(off) {
-  const L = [];
-  LYc.length = LKc.length = 0;
+  const L = LXc;
+  L.length = LYc.length = LKc.length = 0;
   if (zX) {
     const sn = seamX(0.6);
     lampsOf(ZC[zX.a], off, L, sn, -1);
@@ -272,8 +288,9 @@ function lampXs(off) {
 }
 function lampsOf(Z, off, L, s, side) {
   if (!Z || !Z.lamps.length) return;
-  const o = -((off * 0.6) % 384);
-  for (let c = o - 384; c < W + 40; c += 384)
+  const period = Z.lampPeriod || 384,
+    o = -((off * 0.6) % period);
+  for (let c = o - period; c < W + 40; c += period)
     for (let i = 0; i < Z.lamps.length; i++) {
       const l = Z.lamps[i];
       const p = c + l + 2,
@@ -301,7 +318,7 @@ function castShadow(ox, w, LX) {
 // the wet street mirrors the scene above it in a wave: 2-pixel rows, each shifted sideways,
 // fading out towards the bottom. With WebGL the post-processing draws it (view.js, same
 // formula); reflect() is the 2D fallback. Opacity per zone, mixed across a level change:
-const REFA = [0.55, 0.85, 0.4, 0.6, 0.6, 0.6, 0.55, 0.4, 0.85, 0.65, 0.6, 0.7, 0.55, 0.35];
+const REFA = [0.32, 0.85, 0.4, 0.6, 0.6, 0.6, 0.55, 0.4, 0.85, 0.65, 0.6, 0.7, 0.55, 0.35];
 const reflA = () => REFA[zA] + (REFA[zB] - REFA[zA]) * zP;
 // its fade, rebuilt when the street's height changes
 let refGr = null,
@@ -314,10 +331,10 @@ function reflect() {
   g.globalCompositeOperation = 'source-over';
   g.clearRect(0, 0, refC.width, refC.height);
   for (let r = 0; r < rows; r += 2) {
-    const sy = G * S - r - 2;
+    const sy = (G + laneShift) * S - r - 2;
     if (sy < 0) break;
     const ofs = Math.sin(r * 0.3 + t * 2.4) * 1.2 * (1 + r / rows);
-    g.drawImage(cv, 0, sy, W * S, 2, ofs, r, W * S, 2);
+    g.drawImage(cv, 0, (sy * frameScale) / S, cv.width, frameScale, ofs, r, W * S, 2);
   }
   g.globalCompositeOperation = 'destination-in';
   if (rows !== refRows) {
@@ -824,12 +841,16 @@ function drawSky(off) {
     x.globalAlpha = 1;
   }
   // the clouds belong to the sky (its colours): during a level change the next ones fade in
-  for (let i = 0; i < clouds.length; i++) {
+  const sceneA = ZC[zA].scene,
+    sceneB = ZC[zB].scene;
+  if (sceneA) sceneA.cloudBank(off, 1 - zP);
+  if (fb && sceneB) sceneB.cloudBank(off, zP);
+  for (let i = 0; i < clouds.length && winterMix < 1; i++) {
     const c = clouds[i];
     const span = W + 100,
       cx = hp(((((c.x - off * c.p - t * c.v) % span) + span) % span) - 90);
-    cloudAt(sa.cl[c.k], cx, c.y | 0, c.a * (fb ? 1 - zP : 1));
-    if (fb) cloudAt(sb.cl[c.k], cx, c.y | 0, c.a * zP);
+    if (!sceneA) cloudAt(sa.cl[c.k], cx, c.y | 0, c.a * (fb ? 1 - zP : 1));
+    if (fb && !sceneB) cloudAt(sb.cl[c.k], cx, c.y | 0, c.a * zP);
   }
   if (night > 0) {
     x.fillStyle = 'rgba(8,10,40,' + night * 0.55 + ')';
@@ -1323,7 +1344,9 @@ function screenFx() {
     }
     x.globalAlpha = 1;
   }
+  x.globalAlpha = 1 - winterMix * 0.52;
   di(vig, 0, 0);
+  x.globalAlpha = 1;
   if (flash > 0) {
     x.globalAlpha = calm ? Math.min(0.12, flash * 0.3) : Math.min(0.5, flash);
     rect(0, 0, W, H, '#fff6e0');
@@ -1375,7 +1398,7 @@ function drawPops() {
       n = p.txt.length,
       // where it rests, kept on screen; Press Start 2P is monospaced (every glyph one em wide)
       X0 = Math.max(2 * u, Math.min(w - n * 8 * u - 2 * u, Math.round(p.x * k))),
-      Y0 = Math.round((G + p.y) * k),
+      Y0 = Math.round((G + laneShift + p.y) * k),
       // it pops up: one step bigger for its first tenth of a second, around the same middle, so
       // it never jumps aside; a text too wide for that stays at its size
       bu = u + Math.max(1, Math.round(u / 3)),
@@ -1400,9 +1423,28 @@ function draw() {
   const off = dist + dOff;
   // dusk turns to night over a round; the attract run keeps the dusk, so its loop shows no seam
   night = demo ? 0 : Math.min(1, dist / 16000);
-  x.setTransform(S, 0, 0, S, 0, 0);
-  x.imageSmoothingEnabled = false;
   zoneMix();
+  const firstScene = zone(zA).scene,
+    secondScene = zX ? zone(zB).scene : null;
+  winterMix = firstScene ? 1 - zP : secondScene ? zP : 0;
+  const density = winterMix > 0 ? artScale : S;
+  if (frameScale !== density) resizeFrame(density);
+  // Follow the ground seam, not the much earlier change of sky. Keep the
+  // whole run on the asphalt until the next pavement is in view.
+  let onStreet = winterMix;
+  if (zX && winterMix) {
+    const u = Math.max(
+      0,
+      Math.min(
+        1,
+        (firstScene ? zX.d : -zX.d) / (firstScene ? 180 : Math.min(100, (DX + SEAM) / 0.35)),
+      ),
+    );
+    onStreet = u * u * (3 - 2 * u);
+  }
+  laneShift = hp((ROAD ? 30 : 3) * onStreet);
+  x.setTransform(frameScale, 0, 0, frameScale, 0, 0);
+  x.imageSmoothingEnabled = false;
   BCN.length = 0;
   XL.length = 0;
   drawSky(off);
@@ -1411,13 +1453,22 @@ function draw() {
   drawBG(off);
   nightShade(off);
   drawCars();
+  x.save();
+  x.translate(0, laneShift);
   itemGlows();
+  x.restore();
   // lamps in view: lighting of sprites (LXc), shadows, god rays, snow and the WebGL lamps
-  const LX = (LXc = lampXs(off));
-  drawPrints(off);
+  const LX = lampXs(off);
   drawWalkers(off);
-  drawDecos();
-  drawGPig();
+  if (winterMix < 1) {
+    x.globalAlpha = 1 - winterMix;
+    drawDecos();
+    drawGPig();
+    x.globalAlpha = 1;
+  }
+  x.save();
+  x.translate(0, laneShift);
+  drawPrints(off);
   obShadows(LX);
   if (!demo && bestD >= 300 && st !== 'start') drawFlag(DX + 24 + bestD - dist);
   for (let i = 0; i < items.length; i++) drawItem(items[i]);
@@ -1425,6 +1476,7 @@ function draw() {
   drawParts();
   drawDog(LX);
   if (!GLP) reflect();
+  x.restore();
   godRays(LX);
   tileFG(off);
   x.restore();
