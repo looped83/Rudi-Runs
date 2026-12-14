@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.72.2] – 2026-12-14
+
+### Removed
+
+- Removed the thought bubbles above Rudi to keep the view clear during runs.
+
 ## [1.72.1] – 2026-12-14
 
 ### Fixed
