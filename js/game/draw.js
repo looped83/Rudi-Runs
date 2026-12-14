@@ -977,7 +977,7 @@ function drawMagFx(cx, cy) {
     );
   }
 }
-/* double jump ready: two golden feathered wings grow from Rudi's shoulders and flap; a ring
+/* double jump active: two golden feathered wings grow from Rudi's shoulders and flap; a ring
    when it is used. HD sprites (outlined, edge-lit) per frame and side, made once: the root of
    each sits at the sprite's anchor, the wing sweeps up and back from it (Rudi faces right).
    The far wing is darker and goes behind him */
@@ -1018,10 +1018,10 @@ function wingHD(f, far) {
 }
 function drawWings(wx, wy, far) {
   const elapsed = t - dblFx.t;
-  // A strong downstroke on the second jump, then fold away as the charge is spent.
+  // The second jump changes the stroke. Only the power-up timer fades the wings.
   const flap = dog.dbl ? Math.cos(elapsed * 16) : Math.sin(t * (dog.air ? 13 : 7));
   const fr = calm ? 3 : Math.round(2.5 + flap * (dog.air ? 2.5 : 1.55));
-  const f = Math.min(1, P_.dbl) * (dog.dbl ? Math.max(0, 1 - elapsed / 0.4) : 1);
+  const f = Math.min(1, P_.dbl);
   if (!far) tglowAt(wx - 4, wy - 4, 12, '#ffc844', 0.38 * f);
   x.globalAlpha = f;
   drawHD(wingHD(fr, far ? 1 : 0), hp(wx + (far ? 3.5 : 0)), hp(wy - (far ? 1 : 0)));
@@ -1202,7 +1202,7 @@ function drawDog(LX) {
   drawDblRing();
   const s = dog.air ? 'air' : 'run',
     // the wings' root: on his shoulder, riding the trot's bob (RA.by); lying, on his back
-    wings = P_.dbl > 0 && (!dog.dbl || (!calm && t - dblFx.t < 0.4)),
+    wings = P_.dbl > 0,
     wx = rx + 13,
     wy = G + dog.h + (down ? (crash ? crash.by - 3 : -6) : RA.by - 3);
   if (wings) drawWings(wx, wy, true);
