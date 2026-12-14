@@ -1558,7 +1558,9 @@ function mixRGB(a, b, k) {
   return [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k, p[2] + (q[2] - p[2]) * k];
 }
 // where the moon stands on the screen (the sky, its light shafts and the clouds' silver lining)
-const moonXY = () => [W - 52, Math.max(30, G * 0.18) | 0];
+// Keep the disc clear of the Home button in portrait, including through a sky cross-fade.
+const moonX = () => W - (W < 220 ? 67 : 52);
+const moonXY = () => [moonX(), Math.max(30, G * 0.18) | 0];
 // the moon's seas (centre and radii in units of the radius) and its five tones, light to dark
 const MARE = [
   [-0.35, -0.38, 0.3, 0.26],
@@ -1573,7 +1575,7 @@ const MTONE = ['#fff6e0', '#ffe9c4', '#f2dbb0', '#e2c794', '#cdb07e'];
 // the moon of radius r at (mx, my), cell by cell on the half-pixel grid: the seas, Tycho with
 // its rays and Copernicus as bright spots, darker towards the rim and on the right. A crescent
 // (cr) shows the rest of its disc only faintly, in the earth's light
-function drawMoon(g, mx, my, r, cr) {
+function drawMoon(g, mx, my, r, cr, fine = false) {
   const ox = 4 / r,
     oy = -2 / r,
     orr = ((r - 1) / r) ** 2;
@@ -1592,8 +1594,12 @@ function drawMoon(g, mx, my, r, cr) {
         else {
           let b = 0.97 - 0.3 * (1 - Math.sqrt(1 - d2)) - (u > 0.8 ? 0.12 : 0);
           if (cr && dc < 0.12) b -= 0.18;
+          // Break up the smooth ellipses with fixed grain and uneven coastlines.
+          if (fine) b -= (hsh((i + r) * 2 + (j + r) * 512) & 31) / 400;
+          const fu = fine ? u + 0.04 * Math.sin(v * 29 + u * 11) : u,
+            fv = fine ? v + 0.04 * Math.sin(u * 21 - v * 13) : v;
           for (const [a, e, ra, rb] of MARE) {
-            const q = ((u - a) / ra) ** 2 + ((v - e) / rb) ** 2;
+            const q = ((fu - a) / ra) ** 2 + ((fv - e) / rb) ** 2;
             if (q < 1) b -= q < 0.6 ? 0.22 : 0.12;
           }
           const tu = u + 0.12,
@@ -1693,7 +1699,7 @@ function mkSky(p) {
   const c = p ? p.c : ['#1b1e3d', '#37315b', '#a35f72', '#dc896e'],
     m = p ? p.m : 'moon',
     st = [];
-  const sk = layer(W, H, (g) => {
+  function paintSky(g) {
     const gr = g.createLinearGradient(0, 0, 0, G);
     gr.addColorStop(0, c[0]);
     gr.addColorStop(p ? 0.5 : 0.31, c[1]);
@@ -1722,6 +1728,19 @@ function mkSky(p) {
         a = 0.25 + rnd() * 0.7,
         k = rnd();
       if (m !== 'sun' && (sx - mx) ** 2 + (sy - my) ** 2 < r * r * 5) continue;
+      // Still pinpoints fade into the city glow. Leave them out of the twinkle list.
+      if (!p) {
+        const size = a > 0.78 ? 2 : 1;
+        g.fillStyle = k < 0.25 ? '#ffebd4' : '#dae3ff';
+        g.globalAlpha = a * 0.76 * (1 - sy / G);
+        g.fillRect(
+          Math.round(sx * artScale) / artScale,
+          Math.round(sy * artScale) / artScale,
+          size / artScale,
+          size / artScale,
+        );
+        continue;
+      }
       st.push([sx | 0, sy | 0]);
       g.globalAlpha = a;
       g.fillStyle = k < 0.15 ? '#cfe0ff' : k < 0.28 ? '#ffe6c0' : '#fff';
@@ -1766,9 +1785,17 @@ function mkSky(p) {
     g.beginPath();
     g.arc(mx, my, r * 3.6 - 1.5, 0, 7);
     g.stroke();
-    drawMoon(g, mx, my, r, m === 'crescent');
-  });
-  if (!p) stars = st;
+    if (p) drawMoon(g, mx, my, r, m === 'crescent');
+    else {
+      // Average four samples per output pixel once, when the sky is built.
+      const radius = r * artScale;
+      const disc = layer(2 * radius, 2 * radius, (ctx) =>
+        drawMoon(ctx, radius, radius, radius, false, true),
+      );
+      g.drawImage(disc, mx - r, my - r, r * 2, r * 2);
+    }
+  }
+  const sk = layer(W, H, paintSky, p ? S : artScale);
   sk.st = st;
   // the clouds take the sky's colours: the body between its upper and lower tone, moonlight on
   // top, the warm glow of the horizon (the city) below

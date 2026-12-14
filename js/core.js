@@ -13,7 +13,7 @@
 'use strict';
 // release version (SemVer); bump together with CHANGELOG.md and VERSION in sw.js (a new worker,
 // so players get the release), the checks compare all three
-const VERSION = '1.68.1';
+const VERSION = '1.68.2';
 // developer mode (js/dev.js, loaded only once unlocked in the menu, js/ui.js): null in every
 // normal game. While set, a round saves and sends nothing (no Top 5, record, treats, missions)
 let DEV = null;
@@ -88,7 +88,6 @@ let ray,
   shake = 0,
   flash = 0,
   clouds = [],
-  stars = [],
   snow = [],
   ZC = [];
 const store = {
@@ -134,14 +133,14 @@ let artScale = S,
   frameScale = S,
   laneShift = 0,
   winterMix = 0;
-function layer(w, h, fn) {
+function layer(w, h, fn, density = S) {
   const c = document.createElement('canvas');
-  c.width = w * S;
-  c.height = h * S;
+  c.width = w * density;
+  c.height = h * density;
   c.lw = w;
   c.lh = h;
   const g = c.getContext('2d');
-  g.scale(S, S);
+  g.scale(density, density);
   fn(g, w, h);
   return c;
 }

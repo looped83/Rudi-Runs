@@ -68,6 +68,41 @@ function kzStrip(pic, scroll, y) {
   for (let px = -Math.round((scroll % w) * frameScale) / frameScale; px < W; px += w)
     di(pic, px, y);
 }
+// Distant aircraft, with steady lights on the nose and tail.
+const KZ_PLANE = new Path2D(
+  'M-4 0 L-3 -.55 H-.6 L1 -2 H1.7 L.9 -.55 H2.6 L3.6 -1.7 H4 L3.7 0 .65 .35 1.6 1.35 H1 L-.9 .35 H-3 Z',
+);
+function kzFlight(alpha) {
+  if (plane.x < W + 4 && plane.x > -4) {
+    x.save();
+    x.translate(Math.round(plane.x * frameScale) / frameScale, hp(plane.y));
+    x.globalAlpha = alpha * 0.78;
+    x.fillStyle = '#171a37';
+    x.fill(KZ_PLANE);
+    rect(-3.3, -0.4, 0.48, 0.48, '#ffe4bf');
+    rect(3.2, -1.55, 0.48, 0.48, '#e38675');
+    x.restore();
+  }
+  if (!flock) return;
+  // A loose wedge. Each bird beats its wings out of phase with its neighbours.
+  x.fillStyle = '#191932';
+  for (let i = 0; i < 5; i++) {
+    const xx = flock.x + (i - 2) * 6.2;
+    if (xx < -3 || xx > W + 3) continue;
+    const yy = flock.y + (i % 2 ? -i * 1.35 : i * 0.9) + Math.sin(t * 1.4 + i) * 0.7,
+      lift = Math.sin(t * 5.7 + i * 2.35);
+    x.globalAlpha = alpha * (0.84 - i * 0.055);
+    x.beginPath();
+    x.moveTo(xx - 2.5, yy - lift * 1.25);
+    x.quadraticCurveTo(xx - 1.3, yy - lift * 0.98 - 0.55, xx, yy - 0.1);
+    x.quadraticCurveTo(xx + 1, yy - lift * 1.1 - 0.55, xx + 2.2, yy - lift * 1.55);
+    x.quadraticCurveTo(xx + 1, yy - lift * 0.85, xx + 0.25, yy + 0.45);
+    x.lineTo(xx - 0.28, yy + 0.45);
+    x.quadraticCurveTo(xx - 1.4, yy - lift * 0.64, xx - 2.5, yy - lift * 1.25);
+    x.fill();
+  }
+  x.globalAlpha = 1;
+}
 function* kzBuild() {
   const [city, houses, rail, street, cloudSheet] = KZ_ART;
   const curb = G - (ROAD ? 10 : 21),
@@ -100,7 +135,7 @@ function* kzBuild() {
     const w = Math.round(width * Math.min(1, scale));
     return {
       pic: kzSlice(cloudSheet, sx, sy, sw, sh, w, Math.round((w * sh) / sw)),
-      left: i === 4 ? W - 52 - w / 2 : centre * W - w / 2,
+      left: (i === 4 ? moonX() : centre * W) - w / 2,
       y: Math.round(G * alt),
     };
   });

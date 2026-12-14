@@ -840,6 +840,7 @@ function drawSky(off) {
     di(sb, 0, 0);
     x.globalAlpha = 1;
   }
+  if (winterMix) kzFlight(winterMix);
   // the clouds belong to the sky (its colours): during a level change the next ones fade in
   const sceneA = ZC[zA].scene,
     sceneB = ZC[zB].scene;
@@ -856,10 +857,12 @@ function drawSky(off) {
     x.fillStyle = 'rgba(8,10,40,' + night * 0.55 + ')';
     x.fillRect(0, 0, W, G);
   }
-  for (let i = 0, ss = sa.st; i < 6 && ss.length; i++) {
+  const ss = sa === sky ? sb.st : sa.st;
+  for (let i = 0; i < 6 && ss.length; i++) {
     const s = ss[(i * 37 + ((t * 1.5) | 0) * 13) % ss.length];
+    x.globalAlpha = 1 - winterMix;
     rect(s[0], s[1], 1, 1, '#fff');
-    x.globalAlpha = 0.5;
+    x.globalAlpha = 0.5 * (1 - winterMix);
     rect(s[0] - 1, s[1], 3, 1, '#fff');
     rect(s[0], s[1] - 1, 1, 3, '#fff');
     x.globalAlpha = 1;
@@ -874,6 +877,15 @@ function drawSky(off) {
     }
     x.globalAlpha = 1;
   }
+  if (winterMix < 1) drawFlight(1 - winterMix);
+  x.globalCompositeOperation = 'lighter';
+  x.globalAlpha = 0.5 + 0.12 * Math.sin(t * 0.4);
+  di(mrays, 0, 0);
+  x.globalAlpha = 1;
+  x.globalCompositeOperation = 'source-over';
+}
+function drawFlight(alpha) {
+  x.globalAlpha = alpha;
   {
     const px = plane.x | 0,
       py = plane.y | 0;
@@ -897,11 +909,7 @@ function drawSky(off) {
       rect(xx, yy, 1, 1, '#1a1838');
     }
   }
-  x.globalCompositeOperation = 'lighter';
-  x.globalAlpha = 0.5 + 0.12 * Math.sin(t * 0.4);
-  di(mrays, 0, 0);
   x.globalAlpha = 1;
-  x.globalCompositeOperation = 'source-over';
 }
 // the night darkens the scene, the windows of the middle and near rows keep their light
 function nightShade(off) {

@@ -294,7 +294,7 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
         [P.comp, null, { src: srcT, blm: F.b1.t, wide: F.w1.t, dofT: F.d1.t, rays: F.r.t }, CU],
       ];
       // fixed for a layout: moon, street line and horizon
-      RU.moon[0] = (W - 52) / W;
+      RU.moon[0] = moonX() / W;
       RU.moon[1] = 1 - Math.max(30, G * 0.18) / H;
       CU.res[0] = cw;
       CU.res[1] = ch;
