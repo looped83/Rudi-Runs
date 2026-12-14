@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.70.1] – 2026-12-14
+
+### Fixed
+
+- At Spreeufer, the paving under the railing, benches and pedestrians now moves with them. A narrow drainage joint separates the walkway from Rudi’s running lane, which keeps its original speed.
+
 ## [1.70.0] – 2026-12-14
 
 ### Changed

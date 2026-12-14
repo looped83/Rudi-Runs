@@ -325,13 +325,16 @@ function drawWalkers(off) {
 function drawWalk(zi, off, s, side) {
   const span = W + 80,
     ws = walkSet(zi),
-    foot = ZC[zi % NZ]?.walkY ?? G;
+    Z = ZC[zi % NZ],
+    foot = Z?.walkY ?? G,
+    scroll = Z?.walkScroll ? Z.walkScroll(off) : off * 0.6;
   for (const w of ws) {
     // the pose changes in WFR steps a cycle and the figure moves on with each step, so a foot
     // on the ground stays exactly where it was set down
     const q = Math.floor((t * w.f + w.ph) * WFR),
       ts = (q / WFR - w.ph) / w.f,
-      sx = hp(((((w.x0 + ts * w.v - off * 0.6) % span) + span) % span) - 40),
+      px = ((((w.x0 + ts * w.v - scroll) % span) + span) % span) - 40,
+      sx = Z?.walkScroll ? Math.round(px * frameScale) / frameScale : hp(px),
       k = side ? (side > 0 ? seamW(sx, s) : 1 - seamW(sx, s)) : 1;
     if (sx < -24 || sx > W + 24 || k <= 0) continue;
     const i = ((q % WFR) + WFR) % WFR,
@@ -375,7 +378,7 @@ function updWorld(dt) {
   if (!gpig && rnd() < dt * 0.05 && !ZN[zIdx % NZ].park)
     gpig = { x: W + 30, n: 3 + ((rnd() * 3) | 0), fly: 0, ph: rnd() * 6 };
   if (gpig) {
-    gpig.x -= spd * dt;
+    gpig.x -= spd * dt * (!gpig.fly && ZC[zIdx % NZ]?.scene?.river ? 0.6 : 1);
     if (!gpig.fly && gpig.x < DX + 70) gpig.fly = 0.001;
     if (gpig.fly) gpig.fly += dt;
     if (gpig.x < -60 || gpig.fly > 2.5) gpig = null;

@@ -289,7 +289,7 @@ function lampXs(off) {
 function lampsOf(Z, off, L, s, side) {
   if (!Z || !Z.lamps.length) return;
   const period = Z.lampPeriod || 384,
-    o = -((off * 0.6) % period);
+    o = -((Z.walkScroll ? Z.walkScroll(off) : off * 0.6) % period);
   for (let c = o - period; c < W + 40; c += period)
     for (let i = 0; i < Z.lamps.length; i++) {
       const l = Z.lamps[i];
