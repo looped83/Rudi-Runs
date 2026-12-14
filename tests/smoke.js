@@ -958,6 +958,31 @@ async function run(p, browser, options) {
     'all six help tiles show the bare first frame of the matching pickup',
   );
   check(
+    await page.evaluate(async () => {
+      await itemsReady;
+      const tiles = [...document.querySelectorAll('canvas[data-i]')];
+      return (
+        itemSheet.naturalWidth === 1536 &&
+        itemSheet.naturalHeight === 768 &&
+        tiles.length === 3 &&
+        tiles.every((c) => c.width === 88 && c.toDataURL() === icon(c.dataset.i).toDataURL())
+      );
+    }),
+    'the three collectible tiles use the decoded atlas and match their mission art',
+  );
+  check(
+    await page.evaluate(
+      () =>
+        ['p2', 'p4'].every((id) => {
+          const badge = document.querySelector('#msL [data-m="' + id + '"] canvas');
+          return (
+            badge?.width === 88 && badge.height === 88 && badge.toDataURL() === icon(id).toDataURL()
+          );
+        }) && icon('p2').toDataURL() !== icon('p4').toDataURL(),
+    ),
+    'both power-up missions keep their distinct high-resolution badge artwork',
+  );
+  check(
     await page.evaluate(() => {
       const lv = MK.filter((k) => MS[k][1] === 'zone');
       return (
@@ -966,7 +991,7 @@ async function run(p, browser, options) {
         [...document.querySelectorAll('#msL canvas, #ovM canvas')].every((c) =>
           c
             .getContext('2d')
-            .getImageData(0, 0, 22, 22)
+            .getImageData(0, 0, c.width, c.height)
             .data.some((v, i) => i % 4 === 3 && v),
         )
       );
@@ -1460,6 +1485,13 @@ async function offline(p, browser) {
     'Spreeufer loads the bridge, river and promenade offline',
   );
   check(await page.evaluate(() => RUN_CLIP.frames.length === 24), 'running sprites load offline');
+  check(
+    await page.evaluate(async () => {
+      await itemsReady;
+      return itemsDecoded && itemSheet.naturalWidth === 1536;
+    }),
+    'collectible atlas decodes offline',
+  );
   check(
     await page.evaluate(
       () => !!outfitSheet.naturalWidth && $('hero').classList.contains('portrait'),

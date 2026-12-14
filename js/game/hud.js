@@ -247,10 +247,7 @@ function fitsShown() {
 }
 // a treat on a 44 × 44 canvas
 function treatIcon(c) {
-  const g = c.getContext('2d');
-  g.imageSmoothingEnabled = false;
-  g.setTransform(4, 0, 0, 4, 0, 12);
-  onCanvas(g, 0, () => drawItem({ x: 2, y: -G, k: 'treat', bare: 1 }));
+  return itemsReady.then(() => itemSprite(c.getContext('2d'), 0, 22, 22, 44));
 }
 // outfits unlocked since the menu last showed them: marked new (an orange square, like the dot on
 // the burger) until tried on or worn. rudiFitHad: the ones unlocked then; none at first, so
@@ -316,8 +313,7 @@ function renderFits() {
         '</span><span class="sr"></span></button>',
     ).join('');
     outfitIcons();
-    for (const c of el.querySelectorAll('small canvas'))
-      c.getContext('2d').drawImage($('bankC'), 0, 0);
+    for (const c of el.querySelectorAll('small canvas')) treatIcon(c);
   }
   fitNewUpd();
   const ni = FITS.findIndex((f) => f[2] > bank);
@@ -351,8 +347,7 @@ function renderFits() {
 }
 function puIcons() {
   // the point tiles: treat, ball and sock as on their missions
-  for (const c of document.querySelectorAll('canvas[data-i]'))
-    c.getContext('2d').drawImage(icon(c.dataset.i), 0, 0);
+  for (const c of document.querySelectorAll('canvas[data-i]')) misArt(c, c.dataset.i);
   for (const c of document.querySelectorAll('canvas[data-k]')) {
     const g = c.getContext('2d');
     g.drawImage(puHD(c.dataset.k, 0), 0, 0, c.width, c.height);
@@ -566,11 +561,15 @@ function hurt(o) {
   return false;
 }
 /* ---------- mission cards (start, pause, game over) ---------- */
-// the card's picture (js/game/icons.js) on its 22 × 22 canvas; CSS scales it up in pixels
+// Preserve each mission picture's native resolution. CSS controls its display size.
 function misArt(c, id) {
-  const g = c.getContext('2d');
-  g.clearRect(0, 0, 22, 22);
-  g.drawImage(icon(id), 0, 0);
+  if (!itemsDecoded && ['treats', 'ball', 'sock'].includes(MS[id][1])) {
+    itemsReady.then(() => misArt(c, id));
+    return;
+  }
+  const picture = icon(id);
+  c.width = c.height = picture.width;
+  c.getContext('2d').drawImage(picture, 0, 0);
 }
 // short form for a card: [kicker, goal in big type, label]; a zone goal is LEVEL n as the zone
 // banner counts it (zone index + 1), with the place's name below
@@ -651,8 +650,7 @@ function renderMis() {
   if (!ovM.style.getPropertyValue('--trt')) {
     const c = document.createElement('canvas');
     c.width = c.height = 44;
-    treatIcon(c);
-    ovM.style.setProperty('--trt', 'url(' + c.toDataURL() + ')');
+    treatIcon(c).then(() => ovM.style.setProperty('--trt', 'url(' + c.toDataURL() + ')'));
   }
   ovM.innerHTML = act
     .map((id, s) => misCard(id, s, live, mDone[id] ? 'ok' + (over ? ' new' : '') : ''))

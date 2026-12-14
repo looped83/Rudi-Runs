@@ -3,6 +3,18 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.72.1] – 2026-12-14
+
+### Fixed
+
+- The two power-up missions now show the magnet and Turbo bubbles at full badge resolution on cards and in the mission list.
+
+## [1.72.0] – 2026-12-14
+
+### Changed
+
+- Treats, gold treats, tennis balls and socks share a transparent sprite atlas across the run, thought bubbles and menus. Landing poses follow the ball's hop, and each pickup has its own particles.
+
 ## [1.71.2] – 2026-12-14
 
 ### Fixed

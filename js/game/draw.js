@@ -494,96 +494,10 @@ function puPre() {
   };
   onIdle(tick);
 }
-// the sock's two parts
-const SOCKE = [
-    [1, 0, 3, 6, '#e9e3d3'],
-    [1, 4, 6, 3, '#e9e3d3'],
-  ],
-  // the bone (4 turn frames, plain and gold) and ball (round, squashed) sprites by index
-  BONES = [],
-  BALLS = [];
-function boneHD(gd, k) {
-  const bc = gd ? '#ffcf4a' : '#f4e4c1',
-    hl = gd ? '#fff3b0' : '#fff8e6';
-  return hd((gd ? 'gbone' : 'bone') + k, 11, 8, 2, 2, [bc, gd ? '#d99a1e' : '#d9c49a', hl], (g) => {
-    g.translate(3.5, 2);
-    g.scale([1, 0.72, 0.36, 0.72][k], 1);
-    for (const [a, c] of [
-      [-3, -1],
-      [-3, 1],
-      [3, -1],
-      [3, 1],
-    ])
-      V.el(g, a, c, 1.35, 1.35, bc);
-    V.rr(g, -3, -0.9, 6, 1.8, 0.6, bc);
-    V.ln(g, [-2.4, -0.3, 2.4, -0.3], 0.4, hl);
-  });
-}
-function ballHD(sq) {
-  return hd('ball' + sq, 11, 10, 2, 2, ['#d8ec3a', '#f5ffd0', '#a8bc20'], (g) => {
-    if (sq) V.el(g, 3.5, 3.4, 3.9, 2.3, '#d8ec3a');
-    else V.el(g, 3.5, 2.6, 3, 3, '#d8ec3a');
-    g.strokeStyle = '#f5ffd0';
-    g.lineWidth = 0.55;
-    g.beginPath();
-    g.arc(1, 2.6, 2.4, -1, 1);
-    g.stroke();
-    g.beginPath();
-    g.arc(6, 2.6, 2.4, Math.PI - 1, Math.PI + 1);
-    g.stroke();
-  });
-}
 function drawItem(b) {
+  if (b.k === 'treat' || b.k === 'ball' || b.k === 'socke') return drawCollectible(b);
   const X = hp(b.x),
-    Y = hp(
-      G +
-        b.y +
-        (PUI[b.k] === undefined
-          ? Math.sin(b.x / 9) * 1.5
-          : calm || b.bare
-            ? 0
-            : Math.sin(t * 3 + b.x / 65) * 1.2),
-    );
-  if (b.k === 'treat') {
-    const k = ((t * 7 + b.x * 0.08) | 0) % 4,
-      i = (b.gold ? 4 : 0) + k;
-    drawHD(BONES[i] || (BONES[i] = boneHD(i >> 2, k)), X, Y);
-    if (((t * 3 + b.x * 0.05) | 0) % 5 === 0) {
-      rect(X + 8, Y - 3, 0.5, 3, '#fff');
-      rect(X + 6.75, Y - 1.75, 3, 0.5, '#fff');
-    }
-    return;
-  }
-  if (b.k === 'socke') {
-    const sw = Math.sin(t * 5 + b.x * 0.1) * 0.5;
-    spr(X, Y + sw, SOCKE);
-    rect(X + 1, Y + sw + 1, 3, 1, '#d8343a');
-    rect(X + 1, Y + sw + 3, 3, 1, '#2a5ab8');
-    rect(X + 1, Y + sw + 5.5, 3, 1, '#d8343a');
-    rect(X + 5.5, Y + sw + 4, 1.5, 3, '#c8c4bc');
-    rect(X + 1, Y + sw, 3, 0.5, '#fff');
-    return;
-  }
-  if (b.k === 'ball' && b.bh) {
-    // the bouncing ball: its shadow on the pavement shrinks as it rises; squashed on landing
-    const lift = -BALL_G - b.y,
-      sw = Math.max(2, 7 - lift * 0.12);
-    x.globalAlpha = Math.max(0.15, 0.5 - lift * 0.01);
-    x.imageSmoothingEnabled = true;
-    x.drawImage(shadow, hp(b.x + 2 - sw / 2), G - 1.5, sw, 3);
-    x.imageSmoothingEnabled = false;
-    x.globalAlpha = 1;
-    const sq = lift < 1.5 ? 1 : 0;
-    drawHD(BALLS[sq] || (BALLS[sq] = ballHD(sq)), hp(b.x), hp(G + b.y));
-    return;
-  }
-  if (b.k === 'ball') {
-    const bb = Math.abs(Math.sin(t * 6 + b.x * 0.05)),
-      sq = bb < 0.18 ? 1 : 0,
-      Yb = Y - Math.round(bb * (b.think ? 3 : 10)) / 2;
-    drawHD(BALLS[sq] || (BALLS[sq] = ballHD(sq)), X, Yb);
-    return;
-  }
+    Y = hp(G + b.y + (calm || b.bare ? 0 : Math.sin(t * 3 + b.x / 65) * 1.2));
   // in the game a glass bubble holds power-ups; the thought cloud shows the bare item
   const k = b.k,
     f = puFrame(k, b.x);
@@ -832,7 +746,7 @@ function itemGlows() {
     const b = items[i];
     if (b.k === 'ball') continue;
     const big = b.k !== 'treat' && b.k !== 'ball';
-    x.globalAlpha = big ? 0.5 : 0.28;
+    x.globalAlpha = b.k === 'socke' ? 0.22 : big ? 0.5 : b.gold ? 0.28 : 0.14;
     const r = big ? 28 : 16;
     x.drawImage(glow, (b.x + 4 - r / 2) | 0, (G + b.y + 3 - r / 2) | 0, r, r);
   }
@@ -886,11 +800,15 @@ function drawObs() {
 }
 // the particles
 function drawParts() {
+  if (pickL.i > 0 && pickL.tint && !calm) tglowAt(pickL.x, pickL.y, 10, pickL.tint, pickL.i * 0.65);
   for (let i = 0; i < parts.length; i++) {
     const p = parts[i];
     x.globalAlpha = Math.max(0, Math.min(1, p.life * 2.5));
     const z = p.life > 0.25 ? 1 : 0.5;
-    rect(hp(p.x), hp(G + p.y), z, z, p.c);
+    if (p.style === 2 && !calm) twinkle(p.x, G + p.y, p.c, x.globalAlpha, p.life > 0.19);
+    else if (p.style === 4 && !calm)
+      rect(hp(p.x + Math.sin(p.life * 32)), hp(G + p.y), 1.3, 0.55, p.c);
+    else rect(hp(p.x), hp(G + p.y), p.style ? 0.9 : z, p.style ? 0.9 : z, p.c);
   }
   x.globalAlpha = 1;
 }
