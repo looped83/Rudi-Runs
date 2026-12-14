@@ -490,6 +490,11 @@ function loadFrames(id, clip) {
       c.buffer = clip.buffer;
       g.drawImage(img, (i % cols) * w, Math.floor(i / cols) * h, w, h, 0, 0, w, h);
       prepareNeck(c, g);
+      // The rainbow meets the rump five game pixels ahead of the sprite origin.
+      // Read the contour once per pose, clear of the raised tail and moving legs.
+      let top = 0;
+      while (top < h && !c._d[(top * w + 20) * 4 + 3]) top++;
+      c.trailY = top < h ? (top + 6) / 2 - c.ay : c.by;
       clip.frames.push(c);
     }
   };
