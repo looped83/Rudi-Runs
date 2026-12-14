@@ -348,13 +348,6 @@ let friendT = 0,
   // Rudi's glowing heart for a dog friend, counting down from 1.2 s
   loveT = 0;
 function updCharm(dt) {
-  if (thought) {
-    thought.t -= dt;
-    if (thought.t <= 0) thought = null;
-  } else if ((thinkT -= dt) < 0) {
-    thinkT = 12 + rnd() * 10;
-    thought = { t: 2.2, k: ['treat', 'ball', 'herz', 'socke', 'mag'][(rnd() * 5) | 0] };
-  }
   friendT = Math.max(0, friendT - dt);
   loveT = Math.max(0, loveT - dt);
   const span = W + 80;

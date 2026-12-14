@@ -497,28 +497,25 @@ function puPre() {
 function drawItem(b) {
   if (b.k === 'treat' || b.k === 'ball' || b.k === 'socke') return drawCollectible(b);
   const X = hp(b.x),
-    Y = hp(G + b.y + (calm || b.bare ? 0 : Math.sin(t * 3 + b.x / 65) * 1.2));
-  // in the game a glass bubble holds power-ups; the thought cloud shows the bare item
+    Y = hp(G + b.y + (calm ? 0 : Math.sin(t * 3 + b.x / 65) * 1.2));
   const k = b.k,
     f = puFrame(k, b.x);
-  if (!b.bare) puBubble(X, Y, b.x, 0);
+  puBubble(X, Y, b.x, 0);
   drawHD(puHD(k, f), X, Y);
-  if (!b.bare) {
-    if (k === 'pfeife' && !calm)
-      // sound rises from the slot: two small arcs that widen and fade
-      for (let n = 0; n < 2; n++) {
-        const q = (t * 1.6 + n * 0.5) % 1,
-          w = hp(1.5 + q * 2),
-          l = hp(X + 4.8 - w / 2),
-          yy = hp(Y + 1.5 - q * 3.5);
-        x.globalAlpha = 1 - q;
-        rect(l, yy + 0.5, 0.5, 0.5, '#fff');
-        rect(l + 0.5, yy, w - 1, 0.5, '#fff');
-        rect(l + w - 0.5, yy + 0.5, 0.5, 0.5, '#fff');
-      }
-    x.globalAlpha = 1;
-    puBubble(X, Y, b.x, 1);
-  }
+  if (k === 'pfeife' && !calm)
+    // sound rises from the slot: two small arcs that widen and fade
+    for (let n = 0; n < 2; n++) {
+      const q = (t * 1.6 + n * 0.5) % 1,
+        w = hp(1.5 + q * 2),
+        l = hp(X + 4.8 - w / 2),
+        yy = hp(Y + 1.5 - q * 3.5);
+      x.globalAlpha = 1 - q;
+      rect(l, yy + 0.5, 0.5, 0.5, '#fff');
+      rect(l + 0.5, yy, w - 1, 0.5, '#fff');
+      rect(l + w - 0.5, yy + 0.5, 0.5, 0.5, '#fff');
+    }
+  x.globalAlpha = 1;
+  puBubble(X, Y, b.x, 1);
 }
 // flag at the farthest run so far: pole, waving gold pennant, label above
 function drawFlag(fx) {

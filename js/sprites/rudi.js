@@ -580,7 +580,6 @@ function drawMotion(base, px, g0, pose = 1) {
   if (P_.slow > 0 && st === 'run' && x === main) drawSlowFx(px, g0, sprite);
   litDraw(sprite, px, g0);
   fitFx(px, g0);
-  if (pose === 1 && thought && x === main) drawThought(px + OF.x, g0 + OF.y);
 }
 
 // Outfits are pixels in Rudi's sprite: added to the motion frame or RB before it is
@@ -1143,8 +1142,6 @@ const FITX = {
     star(X, Y + 2.5, k > 4 && k < 5);
   },
 };
-let thought = null,
-  thinkT = 8;
 // o: changes to the sitting pose (tongue, ears …), for the overlay's moods
 function rudi(px, g0, st, o) {
   if (st === 'sit') {
@@ -1182,87 +1179,6 @@ function rudi(px, g0, st, o) {
   litDraw(RB, px, g0);
   fitFx(px, g0);
 }
-// thought cloud: two puffs rise from the head, then the cloud pops up with the wish inside.
-// Dark rim so it reads on every sky; the item is drawn bare (no power-up glass) and centred
-const TH_C = [
-    [-4.5, 1, 4.5],
-    [0, -1.5, 5.5],
-    [4.5, 1, 4.5],
-    [0, 2.5, 5],
-  ],
-  TH_OFF = { treat: [0.5, 1], ball: [0.5, 1], socke: [0.5, 1] },
-  TH_GLOW = {
-    treat: '#ffd25f',
-    ball: '#ffa14d',
-    herz: '#ff5f86',
-    socke: '#ff9a9a',
-    mag: '#ff7ab0',
-  };
-function drawThought(hx, hy) {
-  const e = 2.2 - thought.t,
-    k = Math.min(1, Math.max(0, (e - 0.16) / 0.18)),
-    s = k < 1 ? k + 0.6 * Math.sin(k * Math.PI) : 1,
-    cx = hx + 9,
-    cy = hy - 19,
-    P = [
-      [hx + 2.5, hy - 5.5, 1.2, 0],
-      [hx + 5, hy - 10, 2, 0.08],
-    ];
-  const fa = Math.min(1, thought.t * 4);
-  // a soft shimmer around the cloud once it is up
-  if (k > 0) tglowAt(cx, cy, 14 * s, '#fff1d6', 0.32 * fa);
-  x.globalAlpha = fa;
-  for (let o = 1; o >= 0; o--) {
-    x.fillStyle = o ? '#14163a' : '#fbf8ef';
-    x.beginPath();
-    for (const [px, py, r, d] of P)
-      if (e > d) {
-        x.moveTo(px + r + o, py);
-        x.arc(px, py, r + o, 0, 7);
-      }
-    if (k > 0)
-      for (let i = 0; i < TH_C.length; i++) {
-        const q = TH_C[i],
-          dx = q[0],
-          dy = q[1],
-          r = q[2];
-        const X = cx + dx * s,
-          Y = cy + dy * s;
-        x.moveTo(X + r * s + o, Y);
-        x.arc(X, Y, r * s + o, 0, 7);
-      }
-    x.fill();
-  }
-  if (k === 1) {
-    const [ox, oy] = TH_OFF[thought.k] || [0, 0],
-      bx = cx - 4 + ox;
-    tglowAt(cx, cy, 7, TH_GLOW[thought.k] || '#ffd25f', 0.5 * fa);
-    x.globalAlpha = fa;
-    drawItem({
-      x: bx,
-      y: cy - 3.5 + oy - G - (TH_OFF[thought.k] ? 0 : Math.sin(bx / 9) * 1.5),
-      k: thought.k,
-      bare: 1,
-      gold: thought.k === 'treat',
-    });
-  }
-  // a few sparks as the cloud pops up
-  if (e > 0.3 && e < 0.75) {
-    const q = (e - 0.3) / 0.45;
-    for (let i = 0; i < 5; i++) {
-      const a = i * 1.257 + 0.4;
-      twinkle(
-        cx + Math.cos(a) * (8 + q * 7),
-        cy + Math.sin(a) * (6 + q * 5),
-        i % 2 ? '#fff' : '#ffe9a0',
-        (1 - q) * fa,
-        q < 0.5,
-      );
-    }
-  }
-  x.globalAlpha = 1;
-}
-
 // Rudi lying on the ground, head on his front paws: asleep, awake (he lifts his head) or dazed
 // after a crash (eyes shut, tongue out, ears flat). Drawn flat, without the light of the street
 function rudiLie(px, g0, k) {

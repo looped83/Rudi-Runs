@@ -23,14 +23,13 @@ function itemSprite(g, index, cx, cy, size, angle = 0, width = size) {
 
 function drawCollectible(b) {
   if (!itemsDecoded) return;
-  const still = calm || b.bare,
-    time = still ? 0 : itemTime + (b.phase || 0),
+  const time = calm ? 0 : itemTime + (b.phase || 0),
     cx = Math.round((b.x + 3.5) * frameScale) / frameScale,
     cy = Math.round((G + b.y + 2.5) * frameScale) / frameScale;
   if (b.k === 'treat') {
     const frame = Math.floor(time * 12) % 8;
     itemSprite(x, (b.gold ? 8 : 0) + frame, cx, cy, 10.5);
-    if (!still) {
+    if (!calm) {
       const shine = Math.pow(Math.max(0, Math.cos(time * 6 * Math.PI)), 6);
       if (shine > 0.04)
         tglowAt(cx - 2, cy - 1, 2.4, b.gold ? '#fff095' : '#ffead0', shine * (b.gold ? 0.6 : 0.28));
@@ -63,10 +62,9 @@ function drawCollectible(b) {
     }
     const p = b.lp || 0,
       compression =
-        !still && b.bh ? (p < 0.06 ? 1 - p / 0.06 : Math.max(0, (p - 0.985) / 0.015)) : 0,
-      rebound =
-        !still && b.bh && p < 0.14 && p > 0.06 ? Math.sin(((p - 0.06) * Math.PI) / 0.08) : 0,
-      angle = still ? 0 : b.spin || 0;
+        !calm && b.bh ? (p < 0.06 ? 1 - p / 0.06 : Math.max(0, (p - 0.985) / 0.015)) : 0,
+      rebound = !calm && b.bh && p < 0.14 && p > 0.06 ? Math.sin(((p - 0.06) * Math.PI) / 0.08) : 0,
+      angle = calm ? 0 : b.spin || 0;
     if (compression > 0) {
       const h = 7 - 1.65 * compression;
       itemSprite(

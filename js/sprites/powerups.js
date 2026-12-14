@@ -1,4 +1,4 @@
-/* Shared 48-cell artwork for the menu, thought cloud and pickups. Paint once,
+/* Shared 48-cell artwork for the menu and pickups. Paint once,
    then snap the silhouette to whole pixels for nearest-neighbour scaling. */
 'use strict';
 function powerSprite(k, f) {

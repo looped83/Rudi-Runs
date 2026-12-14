@@ -106,8 +106,6 @@ function reset() {
   nextDeco = 600;
   fox = null;
   prints = [];
-  thought = null;
-  thinkT = 8;
   spd = spdN = 120 * tempo;
   dist = 0;
   dOff = 0;
