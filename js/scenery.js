@@ -156,7 +156,7 @@ function zMix(tab, out) {
 }
 const GRADE = [
   '#8788a6',
-  '#5a8aff',
+  '#858080',
   '#7aa8ff',
   '#ffb05a',
   '#6a9aff',
@@ -802,8 +802,8 @@ const DYN = {
   xlit(sx, y) {
     xl(sx, y, 20, 0.9, 'win');
   },
-  glint(sx, y) {
-    xl(sx, y, 24, 1, 'gold');
+  glint(sx, y, _data, intensity = 1) {
+    xl(sx, y, 24, intensity, 'gold');
     if (((t * 2) | 0) % 3) return;
     x.globalCompositeOperation = 'lighter';
     x.globalAlpha = 0.6;
@@ -1160,8 +1160,7 @@ function drawTram() {
 }
 // the Spree's far water: glints drifting, the excursion boat (its picture made with the zone)
 // rocking on its way with smoke from the wheelhouse stove, its mirror image and the bow wave
-function drawSpree(off, img) {
-  const B = G - 34;
+function drawSpree(off, img, B = G - 34) {
   for (let i = 0; i < 16; i++) {
     const yy = B + 3 + ((i * 7) % (G - B - 6)),
       xx = (((i * 53 + t * 18 - off * 0.12) % W) + W) % W;
@@ -1393,10 +1392,12 @@ function winCat(sx, sy, tt) {
   rect(sx + 2.5, sy - 1 + tl * 0.5, 0.5, 1.5, C);
   rect(sx + 2.5 + (tl > 0 ? 0.5 : 0), sy - 1.5 + tl * 0.5, 0.5, 0.5, C);
 }
-function drawLife(Z, off) {
-  const o = hp(-((off * 0.35) % 480));
+// A fixed origin attaches the effects to a single non-repeating picture.
+function drawLife(Z, off, origin) {
+  const o = origin ?? hp(-((off * 0.35) % 480)),
+    lastCopy = origin ?? o + 480;
   if (Z.dyn)
-    for (let c = o; c <= o + 480; c += 480)
+    for (let c = o; c <= lastCopy; c += 480)
       for (let j = 0; j < Z.dyn.length; j++) {
         const d = Z.dyn[j],
           k = d[0],
@@ -1430,7 +1431,7 @@ function drawLife(Z, off) {
   // people only in lit windows: five per tile
   const lw = Z.wins && (Z.litW || (Z.litW = Z.wins.filter((w) => w[2])));
   if (lw && lw.length)
-    for (let c = o; c <= o + 480; c += 480)
+    for (let c = o; c <= lastCopy; c += 480)
       for (let k = 0; k < 5; k++) {
         const w = lw[hsh(500 + k * 7) % lw.length],
           sx = c + w[0];
@@ -1439,7 +1440,7 @@ function drawLife(Z, off) {
         winFig(sx, w[1], w[3] || 4, w[4] || 7, (t * 0.1 + k * 0.37) % 1, k & 1 ? -1 : 1);
       }
   if (Z.wins && Z.wins.length)
-    for (let c = o; c <= o + 480; c += 480)
+    for (let c = o; c <= lastCopy; c += 480)
       for (let k = 0; k < 2; k++) {
         const w = Z.wins[hsh(900 + k * 5) % Z.wins.length],
           sx = c + w[0];
@@ -1447,7 +1448,7 @@ function drawLife(Z, off) {
         winCat(sx, w[1] + (w[4] || 7), t + k * 3.7);
       }
   if (Z.chim)
-    for (let c = o; c <= o + 480; c += 480)
+    for (let c = o; c <= lastCopy; c += 480)
       for (let j = 0; j < Z.chim.length; j++) {
         const q = Z.chim[j],
           cx_ = q[0],
@@ -1465,7 +1466,7 @@ function drawLife(Z, off) {
         x.globalAlpha = 1;
       }
   if (Z.runway)
-    for (let c = o; c <= o + 480; c += 480)
+    for (let c = o; c <= lastCopy; c += 480)
       for (let i = 0; i < 15; i++) {
         const sx = c + i * 32 + 6;
         if (sx < -4 || sx > W + 4) continue;
@@ -1484,7 +1485,8 @@ function drawLife(Z, off) {
   if (Z.wins && Z.wins.length) {
     const n = Z.wins.length,
       ep = (t * 0.5) | 0;
-    for (let c = o; c <= o + 480; c += 480) {
+    for (let c = o; c <= lastCopy; c += 480) {
+      x.globalAlpha = Z.windowAlpha ?? 1;
       for (let k = 0; k < 6; k++) {
         const w = Z.wins[hsh(ep * 7 + k) % n],
           sx = c + w[0];
@@ -1492,11 +1494,12 @@ function drawLife(Z, off) {
         rect(sx, w[1], w[3] || 4, w[4] || 7, w[2] ? '#3b3b78' : '#ffd27a');
         if (!w[2]) rect(sx, w[1], w[3] || 4, 1, '#f0a84a');
       }
+      x.globalAlpha = 1;
       for (let k = 0; k < 3; k++) {
         const w = Z.wins[hsh(1000 + k) % n],
           sx = c + w[0];
         if (sx < -6 || sx > W) continue;
-        x.globalAlpha = 0.85;
+        x.globalAlpha = 0.85 * (Z.windowAlpha ?? 1);
         rect(
           sx,
           w[1],
@@ -1510,7 +1513,7 @@ function drawLife(Z, off) {
   }
   // the neon signs flicker off now and then
   if (Z.neon)
-    for (let c = o; c <= o + 480; c += 480)
+    for (let c = o; c <= lastCopy; c += 480)
       for (let i = 0; i < Z.neon.length; i++) {
         const nn = Z.neon[i],
           sx = c + nn[0];
@@ -1524,7 +1527,7 @@ function drawLife(Z, off) {
 // per-zone night skies; Kreuzberg (null) keeps the default dusk sky
 const SKYP = [
   null,
-  { c: ['#080a2e', '#22226a', '#5e4a9e', '#c48ac0'], m: 'crescent', st: 1, band: '190,170,255' },
+  { c: ['#161a35', '#393655', '#935f72', '#c58a86'], m: 'moon', st: 1.4, fine: true },
   { c: ['#02040f', '#0a1430', '#24405e', '#7aa098'], m: 'moon', st: 2.4 },
   { c: ['#1c0e26', '#4a2840', '#b0603e', '#ffcc70'], m: 'big', st: 0.6 },
   { c: ['#05082a', '#121e5e', '#2e4a98', '#8ab4ec'], m: 'big', st: 1.6 },
@@ -1698,12 +1701,13 @@ function cloudSprite(i, P) {
 function mkSky(p) {
   const c = p ? p.c : ['#1b1e3d', '#37315b', '#a35f72', '#dc896e'],
     m = p ? p.m : 'moon',
+    fine = !p || p.fine,
     st = [];
   function paintSky(g) {
     const gr = g.createLinearGradient(0, 0, 0, G);
     gr.addColorStop(0, c[0]);
-    gr.addColorStop(p ? 0.5 : 0.31, c[1]);
-    gr.addColorStop(p ? 0.82 : 0.63, c[2]);
+    gr.addColorStop(fine ? 0.31 : 0.5, c[1]);
+    gr.addColorStop(fine ? 0.63 : 0.82, c[2]);
     gr.addColorStop(1, c[3]);
     g.fillStyle = gr;
     g.fillRect(0, 0, W, H);
@@ -1721,7 +1725,7 @@ function mkSky(p) {
       }
     }
     const [mx, my] = moonXY(),
-      r = m === 'big' ? 13 : p ? 9 : 11;
+      r = m === 'big' ? 13 : fine ? 11 : 9;
     for (let i = 0; i < ((W * G) / 500) * (p ? p.st : 1); i++) {
       const sx = ((rnd() * W * 2) | 0) / 2,
         sy = ((rnd() * G * (m === 'sun' ? 0.6 : 1)) | 0) / 2,
@@ -1729,7 +1733,7 @@ function mkSky(p) {
         k = rnd();
       if (m !== 'sun' && (sx - mx) ** 2 + (sy - my) ** 2 < r * r * 5) continue;
       // Still pinpoints fade into the city glow. Leave them out of the twinkle list.
-      if (!p) {
+      if (fine) {
         const size = a > 0.78 ? 2 : 1;
         g.fillStyle = k < 0.25 ? '#ffebd4' : '#dae3ff';
         g.globalAlpha = a * 0.76 * (1 - sy / G);
@@ -1777,15 +1781,15 @@ function mkSky(p) {
     g.fillStyle = rg;
     g.fillRect(mx - R, my - R, R * 2, R * 2);
     g.lineWidth = 1.5;
-    g.strokeStyle = p ? 'rgba(255,233,196,.05)' : 'transparent';
+    g.strokeStyle = fine ? 'transparent' : 'rgba(255,233,196,.05)';
     g.beginPath();
     g.arc(mx, my, r * 3.6, 0, 7);
     g.stroke();
-    g.strokeStyle = p ? 'rgba(255,170,150,.035)' : 'transparent';
+    g.strokeStyle = fine ? 'transparent' : 'rgba(255,170,150,.035)';
     g.beginPath();
     g.arc(mx, my, r * 3.6 - 1.5, 0, 7);
     g.stroke();
-    if (p) drawMoon(g, mx, my, r, m === 'crescent');
+    if (!fine) drawMoon(g, mx, my, r, m === 'crescent');
     else {
       // Average four samples per output pixel once, when the sky is built.
       const radius = r * artScale;
@@ -1795,7 +1799,7 @@ function mkSky(p) {
       g.drawImage(disc, mx - r, my - r, r * 2, r * 2);
     }
   }
-  const sk = layer(W, H, paintSky, p ? S : artScale);
+  const sk = layer(W, H, paintSky, fine ? artScale : S);
   sk.st = st;
   // the clouds take the sky's colours: the body between its upper and lower tone, moonlight on
   // top, the warm glow of the horizon (the city) below

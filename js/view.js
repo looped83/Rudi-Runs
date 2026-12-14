@@ -12,7 +12,7 @@ let GLP = null,
 // glow tint of each zone, in the order of ZN (the smoke test checks there is one per zone)
 const TINT = [
   [0.35, 0.44, 0.85],
-  [0.35, 0.5, 1],
+  [0.35, 0.31, 0.36],
   [0.5, 0.6, 1],
   [1, 0.6, 0.25],
   [0.4, 0.55, 1],
@@ -130,7 +130,7 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
         '\n#define NPL ' +
         NPL +
         '\n' +
-        `uniform sampler2D src,blm,wide,dofT,rays;uniform float time,bi,laneY,night,fogA,horiz;uniform vec3 tint,SP;uniform vec2 res;uniform vec4 L0,L1,L2,L3,PL[NPL];uniform vec3 PC[NPL];
+        `uniform sampler2D src,blm,wide,dofT,rays;uniform float time,bi,laneY,shafts,fogA,horiz;uniform vec3 tint,SP;uniform vec2 res;uniform vec4 L0,L1,L2,L3,PL[NPL];uniform vec3 PC[NPL];
    ${REFL}
    float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
    float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
@@ -145,7 +145,7 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
     col=mix(vec3(l),col,1.2);col=(col-.5)*1.08+.5;col+=tint*.03;float fz=smoothstep(laneY-.05,horiz,uv.y)*(1.-smoothstep(horiz,horiz+.25,uv.y));float fog=fz>0.?fbm(uv*vec2(3.,7.)+vec2(time*.03,time*.008))*fz:0.;
     col+=vec3(.55,.5,.75)*fog*fogA*.13;col+=lampL(L0,uv,fog)+lampL(L1,uv,fog)+lampL(L2,uv,fog)+lampL(L3,uv,fog);vec3 pl=col;for(int i=0;i<NPL;i++)col+=ptL(PL[i],PC[i],uv,pl,fog);
     if(SP.z>0.){vec2 d=(uv-SP.xy)*vec2(res.x/res.y,1.);col+=vec3(.55,.75,1.)*SP.z*exp(-length(d)*9.)*.6;}
-    col+=texture2D(rays,uv).rgb*.2*(1.+night);
+    col+=texture2D(rays,uv).rgb*.2*shafts;
     float e=max(abs(c.x),max(c.y,0.)*1.1);float fr=e>.41?smoothstep(.41,.5,e)*smoothstep(.45,.75,fbm(uv*vec2(22.,40.))):0.;col=mix(col,vec3(.85,.92,1.),fr*.16);
     col=mix(col,aces(col*1.2),.35);col*=1.-r2*.5;
     float n=fract(sin(dot(uv*res+time*61.7,vec2(12.9898,78.233)))*43758.5453);col+=(n-.5)*.016;gl_FragColor=vec4(clamp(col,0.,1.),1.);}`,
@@ -229,7 +229,7 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
         time: 0,
         bi: 0,
         laneY: 0,
-        night: 0,
+        shafts: 0,
         tint: TINT[0],
         res: new Float32Array(2),
         fogA: 0,
@@ -324,7 +324,7 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
       CU.bi = (0.42 + night * 0.27) * (1 - 0.68 * winterMix);
       CU.laneY = 1 - (G + laneShift - 10) / H;
       CU.RF[0] = (G + laneShift) * frameScale;
-      CU.night = night;
+      CU.shafts = (1 + night) * (1 - riverMix); // fade the moon shafts out over the river
       CU.tint = zMix(TINT, TNT);
       CU.fogA = (0.6 + night * 0.6 + gust * 0.6) * (1 - 0.4 * winterMix);
       CU.RF[2] = (t * 2.4) % (2 * Math.PI);

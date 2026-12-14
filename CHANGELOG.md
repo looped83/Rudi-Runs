@@ -3,6 +3,13 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.70.0] – 2026-12-14
+
+### Changed
+
+- Spreeufer now follows a single Oberbaumbrücke past the riverside warehouses and moored boats. The U1 crosses behind the towers. The bridge and quay lights reflect in the Spree, with a wet stone promenade for Rudi and the obstacles.
+- Kreuzberg and Spreeufer share one running height through their transition.
+
 ## [1.69.0] – 2026-12-14
 
 ### Changed

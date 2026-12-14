@@ -4,6 +4,8 @@
  */
 'use strict';
 function* zSpree(port) {
+  if (spreeReady()) return yield* spreeBuild();
+  // Procedural fallback for missing or still loading atlases.
   // B the far bank's waterline, WL the river in front of it where the bridge stands
   const B = G - 34,
     WL = G - 20,
@@ -706,80 +708,7 @@ function* zSpree(port) {
         }
       g.globalAlpha = 1;
     }
-    // ice floes on the river, cracked, with snow; swans and ducks resting on some, one swan
-    // in the open water
-    const floe = (fx, fy, fw) => {
-      const fh = Math.max(1.5, fw * 0.16),
-        pts = [];
-      for (let i = 0; i <= 8; i++) {
-        const a = Math.PI + (i / 8) * Math.PI;
-        pts.push(
-          fx + fw / 2 + Math.cos(a) * fw * 0.5 * (0.85 + rnd() * 0.15),
-          fy + Math.sin(a) * fh * (0.7 + rnd() * 0.3),
-        );
-      }
-      g.fillStyle = 'rgba(12,16,48,.4)';
-      g.beginPath();
-      g.ellipse(fx + fw / 2, fy + 1.5, fw / 2 + 1, 1.25, 0, 0, 7);
-      g.fill();
-      F(fx + 0.5, fy, fw - 1, 1, '#8a98c8');
-      P(pts, '#dfe6ff');
-      F(fx + fw * 0.25, fy - fh * 0.6, fw * 0.4, 0.5, '#fff');
-      if (fw > 12) {
-        g.strokeStyle = '#a8b4e0';
-        g.lineWidth = 0.5;
-        g.beginPath();
-        g.moveTo(fx + fw * 0.3, fy - 0.25);
-        g.lineTo(fx + fw * 0.45, fy - fh * 0.5);
-        g.lineTo(fx + fw * 0.6, fy - fh * 0.3);
-        g.stroke();
-      }
-    };
-    const swan = (sx, sy, d) => {
-      g.fillStyle = '#f4f6ff';
-      g.beginPath();
-      g.ellipse(sx, sy - 1.25, 3, 1.5, 0, 0, 7);
-      g.fill();
-      F(sx - 3 * d, sy - 2.5, 1.5, 1, '#f4f6ff');
-      F(sx + 2 * d - (d < 0 ? 1 : 0), sy - 5.5, 1, 4, '#f4f6ff');
-      F(sx + 2.5 * d - (d < 0 ? 1 : 0), sy - 6, 1.5, 1, '#f4f6ff');
-      F(sx + (d > 0 ? 3.5 : -3.5), sy - 5.75, 1, 0.5, '#f07f1d');
-      F(sx + (d > 0 ? 3 : -3), sy - 5.75, 0.5, 0.5, '#1a1a1a');
-      F(sx - 2, sy - 1, 4, 0.5, 'rgba(120,130,180,.6)');
-    };
-    const duck = (sx, sy, d, hen) => {
-      g.fillStyle = hen ? '#8a6a4a' : '#9a8a7a';
-      g.beginPath();
-      g.ellipse(sx, sy - 1, 2, 1, 0, 0, 7);
-      g.fill();
-      F(sx + 1 * d - 0.5, sy - 3, 1.5, 1.5, hen ? '#7a5a3a' : '#2f7a4a');
-      F(sx + (d > 0 ? 1.75 : -2.25), sy - 2.5, 0.75, 0.5, '#f0b030');
-      F(sx - 2 * d - 0.5, sy - 1.5, 1, 0.5, '#2a2a3a');
-    };
-    for (const [fx, fy, fw] of [
-      [4, WL + 6, 14],
-      [84, WL + 4, 8],
-      [104, WL + 9, 18],
-      [140, WL + 5, 10],
-      [168, WL + 10, 22],
-      [204, WL + 6, 9],
-      [236, WL + 8, 16],
-      [270, WL + 4, 7],
-      [292, WL + 10, 20],
-      [330, WL + 6, 12],
-      [358, WL + 9, 8],
-      [380, WL + 5, 10],
-      [430, WL + 10, 18],
-      [462, WL + 6, 12],
-    ])
-      floe(fx, fy, fw);
-    swan(112, WL + 8, 1);
-    swan(176, WL + 9, -1);
-    swan(255, WL + 11, 1);
-    duck(300, WL + 9, -1, 0);
-    duck(305, WL + 9, -1, 1);
-    duck(437, WL + 9, 1, 0);
-    duck(468, WL + 5, -1, 1);
+    spreeIce(g, WL);
   });
   yield;
   // the riverside walk: a railing of rings and bars with love locks, gas lamps, a weeping
@@ -1230,4 +1159,83 @@ function* zSpree(port) {
     chim,
     walk: 4,
   };
+}
+
+// The same small floes and resting water birds in both renderers.
+function spreeIce(g, WL) {
+  const { F, P } = pen(g);
+  // ice floes on the river, cracked, with snow; swans and ducks resting on some, one swan
+  // in the open water
+  const floe = (fx, fy, fw) => {
+    const fh = Math.max(1.5, fw * 0.16),
+      pts = [];
+    for (let i = 0; i <= 8; i++) {
+      const a = Math.PI + (i / 8) * Math.PI;
+      pts.push(
+        fx + fw / 2 + Math.cos(a) * fw * 0.5 * (0.85 + rnd() * 0.15),
+        fy + Math.sin(a) * fh * (0.7 + rnd() * 0.3),
+      );
+    }
+    g.fillStyle = 'rgba(12,16,48,.4)';
+    g.beginPath();
+    g.ellipse(fx + fw / 2, fy + 1.5, fw / 2 + 1, 1.25, 0, 0, 7);
+    g.fill();
+    F(fx + 0.5, fy, fw - 1, 1, '#8a98c8');
+    P(pts, '#dfe6ff');
+    F(fx + fw * 0.25, fy - fh * 0.6, fw * 0.4, 0.5, '#fff');
+    if (fw > 12) {
+      g.strokeStyle = '#a8b4e0';
+      g.lineWidth = 0.5;
+      g.beginPath();
+      g.moveTo(fx + fw * 0.3, fy - 0.25);
+      g.lineTo(fx + fw * 0.45, fy - fh * 0.5);
+      g.lineTo(fx + fw * 0.6, fy - fh * 0.3);
+      g.stroke();
+    }
+  };
+  const swan = (sx, sy, d) => {
+    g.fillStyle = '#f4f6ff';
+    g.beginPath();
+    g.ellipse(sx, sy - 1.25, 3, 1.5, 0, 0, 7);
+    g.fill();
+    F(sx - 3 * d, sy - 2.5, 1.5, 1, '#f4f6ff');
+    F(sx + 2 * d - (d < 0 ? 1 : 0), sy - 5.5, 1, 4, '#f4f6ff');
+    F(sx + 2.5 * d - (d < 0 ? 1 : 0), sy - 6, 1.5, 1, '#f4f6ff');
+    F(sx + (d > 0 ? 3.5 : -3.5), sy - 5.75, 1, 0.5, '#f07f1d');
+    F(sx + (d > 0 ? 3 : -3), sy - 5.75, 0.5, 0.5, '#1a1a1a');
+    F(sx - 2, sy - 1, 4, 0.5, 'rgba(120,130,180,.6)');
+  };
+  const duck = (sx, sy, d, hen) => {
+    g.fillStyle = hen ? '#8a6a4a' : '#9a8a7a';
+    g.beginPath();
+    g.ellipse(sx, sy - 1, 2, 1, 0, 0, 7);
+    g.fill();
+    F(sx + 1 * d - 0.5, sy - 3, 1.5, 1.5, hen ? '#7a5a3a' : '#2f7a4a');
+    F(sx + (d > 0 ? 1.75 : -2.25), sy - 2.5, 0.75, 0.5, '#f0b030');
+    F(sx - 2 * d - 0.5, sy - 1.5, 1, 0.5, '#2a2a3a');
+  };
+  for (const [fx, fy, fw] of [
+    [4, WL + 6, 14],
+    [84, WL + 4, 8],
+    [104, WL + 9, 18],
+    [140, WL + 5, 10],
+    [168, WL + 10, 22],
+    [204, WL + 6, 9],
+    [236, WL + 8, 16],
+    [270, WL + 4, 7],
+    [292, WL + 10, 20],
+    [330, WL + 6, 12],
+    [358, WL + 9, 8],
+    [380, WL + 5, 10],
+    [430, WL + 10, 18],
+    [462, WL + 6, 12],
+  ])
+    floe(fx, fy, fw);
+  swan(112, WL + 8, 1);
+  swan(176, WL + 9, -1);
+  swan(255, WL + 11, 1);
+  duck(300, WL + 9, -1, 0);
+  duck(305, WL + 9, -1, 1);
+  duck(437, WL + 9, 1, 0);
+  duck(468, WL + 5, -1, 1);
 }

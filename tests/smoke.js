@@ -408,6 +408,34 @@ async function run(p, browser, options) {
     `obstacles at least 0.65 s apart at width ${gaps.W} (${gaps.min} s, ${gaps.at})`,
   );
 
+  check(
+    await page.evaluate(() => {
+      const wasDemo = demo;
+      demo = false;
+      const first = zone(0),
+        river = zone(1);
+      const shift = ROAD ? 30 : 3;
+      let ok = first.scene && river.scene?.river && river.walkY < G + shift;
+      for (const d of [-240, -20, 0, 180, 1800]) {
+        dist = ZLEN + d;
+        zIdx = Math.floor(dist / ZLEN);
+        prevZ = zIdx ? zIdx - 1 : null;
+        draw();
+        ok =
+          ok &&
+          (d !== 0 || (zA === 0 && zB === 1)) &&
+          laneShift === shift &&
+          frameScale === artScale &&
+          winterMix === 1;
+      }
+      demo = wasDemo;
+      reset();
+      draw();
+      return !!ok;
+    }),
+    'Kreuzberg and Spreeufer keep the same running height and pixel density across the seam',
+  );
+
   // Three strides use every source image, including alternate takes of
   // similar poses. At 60 Hz even turbo should not skip a beat.
   const gait = await page.evaluate(() => {
@@ -1382,6 +1410,10 @@ async function offline(p, browser) {
   check(
     await page.evaluate(() => kzReady() && !!zone(0).scene),
     'Kreuzberg loads its winter layers offline',
+  );
+  check(
+    await page.evaluate(() => spreeReady() && !!zone(1).scene?.river),
+    'Spreeufer loads the bridge, river and promenade offline',
   );
   check(await page.evaluate(() => RUN_CLIP.frames.length === 24), 'running sprites load offline');
   check(
