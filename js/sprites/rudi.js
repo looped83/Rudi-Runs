@@ -1190,7 +1190,7 @@ const TH_C = [
     [4.5, 1, 4.5],
     [0, 2.5, 5],
   ],
-  TH_OFF = { treat: [1.2, 2], ball: [1.2, 1.5] },
+  TH_OFF = { treat: [0.5, 1], ball: [0.5, 1], socke: [0.5, 1] },
   TH_GLOW = {
     treat: '#ffd25f',
     ball: '#ffa14d',
@@ -1240,9 +1240,8 @@ function drawThought(hx, hy) {
     x.globalAlpha = fa;
     drawItem({
       x: bx,
-      y: cy - 3.5 + oy - G - Math.sin(bx / 9) * 1.5,
+      y: cy - 3.5 + oy - G - (TH_OFF[thought.k] ? 0 : Math.sin(bx / 9) * 1.5),
       k: thought.k,
-      think: 1,
       bare: 1,
       gold: thought.k === 'treat',
     });

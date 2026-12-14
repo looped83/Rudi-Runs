@@ -381,86 +381,32 @@ const ICO = {
     '......GBBG......',
     '.......GG.......',
   ],
-  // treats: one bone; 30 a bowl full; 50 a golden bone
-  treats: [
-    '.eee..........eee.',
-    'eEEee........eEEee',
-    'eEeee........eEeee',
-    '.eEEEEEEEEEEEEEEe.',
-    '.eeeeeeeeeeeeeeee.',
-    'eeeec........eeeec',
-    'eeecc........eeecc',
-    '.ccc..........ccc.',
-  ],
-  t30: [
-    '.....ee......ee.....',
-    '....eEEe....eEEe....',
-    '.....eEEEEEEEEe.....',
-    '....eeeeOOOOeeee....',
-    '...OOccOOoOOOccOO...',
-    '..OOoOOoOOOoOOoOOO..',
-    '.OOoOOOOoOOOOoOOOoO.',
-    '.oOOOoOOOOoOOOOoOOo.',
-    'RRRRRRRRRRRRRRRRRRRR',
-    'rrrrrrrrrrrrrrrrrrrr',
-    '.rrrrrrrwrwrwrrrrrr.',
-    '.rrrrrrrrwwwrrrrrrr.',
-    '..rrrrrrrwwwrrrrrr..',
-    '..qqqqqqqqqqqqqqqq..',
-  ],
-  t50: [
-    '................3...',
-    '...............333..',
-    '................3...',
-    '....................',
-    '.yyy..........yyy...',
-    'yYYyy........yYYyy..',
-    'yYyyy........yYyyy..',
-    '.yYYYYYYYYYYYYYYy...',
-    '.yyyyyyyyyyyyyyyy...',
-    'yyyyd........yyyyd..',
-    'yyydd........yyydd..',
-    '.ddd..........ddd.3.',
-    '..................3.',
-  ],
-  // two power-ups: the glass bubble with the sausage
+  treats: () => itemBadge([[0, 11, 11, 22]]),
+  t30: () =>
+    itemBadge(
+      [[0, 11, 6, 13]],
+      [
+        '....................',
+        '....................',
+        '....................',
+        '........OOOO........',
+        '...OOccOOoOOOccOO...',
+        '..OOoOOoOOOoOOoOOO..',
+        '.OOoOOOOoOOOOoOOOoO.',
+        '.oOOOoOOOOoOOOOoOOo.',
+        'RRRRRRRRRRRRRRRRRRRR',
+        'rrrrrrrrrrrrrrrrrrrr',
+        '.rrrrrrrwrwrwrrrrrr.',
+        '.rrrrrrrrwwwrrrrrrr.',
+        '..rrrrrrrwwwrrrrrr..',
+        '..qqqqqqqqqqqqqqqq..',
+      ],
+    ),
+  t50: () => itemBadge([[8, 11, 11, 22]]),
+  // two power-ups: the magnet in its glass bubble
   power: () => powerBadge(false),
-  // the tennis ball
-  ball: [
-    '.....nnnnn.....',
-    '...nnNNnnnnn...',
-    '..nNNnnnnnNnn..',
-    '.nNnnnnnnNnnnn.',
-    '.nNnnnnnnNnnnn.',
-    'nNnnnnnnNnnnnnm',
-    'nnnnnnnnNnnnnnm',
-    'nnnnnnnnNnnnnnm',
-    'nnnnnnnnNnnnnnm',
-    'mnnnnnnnnNnnnmm',
-    '.mnnnnnnnnNnnm.',
-    '.mmnnnnnnnNnmm.',
-    '..mmnnnnnNnmm..',
-    '...mmmnnnmmm...',
-    '.....mmmmm.....',
-  ],
-  // a striped sock
-  sock: [
-    'GGGGGGG.....',
-    'wwwwwww.....',
-    'rrrrrrr.....',
-    'wwwwwww.....',
-    'bbbbbbb.....',
-    'wwwwwww.....',
-    'rrrrrrr.....',
-    'wwwwwww.....',
-    'wwwwwww.....',
-    'wwwwwww.....',
-    'wwwwwwwww...',
-    'wwwwwwwwwww.',
-    'GGwwwwwwwwGG',
-    'GGGwwwwwwGGG',
-    '.GGGGGGGGGG.',
-  ],
+  ball: () => itemBadge([[16, 11, 11, 22]]),
+  sock: () => itemBadge([[24, 11, 11, 22]]),
   // an e-scooter
   scooter: [
     '.............KKKKK..',
@@ -672,78 +618,61 @@ const ICO = {
     '..................',
   ],
   // 75 treats: a sack tied with a ribbon; 100 a chest of golden bones
-  t75: [
-    '.....O.....O....',
-    '.....OO...OO....',
-    '......OOOOO.....',
-    '.......rrr......',
-    '......OOOOO.....',
-    '....OOOOOOOOO...',
-    '...OOOOOOOOOOO..',
-    '..OOOOOOOOOOOOO.',
-    '.OOOeeOOOOOeeOOo',
-    '.OOOeEEEEEEEeOOo',
-    '.OOOeeOOOOOeeOOo',
-    '.OOOOOOOOOOOOOOo',
-    '.OOOOOOOOOOOOOoo',
-    '..ooooooooooooo.',
-  ],
-  t100: [
-    '..3.................',
-    '.333..............3.',
-    '..3...............3.',
-    '....CCCCCCCCCCCC....',
-    '...CooooooooooooC...',
-    '..yY.yyYy..yYy.yyy..',
-    '.yYyyyyyyyyyyyyyyyy.',
-    'yyYyyyyyyyyyyyyyyyyy',
-    'ddddddddddddddddddd.',
-    'oOOOyOOOOyyOOOOyOOOo',
-    'oOOOyOOOOkkOOOOyOOOo',
-    'oOOOyOOOOyyOOOOyOOOo',
-    'oooodoooooooooodoooo',
-  ],
-  // ten balls: three of them
-  b10: [
-    '.......nnnn.......',
-    '......nNNnnn......',
-    '.....nNnnnNnn.....',
-    '.....nnnnNnnm.....',
-    '.....nnnnNnnm.....',
-    '.....mnnnnNnm.....',
-    '......mnnnnm......',
-    '.......mmmm.......',
-    '..nnnn......nnnn..',
-    '.nNNnnn....nNNnnn.',
-    'nNnnnNnn..nNnnnNnn',
-    'nnnnNnnm..nnnnNnnm',
-    'nnnnNnnm..nnnnNnnm',
-    'mnnnnNnm..mnnnnNnm',
-    '.mnnnnm....mnnnnm.',
-    '..mmmm......mmmm..',
-  ],
-  // four socks: a pair
-  so4: [
-    '......GGGGGGG.....',
-    '......wwwwwww.....',
-    '........vvvvv.....',
-    'GGGGGGG.wwwww.....',
-    'wwwwwww.yyyyy.....',
-    'rrrrrrr.wwwww.....',
-    'wwwwwww.vvvvv.....',
-    'bbbbbbb.wwwww.....',
-    'wwwwwww.wwwww.....',
-    'rrrrrrr.wwwww.....',
-    'wwwwwww.wwwwwww...',
-    'wwwwwww.wwwwwwwww.',
-    'wwwwwww...wwwwwwGG',
-    'wwwwwwwww...wwwGGG',
-    'wwwwwwwwwww..GGGG.',
-    'GGwwwwwwwwGG......',
-    'GGGwwwwwwGGG......',
-    '.GGGGGGGGGG.......',
-  ],
-  // four power-ups: two bubbles, Turbo and the sausage
+  t75: () =>
+    itemBadge(
+      [[0, 11, 13, 10]],
+      [
+        '.....O.....O....',
+        '.....OO...OO....',
+        '......OOOOO.....',
+        '.......rrr......',
+        '......OOOOO.....',
+        '....OOOOOOOOO...',
+        '...OOOOOOOOOOO..',
+        '..OOOOOOOOOOOOO.',
+        '.OOOOOOOOOOOOOOo',
+        '.OOOOOOOOOOOOOOo',
+        '.OOOOOOOOOOOOOOo',
+        '.OOOOOOOOOOOOOOo',
+        '.OOOOOOOOOOOOOoo',
+        '..ooooooooooooo.',
+      ],
+    ),
+  t100: () =>
+    itemBadge(
+      [
+        [8, 6, 9, 10],
+        [8, 16, 9, 10],
+        [8, 11, 7, 11],
+      ],
+      [
+        '..3.................',
+        '.333..............3.',
+        '..3...............3.',
+        '....CCCCCCCCCCCC....',
+        '...CooooooooooooC...',
+        '...CooooooooooooC...',
+        '...CooooooooooooC...',
+        '...CooooooooooooC...',
+        'ddddddddddddddddddd.',
+        'oOOOyOOOOyyOOOOyOOOo',
+        'oOOOyOOOOkkOOOOyOOOo',
+        'oOOOyOOOOyyOOOOyOOOo',
+        'oooodoooooooooodoooo',
+      ],
+    ),
+  b10: () =>
+    itemBadge([
+      [16, 11, 6, 13],
+      [16, 5.5, 15, 13],
+      [16, 16.5, 15, 13],
+    ]),
+  so4: () =>
+    itemBadge([
+      [24, 14, 9, 17],
+      [24, 8, 13, 17],
+    ]),
+  // four power-ups: two bubbles, Turbo and the magnet
   p4: () => powerBadge(true),
   // ten e-scooters: the scooter under a golden jump arc
   sc10: [
@@ -869,18 +798,30 @@ function artIcon(c, rows, P, pal) {
   c.getContext('2d').putImageData(img, 0, 0);
   return c;
 }
+// Keep the pixel-art containers on their original grid under the detailed prizes.
+function itemBadge(prizes, rows) {
+  const c = mkC(88, 88),
+    g = c.getContext('2d');
+  g.scale(4, 4);
+  g.imageSmoothingEnabled = false;
+  if (rows) g.drawImage(artIcon(mkC(22, 22), rows, ICP, ICPAL), 0, 0);
+  for (const [index, cx, cy, size] of prizes) itemSprite(g, index, cx, cy, size);
+  return c;
+}
 // The two power missions use the same glass and sprites at badge scale.
 function powerBadge(pair) {
-  const c = mkC(22, 22),
+  const c = mkC(88, 88),
     g = c.getContext('2d');
+  g.scale(4, 4);
+  g.imageSmoothingEnabled = false;
   function prize(k, left, top, size) {
     g.drawImage(glassLayer(4), left, top, size, size);
     g.drawImage(puHD(k, 0), left + size / 8, top + size / 8, size * 0.75, size * 0.75);
     g.drawImage(glassLayer(5), left, top, size, size);
   }
   if (pair) {
-    prize('zoom', 8, 0, 14);
-    prize('mag', 0, 8, 14);
+    prize('zoom', 7, 0, 15);
+    prize('mag', 0, 7, 15);
   } else prize('mag', 0, 0, 22);
   return c;
 }

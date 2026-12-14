@@ -32,7 +32,7 @@ const TINT = [
 const NPL = 12,
   PLC = {
     treat: [1, 0.8, 0.45],
-    ball: [1, 0.75, 0.4],
+    ball: [0.8, 1, 0.2],
     socke: [1, 0.6, 0.6],
     herz: [1, 0.35, 0.4],
     mantel: [0.45, 0.7, 1],
@@ -372,7 +372,13 @@ vec3 refl(vec3 col){HP vec2 f=gl_FragCoord.xy*pxs;HP float py=res.y-f.y-RF.x;if(
       for (let i = 0; i < items.length; i++) {
         const b = items[i];
         if (b.k !== 'treat' && b.k !== 'ball')
-          addL(b.x + 4, G + laneShift + b.y + 3, 26, (b.k === 'socke' ? 0.9 : 0.56) * nk, PLC[b.k]);
+          addL(
+            b.x + 4,
+            G + laneShift + b.y + 3,
+            26,
+            (b.k === 'socke' ? 0.28 : 0.56) * nk,
+            PLC[b.k],
+          );
       }
       // cars only drive where the road is shown (ROAD), on the lane below the street (see drawCars)
       const ps = persp(G + 47);

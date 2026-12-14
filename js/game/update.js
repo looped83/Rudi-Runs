@@ -4,6 +4,7 @@
 'use strict';
 /* ---------- state ---------- */
 let st = 'start',
+  itemTime = 0,
   t = 0,
   spd = 120,
   dist = 0,
@@ -110,6 +111,7 @@ function reset() {
   spd = spdN = 120 * tempo;
   dist = 0;
   dOff = 0;
+  itemTime = 0;
   t = 0;
   dog = { h: 0, vy: 0, air: false, dbl: false };
   obs = [];
@@ -186,7 +188,7 @@ function drain(a, pool) {
   a.length = 0;
 }
 // a particle; g is its gravity (smoke rises: below 0)
-function part(px, py, vx, vy, life, c, g = 110) {
+function part(px, py, vx, vy, life, c, g = 110, style = 0) {
   const p = PPOOL.pop() || { x: 0, y: 0, vx: 0, vy: 0, life: 0, c: '', g: 0 };
   p.x = px;
   p.y = py;
@@ -195,6 +197,7 @@ function part(px, py, vx, vy, life, c, g = 110) {
   p.life = life;
   p.c = c;
   p.g = g;
+  p.style = style;
   parts.push(p);
 }
 const TIMED = ['zoom', 'mag', 'dbl', 'inv', 'slow'],
@@ -363,6 +366,7 @@ function spawnObs() {
         x: x0 + OB[k].mw / 2 - 20 + i * 10,
         y: -16 - Math.sin((i / 4) * Math.PI) * 24,
         k: 'treat',
+        phase: i / 12,
         gold: fx.gold,
       });
 }
@@ -422,8 +426,11 @@ const BOUNCE = { h: 52, p: 1 },
   BALL_G = 4;
 // treats and balls drift to Rudi with the sausage (mag); a bouncing ball hops along
 function stepItems(dt) {
+  itemTime += dt * (spd / spdN);
   for (let i = 0; i < items.length; i++) {
     const b = items[i];
+    const oldX = b.x,
+      oldY = b.y;
     b.x -= spd * dt;
     if (b.bh) {
       const p = ((t - b.b0) / BOUNCE.p) % 1;
@@ -440,6 +447,10 @@ function stepItems(dt) {
       b.x += (DX + 14 - b.x) * 6 * dt;
       b.y += (dog.h - 10 - b.y) * 6 * dt;
     }
+    if (b.k === 'ball')
+      b.spin = b.bh
+        ? -2 * Math.PI * b.lp
+        : (b.spin || 0) - Math.hypot(b.x - oldX, b.y - oldY) * 0.06;
   }
 }
 function stepParts(dt) {
@@ -474,12 +485,19 @@ function stepSnow(dt, drift) {
 }
 const keepCar = (c) => c.x > -80,
   keepOb = (o) => o.x > -40 && o.x < W + 400 && o.fy > -H;
+const crumbs = [
+  ['#cb8041', '#ffd58a', '#efa350'],
+  ['#ffcc39', '#fffabb', '#ffdf61'],
+  ['#cced34', '#f2ffc4', '#b0d528'],
+  ['#fffdf4', '#ef5048', '#5986e5'],
+];
 // an item Rudi reaches is taken (false: drop it from the list), one he passed is dropped
 function takeItem(b) {
   const d = DB;
   if (b.x < -12) return false;
   const pu = b.k !== 'treat' && b.k !== 'ball' && b.k !== 'socke';
   if (!(pu ? hit(d, b.x - 2, b.y - 2, 12, 12) : hit(d, b.x, b.y, 7, 5))) return true;
+  pickL.tint = null;
   pickL.k = b.k;
   pickL.x = b.x + 4;
   pickL.y = G + b.y + 3;
@@ -538,8 +556,22 @@ function takeItem(b) {
   bonus += v;
   R.treats++;
   check('treats');
-  for (let i = 0; i < 8; i++)
-    part(b.x + 3, b.y + 2, Math.cos(i * 0.785) * 50, Math.sin(i * 0.785) * 50, 0.3, '#ffd27a');
+  const kind = b.k === 'socke' ? 3 : b.k === 'ball' ? 2 : b.gold ? 1 : 0;
+  pickL.tint = crumbs[kind][0];
+  for (let i = 0; i < (calm ? 3 : 8); i++) {
+    const a = i * 2.4,
+      speed = (calm ? 12 : 32) + (i % 3) * 7;
+    part(
+      b.x + 3.5,
+      b.y + 2.5,
+      Math.cos(a) * speed,
+      Math.sin(a) * speed - 12,
+      0.22 + (i % 3) * 0.035,
+      crumbs[kind][i % 3],
+      kind === 3 ? 55 : 110,
+      kind + 1,
+    );
+  }
   pop(b.k === 'socke' ? 'SOCKE! +' + v : '+' + v, b.x - 4, b.y - 4);
   return false;
 }
@@ -671,7 +703,13 @@ function spawnAll() {
       // a ball only comes where it can bounce freely; next to obstacles it is a treat instead
       r = rnd() < (fx.sock || 0.025) ? 'socke' : rnd() < (fx.ball || 0.15) ? 'ball' : 'treat',
       k = r === 'ball' && near ? 'treat' : r,
-      it = { x: W + 10, y: near || rnd() < 0.4 ? -40 : -13, k, gold: fx.gold };
+      it = {
+        x: W + 10,
+        phase: (dist % 97) / 97,
+        y: near || rnd() < 0.4 ? -40 : -13,
+        k,
+        gold: fx.gold,
+      };
     // every ball bounces along the pavement: catch it low in passing or time a jump; no
     // obstacle comes up beside it, so the timing is all that counts
     if (k === 'ball') {
