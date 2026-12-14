@@ -491,7 +491,6 @@ function devLoad() {
   const rw = misImply();
   if (rw) store.set('rudiBank', (bank += rw));
 }
-menuRudi();
 renderFits();
 puIcons();
 puPre();

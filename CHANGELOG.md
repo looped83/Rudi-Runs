@@ -3,6 +3,17 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.69.0] – 2026-12-14
+
+### Changed
+
+- All twelve outfits have new illustrations on the tiles, in the preview and beside the title. The free outfit is now called “Halsband” and shows Rudi's red collar with its gold bell. Existing selections and unlocks carry over.
+- The animated outfits match the illustrations, including the red scarf and bow tie, red and black cap, dark headphones and striped party hat.
+
+### Fixed
+
+- The whistle's blue afterimages follow the current outfit and jumping pose.
+
 ## [1.68.2] – 2026-12-14
 
 ### Changed

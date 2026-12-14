@@ -382,6 +382,9 @@ body {
   image-rendering: pixelated;
   filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.35));
 }
+#hero.portrait {
+  image-rendering: auto;
+}
 .ov p {
   margin: 0;
   font-size: clamp(14px, 2vw, 16px);
@@ -1071,7 +1074,6 @@ kbd.sp::after {
   z-index: 1;
   width: 128px;
   height: 120px;
-  image-rendering: pixelated;
 }
 .stage b {
   margin-top: 10px;
@@ -1128,7 +1130,10 @@ button.fc {
   width: min(44px, 100%);
   height: auto;
   aspect-ratio: 1;
-  image-rendering: pixelated;
+  filter: drop-shadow(0 1px 1px #0008);
+}
+.fc:not(.lk):is([data-f='brille'], [data-f='kopfhoerer'], [data-f='cap']) .ft canvas {
+  filter: drop-shadow(0 0 2px #cdd9ff80);
 }
 /* frames above the picture */
 .ft::after {
@@ -1731,8 +1736,7 @@ button.fc {
 }
 #mHead {
   width: 23px;
-  height: 19px;
-  image-rendering: pixelated;
+  height: 23px;
 }
 /* low screens (phones turned sideways): the tabs between the title and the close button, one
    row instead of two, so more of the menu stays in view below them */

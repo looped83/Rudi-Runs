@@ -151,7 +151,7 @@ function medCheck() {
   if (!medal && medFrom(mGot)) store.set('rudiMed', (medal = true));
 }
 const FITS = [
-  ['none', 'Ohne', 0],
+  ['none', 'Halsband', 0],
   ['muetze', 'Mütze', 100],
   ['schal', 'Schal', 250],
   ['brille', 'Sonnenbrille', 500],
@@ -167,20 +167,55 @@ const FITS = [
 ];
 const fitOk = (f) => (f[2] < 0 ? medal : bank >= f[2]);
 if (!FITS.some((f) => f[0] === fit && fitOk(f))) fit = 'none';
-// Rudi sitting in outfit f for the stage, always at the same moment (PIC_T), chosen so the eyes
-// are open, the head is up and the halo and the medal twinkle
-const PIC_T = 1905.83;
-function fitPic(c, f) {
+// The atlas follows FITS in reading order. Three rows of four full portraits,
+// then two rows of eight accessory slots. Keep 'none' for existing saves.
+const outfitSheet = $('outfitSheet');
+function fitPic(c, id) {
   const g = c.getContext('2d'),
-    of = fit;
-  g.setTransform(2, 0, 0, 2, 0, 0);
-  g.clearRect(0, 0, 32, 30);
-  fit = f;
-  try {
-    onCanvas(g, PIC_T, () => rudi(7, 29, 'sit'));
-  } finally {
-    fit = of;
+    i = FITS.findIndex((f) => f[0] === id);
+  g.resetTransform();
+  g.clearRect(0, 0, c.width, c.height);
+  if (outfitSheet.naturalWidth) {
+    g.drawImage(
+      outfitSheet,
+      (i % 4) * 256,
+      Math.floor(i / 4) * 240,
+      256,
+      240,
+      0,
+      0,
+      c.width,
+      c.height,
+    );
+    return;
   }
+  // The animated rig doubles as a preview while the atlas is in flight.
+  const worn = fit;
+  fit = id;
+  try {
+    g.scale(c.width / 32, c.height / 30);
+    onCanvas(g, 1, () => rudi(7, 29, 'sit'));
+  } finally {
+    fit = worn;
+  }
+}
+function outfitIcons() {
+  if (!outfitSheet.naturalWidth) return;
+  $('fits')
+    .querySelectorAll('.ft canvas')
+    .forEach((c, i) => {
+      c.getContext('2d').drawImage(
+        outfitSheet,
+        (i % 8) * 128,
+        720 + Math.floor(i / 8) * 128,
+        128,
+        128,
+        0,
+        0,
+        128,
+        128,
+      );
+    });
 }
 // touch devices have the burger menu, and so do desktop windows too narrow for the menu column
 // (see CSS); on touch, sound, music and pause move out of the HUD
@@ -263,7 +298,8 @@ function fitStage(id) {
 // shadow; below a locked one its price (the medal: missions done), below the next one also how
 // far it is to it
 function renderFits() {
-  if (!eggB.classList.contains('up')) eggPic(false);
+  menuRudi();
+  eggPic(eggB.classList.contains('up'));
   const el = $('fits');
   if (!el.firstChild) {
     // the treats in front of the account and of the round's result, drawn once
@@ -273,17 +309,15 @@ function renderFits() {
       ([id, n, p]) =>
         '<button type="button" class="fc" data-f="' +
         id +
-        '"><span class="ft"><canvas width="22" height="22" aria-hidden="true"></canvas></span><small aria-hidden="true">' +
+        '"><span class="ft"><canvas width="128" height="128" aria-hidden="true"></canvas></span><small aria-hidden="true">' +
         (p < 0 ? '' : '<canvas width="44" height="44"></canvas>' + fmt(p)) +
         '</small><i class="b3" aria-hidden="true"><u></u></i><span class="sr">' +
         n +
         '</span><span class="sr"></span></button>',
     ).join('');
-    FITS.forEach(([id], i) => {
-      const cs = el.children[i].querySelectorAll('canvas');
-      fitIcon(cs[0], id);
-      if (cs[1]) cs[1].getContext('2d').drawImage($('bankC'), 0, 0);
-    });
+    outfitIcons();
+    for (const c of el.querySelectorAll('small canvas'))
+      c.getContext('2d').drawImage($('bankC'), 0, 0);
   }
   fitNewUpd();
   const ni = FITS.findIndex((f) => f[2] > bank);
@@ -327,13 +361,39 @@ function puIcons() {
   }
 }
 // the overlay's Rudi, drawn 10 times a second while it shows (flow.js), in one of four moods:
-// sit (start screen), sleep (pause: lies on the ground, z's rise), joy (new record: hops with
-// his tongue out, sparks around him) and daze (crash: lies flat, stars circle his head).
+// sit (standing portrait), sleep (pause: lies on the ground, z's rise), joy (new record:
+// hops with his tongue out and sparks around him) and daze (crash: stars circle his head).
 // The calm picture keeps him on the ground and the z's and stars in place
 let ht = 0,
-  heroM = 'sit';
+  heroM = 'sit',
+  portraitFit = '',
+  portraitBlink = false;
 function hero() {
-  const hg = $('hero').getContext('2d');
+  const c = $('hero'),
+    portrait = heroM === 'sit' && outfitSheet.naturalWidth,
+    scale = portrait ? 8 : 2;
+  if (c.width !== 32 * scale) {
+    c.width = 32 * scale;
+    c.height = 30 * scale;
+    c.classList.toggle('portrait', !!portrait);
+    portraitFit = '';
+  }
+  if (portrait) {
+    // The eye is registered at the same spot in every portrait. Only
+    // redraw when Rudi blinks or changes outfits.
+    const blink = !calm && fit !== 'brille' && ht % 3.2 > 3.03;
+    if (portraitFit === fit && portraitBlink === blink) return;
+    portraitFit = fit;
+    portraitBlink = blink;
+    fitPic(c, fit);
+    if (blink) {
+      const g = c.getContext('2d');
+      V.el(g, 194, 82, 6, 5, '#ab6733');
+      V.qc(g, 189, 82, 194, 85, 199, 81, 2, '#452012');
+    }
+    return;
+  }
+  const hg = c.getContext('2d');
   hg.setTransform(2, 0, 0, 2, 0, 0);
   hg.clearRect(0, 0, 32, 30);
   onCanvas(hg, ht, heroPic);
@@ -370,7 +430,13 @@ function heroPic() {
     x.ellipse(15, 29.2, 8 - up * 0.6, 1, 0, 0, 7);
     x.fill();
     x.globalAlpha = 1;
-    rudi(7, 29 - up, 'sit', { tongue: 1, ear: -0.9, tail: Math.sin(ht * 20) });
+    // Leave room above tall hats at the top of the hop.
+    x.save();
+    x.translate(16, 29 - up);
+    const scale = fit === 'partyhut' ? 0.8 : 0.9;
+    x.scale(scale, scale);
+    rudi(-9, 0, 'sit', { tongue: 1, ear: -0.9, tail: Math.sin(ht * 20) });
+    x.restore();
     // golden sparks blink around him
     x.fillStyle = '#ffd25f';
     for (let i = 0; i < 4; i++) {
@@ -399,17 +465,38 @@ function eggPic(awake) {
   eggG.clearRect(0, 0, 32, 20);
   onCanvas(eggG, null, () => rudiLie(3, 19, awake ? 'wake' : 'sleep'));
 }
-// the head alone (no body), drawn on the egg's canvas and cut from it
+// The small portrait follows the worn outfit, independently of hover previews.
 function menuRudi() {
-  eggG.setTransform(2, 0, 0, 2, 0, 0);
-  eggG.clearRect(0, 0, 32, 20);
-  onCanvas(eggG, null, () => {
-    pixLive(RB, (g) => rudiHead(g, 14.6, -17.4, -0.18, -0.2, 0, 0, 0, 0), RPAL, {});
-    drawHD(RB, 7, 29);
-  });
-  $('mHead').getContext('2d').drawImage(eggG.canvas, 35, 14, 23, 19, 0, 0, 23, 19);
-  eggPic(false);
+  if (!outfitSheet.naturalWidth) return;
+  const g = $('mHead').getContext('2d'),
+    i = FITS.findIndex((f) => f[0] === fit),
+    high = fit === 'partyhut' || fit === 'schein',
+    size = high || wearsBand() ? 116 : 96,
+    top = high ? 5 : wearsBand() ? 46 : 27;
+  g.clearRect(0, 0, 96, 96);
+  g.drawImage(
+    outfitSheet,
+    (i % 4) * 256 + 182 - size / 2,
+    Math.floor(i / 4) * 240 + top,
+    size,
+    size,
+    0,
+    0,
+    96,
+    96,
+  );
 }
+if (!outfitSheet.complete)
+  outfitSheet.addEventListener(
+    'load',
+    () => {
+      outfitIcons();
+      if (stgF) fitPic(stgC, stgF);
+      menuRudi();
+      hero();
+    },
+    { once: true },
+  );
 eggB.addEventListener('click', () => {
   clearTimeout(eggT);
   eggPic(true);
