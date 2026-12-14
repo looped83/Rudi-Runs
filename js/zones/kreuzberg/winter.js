@@ -103,25 +103,7 @@ function kzFlight(alpha) {
   }
   x.globalAlpha = 1;
 }
-function* kzBuild() {
-  const [city, houses, rail, street, cloudSheet] = KZ_ART;
-  const curb = G - (ROAD ? 10 : 21),
-    base = curb - 9,
-    scale = Math.min(KZ_MAX_SCALE, Math.max(0.58, base / 208)),
-    arch = Math.round(74 * scale),
-    span = Math.round(124 * scale),
-    track = base + 3 - arch,
-    horizon = base - Math.round(56 * scale),
-    skyH = Math.max(12, Math.round(Math.min(horizon - 12, 122 * scale))),
-    skyW = Math.round(skyH * 3.1),
-    // Continue the skyline past the right edge with roofs only, so even
-    // a wide landscape phone never shows two television towers.
-    skylinePic = kzSlice(city, 0, 0, 1488, 496, skyW, skyH),
-    roofs = kzSlice(city, 665, 0, 823, 496, Math.round(skyW * 0.55), skyH),
-    // Put the TV tower inside the portrait crop too.
-    origin = Math.round(skyW * 0.208 - W * 0.25),
-    skylinePeriod = skyW + Math.max(1, Math.ceil((W + 20 - skyW) / roofs.lw)) * roofs.lw;
-  yield;
+function winterClouds(cloudSheet, scale) {
   // Two cloud banks use the existing breeze, but not the same scroll rate.
   const bankWidth = Math.max(254, W + 90);
   const formations = [
@@ -152,6 +134,28 @@ function* kzBuild() {
     }
     x.globalAlpha = 1;
   }
+  return cloudBank;
+}
+function* kzBuild() {
+  const [city, houses, rail, street, cloudSheet] = KZ_ART;
+  const curb = G - (ROAD ? 10 : 21),
+    base = curb - 9,
+    scale = Math.min(KZ_MAX_SCALE, Math.max(0.58, base / 208)),
+    arch = Math.round(74 * scale),
+    span = Math.round(124 * scale),
+    track = base + 3 - arch,
+    horizon = base - Math.round(56 * scale),
+    skyH = Math.max(12, Math.round(Math.min(horizon - 12, 122 * scale))),
+    skyW = Math.round(skyH * 3.1),
+    // Continue the skyline past the right edge with roofs only, so even
+    // a wide landscape phone never shows two television towers.
+    skylinePic = kzSlice(city, 0, 0, 1488, 496, skyW, skyH),
+    roofs = kzSlice(city, 665, 0, 823, 496, Math.round(skyW * 0.55), skyH),
+    // Put the TV tower inside the portrait crop too.
+    origin = Math.round(skyW * 0.208 - W * 0.25),
+    skylinePeriod = skyW + Math.max(1, Math.ceil((W + 20 - skyW) / roofs.lw)) * roofs.lw;
+  yield;
+  const cloudBank = winterClouds(cloudSheet, scale);
   yield;
   const row = [],
     shopH = Math.round(32 * scale);

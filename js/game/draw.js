@@ -318,7 +318,7 @@ function castShadow(ox, w, LX) {
 // the wet street mirrors the scene above it in a wave: 2-pixel rows, each shifted sideways,
 // fading out towards the bottom. With WebGL the post-processing draws it (view.js, same
 // formula); reflect() is the 2D fallback. Opacity per zone, mixed across a level change:
-const REFA = [0.32, 0.85, 0.4, 0.6, 0.6, 0.6, 0.55, 0.4, 0.85, 0.65, 0.6, 0.7, 0.55, 0.35];
+const REFA = [0.32, 0.42, 0.4, 0.6, 0.6, 0.6, 0.55, 0.4, 0.85, 0.65, 0.6, 0.7, 0.55, 0.35];
 const reflA = () => REFA[zA] + (REFA[zB] - REFA[zA]) * zP;
 // its fade, rebuilt when the street's height changes
 let refGr = null,
@@ -360,11 +360,11 @@ function godRays(LX) {
         (hsh(((t * 12) | 0) + (p | 0)) % 90 === 0 ? 0.3 : 1) *
         (2 * LKc[i] - 1),
       hgt = G - ly + 4;
-    x.globalAlpha = 0.42 * fl;
+    x.globalAlpha = 0.42 * fl * (1 - riverMix);
     x.drawImage(ray, p - 20, ly + 2, 40, hgt);
-    x.globalAlpha = 0.55 * fl;
+    x.globalAlpha = 0.55 * fl * (1 - 0.72 * riverMix);
     x.drawImage(glow, p - 10, ly - 8, 20, 20);
-    x.globalAlpha = 0.6 * fl;
+    x.globalAlpha = 0.6 * fl * (1 - riverMix);
     x.fillStyle = '#fff6e0';
     x.fillRect(p - 5, ly + 1.75, 10, 0.5);
     x.fillRect(p - 0.25, ly - 3, 0.5, 9);
@@ -854,7 +854,7 @@ function drawSky(off) {
     if (fb && !sceneB) cloudAt(sb.cl[c.k], cx, c.y | 0, c.a * zP);
   }
   if (night > 0) {
-    x.fillStyle = 'rgba(8,10,40,' + night * 0.55 + ')';
+    x.fillStyle = 'rgba(8,10,40,' + night * 0.55 * (1 - riverMix) + ')';
     x.fillRect(0, 0, W, G);
   }
   const ss = sa === sky ? sb.st : sa.st;
@@ -879,7 +879,7 @@ function drawSky(off) {
   }
   if (winterMix < 1) drawFlight(1 - winterMix);
   x.globalCompositeOperation = 'lighter';
-  x.globalAlpha = 0.5 + 0.12 * Math.sin(t * 0.4);
+  x.globalAlpha = (0.5 + 0.12 * Math.sin(t * 0.4)) * (1 - riverMix);
   di(mrays, 0, 0);
   x.globalAlpha = 1;
   x.globalCompositeOperation = 'source-over';
@@ -915,6 +915,7 @@ function drawFlight(alpha) {
 function nightShade(off) {
   if (night > 0) {
     x.globalCompositeOperation = 'multiply';
+    x.globalAlpha = 1 - riverMix * 0.88;
     x.fillStyle =
       'rgb(' +
       ((255 - night * 120) | 0) +
@@ -1428,13 +1429,15 @@ function draw() {
   zoneMix();
   const firstScene = zone(zA).scene,
     secondScene = zX ? zone(zB).scene : null;
-  winterMix = firstScene ? 1 - zP : secondScene ? zP : 0;
+  // Adjacent winter scenes share the entire lane and pixel grid.
+  winterMix = (firstScene ? 1 - zP : 0) + (secondScene ? zP : 0);
+  riverMix = (firstScene?.river ? 1 - zP : 0) + (secondScene?.river ? zP : 0);
   const density = winterMix > 0 ? artScale : S;
   if (frameScale !== density) resizeFrame(density);
   // Follow the ground seam, not the much earlier change of sky. Keep the
   // whole run on the asphalt until the next pavement is in view.
   let onStreet = winterMix;
-  if (zX && winterMix) {
+  if (zX && winterMix && !(firstScene && secondScene)) {
     const u = Math.max(
       0,
       Math.min(
@@ -1462,10 +1465,13 @@ function draw() {
   // lamps in view: lighting of sprites (LXc), shadows, god rays, snow and the WebGL lamps
   const LX = lampXs(off);
   drawWalkers(off);
-  if (winterMix < 1) {
-    x.globalAlpha = 1 - winterMix;
+  if (winterMix - riverMix < 1) {
+    x.globalAlpha = 1 - (winterMix - riverMix);
+    x.save();
+    if (!ROAD) x.translate(0, -13 * riverMix);
     drawDecos();
     drawGPig();
+    x.restore();
     x.globalAlpha = 1;
   }
   x.save();

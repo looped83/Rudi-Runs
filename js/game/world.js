@@ -318,12 +318,14 @@ function walkFrame(w, p) {
 function drawWalkers(off) {
   if (zX) {
     const sn = seamX(0.6);
-    drawWalk(walkSet(zX.ia), off, sn, -1);
-    drawWalk(walkSet(zX.ib), off, sn, 1);
-  } else drawWalk(walkSet(zIdx), off, 0, 0);
+    drawWalk(zX.ia, off, sn, -1);
+    drawWalk(zX.ib, off, sn, 1);
+  } else drawWalk(zIdx, off, 0, 0);
 }
-function drawWalk(ws, off, s, side) {
-  const span = W + 80;
+function drawWalk(zi, off, s, side) {
+  const span = W + 80,
+    ws = walkSet(zi),
+    foot = ZC[zi % NZ]?.walkY ?? G;
   for (const w of ws) {
     // the pose changes in WFR steps a cycle and the figure moves on with each step, so a foot
     // on the ground stays exactly where it was set down
@@ -335,7 +337,7 @@ function drawWalk(ws, off, s, side) {
     const i = ((q % WFR) + WFR) % WFR,
       c = w.fr[i] || (w.fr[i] = walkFrame(w, i / WFR));
     x.globalAlpha = k;
-    litDraw(c, sx, G, 1);
+    litDraw(c, sx, foot, 1);
     x.globalAlpha = 1;
   }
 }
