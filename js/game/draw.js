@@ -654,14 +654,17 @@ const rainbow = (() => {
   return c;
 })();
 function drawTrail() {
-  const end = DX + 8,
-    y = G + dog.h + RA.by,
+  const end = DX + 6,
+    y = hp(G + dog.h) + (motionFrame()?.trailY ?? RA.by),
     phase = calm ? 0 : t * 10;
   for (let d = 0; d < end; d++) {
     const u = d / end,
-      cy = y + Math.sin(d * 0.27 - phase) * (calm ? 0.45 : 1 + u * 1.6);
+      // Taper the bands into the fur. Let the wave grow only behind the tail.
+      spread = Math.min(1, d / 10),
+      half = hp(2 + 4 * spread),
+      cy = y + Math.sin(d * 0.27 - phase) * spread * (calm ? 0.45 : 1 + u * 1.6);
     x.globalAlpha = 0.95 - 0.55 * u * u;
-    x.drawImage(rainbow, end - d - 1, hp(cy - 6), 1, 12);
+    x.drawImage(rainbow, end - d - 1, hp(cy) - half, 1, 2 * half);
   }
   x.globalAlpha = 1;
   if (calm) return;
@@ -669,10 +672,10 @@ function drawTrail() {
     const u = (t * 1.7 + j * 0.37) % 1,
       sy = y + (j % 2 ? 1 : -1) * (3 + (j % 4)) + Math.sin(phase + j);
     const a = Math.sin(u * Math.PI);
-    if (j % 3) twinkle(end - u * end, sy, j % 2 ? '#fff' : '#fff79d', a, a > 0.78);
+    if (j % 3) twinkle(DX - 2 - u * DX, sy, j % 2 ? '#fff' : '#fff79d', a, a > 0.78);
     else {
       x.globalAlpha = 0.8 * a;
-      rect(hp(end - u * end - 5), hp(sy), 5, 0.5, '#fff6b8');
+      rect(hp(DX - 2 - u * DX - 5), hp(sy), 5, 0.5, '#fff6b8');
       x.globalAlpha = 1;
     }
   }

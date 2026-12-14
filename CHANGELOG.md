@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.71.1] – 2026-12-14
+
+### Fixed
+
+- Turbo’s rainbow now tapers into Rudi’s hindquarters and follows each running and jumping pose so its leading edge stays hidden behind him.
+
 ## [1.71.0] – 2026-12-14
 
 ### Changed
