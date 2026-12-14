@@ -355,9 +355,7 @@ function puIcons() {
     c.getContext('2d').drawImage(icon(c.dataset.i), 0, 0);
   for (const c of document.querySelectorAll('canvas[data-k]')) {
     const g = c.getContext('2d');
-    g.setTransform(4, 0, 0, 4, 0, 0);
-    g.imageSmoothingEnabled = false;
-    onCanvas(g, 0, () => drawItem({ x: 2, y: 2 - G, k: c.dataset.k, bare: 1 }));
+    g.drawImage(puHD(c.dataset.k, 0), 0, 0, c.width, c.height);
   }
 }
 // the overlay's Rudi, drawn 10 times a second while it shows (flow.js), in one of four moods:

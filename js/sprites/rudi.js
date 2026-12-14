@@ -198,13 +198,13 @@ function rudiVec(g, P) {
     g.fill();
   }
   if (P.coat) {
-    g.fillStyle = F.R;
-    g.fillRect(-5.8, -3.6, 10.6, 6.4);
-    g.fillStyle = F.K;
-    for (let i = -5.2; i < 5; i += 2.4) g.fillRect(i, -3.6, 0.7, 6.4);
-    g.fillRect(-5.8, -1.2, 10.6, 0.7);
-    g.fillStyle = F.G;
-    g.fillRect(-5.8, 2.2, 10.6, 0.6);
+    for (let row = 0; row < tartan.length; row++)
+      for (let col = 0; col < tartan[row].length; col++) {
+        const color = tartan[row][col];
+        if (!color) continue;
+        g.fillStyle = color;
+        g.fillRect(-6 + col / 2, -3.6 + row / 2, 0.5, 0.5);
+      }
   }
   g.restore();
   V.el(g, 6.4, 1, 2.1, 2.3, F.L);
@@ -497,20 +497,44 @@ function loadFrames(id, clip) {
   else img.addEventListener('load', read, { once: true });
 }
 
-// Shift whole columns so the shield's checks follow the back without blurring.
+// A fitted tartan blanket in atlas cells. Keep the rounded cut and buckle
+// identical across clips and only shear the columns when the spine tilts.
+const checkColors = {
+  b: '#471027',
+  g: '#ffbd49',
+  h: '#ff7260',
+  r: '#d62632',
+  p: '#891329',
+  d: '#5e1024',
+  l: '#ffb488',
+};
+const tartan = [
+  '...bbbbbbbbbbbbbbbbbb..',
+  '..ghhrrprrgdrhrrprrpgb.',
+  '.glllhhlhhghhlllhhlhhgb',
+  'bghrrprrhbgdrhrrprrhpgb',
+  'bgrrrprrhbgdrhrrprrhpgb',
+  'bgpppdpppbgdppppdpppdgb',
+  'bgpppdpppbgdppppdpppdgb',
+  'bghrrprrhbgdrhrrprrhpgb',
+  'bglhhlhhhbggglllhhlhhgb',
+  'bgprrprrhbgdgprrprppgb.',
+  '.bgppdpppbgggppppgggb..',
+  '..bggppppbgdppgggbbb...',
+  '....bggggbgdggbbb......',
+  '.....bbbbbgdbb.........',
+  '.........bggb..........',
+].map((row) => Array.from(row, (a) => checkColors[a]));
+const coatPixels = tartan.map((row) => row.map((color) => color && parseInt(color.slice(1), 16)));
 function motionCoat(data, pose) {
-  const red = ofc(RC.R),
-    stripe = ofc(RC.K),
-    gold = ofc(RC.G);
-  for (let col = 0; col < 21; col++) {
-    const y = pose.back + 1 + Math.round(((col - 12) * pose.slope) / 20);
-    for (let row = 0; row < 13; row++) {
-      const n = ((y + row) * pose.width + 18 + col) * 4;
-      if (!data[n + 3]) continue;
-      // Preserve the contour where the angled coat meets the rump.
-      if (pose.slope && (!data[n - pose.width * 4 + 3] || !data[n - 1])) continue;
-      const color = row === 12 ? gold : col % 5 === 1 || row === 5 ? stripe : red;
-      data[n] = (color >> 16) & 255;
+  for (let col = 0; col < 23; col++) {
+    const y = pose.back + Math.round(((col - 13) * pose.slope) / 20);
+    for (let row = 0; row < tartan.length; row++) {
+      const color = coatPixels[row][col];
+      if (!color) continue;
+      const n = ((y + row) * pose.width + 17 + col) * 4;
+      if (!data[n + 3] || !data[n - 1] || !data[n + 7]) continue;
+      data[n] = color >> 16;
       data[n + 1] = (color >> 8) & 255;
       data[n + 2] = color & 255;
     }

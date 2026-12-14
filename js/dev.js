@@ -285,13 +285,14 @@
   function pu(k) {
     if (st !== 'run') return;
     if (k === 'herz') {
+      heartAt = t;
       lives = Math.min(3, lives + 1);
       renderLives();
       sfx('life');
     } else if (k === 'mantel') P_.shield = true;
     else P_[PUK[k][0]] = PUK[k][1] * (zfx().dur || 1) * Math.max(0.7, 1 - 0.05 * lap());
     sfx('power');
-    pop(PU_NAME[k], DX - 10, dog.h - 30, '#8ccfff');
+    pop(PU_NAME[k], k === 'herz' ? DX + 25 : DX - 10, dog.h - 30, '#8ccfff');
   }
   function pace() {
     o.k = TEMPI[(TEMPI.indexOf(o.k) + 1) % TEMPI.length];

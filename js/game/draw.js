@@ -373,263 +373,118 @@ function godRays(LX) {
   x.globalCompositeOperation = 'source-over';
   x.imageSmoothingEnabled = false;
 }
-// the glass bubble around a power-up, in two layers so the item floats inside: the back (tinted
-// glass, denser towards the rim, light gathered at the bottom right) before the item, the front
-// (rim lit from the top left, a crescent of light and a glint) after it. One 16 × 16 picture
-// per layer and squash wb (-2…2 half pixels), built on first use
+// Two cached panes. Keep the specular arcs outside the silhouette of the prize.
 const BUB = [];
 function bubble(wb, front) {
-  const r = 7,
-    rx = r + wb * 0.25,
-    ry = r - wb * 0.25,
-    c = document.createElement('canvas');
-  c.width = c.height = 32;
-  const g = c.getContext('2d'),
-    id = g.createImageData(32, 32),
-    d = id.data;
-  for (let j = 0; j < 32; j++)
-    for (let i = 0; i < 32; i++) {
-      const lx = (i + 0.5) / 2 - 8,
-        ly = (j + 0.5) / 2 - 8,
-        nx = lx / rx,
-        ny = ly / ry,
-        q = Math.sqrt(nx * nx + ny * ny);
+  const c = mkC(64, 64),
+    g = c.getContext('2d'),
+    pixels = g.createImageData(64, 64),
+    d = pixels.data;
+  for (let j = 0; j < 64; j++)
+    for (let i = 0; i < 64; i++) {
+      const u = (i - 31.5) / (30 + wb * 0.35),
+        v = (j - 31.5) / (30 - wb * 0.35),
+        q = Math.hypot(u, v);
       if (q > 1) continue;
-      // e: distance to the rim; l: 1 facing the light (top left), -1 facing away; a: angle
-      const e = (1 - q) * r,
-        l = q ? -(nx + ny) / (q * Math.SQRT2) : 0,
-        a = Math.atan2(ny, nx),
-        ka = Math.abs(a + 2.25);
-      let c3 = null,
-        al = 0;
-      if (front) {
-        if (e < 0.5) {
-          c3 = l > 0.2 ? [255, 255, 255] : l > -0.4 ? [190, 228, 255] : [110, 160, 230];
-          al = l > 0.2 ? 0.95 : 0.85;
-        } else if (e < 1 && l < -0.4) {
-          c3 = [80, 120, 200];
-          al = 0.45;
-        } else if (q > 0.62 && q < 0.8 && ka < 0.6) {
-          c3 = [255, 255, 255];
-          al = ka < 0.35 ? 0.85 : 0.4;
-        } else if ((lx - 0.6) * (lx - 0.6) + (ly + 4.9) * (ly + 4.9) < 0.3) {
-          c3 = [255, 255, 255];
-          al = 1;
-        }
-      } else if (q > 0.72 && q < 0.9 && Math.abs(a - 0.8) < 0.5) {
-        c3 = [200, 240, 255];
-        al = 0.5;
-      } else {
-        c3 = l < -0.3 && q > 0.7 ? [70, 130, 210] : [140, 207, 255];
-        al = 0.12 + 0.3 * q * q * q * q;
+      const a = Math.atan2(v, u),
+        light = -(u + v) * 0.707,
+        shine = Math.abs(a + 2.25),
+        o = (j * 64 + i) * 4;
+      let red = 117,
+        green = 205,
+        blue = 255,
+        alpha = 0;
+      if (!front) {
+        const rim = q ** 4;
+        red = 80 + 74 * light + 48 * rim;
+        green = 175 + 60 * light + 40 * rim;
+        alpha = 60 + 114 * rim;
+      } else if (q > 0.935) {
+        red = 185 + 70 * Math.cos(3 * a + 1);
+        green = 218 + 37 * Math.sin(3 * a);
+        alpha = 217;
+        if (light > 0.54) red = green = 255;
+      } else if (shine < 0.58 && Math.abs(q - 0.825) < 0.096 * (1 - (shine / 0.6) ** 2)) {
+        red = green = 255;
+        alpha = 238;
+      } else if ((u + 0.055) ** 2 + (v + 0.81) ** 2 < 0.003) {
+        red = green = alpha = 255;
+      } else if (Math.abs(a - 0.86) < 0.58 && q > 0.79 && q < 0.87) {
+        red = 226;
+        green = 254;
+        alpha = 175;
+      } else if (q > 0.885) {
+        red = 126 + 85 * v;
+        green = 183 + 54 * light;
+        alpha = 160;
       }
-      if (!c3) continue;
-      const o = (j * 32 + i) * 4;
-      d[o] = c3[0];
-      d[o + 1] = c3[1];
-      d[o + 2] = c3[2];
-      d[o + 3] = al * 255;
+      d[o] = red;
+      d[o + 1] = green;
+      d[o + 2] = blue;
+      d[o + 3] = alpha;
     }
-  g.putImageData(id, 0, 0);
+  g.putImageData(pixels, 0, 0);
   return c;
 }
 // its centre is the item's (X + 4.5, Y + 4.5); the back breathes, the front carries a glint
 // running round inside the glass and now and then a twinkle on the crescent (not in the calm
 // picture)
+function glassLayer(i) {
+  return (BUB[i] ||= bubble((i >> 1) - 2, i & 1));
+}
 function puBubble(X, Y, bx, front) {
-  const wb = Math.round(Math.sin(t * 5 + bx * 0.1) * 2),
+  const wb = calm ? 0 : Math.round(Math.sin(t * 2.8 + bx * 0.006) * 2),
     i = (wb + 2) * 2 + front;
-  if (!front) x.globalAlpha = 0.8 + 0.2 * Math.sin(t * 6);
-  x.drawImage(BUB[i] || (BUB[i] = bubble(wb, front)), X - 3.5, Y - 3.5, 16, 16);
+  if (!front && !calm) x.globalAlpha = 0.91 + 0.09 * Math.sin(t * 3);
+  x.drawImage(glassLayer(i), X - 3.5, Y - 3.5, 16, 16);
   x.globalAlpha = 1;
-  if (!front) return;
-  const ha = t * 3;
+  if (!front || calm) return;
+  const ha = t * 1.6 + bx * 0.008;
   x.globalAlpha = 0.8;
-  rect(hp(X + 4.5 + Math.cos(ha) * 6), hp(Y + 4.5 + Math.sin(ha) * 6), 1, 0.5, '#fff');
+  rect(hp(X + 4.5 + Math.cos(ha) * 6.7), hp(Y + 4.5 + Math.sin(ha) * 6.7), 1, 0.5, '#fff');
   x.globalAlpha = 1;
   const q = (t * 0.7) % 1;
-  if (q < 0.2 && !calm) {
+  if (q < 0.2) {
     const L = Math.round(Math.sin((q / 0.2) * Math.PI) * 3) / 2;
-    rect(X + 1.5 - L, Y + 0.5, 2 * L + 0.5, 0.5, '#fff');
-    rect(X + 1.5, Y + 0.5 - L, 0.5, 2 * L + 0.5, '#fff');
+    rect(X + 1 - L, Y - 1, 2 * L + 0.5, 0.5, '#fff');
+    rect(X + 1, Y - 1 - L, 0.5, 2 * L + 0.5, '#fff');
   }
 }
-// the six power-ups as HD sprites (vector drawings made pixel art, outlined and edge-lit like
-// the treats), each [drawing (g, frame), options]. They keep to x -0.5…9.5, y -0.5…9 of the item,
-// the size of the old ones, so the bubble and the menu's legend hold them as before
-const PU_ART = {
-  // Rudi's own coat: red check with dark and light stripes, a gold hem, the cream fleece showing
-  // at the neck and a gold D-ring on the back for the leash
-  mantel: [
-    (g) => {
-      const body = () => {
-        g.beginPath();
-        g.moveTo(1.2, 1.6);
-        g.quadraticCurveTo(5, 0.2, 9.4, 1.4);
-        g.lineTo(9.4, 6.2);
-        g.quadraticCurveTo(5.4, 8, 1, 6.8);
-        g.closePath();
-      };
-      V.ci(g, 6.2, 0.5, 0.75, 0.55, '#ffd27a');
-      g.fillStyle = '#d8343a';
-      body();
-      g.fill();
-      g.save();
-      body();
-      g.clip();
-      g.fillStyle = '#7a1a20';
-      for (let a = 3; a < 9.5; a += 2.6) g.fillRect(a, 0, 0.7, 9);
-      g.fillRect(0, 3.6, 10, 0.7);
-      g.fillStyle = '#ff7a6a';
-      for (let a = 4.3; a < 9.5; a += 2.6) g.fillRect(a, 0, 0.5, 9);
-      g.fillRect(0, 5.4, 10, 0.5);
-      g.restore();
-      V.qc(g, 1.2, 6.5, 5.4, 7.7, 9.4, 5.9, 0.9, '#ffd27a');
-      V.qc(g, 1.5, 1.5, 0.3, 4.2, 1.3, 6.6, 1.1, '#f4e4c1');
-    },
-    { fur: ['#f4e4c1'], flat: ['#ff7a6a'] },
-  ],
-  // glossy heart, its lower right in shade; frames 1 and 2 swell for the beat
-  herz: [
-    (g, f) => {
-      const s = 1 + f * 0.07;
-      g.translate(4.5, 4.4);
-      g.scale(s, s);
-      g.translate(-4.5, -4.4);
-      const heart = () => {
-        g.beginPath();
-        g.moveTo(4.5, 8.6);
-        g.bezierCurveTo(1.5, 6.6, -0.3, 4.6, 0.1, 2.6);
-        g.bezierCurveTo(0.4, 0.4, 3.4, -0.1, 4.5, 2.1);
-        g.bezierCurveTo(5.6, -0.1, 8.6, 0.4, 8.9, 2.6);
-        g.bezierCurveTo(9.3, 4.6, 7.5, 6.6, 4.5, 8.6);
-      };
-      g.fillStyle = '#ff4a5a';
-      heart();
-      g.fill();
-      g.save();
-      heart();
-      g.clip();
-      V.el(g, 7.6, 6.4, 3.4, 3.8, '#d82a40', -0.5);
-      g.restore();
-      V.el(g, 2.5, 2.4, 1.3, 0.75, '#ffa4b0', -0.75);
-      V.el(g, 6.9, 1.7, 0.7, 0.35, '#ff8a96', -0.3);
-      V.el(g, 1.9, 2.1, 0.45, 0.4, '#fff');
-    },
-    { flat: ['#ffa4b0', '#ff8a96', '#fff'] },
-  ],
-  // Turbo: a bevelled lightning bolt with a lit top edge and a glowing core; frame 1 flashes
-  zoom: [
-    (g, f) => {
-      const B = [3.6, -0.4, 8.2, -0.4, 5.6, 3, 8.8, 3, 1.8, 9, 3.6, 4.6, 0.6, 4.6];
-      V.po(
-        g,
-        B.map((v, i) => v + (i % 2 ? 0.6 : 0.7)),
-        '#d9771a',
-      );
-      V.po(g, B, '#ffd25f');
-      V.ln(g, [7.6, 0.2, 4, 0.2, 1.6, 4], 0.6, '#fff3b0');
-      V.ln(g, [5.6, 0.9, 3.6, 3.8, 6.6, 3.8, 3.4, 7.4], 0.7, f ? '#ffffff' : '#ffe9a0');
-    },
-    { flat: ['#fff3b0', '#ffffff', '#ffe9a0'] },
-  ],
-  // Fleischwurst: the ring sausage as a horseshoe (a magnet, after all), its skin grained and
-  // shaded below with a sheen on top, the aluminium clips on its ends like the magnet's poles
-  mag: [
-    (g) => {
-      const arc = (cx, cy, r, a0, a1, w, c) => {
-        g.strokeStyle = c;
-        g.lineWidth = w;
-        g.lineCap = 'round';
-        g.beginPath();
-        g.arc(cx, cy, r, a0, a1);
-        g.stroke();
-      };
-      arc(4.7, 4.5, 3.2, Math.PI * 0.9, Math.PI * 2.1, 2.5, '#a8445a');
-      arc(4.5, 4.1, 3.2, Math.PI * 0.9, Math.PI * 2.1, 2.3, '#d8607a');
-      arc(4.5, 4.1, 3.7, Math.PI * 1.12, Math.PI * 1.62, 0.6, '#f2a4b4');
-      V.el(g, 1.9, 7, 0.95, 0.6, '#c9cde8', 1.26);
-      V.el(g, 7.1, 7, 0.95, 0.6, '#c9cde8', -1.26);
-      V.el(g, 2.9, 1.3, 0.5, 0.3, '#fff', -0.6);
-    },
-    { fur: ['#d8607a'], flat: ['#f2a4b4', '#fff'] },
-  ],
-  // rubber duck: tail up, plump body with a darker belly and a wing, round head with a curl,
-  // orange beak, an eye with a glint, a blush; frames 1 and 2 rock it
-  dbl: [
-    (g, f) => {
-      const Y_ = '#ffd25f',
-        D = '#e8a820';
-      g.translate(4.6, 7.6);
-      g.rotate([0, -0.12, 0.12][f]);
-      g.translate(-4.6, -7.6);
-      V.po(g, [7.2, 4.8, 9.3, 2.6, 9.2, 5.6], Y_);
-      V.el(g, 5.2, 6, 3.9, 2.4, Y_);
-      V.el(g, 5.4, 7.6, 3.1, 0.8, D);
-      V.el(g, 3.2, 2.8, 2.2, 2.1, Y_);
-      V.qc(g, 3, 1, 3.6, -0.3, 4.4, 0.5, 0.7, Y_);
-      V.el(g, 0.9, 3.1, 1.2, 0.6, '#ff8a2e');
-      V.el(g, 1.1, 3.7, 0.9, 0.4, '#d86010');
-      V.el(g, 6, 5.6, 1.9, 1.1, D, -0.25);
-      V.el(g, 2.8, 2.3, 0.55, 0.65, '#111');
-      V.el(g, 2.65, 2.05, 0.25, 0.25, '#fff');
-      V.el(g, 3.8, 3.5, 0.55, 0.35, '#ffa860');
-    },
-    { flat: ['#111', '#fff', '#ffa860'] },
-  ],
-  // silver dog whistle: mouthpiece with a darker lip and a shine, round chamber with its rim and
-  // rivet, the sound slot on top, a gold ring and a red cord
-  pfeife: [
-    (g) => {
-      const S_ = '#c9cde8',
-        D = '#8e93bf';
-      V.qc(g, 8.6, 3.5, 9.3, 6.4, 7.8, 8.4, 0.7, '#ff5f5f');
-      V.ci(g, 8.3, 2.9, 0.8, 0.55, '#ffd25f');
-      V.rr(g, -0.2, 2.4, 5.2, 2.2, 0.5, S_);
-      V.el(g, 5.5, 5, 2.9, 2.8, S_);
-      V.rr(g, -0.4, 2.4, 1, 2.2, 0.4, D);
-      V.ci(g, 5.5, 5, 1.7, 0.6, D);
-      V.el(g, 5.5, 5, 0.6, 0.6, '#ffffff');
-      V.rr(g, 3.9, 2.1, 1.8, 0.9, 0.2, '#3a3d5e');
-      V.ln(g, [1, 2.9, 3.4, 2.9], 0.5, '#ffffff');
-    },
-    { flat: ['#ffffff', '#3a3d5e'] },
-  ],
-};
-// the sprites by kind and frame (3 per kind), so a frame looks them up without making a key
 const PUI = { mantel: 0, herz: 1, zoom: 2, mag: 3, dbl: 4, pfeife: 5 },
   PUC = [];
 function puHD(k, f) {
-  const A = PU_ART[k];
-  return hd('pu' + k + f, 13, 12, 2, 2, null, (g) => A[0](g, f), A[1]);
+  const i = PUI[k] * 3 + f;
+  return (PUC[i] ||= powerSprite(k, f));
 }
-// the frame a power-up shows: the heart beats twice in a row about once a second (swell, ease,
-// swell, ease), the bolt flashes, the duck rocks. At rest for t = 0, the menu's time, and in
-// the calm picture
+// the frame a power-up shows: the heart gently pulses, the bolt gleams, the duck rocks.
 function puFrame(k, ix) {
   if (calm) return 0;
   if (k === 'herz') {
-    const p = (t * 1.2 + 0.5) % 1;
-    return p < 0.08 || (p > 0.18 && p < 0.26) ? 2 : p < 0.34 ? 1 : 0;
+    const beat = Math.cos(t * 5.6);
+    return beat > 0.52 ? 0 : beat < -0.65 ? 2 : 1;
   }
   if (k === 'zoom') return ((t * 9) | 0) % 4 === 3 ? 1 : 0;
   if (k === 'dbl') {
-    const s = Math.sin(t * 5 + ix * 0.05);
+    const s = Math.sin(t * 3 + ix * 0.008);
     return s > 0.6 ? 1 : s < -0.6 ? 2 : 0;
   }
   return 0;
 }
 // the bubble's ten pictures and every frame of the sprites, built in idle moments after the
-// start (about 0.5 ms each), so a power-up's first appearance in a round builds nothing
+// start, so a power-up's first appearance in a round builds nothing
 const PU_FR = { mantel: 1, herz: 3, zoom: 2, mag: 1, dbl: 3, pfeife: 1 };
 function puPre() {
   const J = [];
-  for (let i = 0; i < 10; i++) J.push(() => BUB[i] || (BUB[i] = bubble((i >> 1) - 2, i & 1)));
+  for (let i = 0; i < 10; i++) J.push(() => glassLayer(i));
   for (const k in PU_FR)
     for (let f = 0; f < PU_FR[k]; f++) {
-      const i = PUI[k] * 3 + f;
-      J.push(() => PUC[i] || (PUC[i] = puHD(k, f)));
+      J.push(() => puHD(k, f));
     }
+  for (let f = 0; f < 6; f++)
+    J.push(
+      () => wingHD(f, 0),
+      () => wingHD(f, 1),
+    );
   const tick = (dl) => {
     const t0 = performance.now();
     while (J.length) {
@@ -680,7 +535,15 @@ function ballHD(sq) {
 }
 function drawItem(b) {
   const X = hp(b.x),
-    Y = hp(G + b.y + Math.sin(b.x / 9) * 1.5);
+    Y = hp(
+      G +
+        b.y +
+        (PUI[b.k] === undefined
+          ? Math.sin(b.x / 9) * 1.5
+          : calm || b.bare
+            ? 0
+            : Math.sin(t * 3 + b.x / 65) * 1.2),
+    );
   if (b.k === 'treat') {
     const k = ((t * 7 + b.x * 0.08) | 0) % 4,
       i = (b.gold ? 4 : 0) + k;
@@ -721,20 +584,13 @@ function drawItem(b) {
     drawHD(BALLS[sq] || (BALLS[sq] = ballHD(sq)), X, Yb);
     return;
   }
-  // in the game a glass bubble holds power-ups; the menu shows the bare item (b.bare)
+  // in the game a glass bubble holds power-ups; the thought cloud shows the bare item
   const k = b.k,
     f = puFrame(k, b.x);
   if (!b.bare) puBubble(X, Y, b.x, 0);
-  const i = PUI[k] * 3 + f;
-  drawHD(PUC[i] || (PUC[i] = puHD(k, f)), X, Y);
+  drawHD(puHD(k, f), X, Y);
   if (!b.bare) {
-    if (k === 'zoom' && f) {
-      // sparks jump off the bolt's step and tip while it flashes
-      rect(X + 9.5, Y + 2, 0.5, 0.5, '#fff');
-      rect(X + 10, Y + 1.5, 0.5, 0.5, '#fff3b0');
-      rect(X + 0.5, Y + 8.5, 0.5, 0.5, '#fff');
-      rect(X, Y + 9, 0.5, 0.5, '#fff3b0');
-    } else if (k === 'pfeife')
+    if (k === 'pfeife' && !calm)
       // sound rises from the slot: two small arcs that widen and fade
       for (let n = 0; n < 2; n++) {
         const q = (t * 1.6 + n * 0.5) % 1,
@@ -774,60 +630,52 @@ function drawFlag(fx) {
   x.fillStyle = '#ffd27a';
   x.fillText('REKORD', tx, top - 3);
 }
-const ZOOM_C = ['#ff5f5f', '#ffa14d', '#ffd25f', '#b6ff5f', '#5fd3ff', '#a07fc0'];
-// Turbo's rainbow trail from Rudi out past the left edge (whatever DX the layout sets): a wave
-// that runs away from him, shaded bands with a glossy top line, sparkles and a soft glow
+// A single strip of colour, sampled in narrow columns along a travelling wave.
+const rainbow = (() => {
+  const c = mkC(1, 24),
+    g = c.getContext('2d');
+  for (const [i, color] of [
+    '#ff4a69',
+    '#ff922f',
+    '#ffec62',
+    '#68ec94',
+    '#4acfff',
+    '#a16bff',
+  ].entries()) {
+    g.fillStyle = color;
+    g.fillRect(0, 3 + i * 3, 1, 3);
+    g.fillStyle = '#ffffff48';
+    g.fillRect(0, 3 + i * 3, 1, 1);
+  }
+  g.fillStyle = '#ff809754';
+  g.fillRect(0, 0, 1, 3);
+  g.fillStyle = '#9866ff54';
+  g.fillRect(0, 21, 1, 3);
+  return c;
+})();
 function drawTrail() {
-  const n = Math.ceil((DX + 4) / 4),
-    x0 = DX + 4 - n * 4,
-    y0 = G + dog.h - 13;
-  // the wave runs away from Rudi and swings a little wider towards the edge
-  const wy = (k) => {
-    const d = n - 1 - k;
-    return hp(y0 + Math.sin(t * 14 + d * 0.9) * (1 + d * 0.03));
-  };
-  // the glow above and below the bands, added on; the bloom spreads it further
-  x.globalCompositeOperation = 'lighter';
-  for (let k = 0; k < n; k++) {
-    const sx = x0 + k * 4,
-      y = wy(k);
-    x.globalAlpha = 0.3;
-    rect(sx, y - 1.5, 4, 1.5, ZOOM_C[0]);
-    rect(sx, y + 6, 4, 1.5, ZOOM_C[5]);
-    x.globalAlpha = 0.12;
-    rect(sx, y - 3.5, 4, 2, ZOOM_C[0]);
-    rect(sx, y + 7.5, 4, 2, ZOOM_C[5]);
+  const end = DX + 8,
+    y = G + dog.h + RA.by,
+    phase = calm ? 0 : t * 10;
+  for (let d = 0; d < end; d++) {
+    const u = d / end,
+      cy = y + Math.sin(d * 0.27 - phase) * (calm ? 0.45 : 1 + u * 1.6);
+    x.globalAlpha = 0.95 - 0.55 * u * u;
+    x.drawImage(rainbow, end - d - 1, hp(cy - 6), 1, 12);
   }
   x.globalAlpha = 1;
-  x.globalCompositeOperation = 'source-over';
-  for (let k = 0; k < n; k++) {
-    const sx = x0 + k * 4,
-      y = wy(k);
-    for (let i = 0; i < 6; i++) {
-      rect(sx, y + i, 4, 1, ZOOM_C[i]);
-      rect(sx, y + i + 0.5, 4, 0.5, shade(ZOOM_C[i], -0.12));
-    }
-    // a glossy line along the top, flickering a little
-    x.globalAlpha = 0.45 + 0.2 * Math.sin(t * 9 + k);
-    rect(sx, y, 4, 0.5, '#fff');
-    x.globalAlpha = 1;
-  }
-  // sparkles drifting off the trail and twinkling, white or in the trail's colours
-  for (let j = 0; j < 9; j++) {
-    const ph = (t * 1.4 + j * 0.29) % 1,
-      sx = hp(DX - ph * (DX + 8)),
-      sy = hp(y0 - 4 + ((j * 7) % 14) + Math.sin(t * 5 + j) * 1.5),
-      tw = Math.sin(t * 18 + j * 2.3),
-      c = j % 3 ? '#fff' : ZOOM_C[(j * 2) % 6];
-    if (tw < -0.4) continue;
-    x.globalAlpha = Math.min(1, (1 - ph) * 1.5) * (0.6 + 0.4 * tw);
-    rect(sx, sy, 1, 1, c);
-    if (tw > 0.5) {
-      rect(sx - 1, sy + 0.25, 3, 0.5, c);
-      rect(sx + 0.25, sy - 1, 0.5, 3, c);
+  if (calm) return;
+  for (let j = 0; j < 8; j++) {
+    const u = (t * 1.7 + j * 0.37) % 1,
+      sy = y + (j % 2 ? 1 : -1) * (3 + (j % 4)) + Math.sin(phase + j);
+    const a = Math.sin(u * Math.PI);
+    if (j % 3) twinkle(end - u * end, sy, j % 2 ? '#fff' : '#fff79d', a, a > 0.78);
+    else {
+      x.globalAlpha = 0.8 * a;
+      rect(hp(end - u * end - 5), hp(sy), 5, 0.5, '#fff6b8');
+      x.globalAlpha = 1;
     }
   }
-  x.globalAlpha = 1;
 }
 // the sky with its clouds and stars, a shooting star, the plane, the flock and the moon's rays
 function drawSky(off) {
@@ -1079,86 +927,106 @@ function twinkle(sx, sy, c, a, big) {
   }
   x.globalAlpha = 1;
 }
-// magnet: field lines closing in on Rudi, sparks spiralling to him and a pink glow
+// Paired arcs converge at two poles, with motes riding along the field.
 function drawMagFx(cx, cy) {
-  const f = Math.min(1, P_.mag);
-  tglowAt(cx, cy, 26, '#ff7ab0', 0.28 * f);
-  x.strokeStyle = '#ffb3d4';
-  x.lineWidth = 1;
+  const f = Math.min(1, P_.mag),
+    clock = calm ? 0 : t;
+  tglowAt(cx, cy, 30, '#ff489e', 0.38 * f);
   for (let i = 0; i < 3; i++) {
-    const ph = (t * 0.9 + i / 3) % 1,
-      r = 34 - ph * 22,
-      a0 = t * 1.5 + i * 2.1;
-    x.globalAlpha = Math.sin(ph * Math.PI) * 0.75 * f;
-    for (let j = 0; j < 4; j++) {
+    const p = (clock * 0.64 + i / 3 + 0.12) % 1,
+      r = 33 - p * 17,
+      a = clock * 0.85 + i * 0.55;
+    const fade = Math.sin(Math.PI * p) * f;
+    for (let j = 0; j < 3; j++) {
+      const arcStart = a + j * 2.094;
       x.beginPath();
-      x.arc(cx, cy, r, a0 + j * 1.571, a0 + j * 1.571 + 0.9);
+      x.arc(cx, cy, r, arcStart, arcStart + 1.57);
+      x.strokeStyle = '#ff408c';
+      x.lineWidth = 2;
+      x.globalAlpha = 0.48 * fade;
       x.stroke();
+      x.strokeStyle = '#ffbee3';
+      x.lineWidth = 0.65;
+      x.globalAlpha = fade;
+      x.stroke();
+      const angle = start + 1.57;
+      twinkle(
+        cx + Math.cos(angle) * r,
+        cy + Math.sin(angle) * r,
+        '#fff0fa',
+        fade,
+        !calm && j === 1,
+      );
     }
   }
-  for (let j = 0; j < 7; j++) {
-    const ph = (t * 1.1 + j * 0.143) % 1,
-      a = j * 0.9 + ph * 2.4,
-      r = 32 * (1 - ph);
+  x.lineWidth = 1;
+  if (calm) return;
+  for (let j = 0; j < 9; j++) {
+    const p = (t * 1.05 + j / 9) % 1,
+      a = j * 2.4 + p * 2,
+      r = 35 - p * 22;
     twinkle(
       cx + Math.cos(a) * r,
-      cy + Math.sin(a) * r * 0.8,
-      j % 2 ? '#fff' : '#ff9ac4',
-      Math.min(1, Math.sin(ph * Math.PI) * 1.6) * f,
-      ph > 0.4,
+      cy + Math.sin(a) * r,
+      '#ff79bf',
+      Math.sin(p * Math.PI) * f,
+      p < 0.32,
     );
   }
-  x.lineWidth = 1;
 }
 /* double jump ready: two golden feathered wings grow from Rudi's shoulders and flap; a ring
    when it is used. HD sprites (outlined, edge-lit) per frame and side, made once: the root of
    each sits at the sprite's anchor, the wing sweeps up and back from it (Rudi faces right).
    The far wing is darker and goes behind him */
-const WING_A = [1.25, 0.75, 0.3],
-  WING_C = [
-    ['#fff6d6', '#ffd25f', '#e09a28'],
-    ['#e9bd5a', '#c8902c', '#9a641a'],
-  ],
-  WINGS = [],
-  WING_SEQ = [0, 1, 2, 1];
+const WINGS = [];
 function wingHD(f, far) {
-  const i = far * 3 + f;
-  return (WINGS[i] ||= hd('wing' + i, 13, 12, 11, 9, null, (g) => {
-    const WC = WING_C[far];
-    g.rotate(WING_A[f]);
-    g.scale(1.15, 1.15);
-    // the flight feathers hang back and down from the arm, fanning out, the outer ones longest
-    for (let j = 3; j >= 0; j--)
-      V.el(
-        g,
-        -2.9 - j * 1.05,
-        1 + j * 0.55,
-        2.3 + j * 0.15,
-        0.75,
-        j % 2 ? WC[2] : WC[1],
-        -0.2 - j * 0.22,
-      );
-    // the arm with its coverts: a bright rounded band along the leading edge
-    V.el(g, -3, -0.2, 3.5, 1.1, WC[0], 0.03);
-    V.el(g, -0.5, 0.2, 1.4, 1.3, WC[0]);
-  }));
+  const i = far * 6 + f;
+  if (WINGS[i]) return WINGS[i];
+  const c = mkC(64, 64),
+    g = c.getContext('2d');
+  c.ax = c.ay = 13;
+  c.lw = c.lh = 16;
+  g.translate(52, 52);
+  g.rotate(0.17 + f * 0.167 + (far ? 0.29 : 0));
+  g.lineJoin = 'round';
+  for (let j = 0; j < 5; j++) {
+    const len = 45 - j * 5,
+      y = -14 + j * 7.25;
+    const feather = new Path2D();
+    feather.moveTo(2, 2);
+    feather.quadraticCurveTo(-len + 2, y + 14, -len, y);
+    feather.quadraticCurveTo(-len * 0.48, y + 6, -4, -5);
+    feather.closePath();
+    g.strokeStyle = far ? '#88401d' : '#ac591b';
+    g.lineWidth = 4;
+    g.stroke(feather);
+    g.fillStyle = far ? '#f4af39' : j % 2 ? '#ffe586' : '#fff6bc';
+    g.fill(feather);
+    g.beginPath();
+    g.moveTo(-len + 5, y + 5);
+    g.lineTo(-5, 1);
+    g.strokeStyle = far ? '#cb7823' : '#ffe489';
+    g.lineWidth = 1.6;
+    g.stroke();
+  }
+  V.el(g, -6, 0, 11, 6, far ? '#db8426' : '#ffb631', 0.28);
+  V.el(g, -7, -2, 9, 3.8, far ? '#ffcd58' : '#fffad3', 0.28);
+  return (WINGS[i] = c);
 }
-// flap: up, middle, down, middle; quicker in the air
-function wingF() {
-  return WING_SEQ[((t * (dog.air ? 16 : 11)) | 0) % 4];
-}
-// f: fades over the power-up's last second
 function drawWings(wx, wy, far) {
-  const f = Math.min(1, P_.dbl),
-    fr = wingF();
-  if (!far) tglowAt(wx - 3, wy - 3, 9, '#ffd25f', 0.4 * f);
+  const elapsed = t - dblFx.t;
+  // A strong downstroke on the second jump, then fold away as the charge is spent.
+  const flap = dog.dbl ? Math.cos(elapsed * 16) : Math.sin(t * (dog.air ? 13 : 7));
+  const fr = calm ? 3 : Math.round(2.5 + flap * (dog.air ? 2.5 : 1.55));
+  const f = Math.min(1, P_.dbl) * (dog.dbl ? Math.max(0, 1 - elapsed / 0.4) : 1);
+  if (!far) tglowAt(wx - 4, wy - 4, 12, '#ffc844', 0.38 * f);
   x.globalAlpha = f;
-  drawHD(wingHD(fr, far ? 1 : 0), hp(wx + (far ? 2 : 0)), hp(wy - (far ? 1 : 0)));
+  drawHD(wingHD(fr, far ? 1 : 0), hp(wx + (far ? 3.5 : 0)), hp(wy - (far ? 1 : 0)));
   x.globalAlpha = 1;
 }
 function drawDblRing() {
   const e = t - dblFx.t;
-  if (e < 0 || e > 0.4) return;
+  if (calm || e < 0 || e > 0.4) return;
   const k = e / 0.4,
     cy = G + dblFx.h + 1;
   tglowAt(DX + 13, cy, 14 + k * 8, '#ffd25f', 0.4 * (1 - k));
@@ -1170,37 +1038,56 @@ function drawDblRing() {
   x.stroke();
   x.globalAlpha = 1;
 }
-// dog whistle: blue afterimages trailing Rudi and sound rings from his ears
-// Use the taller jump grid for both clips so take-off never resizes the buffer.
-const GHO = mkC(JB.width, JB.height),
-  ghx = GHO.getContext('2d');
-GHO.ax = JB.ax;
-GHO.ay = JB.ay;
-GHO.lw = JB.lw;
-GHO.lh = JB.lh;
+// Keep two previous poses, including the outfit, on the larger jump grid.
+const echoes = Array.from({ length: 3 }, () => {
+  const c = mkC(JB.width, JB.height),
+    g = c.getContext('2d');
+  c.ax = JB.ax;
+  c.ay = JB.ay;
+  c.lw = JB.lw;
+  c.lh = JB.lh;
+  const tint = g.createLinearGradient(0, 20, 0, 66);
+  tint.addColorStop(0, '#99f7ffcc');
+  tint.addColorStop(1, '#2976ffd9');
+  return { c, g, tint, time: -9, h: 0 };
+});
+let echoIndex = 0;
 function drawSlowFx(px, g0, sprite) {
   const f = Math.min(1, P_.slow);
-  ghx.globalCompositeOperation = 'copy';
-  ghx.drawImage(sprite, 0, (GHO.ay - sprite.ay) * 2);
-  ghx.globalCompositeOperation = 'source-atop';
-  ghx.fillStyle = '#6fb8ff';
-  ghx.fillRect(0, 0, GHO.width, GHO.height);
-  x.globalCompositeOperation = 'lighter';
-  for (let i = 2; i >= 1; i--) {
-    x.globalAlpha = (0.32 / i) * f;
-    drawHD(GHO, px - i * 7, g0);
+  if (!calm) {
+    const age = t - echoes[echoIndex].time;
+    if (age >= 0.055 || age < 0) {
+      echoIndex = (echoIndex + 1) % 3;
+      const e = echoes[echoIndex],
+        g = e.g;
+      e.time = t;
+      e.h = g0 - G;
+      g.globalCompositeOperation = 'copy';
+      g.drawImage(sprite, 0, (JB.ay - sprite.ay) * 2);
+      g.globalCompositeOperation = 'source-atop';
+      g.fillStyle = e.tint;
+      g.fillRect(0, 0, e.c.width, e.c.height);
+    }
+    for (let i = 2; i >= 1; i--) {
+      const e = echoes[(echoIndex + 3 - i) % 3];
+      if (t < e.time || t - e.time > 0.26) continue;
+      x.globalAlpha = (i === 1 ? 0.66 : 0.36) * f;
+      drawHD(e.c, px - i * 8, G + e.h);
+    }
   }
-  x.globalAlpha = 1;
-  x.globalCompositeOperation = 'source-over';
-  x.strokeStyle = '#9fd4ff';
-  x.lineWidth = 1;
-  const hx = px + 22,
-    hy = g0 - 17;
+  const frame = motionFrame(),
+    hx = px + (frame?.hx ?? 20),
+    hy = g0 + (frame?.hy ?? -15);
   for (let i = 0; i < 3; i++) {
-    const ph = (t * 1.2 + i / 3) % 1;
-    x.globalAlpha = (1 - ph) * 0.85 * f;
+    const ph = ((calm ? 0 : t * 1.35) + i / 3) % 1;
+    x.globalAlpha = (1 - ph * 0.85) * f;
     x.beginPath();
-    x.arc(hx, hy, 3 + ph * 16, -0.7, 0.7);
+    x.arc(hx, hy, 8 + ph * 14, -0.69, 0.69);
+    x.strokeStyle = '#348bff';
+    x.lineWidth = 2;
+    x.stroke();
+    x.strokeStyle = '#bbf8ff';
+    x.lineWidth = 0.85;
     x.stroke();
   }
   x.globalAlpha = 1;
@@ -1208,13 +1095,14 @@ function drawSlowFx(px, g0, sprite) {
 }
 // coat: a glint sweeping over it now and then, a blue ring bursting when it holds off a hit
 function drawCoatFx(px, g0) {
+  if (calm) return;
   const ph = (t * 0.7) % 1;
   if (ph > 0.35) return;
   const k = ph / 0.35,
-    gx = px + 5 + k * 14;
+    gx = px + 5 + k * 10;
   x.globalCompositeOperation = 'lighter';
-  x.globalAlpha = Math.sin(k * Math.PI) * 0.7;
-  for (let i = 0; i < 5; i++) rect(hp(gx - i * 0.5), hp(g0 - 14 + i), 1.5, 1, '#cfe6ff');
+  x.globalAlpha = Math.sin(k * Math.PI) * 0.42;
+  for (let i = 0; i < 5; i++) rect(hp(gx - i * 0.5), hp(g0 + RA.by - 2 + i), 1.5, 1, '#cfe6ff');
   x.globalAlpha = 1;
   x.globalCompositeOperation = 'source-over';
 }
@@ -1224,6 +1112,18 @@ function drawCoatBurst() {
   const k = e / 0.5,
     cy = G + coatFx.h - 10;
   tglowAt(DX + 13, cy, 18 + k * 14, '#8ccfff', 0.55 * (1 - k));
+  if (calm) return;
+  for (let j = 0; j < 14; j++) {
+    const angle = j * 2.4,
+      r = 7 + k * (14 + (j % 5) * 3);
+    twinkle(
+      DX + 13 + Math.cos(angle) * r,
+      cy + Math.sin(angle) * r + 9 * k * k,
+      j % 2 ? '#ffcd52' : '#f1ffff',
+      1 - k,
+      j % 3 === 0,
+    );
+  }
   x.globalAlpha = 1 - k;
   x.strokeStyle = '#cfeaff';
   x.lineWidth = 1;
@@ -1231,6 +1131,28 @@ function drawCoatBurst() {
   x.arc(DX + 13, cy, 8 + k * 22, 0, 7);
   x.stroke();
   x.globalAlpha = 1;
+}
+function drawHeartPickup() {
+  const age = t - heartAt;
+  if (age < 0 || age >= 1) return;
+  const cy = hp(G + dog.h - 30 - (calm ? 0 : age * (18 - 6 * age))),
+    cx = DX + 13,
+    a = Math.min(1, (1 - age) * 3);
+  tglowAt(cx, cy, 14, '#ff4968', a * 0.54);
+  x.globalAlpha = a;
+  drawHD(puHD('herz', puFrame('herz', 0)), cx - 4.5, cy - 4.5);
+  x.globalAlpha = 1;
+  if (calm) return;
+  for (let j = 0; j < 6; j++) {
+    const p = (j / 6 + age * 1.4) % 1;
+    twinkle(
+      cx + (j % 2 ? 1 : -1) * (5 + p * 5),
+      cy + 7 - p * 12,
+      j % 3 ? '#fff5b4' : '#ff8294',
+      Math.sin(p * Math.PI) * a,
+      p > 0.4 && p < 0.8,
+    );
+  }
 }
 // a dog friend: a glowing pixel heart rises over Rudi with two small ones
 const LOVE_PX = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'];
@@ -1277,7 +1199,7 @@ function drawDog(LX) {
   drawDblRing();
   const s = dog.air ? 'air' : 'run',
     // the wings' root: on his shoulder, riding the trot's bob (RA.by); lying, on his back
-    wings = P_.dbl > 0 && !dog.dbl,
+    wings = P_.dbl > 0 && (!dog.dbl || (!calm && t - dblFx.t < 0.4)),
     wx = rx + 13,
     wy = G + dog.h + (down ? (crash ? crash.by - 3 : -6) : RA.by - 3);
   if (wings) drawWings(wx, wy, true);
@@ -1288,6 +1210,7 @@ function drawDog(LX) {
   if (P_.shield && st === 'run') drawCoatFx(DX, gy);
   drawCoatBurst();
   drawLove();
+  drawHeartPickup();
   // once he lies still, stars circle above his head
   if (down) dazeStars(rx, gy);
 }
@@ -1406,7 +1329,8 @@ function drawPops() {
       // it never jumps aside; a text too wide for that stays at its size
       bu = u + Math.max(1, Math.round(u / 3)),
       dx = (n * 8 * (bu - u)) >> 1,
-      big = age < 0.1 && X0 - dx >= 0 && X0 + n * 8 * u + dx <= w,
+      big =
+        age < 0.1 && X0 - dx >= (t - heartAt < 1 ? (DX + 21) * k : 0) && X0 + n * 8 * u + dx <= w,
       su = big ? bu : u,
       fs = 8 * su,
       X = big ? X0 - dx : X0,
