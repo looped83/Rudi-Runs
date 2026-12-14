@@ -424,26 +424,7 @@ const ICO = {
     '..................3.',
   ],
   // two power-ups: the glass bubble with the sausage
-  power: [
-    '......llllll......',
-    '....llllllllll....',
-    '...lll......lll...',
-    '..lll.33.....lll..',
-    '.lll.3........lll.',
-    '.ll..3.........ll.',
-    'll..............ll',
-    'll...WWWWWWWW...ll',
-    'll.cWQQQQQQQQWc.ll',
-    'll.cWWWWWWWWWWc.ll',
-    'll...WWWWWWWW...ll',
-    'll..............ll',
-    '.ll............ll.',
-    '.lll..........lll.',
-    '..lll........lll..',
-    '...lll......lll...',
-    '....llllllllll....',
-    '......llllll......',
-  ],
+  power: () => powerBadge(false),
   // the tennis ball
   ball: [
     '.....nnnnn.....',
@@ -763,28 +744,7 @@ const ICO = {
     '.GGGGGGGGGG.......',
   ],
   // four power-ups: two bubbles, Turbo and the sausage
-  p4: [
-    '............lll.....',
-    '..........lllllll...',
-    '.........ll.....ll..',
-    '........ll33.....ll.',
-    '........l.3...yy..l.',
-    '.......ll....yy...ll',
-    '............yyyy..ll',
-    '.....lll.....yy...ll',
-    '...lllllll..yy....l.',
-    '..ll.....ll......ll.',
-    '.ll33.....ll....ll..',
-    '.l.3.......l..lll...',
-    'll..WWWWW..ll.l.....',
-    'll.cWQQQWc.ll.......',
-    'll..WWWWW..ll.......',
-    '.l.........l........',
-    '.ll.......ll........',
-    '..ll.....ll.........',
-    '...lllllll..........',
-    '.....lll............',
-  ],
+  p4: () => powerBadge(true),
   // ten e-scooters: the scooter under a golden jump arc
   sc10: [
     '........4444........',
@@ -909,9 +869,26 @@ function artIcon(c, rows, P, pal) {
   c.getContext('2d').putImageData(img, 0, 0);
   return c;
 }
+// The two power missions use the same glass and sprites at badge scale.
+function powerBadge(pair) {
+  const c = mkC(22, 22),
+    g = c.getContext('2d');
+  function prize(k, left, top, size) {
+    g.drawImage(glassLayer(4), left, top, size, size);
+    g.drawImage(puHD(k, 0), left + size / 8, top + size / 8, size * 0.75, size * 0.75);
+    g.drawImage(glassLayer(5), left, top, size, size);
+  }
+  if (pair) {
+    prize('zoom', 8, 0, 14);
+    prize('mag', 0, 8, 14);
+  } else prize('mag', 0, 0, 22);
+  return c;
+}
 // one picture per mission: its own, else its kind's; drawn once
 const ICC = {};
 function icon(id) {
   const key = ICO[id] ? id : MS[id][1];
-  return ICC[key] || (ICC[key] = artIcon(document.createElement('canvas'), ICO[key], ICP, ICPAL));
+  const art = ICO[key];
+  return (ICC[key] ||=
+    typeof art === 'function' ? art() : artIcon(document.createElement('canvas'), art, ICP, ICPAL));
 }

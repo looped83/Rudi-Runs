@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.71.0] – 2026-12-14
+
+### Changed
+
+- Redrew all six power-ups for the game and help menu. Glass bubbles, fitted tartan, feathered wings, rainbow trails, magnetic arcs, slow-motion echoes and heart pickups now share the new artwork and respect reduced motion.
+
 ## [1.70.1] – 2026-12-14
 
 ### Fixed

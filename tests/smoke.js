@@ -938,6 +938,27 @@ async function run(p, browser, options) {
   );
   check(
     await page.evaluate(() => {
+      const tiles = document.querySelectorAll('#puL canvas[data-k]');
+      return (
+        tiles.length === 6 &&
+        [...tiles].every((tile) => {
+          const key = tile.dataset.k,
+            sprite = puHD(key, 0);
+          const pixels = (c) => c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+          const menu = pixels(tile),
+            source = pixels(sprite);
+          return (
+            source.length === menu.length &&
+            source.some((v) => v) &&
+            source.every((v, i) => menu[i] === v)
+          );
+        })
+      );
+    }),
+    'all six help tiles show the bare first frame of the matching pickup',
+  );
+  check(
+    await page.evaluate(() => {
       const lv = MK.filter((k) => MS[k][1] === 'zone');
       return (
         MK.every((k) => ICO[k] || ICO[MS[k][1]]) &&

@@ -17,6 +17,7 @@ let st = 'start',
   // the zone the last heart came in: at most one a zone
   herzZ = -1,
   dblFx = { t: -9, h: 0 },
+  heartAt = -9,
   coatFx = { t: -9, h: 0 },
   obs = [],
   items = [],
@@ -140,6 +141,8 @@ function reset() {
   friendT = 0;
   loveT = 0;
   dblFx.t = -9;
+  for (const echo of echoes) echo.time = -9;
+  heartAt = -9;
   coatFx.t = -9;
   herzZ = -1;
   tram.x = 500;
@@ -214,6 +217,8 @@ function pop(txt, px, py, c, life = 0.9) {
   q.txt = txt.toUpperCase();
   q.life = q.t = life;
   q.c = c || '#ffd27a';
+  // Reserve the space above the shoulders for the rising heart, even on a shield hit.
+  if (t - heartAt < 1 && q.y < dog.h - 16) q.x = Math.max(q.x, DX + 25);
   const qw = q.txt.length * 8;
   for (let n = 0, busy = true; busy && n < 4; n++) {
     busy = false;
@@ -486,6 +491,7 @@ function takeItem(b) {
     flash = 0.6;
     check('power');
     if (b.k === 'herz') {
+      heartAt = t;
       lives = Math.min(3, lives + 1);
       renderLives();
       sfx('life');
@@ -497,7 +503,7 @@ function takeItem(b) {
       else if (b.k === 'pfeife') P_.slow = 6 * du;
       else P_.dbl = 10 * du;
     }
-    pop(PU_NAME[b.k], b.x - 10, b.y - 6, '#8ccfff');
+    pop(PU_NAME[b.k], b.k === 'herz' ? DX + 25 : b.x - 10, b.y - 6, '#8ccfff');
     for (let i = 0; i < 12; i++)
       part(
         b.x + 4,
