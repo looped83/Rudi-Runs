@@ -408,32 +408,55 @@ async function run(p, browser, options) {
     `obstacles at least 0.65 s apart at width ${gaps.W} (${gaps.min} s, ${gaps.at})`,
   );
 
-  check(
-    await page.evaluate(() => {
-      const wasDemo = demo;
-      demo = false;
-      const first = zone(0),
-        river = zone(1);
-      const shift = ROAD ? 30 : 3;
-      let ok = first.scene && river.scene?.river && river.walkY < G + shift;
-      for (const d of [-240, -20, 0, 180, 1800]) {
-        dist = ZLEN + d;
-        zIdx = Math.floor(dist / ZLEN);
-        prevZ = zIdx ? zIdx - 1 : null;
-        draw();
-        ok =
-          ok &&
-          (d !== 0 || (zA === 0 && zB === 1)) &&
-          laneShift === shift &&
-          frameScale === artScale &&
-          winterMix === 1;
-      }
-      demo = wasDemo;
-      reset();
+  const promenade = await page.evaluate(() => {
+    const wasDemo = demo;
+    demo = false;
+    const first = zone(0),
+      river = zone(1);
+    const shift = ROAD ? 30 : 3;
+    let ok = first.scene && river.scene?.river && river.walkY < G + shift;
+    for (const d of [-240, -20, 0, 180, 1800]) {
+      dist = ZLEN + d;
+      zIdx = Math.floor(dist / ZLEN);
+      prevZ = zIdx ? zIdx - 1 : null;
       draw();
-      return !!ok;
-    }),
+      ok =
+        ok &&
+        (d !== 0 || (zA === 0 && zB === 1)) &&
+        laneShift === shift &&
+        frameScale === artScale &&
+        winterMix === 1;
+    }
+    // Sample unlit stone away from the lamps before weather and reflections.
+    // Ten units of camera travel should move the walkway by six and the lane by ten.
+    const row = (left, y) =>
+      x.getImageData(left * frameScale, y * frameScale, 40 * frameScale, frameScale).data;
+    const paint = (off) => {
+      river.scene.near(off);
+      river.scene.ground(off);
+    };
+    paint(6000);
+    const walk = row(68, river.walkY + 1),
+      lane = row(68, G + shift);
+    paint(6010);
+    const same = (a, b) => a.every((v, i) => v === b[i]);
+    const motion =
+      same(walk, row(62, river.walkY + 1)) &&
+      !same(walk, row(58, river.walkY + 1)) &&
+      same(lane, row(58, G + shift)) &&
+      !same(lane, row(62, G + shift));
+    demo = wasDemo;
+    reset();
+    draw();
+    return { ok: !!ok, motion };
+  });
+  check(
+    promenade.ok,
     'Kreuzberg and Spreeufer keep the same running height and pixel density across the seam',
+  );
+  check(
+    promenade.motion,
+    'Spreeufer paving follows the pedestrians and the running lane keeps full speed',
   );
 
   // Three strides use every source image, including alternate takes of

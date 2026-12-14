@@ -277,6 +277,7 @@ function* spreeBuild() {
     lampPeriod: promenade.period,
     walk: 4,
     walkY: curb + 6,
+    walkScroll: promenade.walkScroll,
   };
 }
 
@@ -359,8 +360,14 @@ function* spreePromenade(objects, stone, curb, scale) {
     [2894, sapling],
     [2932, bikes],
   ];
-  const margin = G - curb,
-    paving = kzSlice(stone, 0, 0, 1440, 480, 416, H - curb),
+  // Split on mortar joints in the stone atlas. The back walk includes the
+  // first row of slabs on taller screens. Leave the full-speed lane clear.
+  const gutter = G + (ROAD ? 10 : -8),
+    joint = ROAD ? 128 : 72,
+    lip = ROAD ? 9 : 5,
+    walk = kzSlice(stone, 0, 0, 1440, joint, 332, gutter - curb),
+    paving = kzSlice(stone, 0, joint, 1440, 418 - joint, 416, H - lip - gutter),
+    snowLip = kzSlice(stone, 0, 418, 1440, 62, 465, lip),
     railStrip = layer(
       (fence.lw - 4) * 6,
       fence.lh,
@@ -369,6 +376,12 @@ function* spreePromenade(objects, stone, curb, scale) {
       },
       artScale,
     );
+  // A narrow drainage joint and the raised granite edge catch the light.
+  const stonePen = walk.getContext('2d');
+  stonePen.fillStyle = 'rgba(177,187,209,.36)';
+  stonePen.fillRect(0, walk.height - artScale - 1, walk.width, 1);
+  stonePen.fillStyle = '#171a2a';
+  stonePen.fillRect(0, walk.height - artScale, walk.width, artScale);
   yield;
   const pool = layer(
     50,
@@ -386,50 +399,40 @@ function* spreePromenade(objects, stone, curb, scale) {
     },
     artScale,
   );
-  // A full-speed centre slab for the paws and hit boxes. During a change
-  // only the apron above G belongs to the near seam.
-  function pavingBand(off, upper) {
-    const from = upper ? 0 : margin,
-      h = upper ? margin : H - G;
-    for (let px = -Math.round((off % paving.lw) * frameScale) / frameScale; px < W; px += paving.lw)
-      x.drawImage(
-        paving,
-        0,
-        from * artScale,
-        paving.width,
-        h * artScale,
-        px,
-        curb + from,
-        paving.lw,
-        h,
-      );
+  // Snap the camera once so the railing, feet and their paving never
+  // round in opposite directions, even at three pixels per world unit.
+  function walkScroll(off) {
+    return Math.round(off * 0.6 * frameScale) / frameScale;
+  }
+  // The engine splits zone transitions at G, regardless of the location
+  // of the gutter. Clip each pass there without changing either speed.
+  function pavingBand(off, scroll, upper) {
+    if (zX) {
+      x.save();
+      x.beginPath();
+      x.rect(0, upper ? curb : G, W, upper ? G - curb : H - G);
+      x.clip();
+    }
+    kzStrip(walk, scroll, curb);
+    kzStrip(paving, off, gutter);
+    rect(0, H - lip, W, lip, '#171a2a');
     x.globalCompositeOperation = 'lighter';
     x.globalAlpha = 0.77;
-    for (let startX = -hp((off * 0.6) % period); startX < W + 24; startX += period)
+    for (let startX = -(scroll % period); startX < W + 25; startX += period)
       for (const pos of lamps) {
         const px = startX + pos + 2;
         if (px < -25 || px > W + 25) continue;
-        const height = upper ? margin : pool.lh - margin;
-        x.drawImage(
-          pool,
-          0,
-          from * artScale,
-          pool.width,
-          height * artScale,
-          px - 25,
-          curb + from,
-          pool.lw,
-          height,
-        );
+        di(pool, px - 25, curb);
       }
     x.globalAlpha = 1;
     x.globalCompositeOperation = 'source-over';
+    if (zX) x.restore();
   }
   function near(off) {
-    pavingBand(off, true);
-    const scroll = off * 0.6;
+    const scroll = walkScroll(off);
+    pavingBand(off, scroll, true);
     kzStrip(railStrip, scroll, curb + 1 - fence.lh);
-    for (let startX = -hp(scroll % period); startX < W + 40; startX += period) {
+    for (let startX = -(scroll % period); startX < W + 40; startX += period) {
       for (const [pos, pic] of props) {
         const px = startX + pos - pic.lw / 2;
         if (px + pic.lw < 0 || px > W) continue;
@@ -444,12 +447,10 @@ function* spreePromenade(objects, stone, curb, scale) {
     }
   }
   function ground(off) {
-    pavingBand(off, false);
+    if (zX) pavingBand(off, walkScroll(off), false);
   }
-  const lip = ROAD ? 9 : 5,
-    snowLip = kzSlice(stone, 0, 418, 1440, 62, 465, lip);
   function foreground(off) {
     kzStrip(snowLip, off * 1.16, H - lip);
   }
-  return { near, ground, foreground, lamps, period, lampY };
+  return { near, ground, foreground, lamps, period, lampY, walkScroll };
 }
