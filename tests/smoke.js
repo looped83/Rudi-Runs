@@ -224,6 +224,35 @@ async function run(p, browser, options) {
     'twelve outfits, the aviator cap among them',
   );
   check(
+    await page.evaluate(() => {
+      const worn = fit,
+        icons = new Set(),
+        previews = new Set(),
+        poses = new Set(),
+        c = mkC(72, 72),
+        g = c.getContext('2d');
+      g.scale(2, 2);
+      try {
+        for (const [id] of FITS) {
+          icons.add(document.querySelector('[data-f="' + id + '"] .ft canvas').toDataURL());
+          fitStage(id);
+          if (fit !== worn) return false;
+          previews.add(stgC.toDataURL());
+          fit = id;
+          g.clearRect(0, 0, 36, 36);
+          onCanvas(g, 1, () => drawMotion(RUN_CLIP.frames[0], 5, 32));
+          poses.add(c.toDataURL());
+          fit = worn;
+        }
+        return icons.size === 12 && previews.size === 12 && poses.size === 12;
+      } finally {
+        fit = worn;
+        fitStage(worn);
+      }
+    }),
+    'distinct tiles, previews and running poses for all outfits, preview leaves selection intact',
+  );
+  check(
     await page.evaluate(() => document.fonts.check('8px "Press Start 2P"')),
     'self-hosted pixel font loaded',
   );
@@ -1355,6 +1384,12 @@ async function offline(p, browser) {
     'Kreuzberg loads its winter layers offline',
   );
   check(await page.evaluate(() => RUN_CLIP.frames.length === 24), 'running sprites load offline');
+  check(
+    await page.evaluate(
+      () => !!outfitSheet.naturalWidth && $('hero').classList.contains('portrait'),
+    ),
+    'outfit atlas and title portrait load offline',
+  );
   check(await page.evaluate(() => JUMP_CLIP.frames.length === 24), 'jump sprites load offline');
   check(
     await page.evaluate(

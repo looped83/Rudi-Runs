@@ -1170,32 +1170,27 @@ function drawDblRing() {
   x.globalAlpha = 1;
 }
 // dog whistle: blue afterimages trailing Rudi and sound rings from his ears
-const GHO = document.createElement('canvas'),
+// Use the taller jump grid for both clips so take-off never resizes the buffer.
+const GHO = mkC(JB.width, JB.height),
   ghx = GHO.getContext('2d');
-function drawSlowFx(px, g0) {
+GHO.ax = JB.ax;
+GHO.ay = JB.ay;
+GHO.lw = JB.lw;
+GHO.lh = JB.lh;
+function drawSlowFx(px, g0, sprite) {
   const f = Math.min(1, P_.slow);
-  if (RB.width) {
-    if (GHO.width !== RB.width || GHO.height !== RB.height) {
-      GHO.width = RB.width;
-      GHO.height = RB.height;
-    }
-    ghx.globalCompositeOperation = 'copy';
-    ghx.drawImage(RB, 0, 0);
-    ghx.globalCompositeOperation = 'source-atop';
-    ghx.fillStyle = '#6fb8ff';
-    ghx.fillRect(0, 0, GHO.width, GHO.height);
-    GHO.ax = RB.ax;
-    GHO.ay = RB.ay;
-    GHO.lw = RB.lw;
-    GHO.lh = RB.lh;
-    x.globalCompositeOperation = 'lighter';
-    for (let i = 2; i >= 1; i--) {
-      x.globalAlpha = (0.32 / i) * f;
-      drawHD(GHO, px - i * 7, g0);
-    }
-    x.globalAlpha = 1;
-    x.globalCompositeOperation = 'source-over';
+  ghx.globalCompositeOperation = 'copy';
+  ghx.drawImage(sprite, 0, (GHO.ay - sprite.ay) * 2);
+  ghx.globalCompositeOperation = 'source-atop';
+  ghx.fillStyle = '#6fb8ff';
+  ghx.fillRect(0, 0, GHO.width, GHO.height);
+  x.globalCompositeOperation = 'lighter';
+  for (let i = 2; i >= 1; i--) {
+    x.globalAlpha = (0.32 / i) * f;
+    drawHD(GHO, px - i * 7, g0);
   }
+  x.globalAlpha = 1;
+  x.globalCompositeOperation = 'source-over';
   x.strokeStyle = '#9fd4ff';
   x.lineWidth = 1;
   const hx = px + 22,
@@ -1278,7 +1273,6 @@ function drawDog(LX) {
   if (P_.zoom > 0 && !down) drawTrail();
   const gy = hp(G + dog.h);
   if (P_.mag > 0) drawMagFx(rx + 14, G + dog.h - (down ? 5 : 10));
-  if (P_.slow > 0 && st === 'run') drawSlowFx(DX, gy);
   drawDblRing();
   const s = dog.air ? 'air' : 'run',
     // the wings' root: on his shoulder, riding the trot's bob (RA.by); lying, on his back
