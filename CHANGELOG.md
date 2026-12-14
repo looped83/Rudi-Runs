@@ -3,6 +3,12 @@
 All notable changes to Rudi Runs. Versions follow [Semantic Versioning](https://semver.org/):
 **major** for fundamental rework, **minor** for new content and features (zones, outfits, modes), **patch** for bug fixes and small adjustments. In-game texts are German; they are quoted as they appear, with a translation where it helps.
 
+## [1.68.2] – 2026-12-14
+
+### Changed
+
+- Kreuzberg has a finer full moon and still stars. Birds glide and flap behind the clouds, and the distant plane has steady lights. In portrait, the moon sits clear of the Home button across level changes.
+
 ## [1.68.1] – 2026-12-13
 
 ### Fixed
